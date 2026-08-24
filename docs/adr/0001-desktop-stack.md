@@ -23,4 +23,3 @@ Java-Projekte dienen nur als historische Referenz.
 
 Der Domänenkern bleibt unabhängig von Tauri testbar. Zusätzlicher Aufwand
 entsteht für die Generierung beziehungsweise Prüfung gemeinsamer Verträge.
-

@@ -72,6 +72,41 @@ pnpm build:desktop
 Die Release-EXE entsteht unter `target/release/heldenprogramm.exe`. Installer,
 Signierung und Veröffentlichung folgen erst mit `REL-001`.
 
+## Qualitätsprüfung
+
+Der verbindliche Gesamtcheck verwendet exakt dieselben Schritte lokal und in
+GitHub Actions:
+
+```powershell
+pnpm check
+```
+
+Der Befehl bricht beim ersten Fehler ab und prüft nacheinander Formatierung,
+ESLint, TypeScript, Schemas, React- und Rust-Tests, Rustfmt, Clippy sowie Web- und
+Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
+
+| Befehl              | Prüfung                                   |
+| ------------------- | ----------------------------------------- |
+| `pnpm format:check` | Prettier ohne Dateiänderungen             |
+| `pnpm lint`         | ESLint; Warnungen gelten als Fehler       |
+| `pnpm typecheck`    | TypeScript ohne Ausgabe von Builddateien  |
+| `pnpm schema:check` | JSON-Schemas und ihre JSON-/YAML-Fixtures |
+| `pnpm test:web`     | React-Unit-Tests mit Vitest               |
+| `pnpm rust:fmt`     | Rust-Formatierung                         |
+| `pnpm rust:clippy`  | Clippy für alle Targets und Features      |
+| `pnpm test:rust`    | Rust-Unit-Tests                           |
+
+Öffentliche Datenschemas liegen unter `schemas` und verwenden JSON Schema Draft
+2020-12. Zu jedem `name.schema.json` gehören mindestens ein gültiges und ein
+ungültiges Beispiel unter `schemas/fixtures/name/valid` beziehungsweise
+`schemas/fixtures/name/invalid`.
+
+Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
+Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und
+lädt weder die erzeugte EXE noch private Regeldaten als Artefakt hoch. Bei einem
+Fehler sollte zuerst das im Workflow genannte Einzelgate lokal mit Node 24.19 und
+den festgeschriebenen Lockfiles wiederholt werden.
+
 ## Repository-Grenzen
 
 Dieses Repository enthält ausschließlich öffentlichkeitsfähigen Anwendungscode,

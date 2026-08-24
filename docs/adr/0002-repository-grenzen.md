@@ -26,4 +26,3 @@ darf diese Inhalte nicht versehentlich einschließen.
 
 Code und private Inhalte können getrennt gesichert und berechtigt werden. Der
 Regelpaket-Vertrag muss deshalb versioniert und unabhängig validierbar sein.
-

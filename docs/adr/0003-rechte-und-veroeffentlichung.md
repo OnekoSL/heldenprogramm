@@ -27,4 +27,3 @@ Offizielle Referenz: <https://ulisses-spiele.de/fan-richtlinie/>
 
 Private Entwicklung und Eigennutzung können fortgesetzt werden. Öffentliche
 Distribution bleibt bis zum Abschluss von `REL-002` blockiert.
-

@@ -11,6 +11,27 @@
     "dev": "pnpm --filter @heldenprogramm/desktop tauri dev",
     "build:web": "pnpm --filter @heldenprogramm/desktop build",
     "build:desktop": "pnpm --filter @heldenprogramm/desktop tauri build --no-bundle",
-    "cargo:check": "cargo check --workspace --locked"
+    "cargo:check": "cargo check --workspace --locked",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm --filter @heldenprogramm/desktop typecheck",
+    "schema:check": "node ./scripts/validate-schemas.mjs",
+    "test:web": "pnpm --filter @heldenprogramm/desktop test",
+    "test:rust": "cargo test --workspace --all-targets --all-features --locked",
+    "rust:fmt": "cargo fmt --all --check",
+    "rust:clippy": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm schema:check && pnpm test:web && pnpm rust:fmt && pnpm rust:clippy && pnpm test:rust && pnpm build:web && pnpm build:desktop"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^10.9.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.4",
+    "globals": "^17.11.0",
+    "prettier": "^3.9.6",
+    "typescript-eslint": "^8.67.0",
+    "yaml": "^2.9.0"
   }
 }

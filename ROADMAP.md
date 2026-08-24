@@ -126,4 +126,3 @@ historischen Helden-Software.
 - Kampf- oder Spielsitzungsfunktionen
 - Kompatibilität mit den historischen Plugin-Schnittstellen
 - Öffentliche Verteilung der aus DSA-Publikationen abgeleiteten Regeldaten
-

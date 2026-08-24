@@ -1,0 +1,6 @@
+**/dist/
+**/node_modules/
+**/target/
+apps/desktop/src-tauri/gen/
+Cargo.lock
+pnpm-lock.yaml

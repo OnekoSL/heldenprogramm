@@ -24,3 +24,16 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn app_info_contains_product_name_and_package_version() {
+        let app_info = get_app_info();
+
+        assert_eq!(app_info.name, "Heldenprogramm");
+        assert_eq!(app_info.version, env!("CARGO_PKG_VERSION"));
+    }
+}

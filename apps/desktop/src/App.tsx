@@ -43,11 +43,19 @@ function App() {
         <dl className="app-info" aria-live="polite">
           <div>
             <dt>Anwendung</dt>
-            <dd>{appInfo.status === "ready" ? appInfo.info.name : "Wird geladen …"}</dd>
+            <dd>
+              {appInfo.status === "ready"
+                ? appInfo.info.name
+                : "Wird geladen …"}
+            </dd>
           </div>
           <div>
             <dt>Version</dt>
-            <dd>{appInfo.status === "ready" ? appInfo.info.version : "Wird geladen …"}</dd>
+            <dd>
+              {appInfo.status === "ready"
+                ? appInfo.info.version
+                : "Wird geladen …"}
+            </dd>
           </div>
         </dl>
 
