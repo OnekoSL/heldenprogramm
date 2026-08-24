@@ -1,0 +1,129 @@
+# Roadmap
+
+Diese Roadmap beschreibt stabile Ergebnisse und Abnahmekriterien. Konkrete
+Arbeitsschritte und ihr aktueller Status werden ausschließlich in [TODO.md](TODO.md)
+geführt.
+
+## Produktziel
+
+Eine lokale, offline nutzbare Desktop-Anwendung, die DSA-4.1-Helden
+nachvollziehbar und reproduzierbar erschafft. Rust enthält die gesamte Fachlogik;
+die Oberfläche übermittelt Entscheidungen und stellt den resultierenden Zustand
+sowie Prüfergebnisse dar.
+
+Der erste nutzbare Schnitt bildet einen nichtmagischen Helden über den Pfad
+`mittellaender` → `mittellaendische-staedte` → `handwerker-handwerkerin` ab.
+
+## M0 – Projektfundament
+
+**Ziel:** Saubere Repository-Grenzen, verbindliche Architektur und eine
+reproduzierbare Entwicklungsbasis.
+
+**Abhängigkeiten:** keine.
+
+**Abschlusskriterien:**
+
+- Code und private Regeldaten sind getrennt versioniert.
+- Roadmap, operative TODO-Liste und Architekturentscheidungen sind vorhanden.
+- Tauri-/React-/Rust-Workspace startet auf Windows.
+- TypeScript- und Rust-Qualitätsgates laufen über dokumentierte Befehle.
+- Lokale Daten, PDFs, Buildartefakte und generierte Regelpakete sind von Git
+  ausgeschlossen.
+
+## M1 – Verträge und Regeldaten-Pipeline
+
+**Ziel:** Versionierte, validierbare und deterministisch erzeugbare Datenverträge.
+
+**Abhängigkeiten:** M0.
+
+**Abschlusskriterien:**
+
+- Heldendatei und Regelpaket besitzen explizite Format- beziehungsweise
+  Schemaversionen.
+- Rust-Domänentypen und die TypeScript-Verträge können nicht still
+  auseinanderlaufen.
+- YAML-Regeldaten werden gegen ein Schema geprüft.
+- Der YAML→JSON-Build ist deterministisch und erzeugt Manifest, Paketversion,
+  Schemaversion und Prüfsumme.
+- IDs sind eindeutig; Referenzen sind gültig oder ausdrücklich `ausstehend`.
+
+## M2 – Domänenkern
+
+**Ziel:** Deterministische Regel-Engine ohne Abhängigkeit von der Oberfläche.
+
+**Abhängigkeiten:** M1; die Formalisierung der Regeldaten kann parallel laufen.
+
+**Abschlusskriterien:**
+
+- Entwurfszustand, GP-/AP-Konten und Paketvererbung sind implementiert.
+- Berechnungen, Rundung, Validierung und Prüfschweregrade entsprechen der
+  Fachspezifikation.
+- Rücksprünge berechnen abhängige Werte neu und verwerfen ungültige
+  Folgeentscheidungen sichtbar.
+- Gleiche Eingaben mit demselben Regelpaket liefern dasselbe fachliche Ergebnis.
+- Formatmigrationen für Heldendateien besitzen Tests.
+
+## M3 – Heldenerstellung
+
+**Ziel:** Vollständiger, verständlicher zwölfstufiger Erstellungsablauf.
+
+**Abhängigkeiten:** M2 und vollständig formalisierte Daten des Referenzpfads.
+
+**Abschlusskriterien:**
+
+- Der Wizard unterstützt Vorwärts- und Rücknavigation sowie persistente
+  Entwürfe.
+- Schrittstatus, GP-/AP-Salden, Warnungen, Fehler und Freigabebedarf sind sichtbar.
+- Fehler verhindern den Abschluss, beschädigen oder verlieren den Entwurf aber
+  nicht.
+- Der Referenzheld durchläuft alle zwölf Schritte und wird regelkonform
+  abgeschlossen.
+
+## M4 – Lokale Daten und Altimport
+
+**Ziel:** Sichere lokale Speicherung und ein ausschließlich lesender Import der
+historischen Helden-Software.
+
+**Abhängigkeiten:** M2; die UI-Integration folgt M3.
+
+**Abschlusskriterien:**
+
+- Eigene UTF-8-JSON-Heldendateien werden atomar gespeichert und wieder geöffnet.
+- Vor dem Ersetzen einer gültigen Datei wird eine Sicherung angelegt.
+- `helden.zip.hld` wird ohne Änderung der Quelle gelesen.
+- Herkunft, Prüfsumme und nicht abgebildete Inhalte erscheinen im Importbericht.
+- Archiv- und XML-Grenzen verhindern Pfadtraversal, externe Entitäten und
+  unbeschränkten Ressourcenverbrauch.
+
+## M5 – Private v0.1
+
+**Ziel:** Privat nutzbarer und reproduzierbarer Windows-Build.
+
+**Abhängigkeiten:** M0 bis M4.
+
+**Abschlusskriterien:**
+
+- Ein frischer Checkout lässt sich mit dokumentierten Befehlen bauen und testen.
+- Der Referenzheld kann erstellt, geschlossen, geöffnet und identisch validiert
+  werden.
+- Automatisierte Fach-, Schema-, Integrations- und UI-Abnahmetests sind grün.
+- Backup-, Wiederherstellungs- und bekannte Fehlerfälle sind dokumentiert.
+- Keine persönlichen Daten oder nicht freigegebenen Regeldaten sind in Git oder
+  einem veröffentlichbaren Build enthalten.
+
+## Spätere Meilensteine
+
+- Vollständige Talentkataloge
+- Zauber-, Liturgie- und Ritualkataloge
+- Weitere Rassen-, Kultur- und Professionspfade
+- Steigerung nach der Heldenerstellung
+- Community-Distribution nach abgeschlossener Rechte- und Lizenzklärung
+
+## Nicht Bestandteil von v0.1
+
+- Rückexport in das historische HLD-Format
+- Cloud-Synchronisierung oder Benutzerkonten
+- Kampf- oder Spielsitzungsfunktionen
+- Kompatibilität mit den historischen Plugin-Schnittstellen
+- Öffentliche Verteilung der aus DSA-Publikationen abgeleiteten Regeldaten
+

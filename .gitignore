@@ -1,0 +1,37 @@
+# JavaScript / TypeScript
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Rust / Tauri
+target/
+src-tauri/target/
+
+# Generierte oder private Regeldaten
+rule-packs/
+generated-rules/
+private-data/
+*.rulepack.json
+
+# Persönliche Helden- und Quelldaten
+*.hld
+*.erschaffung.hld
+*.pdf
+*.PDF
+charakterbilder/
+
+# Lokale Konfiguration
+.env
+.env.*
+!.env.example
+*.local
+
+# IDE / Betriebssystem
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
