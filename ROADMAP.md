@@ -16,6 +16,8 @@ Der erste nutzbare Schnitt bildet einen nichtmagischen Helden über den Pfad
 
 ## M0 – Projektfundament
 
+**Status:** abgeschlossen.
+
 **Ziel:** Saubere Repository-Grenzen, verbindliche Architektur und eine
 reproduzierbare Entwicklungsbasis.
 

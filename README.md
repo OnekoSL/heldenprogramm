@@ -6,9 +6,9 @@ plattformunabhängig.
 
 ## Projektstatus
 
-Das Projekt befindet sich im Meilenstein **M0 – Projektfundament**. Die stabile
-Zielreihenfolge steht in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in
-[TODO.md](TODO.md).
+Der Meilenstein **M0 – Projektfundament** ist abgeschlossen. Das Projekt befindet
+sich jetzt in **M1 – Verträge und Regeldaten-Pipeline**. Die stabile Zielreihenfolge
+steht in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
 Erstellungsschritte führen, validieren und als versionierte JSON-Datei speichern.
