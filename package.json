@@ -12,15 +12,17 @@
     "build:web": "pnpm --filter @heldenprogramm/desktop build",
     "build:desktop": "pnpm --filter @heldenprogramm/desktop tauri build --no-bundle",
     "cargo:check": "cargo check --workspace --locked",
+    "contracts:generate": "cargo run --locked -p heldenprogramm-contracts --bin export-typescript -- generate packages/contracts/src/generated",
+    "contracts:check": "cargo run --locked -p heldenprogramm-contracts --bin export-typescript -- check packages/contracts/src/generated",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "pnpm --filter @heldenprogramm/desktop typecheck",
+    "typecheck": "pnpm --recursive --if-present typecheck",
     "schema:check": "node ./scripts/validate-schemas.mjs",
     "test:web": "pnpm --filter @heldenprogramm/desktop test",
     "test:rust": "cargo test --workspace --all-targets --all-features --locked",
     "rust:fmt": "cargo fmt --all --check",
     "rust:clippy": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm schema:check && pnpm test:web && pnpm rust:fmt && pnpm rust:clippy && pnpm test:rust && pnpm build:web && pnpm build:desktop"
+    "check": "pnpm format:check && pnpm lint && pnpm contracts:check && pnpm typecheck && pnpm schema:check && pnpm test:web && pnpm rust:fmt && pnpm rust:clippy && pnpm test:rust && pnpm build:web && pnpm build:desktop"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import type { AppInfoDto } from "@heldenprogramm/contracts";
 import "./App.css";
-
-interface AppInfoDto {
-  name: string;
-  version: string;
-}
 
 type AppInfoState =
   | { status: "loading" }

@@ -1,0 +1,16 @@
+{
+  "name": "@heldenprogramm/contracts",
+  "private": true,
+  "version": "0.1.0-alpha.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/generated/index.ts"
+  },
+  "types": "./src/generated/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~5.8.3"
+  }
+}

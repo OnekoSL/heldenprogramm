@@ -11,7 +11,15 @@ export default defineConfig([
     "**/node_modules/**",
     "**/target/**",
     "apps/desktop/src-tauri/gen/**",
+    "packages/contracts/src/generated/**",
   ]),
+  {
+    files: ["packages/contracts/src/**/*.ts"],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+    },
+  },
   {
     files: ["apps/desktop/src/**/*.{ts,tsx}"],
     extends: [

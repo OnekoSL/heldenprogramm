@@ -1,0 +1,262 @@
+use std::{
+    collections::BTreeMap,
+    fs, io,
+    path::{Path, PathBuf},
+};
+
+pub use heldenprogramm_domain::*;
+use serde::{Deserialize, Serialize};
+use tempfile::Builder;
+use ts_rs::{Config, TS};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct AppInfoDto {
+    pub name: String,
+    pub version: String,
+}
+
+impl AppInfoDto {
+    pub fn neu(name: impl Into<String>, version: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            version: version.into(),
+        }
+    }
+}
+
+pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler> {
+    fs::create_dir_all(output)?;
+    let config = Config::new().with_out_dir(output);
+    Heldenentwurf::export_all(&config)?;
+    AppInfoDto::export_all(&config)?;
+    schreibe_index(output)?;
+    Ok(())
+}
+
+pub fn aktualisiere_typescript_vertraege(ziel: &Path) -> Result<(), Vertragsfehler> {
+    pruefe_sicheres_ziel(ziel)?;
+    let parent = ziel
+        .parent()
+        .ok_or_else(|| Vertragsfehler::UnsicheresZiel(ziel.to_path_buf()))?;
+    fs::create_dir_all(parent)?;
+    let temp = Builder::new()
+        .prefix("contracts-generate-")
+        .tempdir_in(parent)?;
+    schreibe_typescript_vertraege(temp.path())?;
+
+    if ziel.exists() {
+        fs::remove_dir_all(ziel)?;
+    }
+    kopiere_verzeichnis(temp.path(), ziel)?;
+    Ok(())
+}
+
+pub fn pruefe_typescript_vertraege(ziel: &Path) -> Result<(), Vertragsfehler> {
+    let parent = ziel
+        .parent()
+        .ok_or_else(|| Vertragsfehler::UnsicheresZiel(ziel.to_path_buf()))?;
+    let temp = Builder::new()
+        .prefix("contracts-check-")
+        .tempdir_in(parent)?;
+    schreibe_typescript_vertraege(temp.path())?;
+    vergleiche_verzeichnisse(temp.path(), ziel)
+}
+
+fn pruefe_sicheres_ziel(ziel: &Path) -> Result<(), Vertragsfehler> {
+    if ziel.file_name().and_then(|name| name.to_str()) == Some("generated")
+        && ziel
+            .parent()
+            .and_then(Path::file_name)
+            .and_then(|name| name.to_str())
+            == Some("src")
+    {
+        Ok(())
+    } else {
+        Err(Vertragsfehler::UnsicheresZiel(ziel.to_path_buf()))
+    }
+}
+
+fn schreibe_index(output: &Path) -> Result<(), Vertragsfehler> {
+    let mut module = String::from(
+        "// Diese Datei wird von heldenprogramm-contracts erzeugt. Nicht manuell bearbeiten.\n\n",
+    );
+    let mut typen = dateien(output)?
+        .into_keys()
+        .filter_map(|path| {
+            (path.extension().and_then(|extension| extension.to_str()) == Some("ts"))
+                .then(|| path.file_stem()?.to_str().map(str::to_owned))
+                .flatten()
+        })
+        .filter(|name| name != "index")
+        .collect::<Vec<_>>();
+    typen.sort();
+    typen.dedup();
+
+    for typ in typen {
+        module.push_str(&format!("export type {{ {typ} }} from \"./{typ}\";\n"));
+    }
+    fs::write(output.join("index.ts"), module)?;
+    Ok(())
+}
+
+fn kopiere_verzeichnis(quelle: &Path, ziel: &Path) -> Result<(), Vertragsfehler> {
+    fs::create_dir_all(ziel)?;
+    for eintrag in fs::read_dir(quelle)? {
+        let eintrag = eintrag?;
+        let typ = eintrag.file_type()?;
+        let zielpfad = ziel.join(eintrag.file_name());
+        if typ.is_dir() {
+            kopiere_verzeichnis(&eintrag.path(), &zielpfad)?;
+        } else if typ.is_file() {
+            fs::copy(eintrag.path(), zielpfad)?;
+        }
+    }
+    Ok(())
+}
+
+fn vergleiche_verzeichnisse(erwartet: &Path, vorhanden: &Path) -> Result<(), Vertragsfehler> {
+    let erwartete_dateien = dateien(erwartet)?;
+    let vorhandene_dateien = dateien(vorhanden)?;
+    let mut abweichungen = Vec::new();
+
+    for (pfad, inhalt) in &erwartete_dateien {
+        match vorhandene_dateien.get(pfad) {
+            None => abweichungen.push(format!("fehlt: {}", pfad.display())),
+            Some(vorhanden) if vorhanden != inhalt => {
+                abweichungen.push(format!("abweichend: {}", pfad.display()))
+            }
+            Some(_) => {}
+        }
+    }
+    for pfad in vorhandene_dateien.keys() {
+        if !erwartete_dateien.contains_key(pfad) {
+            abweichungen.push(format!("zusätzlich: {}", pfad.display()));
+        }
+    }
+
+    if abweichungen.is_empty() {
+        Ok(())
+    } else {
+        Err(Vertragsfehler::Abweichung(abweichungen))
+    }
+}
+
+fn dateien(root: &Path) -> Result<BTreeMap<PathBuf, Vec<u8>>, Vertragsfehler> {
+    if !root.is_dir() {
+        return Ok(BTreeMap::new());
+    }
+    let mut ergebnis = BTreeMap::new();
+    sammle_dateien(root, root, &mut ergebnis)?;
+    Ok(ergebnis)
+}
+
+fn sammle_dateien(
+    root: &Path,
+    verzeichnis: &Path,
+    ergebnis: &mut BTreeMap<PathBuf, Vec<u8>>,
+) -> Result<(), Vertragsfehler> {
+    let mut eintraege = fs::read_dir(verzeichnis)?.collect::<Result<Vec<_>, _>>()?;
+    eintraege.sort_by_key(fs::DirEntry::file_name);
+    for eintrag in eintraege {
+        let typ = eintrag.file_type()?;
+        if typ.is_dir() {
+            sammle_dateien(root, &eintrag.path(), ergebnis)?;
+        } else if typ.is_file() {
+            let relativ = eintrag
+                .path()
+                .strip_prefix(root)
+                .map_err(|_| Vertragsfehler::UnsicheresZiel(eintrag.path()))?
+                .to_path_buf();
+            ergebnis.insert(relativ, fs::read(eintrag.path())?);
+        }
+    }
+    Ok(())
+}
+
+#[derive(Debug)]
+pub enum Vertragsfehler {
+    Io(io::Error),
+    Export(ts_rs::ExportError),
+    UnsicheresZiel(PathBuf),
+    Abweichung(Vec<String>),
+}
+
+impl std::fmt::Display for Vertragsfehler {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Io(error) => write!(formatter, "Dateifehler: {error}"),
+            Self::Export(error) => write!(formatter, "TypeScript-Export fehlgeschlagen: {error}"),
+            Self::UnsicheresZiel(path) => write!(
+                formatter,
+                "unsicheres Vertragsziel {}; erwartet wird ein Verzeichnis src/generated",
+                path.display()
+            ),
+            Self::Abweichung(abweichungen) => write!(
+                formatter,
+                "generierte TypeScript-Verträge sind nicht aktuell:\n{}\nBitte `pnpm contracts:generate` ausführen.",
+                abweichungen.join("\n")
+            ),
+        }
+    }
+}
+
+impl std::error::Error for Vertragsfehler {}
+
+impl From<io::Error> for Vertragsfehler {
+    fn from(error: io::Error) -> Self {
+        Self::Io(error)
+    }
+}
+
+impl From<ts_rs::ExportError> for Vertragsfehler {
+    fn from(error: ts_rs::ExportError) -> Self {
+        Self::Export(error)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn app_info_enthaelt_transportwerte() {
+        let info = AppInfoDto::neu("Heldenprogramm", "0.1.0-alpha.0");
+
+        assert_eq!(info.name, "Heldenprogramm");
+        assert_eq!(info.version, "0.1.0-alpha.0");
+    }
+
+    #[test]
+    fn erkennt_geaenderte_fehlende_und_zusaetzliche_dateien() {
+        let root = tempfile::tempdir().unwrap();
+        let erwartet = root.path().join("erwartet");
+        let vorhanden = root.path().join("vorhanden");
+        fs::create_dir_all(&erwartet).unwrap();
+        fs::create_dir_all(&vorhanden).unwrap();
+        fs::write(erwartet.join("gleich.ts"), "gleich").unwrap();
+        fs::write(erwartet.join("anders.ts"), "neu").unwrap();
+        fs::write(erwartet.join("fehlt.ts"), "fehlt").unwrap();
+        fs::write(vorhanden.join("gleich.ts"), "gleich").unwrap();
+        fs::write(vorhanden.join("anders.ts"), "alt").unwrap();
+        fs::write(vorhanden.join("extra.ts"), "extra").unwrap();
+
+        let error = vergleiche_verzeichnisse(&erwartet, &vorhanden).unwrap_err();
+        let text = error.to_string();
+        assert!(text.contains("abweichend: anders.ts"));
+        assert!(text.contains("fehlt: fehlt.ts"));
+        assert!(text.contains("zusätzlich: extra.ts"));
+    }
+
+    #[test]
+    fn wiederholte_erzeugung_ist_bytegleich() {
+        let root = tempfile::tempdir().unwrap();
+        let erste = root.path().join("erste");
+        let zweite = root.path().join("zweite");
+
+        schreibe_typescript_vertraege(&erste).unwrap();
+        schreibe_typescript_vertraege(&zweite).unwrap();
+
+        vergleiche_verzeichnisse(&erste, &zweite).unwrap();
+    }
+}

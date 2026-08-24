@@ -1,5 +1,9 @@
 # Rust-Fachmodule
 
-Dieser Ordner ist für die von Tauri unabhängigen Rust-Crates vorgesehen. Die
-ersten Fachmodule entstehen mit `CORE-001`; FND-003 enthält bewusst nur den
-Tauri-Anwendungskern unter `apps/desktop/src-tauri`.
+- `domain` enthält den plattformunabhängigen Heldenentwurf und seine fachlichen
+  Grundtypen. Berechnungen und Regelpaketauflösung gehören nicht in dieses Crate.
+- `contracts` bündelt öffentliche Transporttypen und erzeugt daraus die
+  versionierten TypeScript-Verträge.
+
+Der Tauri-Anwendungskern unter `apps/desktop/src-tauri` verwendet ausschließlich
+die öffentlichen Verträge und enthält keine parallelen Fachtypen.

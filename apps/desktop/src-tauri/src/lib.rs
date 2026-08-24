@@ -1,20 +1,10 @@
-use serde::Serialize;
+use heldenprogramm_contracts::AppInfoDto;
 
 const APP_NAME: &str = "Heldenprogramm";
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AppInfoDto {
-    name: &'static str,
-    version: &'static str,
-}
-
 #[tauri::command]
 fn get_app_info() -> AppInfoDto {
-    AppInfoDto {
-        name: APP_NAME,
-        version: env!("CARGO_PKG_VERSION"),
-    }
+    AppInfoDto::neu(APP_NAME, env!("CARGO_PKG_VERSION"))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

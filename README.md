@@ -42,7 +42,9 @@ Node-Version außerhalb von 24.19.x wird wegen `engine-strict` abgelehnt.
 
 ```text
 apps/desktop/          React-/Vite-Oberfläche und Tauri-Anwendung
-crates/                spätere, von Tauri unabhängige Rust-Fachmodule
+crates/domain/         plattformunabhängiges Rust-Domänenmodell
+crates/contracts/      öffentliche DTOs und TypeScript-Export
+packages/contracts/    generiertes privates TypeScript-Vertragspaket
 Cargo.toml             gemeinsamer Cargo-Workspace
 pnpm-workspace.yaml    gemeinsamer JavaScript-Workspace
 ```
@@ -85,21 +87,38 @@ Der Befehl bricht beim ersten Fehler ab und prüft nacheinander Formatierung,
 ESLint, TypeScript, Schemas, React- und Rust-Tests, Rustfmt, Clippy sowie Web- und
 Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 
-| Befehl              | Prüfung                                   |
-| ------------------- | ----------------------------------------- |
-| `pnpm format:check` | Prettier ohne Dateiänderungen             |
-| `pnpm lint`         | ESLint; Warnungen gelten als Fehler       |
-| `pnpm typecheck`    | TypeScript ohne Ausgabe von Builddateien  |
-| `pnpm schema:check` | JSON-Schemas und ihre JSON-/YAML-Fixtures |
-| `pnpm test:web`     | React-Unit-Tests mit Vitest               |
-| `pnpm rust:fmt`     | Rust-Formatierung                         |
-| `pnpm rust:clippy`  | Clippy für alle Targets und Features      |
-| `pnpm test:rust`    | Rust-Unit-Tests                           |
+| Befehl                 | Prüfung                                   |
+| ---------------------- | ----------------------------------------- |
+| `pnpm format:check`    | Prettier ohne Dateiänderungen             |
+| `pnpm lint`            | ESLint; Warnungen gelten als Fehler       |
+| `pnpm typecheck`       | TypeScript ohne Ausgabe von Builddateien  |
+| `pnpm contracts:check` | Bytegenauer Rust→TypeScript-Vertrag       |
+| `pnpm schema:check`    | JSON-Schemas und ihre JSON-/YAML-Fixtures |
+| `pnpm test:web`        | React-Unit-Tests mit Vitest               |
+| `pnpm rust:fmt`        | Rust-Formatierung                         |
+| `pnpm rust:clippy`     | Clippy für alle Targets und Features      |
+| `pnpm test:rust`       | Rust-Unit-Tests                           |
 
 Öffentliche Datenschemas liegen unter `schemas` und verwenden JSON Schema Draft
 2020-12. Zu jedem `name.schema.json` gehören mindestens ein gültiges und ein
 ungültiges Beispiel unter `schemas/fixtures/name/valid` beziehungsweise
 `schemas/fixtures/name/invalid`.
+
+## Domänen- und TypeScript-Verträge
+
+Rust ist die alleinige Quelle für den Heldenentwurf und öffentliche DTOs. Die
+Oberfläche importiert diese Typen aus `@heldenprogramm/contracts`. Nach einer
+Änderung an einem öffentlichen Rust-Typ werden die versionierten Bindings neu
+erzeugt:
+
+```powershell
+pnpm contracts:generate
+```
+
+`pnpm contracts:check` erzeugt denselben Bestand in einem temporären Verzeichnis
+und meldet geänderte, fehlende oder zusätzliche Dateien. Die generierten Dateien
+werden nicht manuell bearbeitet. Katalogdatensätze, Regelberechnungen und das
+persistierte JSON-Dateiformat gehören nicht zum aktuellen Fachvertrag.
 
 Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
 Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und
@@ -120,6 +139,7 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
 
-Der Desktop-Workspace und eine minimale, typisierte Tauri-Schnittstelle sind
-vorhanden. Die Startseite liest Anwendungsname und Version aus dem Rust-Kern. Die
-Regel-Engine und der eigentliche Erstellungsablauf folgen in den nächsten TODOs.
+Der Desktop-Workspace, der typisierte Heldenentwurf und generierte
+TypeScript-Verträge sind vorhanden. Die Startseite liest Anwendungsname und
+Version weiterhin aus dem Rust-Kern. Regeldaten-Pipeline, Regel-Engine und der
+eigentliche Erstellungsablauf folgen in den nächsten TODOs.

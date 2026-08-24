@@ -1,0 +1,703 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::{
+    Bereichsbeleg, BuchungsId, EntscheidungsId, Fachzahl, Formeltext, HeldenId, InstanzId,
+    KatalogId, Katalogreferenz, Quellenreferenz, Rabattbeleg, RegelId, RegelprofilId, Regelversion,
+    UrsprungId, Zeitstempel,
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Heldenstatus {
+    Entwurf,
+    Pruefbar,
+    Regelkonform,
+    Freigegeben,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Regelprofil {
+    pub id: RegelprofilId,
+    pub standardregeln_aktiv: bool,
+    pub optionale_regeln: BTreeSet<RegelId>,
+    pub spielleiterentscheidungen: BTreeSet<EntscheidungsId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Konzept {
+    pub rolle: String,
+    pub notizen: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Auswahlen {
+    pub rasse: Option<Katalogreferenz>,
+    pub rassenvarianten: Vec<Katalogreferenz>,
+    pub kultur: Option<Katalogreferenz>,
+    pub kulturvarianten: Vec<Katalogreferenz>,
+    pub profession: Option<Katalogreferenz>,
+    pub professionsvarianten: Vec<Katalogreferenz>,
+}
+
+impl Auswahlen {
+    pub fn leer() -> Self {
+        Self {
+            rasse: None,
+            rassenvarianten: Vec::new(),
+            kultur: None,
+            kulturvarianten: Vec::new(),
+            profession: None,
+            professionsvarianten: Vec::new(),
+        }
+    }
+}
+
+impl Default for Auswahlen {
+    fn default() -> Self {
+        Self::leer()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+pub enum Eigenschaft {
+    #[serde(rename = "MU")]
+    Mut,
+    #[serde(rename = "KL")]
+    Klugheit,
+    #[serde(rename = "IN")]
+    Intuition,
+    #[serde(rename = "CH")]
+    Charisma,
+    #[serde(rename = "FF")]
+    Fingerfertigkeit,
+    #[serde(rename = "GE")]
+    Gewandtheit,
+    #[serde(rename = "KO")]
+    Konstitution,
+    #[serde(rename = "KK")]
+    Koerperkraft,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Wertbeitragsart {
+    Rasse,
+    Kultur,
+    Profession,
+    Vorteil,
+    Nachteil,
+    Sonderfertigkeit,
+    Regel,
+    Manuell,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct Wertbeitrag {
+    pub wert: Fachzahl,
+    pub art: Wertbeitragsart,
+    pub ursprung_id: UrsprungId,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct Wertzustand {
+    pub basiswert: Fachzahl,
+    pub modifikatoren: Vec<Wertbeitrag>,
+    pub endwert: Fachzahl,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Waehrung {
+    Gp,
+    Ap,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Zahlungsart {
+    Automatisch,
+    Gewaehlt,
+    Verbilligt,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Buchung {
+    pub id: BuchungsId,
+    pub betrag: i32,
+    pub kategorie: String,
+    pub ursprung_id: UrsprungId,
+    pub zahlungsart: Zahlungsart,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Punktekonto {
+    pub waehrung: Waehrung,
+    pub startwert: i32,
+    pub buchungen: Vec<Buchung>,
+    pub saldo: i32,
+}
+
+impl Punktekonto {
+    pub fn gp_startkonto() -> Self {
+        Self {
+            waehrung: Waehrung::Gp,
+            startwert: 110,
+            buchungen: Vec::new(),
+            saldo: 110,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Sozialstatus {
+    pub profession_minimum: i32,
+    pub kultur_maximum: Option<i32>,
+    pub profession_maximum: i32,
+    pub effektives_maximum: i32,
+    pub gewaehlt: i32,
+    pub gp_kosten: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "art", content = "wert", rename_all = "kebab-case")]
+pub enum Merkmalsauspraegung {
+    Boolean(bool),
+    Integer(i32),
+    Stufe(i32),
+    Spezialisierung(String),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+pub enum Merkmalsmarker {
+    M,
+    Z,
+    H,
+    V,
+    #[serde(rename = "SE")]
+    Se,
+    #[serde(rename = "Gabe")]
+    Gabe,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Merkmalsherkunft {
+    Rasse,
+    Kultur,
+    Profession,
+    Gewaehlt,
+    Ersatzwahl,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Auswahlstatus {
+    Standard,
+    Paketgebunden,
+    Spielleiterentscheid,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Merkmalswahl {
+    pub katalog: Katalogreferenz,
+    pub instanz_id: InstanzId,
+    pub herkunft: Merkmalsherkunft,
+    pub auspraegung: Merkmalsauspraegung,
+    pub gp_formel: Formeltext,
+    pub gp_wert_effektiv: i32,
+    pub auswahlstatus: Auswahlstatus,
+    pub marker: BTreeSet<Merkmalsmarker>,
+    pub voraussetzungen_erfuellt: bool,
+    pub zaehlt_zum_nachteil_limit: bool,
+    pub zaehlt_zum_schlechte_eigenschaft_limit: bool,
+    pub automatisch: bool,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Fertigkeitsart {
+    Talent,
+    Gabe,
+    UebernatuerlicheBegabung,
+    Liturgiekenntnis,
+    Ritualkenntnis,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Steigerungsspalte {
+    APlus,
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+    G,
+    H,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Steigerungsgrund {
+    Aktivierung,
+    Negativausgleich,
+    Wertsteigerung,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Steigerung {
+    pub von: Option<i32>,
+    pub auf: i32,
+    pub ap_kosten: i32,
+    pub grund: Steigerungsgrund,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Fertigkeitszustand {
+    pub katalog: Katalogreferenz,
+    pub art: Fertigkeitsart,
+    pub basis_talent: bool,
+    pub aktiviert: bool,
+    pub startwert_aus_paketen: Option<i32>,
+    pub steigerungen: Vec<Steigerung>,
+    pub endwert: i32,
+    pub steigerungsspalte: Steigerungsspalte,
+    pub eigenschaftsprobe: Vec<Eigenschaft>,
+    pub begabung: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Zauberkomplexitaet {
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+    G,
+    H,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Zauberzustand {
+    pub katalog: Katalogreferenz,
+    pub aktiviert: bool,
+    pub startwert_aus_paketen: Option<i32>,
+    pub steigerungen: Vec<Steigerung>,
+    pub endwert: i32,
+    pub komplexitaet: Zauberkomplexitaet,
+    pub effektive_steigerungsspalte: Steigerungsspalte,
+    pub repraesentation: Katalogreferenz,
+    pub eigene_repraesentation: bool,
+    pub hauszauber: bool,
+    pub merkmale: Vec<Katalogreferenz>,
+    pub begabung_zauber: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Sonderfertigkeitsherkunft {
+    Rasse,
+    Kultur,
+    Profession,
+    Gekauft,
+    Ersatzwahl,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Zahlungswaehrung {
+    Enthalten,
+    Gp,
+    Ap,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "art", content = "wert", rename_all = "kebab-case")]
+pub enum ListenpreisAp {
+    Fest(i32),
+    Formel(Formeltext),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "art", content = "wert", rename_all = "kebab-case")]
+pub enum Verbreitung {
+    Fest(i32),
+    Bereich(Bereichsbeleg),
+    Variantenabhaengig,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Sonderfertigkeitszustand {
+    pub katalog: Katalogreferenz,
+    pub instanz_id: InstanzId,
+    pub variante: Option<Katalogreferenz>,
+    pub herkunft: Sonderfertigkeitsherkunft,
+    pub zahlungswaehrung: Zahlungswaehrung,
+    pub listenpreis_ap: Option<ListenpreisAp>,
+    pub rabattquellen: Vec<Rabattbeleg>,
+    pub effektive_ap_kosten: i32,
+    pub effektive_gp_kosten: Option<i32>,
+    pub verbreitung: Verbreitung,
+    pub voraussetzungen_erfuellt: bool,
+    pub erworben: bool,
+    pub einsetzbar: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct Alterszustand {
+    pub grundgruppe: Katalogreferenz,
+    pub minimum: Fachzahl,
+    pub maximum: Fachzahl,
+    pub zufallsformel: Formeltext,
+    pub gewaehlt_oder_gewuerfelt: Fachzahl,
+    pub modifikatoren: Vec<Wertbeitrag>,
+    pub endalter: Fachzahl,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct AbgeleiteteWerte {
+    pub lebensenergie: Wertzustand,
+    pub ausdauer: Wertzustand,
+    pub wundschwelle: Wertzustand,
+    pub astralenergie: Option<Wertzustand>,
+    pub karmaenergie: Option<Wertzustand>,
+    pub at_basis: Wertzustand,
+    pub pa_basis: Wertzustand,
+    pub fk_basis: Wertzustand,
+    pub ini_basis: Wertzustand,
+    pub magieresistenz: Wertzustand,
+    pub geschwindigkeit: Wertzustand,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kampfmodus {
+    Nahkampf,
+    Fernkampf,
+    ReineAttacke,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Kampfwert {
+    pub talent: Katalogreferenz,
+    pub modus: Kampfmodus,
+    pub talentwert: i32,
+    pub at_anteil: Option<i32>,
+    pub pa_anteil: Option<i32>,
+    pub attacke: Option<i32>,
+    pub parade: Option<i32>,
+    pub fernkampf: Option<i32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Ausruestungsreferenz {
+    pub katalog: Katalogreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct Ausruestungsposition {
+    pub katalog: Katalogreferenz,
+    pub anzahl: u32,
+    pub gesamtpreis_silbertaler: Fachzahl,
+    pub notiz: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct Ausruestung {
+    pub professionspaket: Vec<Ausruestungsreferenz>,
+    pub startkapital_silbertaler: i32,
+    pub zusatzbudget_silbertaler: i32,
+    pub kauefe: Vec<Ausruestungsposition>,
+    pub restgeld_silbertaler: Fachzahl,
+    pub besonderer_besitz: Vec<Ausruestungsreferenz>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Biografie {
+    pub name: String,
+    pub aussehen: Option<String>,
+    pub hintergrund: Option<String>,
+    pub motivation: Option<String>,
+    pub zwanzig_fragen: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Pruefschweregrad {
+    Fehler,
+    FreigabeErforderlich,
+    Warnung,
+    Hinweis,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Pruefergebnis {
+    pub regel_id: RegelId,
+    pub code: crate::Pruefcode,
+    pub schweregrad: Pruefschweregrad,
+    pub pfad: crate::Pruefpfad,
+    pub meldung: String,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Entscheidungswert {
+    Akzeptiert,
+    Abgelehnt,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Entscheidung {
+    pub id: EntscheidungsId,
+    pub regel_id: RegelId,
+    pub entscheidung: Entscheidungswert,
+    pub begruendung: String,
+    pub entschieden_von: String,
+    pub zeitpunkt: Zeitstempel,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct Heldenentwurf {
+    pub id: HeldenId,
+    pub regelversion: Regelversion,
+    pub regelprofil: Regelprofil,
+    pub status: Heldenstatus,
+    pub konzept: Option<Konzept>,
+    pub auswahlen: Option<Auswahlen>,
+    pub eigenschaften: Option<BTreeMap<Eigenschaft, Wertzustand>>,
+    pub sozialstatus: Option<Sozialstatus>,
+    pub gp_konto: Punktekonto,
+    pub vorteile: Option<Vec<Merkmalswahl>>,
+    pub nachteile: Option<Vec<Merkmalswahl>>,
+    pub sonderfertigkeiten: Vec<Sonderfertigkeitszustand>,
+    pub ap_konto: Option<Punktekonto>,
+    pub talente: Option<BTreeMap<KatalogId, Fertigkeitszustand>>,
+    pub zauber: Option<BTreeMap<KatalogId, Zauberzustand>>,
+    pub weitere_fertigkeiten: Vec<Fertigkeitszustand>,
+    pub alter: Option<Alterszustand>,
+    pub abgeleitete_werte: Option<AbgeleiteteWerte>,
+    pub kampfwerte: Option<Vec<Kampfwert>>,
+    pub ausruestung: Option<Ausruestung>,
+    pub biografie: Option<Biografie>,
+    pub entscheidungen: Vec<Entscheidung>,
+    pub pruefergebnisse: Vec<Pruefergebnis>,
+}
+
+impl Heldenentwurf {
+    pub fn neu(regelversion: Regelversion, regelprofil: Regelprofil) -> Self {
+        Self {
+            id: HeldenId::neu(),
+            regelversion,
+            regelprofil,
+            status: Heldenstatus::Entwurf,
+            konzept: None,
+            auswahlen: None,
+            eigenschaften: None,
+            sozialstatus: None,
+            gp_konto: Punktekonto::gp_startkonto(),
+            vorteile: None,
+            nachteile: None,
+            sonderfertigkeiten: Vec::new(),
+            ap_konto: None,
+            talente: None,
+            zauber: None,
+            weitere_fertigkeiten: Vec::new(),
+            alter: None,
+            abgeleitete_werte: None,
+            kampfwerte: None,
+            ausruestung: None,
+            biografie: None,
+            entscheidungen: Vec::new(),
+            pruefergebnisse: Vec::new(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    use super::*;
+    use crate::{Katalogart, Katalogversion, QuellenId, Seitenbereich};
+
+    fn regelprofil() -> Regelprofil {
+        Regelprofil {
+            id: RegelprofilId::neu("standard").unwrap(),
+            standardregeln_aktiv: true,
+            optionale_regeln: BTreeSet::new(),
+            spielleiterentscheidungen: BTreeSet::new(),
+        }
+    }
+
+    fn quelle() -> Quellenreferenz {
+        Quellenreferenz {
+            quelle_id: QuellenId::neu("WdH3").unwrap(),
+            buchseiten: vec![Seitenbereich::neu(10, 12).unwrap()],
+            pdf_seiten: vec![Seitenbereich::neu(11, 13).unwrap()],
+            hinweis: None,
+        }
+    }
+
+    fn referenz(katalogart: Katalogart, id: &str, name: &str) -> Katalogreferenz {
+        Katalogreferenz::Aufgeloest {
+            katalogart,
+            id: KatalogId::neu(id).unwrap(),
+            anzeig_name: name.to_owned(),
+            katalogversion: Katalogversion::neu("0.1.0").unwrap(),
+            quelle: quelle(),
+        }
+    }
+
+    fn wertzustand(wert: f64) -> Wertzustand {
+        let wert = Fachzahl::neu(wert).unwrap();
+        Wertzustand {
+            basiswert: wert,
+            modifikatoren: Vec::new(),
+            endwert: wert,
+        }
+    }
+
+    #[test]
+    fn neuer_entwurf_hat_definierten_ausgangszustand() {
+        let entwurf = Heldenentwurf::neu(Regelversion::neu("dsa-4.1-wdh3").unwrap(), regelprofil());
+        let json = serde_json::to_value(&entwurf).unwrap();
+
+        assert_eq!(entwurf.status, Heldenstatus::Entwurf);
+        assert_eq!(entwurf.gp_konto.startwert, 110);
+        assert_eq!(entwurf.gp_konto.saldo, 110);
+        assert_eq!(json["konzept"], Value::Null);
+        assert_eq!(json["auswahlen"], Value::Null);
+        assert_eq!(json["zauber"], Value::Null);
+        assert_eq!(json["entscheidungen"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn nichtmagischer_entwurf_durchlaeuft_json_roundtrip() {
+        let mut entwurf =
+            Heldenentwurf::neu(Regelversion::neu("dsa-4.1-wdh3").unwrap(), regelprofil());
+        entwurf.konzept = Some(Konzept {
+            rolle: "Handwerker".to_owned(),
+            notizen: None,
+        });
+        entwurf.auswahlen = Some(Auswahlen {
+            rasse: Some(referenz(Katalogart::Rasse, "mittellaender", "Mittelländer")),
+            rassenvarianten: Vec::new(),
+            kultur: Some(referenz(
+                Katalogart::Kultur,
+                "mittellaendische-staedte",
+                "Mittelländische Städte",
+            )),
+            kulturvarianten: Vec::new(),
+            profession: Some(referenz(
+                Katalogart::Profession,
+                "handwerker-handwerkerin",
+                "Handwerker/Handwerkerin",
+            )),
+            professionsvarianten: Vec::new(),
+        });
+        entwurf.eigenschaften = Some(BTreeMap::from([
+            (Eigenschaft::Mut, wertzustand(12.0)),
+            (Eigenschaft::Klugheit, wertzustand(13.0)),
+            (Eigenschaft::Intuition, wertzustand(12.0)),
+            (Eigenschaft::Charisma, wertzustand(11.0)),
+            (Eigenschaft::Fingerfertigkeit, wertzustand(14.0)),
+            (Eigenschaft::Gewandtheit, wertzustand(12.0)),
+            (Eigenschaft::Konstitution, wertzustand(13.0)),
+            (Eigenschaft::Koerperkraft, wertzustand(12.0)),
+        ]));
+        entwurf.sozialstatus = Some(Sozialstatus {
+            profession_minimum: 5,
+            kultur_maximum: Some(12),
+            profession_maximum: 10,
+            effektives_maximum: 10,
+            gewaehlt: 5,
+            gp_kosten: 0,
+        });
+        entwurf.vorteile = Some(Vec::new());
+        entwurf.nachteile = Some(Vec::new());
+        entwurf.ap_konto = Some(Punktekonto {
+            waehrung: Waehrung::Ap,
+            startwert: 0,
+            buchungen: Vec::new(),
+            saldo: 0,
+        });
+        entwurf.talente = Some(BTreeMap::new());
+        entwurf.alter = Some(Alterszustand {
+            grundgruppe: referenz(
+                Katalogart::Altersgrundgruppe,
+                "mittellaender",
+                "Mittelländer",
+            ),
+            minimum: Fachzahl::neu(16.0).unwrap(),
+            maximum: Fachzahl::neu(40.0).unwrap(),
+            zufallsformel: Formeltext::neu("16+2W6").unwrap(),
+            gewaehlt_oder_gewuerfelt: Fachzahl::neu(24.0).unwrap(),
+            modifikatoren: Vec::new(),
+            endalter: Fachzahl::neu(24.0).unwrap(),
+        });
+        let basiswert = wertzustand(10.0);
+        entwurf.abgeleitete_werte = Some(AbgeleiteteWerte {
+            lebensenergie: basiswert.clone(),
+            ausdauer: basiswert.clone(),
+            wundschwelle: basiswert.clone(),
+            astralenergie: None,
+            karmaenergie: None,
+            at_basis: basiswert.clone(),
+            pa_basis: basiswert.clone(),
+            fk_basis: basiswert.clone(),
+            ini_basis: basiswert.clone(),
+            magieresistenz: basiswert.clone(),
+            geschwindigkeit: basiswert,
+        });
+        entwurf.kampfwerte = Some(Vec::new());
+        entwurf.ausruestung = Some(Ausruestung {
+            professionspaket: Vec::new(),
+            startkapital_silbertaler: 100,
+            zusatzbudget_silbertaler: 0,
+            kauefe: Vec::new(),
+            restgeld_silbertaler: Fachzahl::neu(100.0).unwrap(),
+            besonderer_besitz: Vec::new(),
+        });
+        entwurf.biografie = Some(Biografie {
+            name: "Alrik".to_owned(),
+            aussehen: None,
+            hintergrund: Some("Mittelreich".to_owned()),
+            motivation: None,
+            zwanzig_fragen: BTreeMap::from([
+                ("02".to_owned(), "Neugierig".to_owned()),
+                ("01".to_owned(), "Besonnen".to_owned()),
+            ]),
+        });
+
+        let json = serde_json::to_string(&entwurf).unwrap();
+        let wieder_gelesen: Heldenentwurf = serde_json::from_str(&json).unwrap();
+
+        assert_eq!(wieder_gelesen, entwurf);
+        assert!(wieder_gelesen.zauber.is_none());
+        assert!(json.find("\"01\"").unwrap() < json.find("\"02\"").unwrap());
+    }
+
+    #[test]
+    fn enumwerte_folgen_dem_vertrag() {
+        assert_eq!(
+            serde_json::to_value(Pruefschweregrad::FreigabeErforderlich).unwrap(),
+            "freigabe-erforderlich"
+        );
+        assert_eq!(
+            serde_json::to_value(Steigerungsspalte::APlus).unwrap(),
+            "a-plus"
+        );
+        assert_eq!(serde_json::to_value(Eigenschaft::Mut).unwrap(), "MU");
+    }
+}
