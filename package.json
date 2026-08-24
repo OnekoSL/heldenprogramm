@@ -1,0 +1,16 @@
+{
+  "name": "heldenprogramm-workspace",
+  "private": true,
+  "version": "0.1.0-alpha.0",
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": "24.19.x",
+    "pnpm": "11.19.x"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @heldenprogramm/desktop tauri dev",
+    "build:web": "pnpm --filter @heldenprogramm/desktop build",
+    "build:desktop": "pnpm --filter @heldenprogramm/desktop tauri build --no-bundle",
+    "cargo:check": "cargo check --workspace --locked"
+  }
+}

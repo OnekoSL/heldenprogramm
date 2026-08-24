@@ -9,4 +9,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0001](0001-desktop-stack.md) | akzeptiert | Tauri, React/Vite, TypeScript und Rust |
 | [0002](0002-repository-grenzen.md) | akzeptiert | Getrennte Repositories für Code und private Regeldaten |
 | [0003](0003-rechte-und-veroeffentlichung.md) | akzeptiert | Private Entwicklung und Veröffentlichungssperre für Regeldaten |
-
+| [0004](0004-workspace-und-runtime-versionen.md) | akzeptiert | Strukturierter Workspace, feste Laufzeiten und EXE-Build ohne Installer |

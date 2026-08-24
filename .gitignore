@@ -1,5 +1,6 @@
 # JavaScript / TypeScript
 node_modules/
+.pnpm-store/
 dist/
 .vite/
 coverage/
@@ -34,4 +35,3 @@ charakterbilder/
 .DS_Store
 Thumbs.db
 Desktop.ini
-

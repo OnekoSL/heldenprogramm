@@ -18,8 +18,8 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 |---|---|---:|---|---|---|---|
 | `FND-001` | `done` | P0 | M0 | beide | – | Code- und Regel-Repository initialisieren und Ignore-Regeln setzen. Erfüllt, wenn beide Git-Wurzeln getrennt sind und PDFs, HLD-Dateien, Buildartefakte sowie generierte Regelpakete ignoriert werden. |
 | `FND-002` | `done` | P0 | M0 | Code | `FND-001` | Roadmap, TODO, README und Architekturentscheidungen für Stack, Repository-Grenzen und Rechteprüfung anlegen. Erfüllt, wenn alle Dokumente intern konsistent verlinkt sind. |
-| `FND-003` | `ready` | P0 | M0 | Code | `FND-001` | Tauri-/React-/Rust-Workspace mit `pnpm`, Vite und Cargo einrichten. Erfüllt, wenn die leere Windows-App im Entwicklungsmodus startet und der Produktionsbuild erzeugt wird. |
-| `FND-004` | `backlog` | P0 | M0 | Code | `FND-003` | Qualitätsgates für TypeScript, Rust-Formatierung, Clippy, Unit-Tests, Schema-Prüfung und Tauri-Build einrichten. Erfüllt, wenn ein dokumentierter Gesamtcheck lokal fehlschlägt, sobald eines der Gates rot ist. |
+| `FND-003` | `done` | P0 | M0 | Code | `FND-001` | Tauri-/React-/Rust-Workspace mit `pnpm`, Vite und Cargo einrichten. Erfüllt, wenn die leere Windows-App im Entwicklungsmodus startet und der Produktionsbuild erzeugt wird. |
+| `FND-004` | `ready` | P0 | M0 | Code | `FND-003` | Qualitätsgates für TypeScript, Rust-Formatierung, Clippy, Unit-Tests, Schema-Prüfung und Tauri-Build einrichten. Erfüllt, wenn ein dokumentierter Gesamtcheck lokal fehlschlägt, sobald eines der Gates rot ist. |
 | `DATA-001` | `ready` | P0 | M1 | Regeln | `FND-001` | Bestehende Markdown-Spezifikation unverändert versionieren und Quellen-/ID-Konventionen automatisiert prüfen. Erfüllt, wenn Links, Regel-IDs und Quellenmarker maschinell geprüft werden. |
 | `DATA-002` | `backlog` | P0 | M1 | beide | `CORE-001` | YAML-Schema für Rassen, Kulturen, Professionen, Merkmale, Sonderfertigkeiten und Regelreferenzen definieren. Erfüllt, wenn gültige Beispiele akzeptiert und fehlende Pflichtfelder, unbekannte Typen und ungültige IDs abgelehnt werden. |
 | `DATA-003` | `backlog` | P0 | M1 | Regeln | `DATA-002` | Deterministischen YAML→JSON-Regelpaket-Build erstellen. Erfüllt, wenn Manifest, Paketversion, Schemaversion und Prüfsumme erzeugt werden und zwei Builds bytegleich sind. |
@@ -41,6 +41,5 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 
 ## Nächster Eintrag
 
-`FND-003` ist der nächste ausführbare P0-Eintrag. `DATA-001` kann danach oder
-parallel als erster Schritt im privaten Regel-Repository bearbeitet werden.
-
+`FND-004` ist der nächste ausführbare P0-Eintrag im Code-Repository. `DATA-001`
+kann parallel als erster Schritt im privaten Regel-Repository bearbeitet werden.

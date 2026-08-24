@@ -27,6 +27,51 @@ Der festgelegte Referenzpfad lautet:
 
 Die Architekturentscheidungen sind unter [docs/adr](docs/adr) dokumentiert.
 
+## Voraussetzungen
+
+- Windows 10 oder neuer mit Microsoft Edge WebView2
+- Microsoft C++ Build Tools mit „Desktopentwicklung mit C++“
+- Node.js 24.19 LTS (siehe `.node-version`)
+- pnpm 11.19
+- Rust 1.93.1 für `x86_64-pc-windows-msvc`
+
+Node-, pnpm- und Rust-Versionen sind im Repository festgeschrieben. Eine
+Node-Version außerhalb von 24.19.x wird wegen `engine-strict` abgelehnt.
+
+## Workspace
+
+```text
+apps/desktop/          React-/Vite-Oberfläche und Tauri-Anwendung
+crates/                spätere, von Tauri unabhängige Rust-Fachmodule
+Cargo.toml             gemeinsamer Cargo-Workspace
+pnpm-workspace.yaml    gemeinsamer JavaScript-Workspace
+```
+
+Abhängigkeiten werden aus dem Wurzelverzeichnis installiert:
+
+```powershell
+pnpm install --frozen-lockfile
+```
+
+## Entwicklung und Build
+
+```powershell
+# Desktop-Anwendung im Entwicklungsmodus starten
+pnpm dev
+
+# Nur React/TypeScript bauen
+pnpm build:web
+
+# Gesamten Rust-Workspace prüfen
+pnpm cargo:check
+
+# Optimierte Windows-EXE ohne Installer erzeugen
+pnpm build:desktop
+```
+
+Die Release-EXE entsteht unter `target/release/heldenprogramm.exe`. Installer,
+Signierung und Veröffentlichung folgen erst mit `REL-001`.
+
 ## Repository-Grenzen
 
 Dieses Repository enthält ausschließlich öffentlichkeitsfähigen Anwendungscode,
@@ -38,9 +83,8 @@ beiden Repositories.
 Es gibt derzeit bewusst keine öffentliche Lizenz oder Distribution. Eine
 Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
-## Noch nicht vorhanden
+## Aktueller Funktionsumfang
 
-Der Tauri-Workspace, die Regel-Engine und die Benutzeroberfläche werden erst in
-den folgenden TODOs angelegt. Bis dahin ist dieses Repository das verbindliche
-Planungs- und Architekturfundament.
-
+Der Desktop-Workspace und eine minimale, typisierte Tauri-Schnittstelle sind
+vorhanden. Die Startseite liest Anwendungsname und Version aus dem Rust-Kern. Die
+Regel-Engine und der eigentliche Erstellungsablauf folgen in den nächsten TODOs.
