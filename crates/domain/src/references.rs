@@ -1,9 +1,11 @@
+use schemars::JsonSchema;
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
 use crate::{KatalogId, Katalogversion, QuellenId, Validierungsfehler};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct Seitenbereich {
     pub von: u16,
     pub bis: u16,
@@ -27,6 +29,7 @@ impl<'de> Deserialize<'de> for Seitenbereich {
         D: Deserializer<'de>,
     {
         #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
         struct Rohdaten {
             von: u16,
             bis: u16,
@@ -37,7 +40,8 @@ impl<'de> Deserialize<'de> for Seitenbereich {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct Quellenreferenz {
     pub quelle_id: QuellenId,
     pub buchseiten: Vec<Seitenbereich>,
@@ -45,7 +49,9 @@ pub struct Quellenreferenz {
     pub hinweis: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS, JsonSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum Katalogart {
     Rasse,
@@ -54,16 +60,21 @@ pub enum Katalogart {
     Kulturvariante,
     Profession,
     Professionsvariante,
+    Professionsgruppe,
     Merkmal,
     Sonderfertigkeit,
     Fertigkeit,
     Zauber,
     Repraesentation,
+    Liturgie,
+    Ritual,
+    Tradition,
+    Weihe,
     Altersgrundgruppe,
     Ausruestung,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum AusstehenderReferenzgrund {
     KatalogeintragFehlt,
@@ -72,8 +83,8 @@ pub enum AusstehenderReferenzgrund {
     ImportwertNichtZugeordnet,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "status", rename_all = "kebab-case")]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Katalogreferenz {
     Aufgeloest {
         katalogart: Katalogart,

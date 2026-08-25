@@ -1,0 +1,7 @@
+referenzart: katalog
+referenz:
+  status: ausstehend
+  katalogart: fertigkeit
+  erwartete_id: neutrales-talent
+  anzeig_name: Neutrales Talent
+  grund: katalogtyp-noch-nicht-formalisiert

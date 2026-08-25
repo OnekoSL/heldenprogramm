@@ -5,6 +5,7 @@ use std::{
 };
 
 pub use heldenprogramm_domain::*;
+pub use heldenprogramm_rule_data::*;
 use serde::{Deserialize, Serialize};
 use tempfile::Builder;
 use ts_rs::{Config, TS};
@@ -29,6 +30,12 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     fs::create_dir_all(output)?;
     let config = Config::new().with_out_dir(output);
     Heldenentwurf::export_all(&config)?;
+    Rassendokument::export_all(&config)?;
+    Kulturdokument::export_all(&config)?;
+    Professionsdokument::export_all(&config)?;
+    Merkmalsdokument::export_all(&config)?;
+    Sonderfertigkeitsdokument::export_all(&config)?;
+    Referenzdokument::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
     schreibe_index(output)?;
     Ok(())

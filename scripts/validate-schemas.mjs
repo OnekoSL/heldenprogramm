@@ -101,6 +101,21 @@ async function validateSchemas() {
 
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(ajv);
+  for (const format of [
+    "int8",
+    "int16",
+    "int32",
+    "int64",
+    "uint8",
+    "uint16",
+    "uint32",
+    "uint64",
+  ]) {
+    ajv.addFormat(format, {
+      type: "number",
+      validate: Number.isInteger,
+    });
+  }
 
   const schemas = [];
   for (const schemaPath of schemaPaths) {

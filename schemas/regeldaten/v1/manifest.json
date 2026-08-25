@@ -1,0 +1,12 @@
+{
+  "dateien": {
+    "kulturen.schema.json": "19393e6a325002056663e37a490bc317fddd991f63519e49d0450b89f7fed14c",
+    "merkmale.schema.json": "af57f59cdefec12cc959e7b37a1632a959920c64d25703a36267eccf5428c0d9",
+    "professionen.schema.json": "bedff9e27d151de2f496a1ad20e1edde10781c47996bf74fc865a99721e011f8",
+    "rassen.schema.json": "c66e1926cfbc8fe44958ac6ffd2919877f4d926d3f78d8dfaaefab143d8e920b",
+    "referenzen.schema.json": "554468403fe07d642c8fbc50f58d5b183ead92e041e3b0844f32419c40ebbec6",
+    "sonderfertigkeiten.schema.json": "57aac379844c9f07ad53399ddd0e6ed88edf65f8b4af39315c5f85385646f42d"
+  },
+  "generator_version": "0.1.0-alpha.0",
+  "schema_version": 1
+}

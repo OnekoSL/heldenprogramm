@@ -1,0 +1,17 @@
+[package]
+name = "heldenprogramm-rule-data"
+version.workspace = true
+edition.workspace = true
+description = "Typisierte Quellenverträge für die Regeldaten des Heldenprogramms"
+
+[dependencies]
+heldenprogramm-domain.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

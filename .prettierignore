@@ -3,5 +3,6 @@
 **/target/
 apps/desktop/src-tauri/gen/
 packages/contracts/src/generated/
+schemas/regeldaten/
 Cargo.lock
 pnpm-lock.yaml

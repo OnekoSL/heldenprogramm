@@ -44,6 +44,7 @@ Node-Version außerhalb von 24.19.x wird wegen `engine-strict` abgelehnt.
 apps/desktop/          React-/Vite-Oberfläche und Tauri-Anwendung
 crates/domain/         plattformunabhängiges Rust-Domänenmodell
 crates/contracts/      öffentliche DTOs und TypeScript-Export
+crates/rule-data/      typisierte Regeldatenverträge und Schemaexport
 packages/contracts/    generiertes privates TypeScript-Vertragspaket
 Cargo.toml             gemeinsamer Cargo-Workspace
 pnpm-workspace.yaml    gemeinsamer JavaScript-Workspace
@@ -87,17 +88,18 @@ Der Befehl bricht beim ersten Fehler ab und prüft nacheinander Formatierung,
 ESLint, TypeScript, Schemas, React- und Rust-Tests, Rustfmt, Clippy sowie Web- und
 Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 
-| Befehl                 | Prüfung                                   |
-| ---------------------- | ----------------------------------------- |
-| `pnpm format:check`    | Prettier ohne Dateiänderungen             |
-| `pnpm lint`            | ESLint; Warnungen gelten als Fehler       |
-| `pnpm typecheck`       | TypeScript ohne Ausgabe von Builddateien  |
-| `pnpm contracts:check` | Bytegenauer Rust→TypeScript-Vertrag       |
-| `pnpm schema:check`    | JSON-Schemas und ihre JSON-/YAML-Fixtures |
-| `pnpm test:web`        | React-Unit-Tests mit Vitest               |
-| `pnpm rust:fmt`        | Rust-Formatierung                         |
-| `pnpm rust:clippy`     | Clippy für alle Targets und Features      |
-| `pnpm test:rust`       | Rust-Unit-Tests                           |
+| Befehl                    | Prüfung                                   |
+| ------------------------- | ----------------------------------------- |
+| `pnpm format:check`       | Prettier ohne Dateiänderungen             |
+| `pnpm lint`               | ESLint; Warnungen gelten als Fehler       |
+| `pnpm typecheck`          | TypeScript ohne Ausgabe von Builddateien  |
+| `pnpm contracts:check`    | Bytegenauer Rust→TypeScript-Vertrag       |
+| `pnpm rules:schema:check` | Bytegenauer Rust→JSON-Schema-Vertrag      |
+| `pnpm schema:check`       | JSON-Schemas und ihre JSON-/YAML-Fixtures |
+| `pnpm test:web`           | React-Unit-Tests mit Vitest               |
+| `pnpm rust:fmt`           | Rust-Formatierung                         |
+| `pnpm rust:clippy`        | Clippy für alle Targets und Features      |
+| `pnpm test:rust`          | Rust-Unit-Tests                           |
 
 Öffentliche Datenschemas liegen unter `schemas` und verwenden JSON Schema Draft
 2020-12. Zu jedem `name.schema.json` gehören mindestens ein gültiges und ein
@@ -117,8 +119,24 @@ pnpm contracts:generate
 
 `pnpm contracts:check` erzeugt denselben Bestand in einem temporären Verzeichnis
 und meldet geänderte, fehlende oder zusätzliche Dateien. Die generierten Dateien
-werden nicht manuell bearbeitet. Katalogdatensätze, Regelberechnungen und das
-persistierte JSON-Dateiformat gehören nicht zum aktuellen Fachvertrag.
+werden nicht manuell bearbeitet.
+
+## Regeldatenschemas
+
+`heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge von
+Rassen, Kulturen, Professionen, Merkmalen, Sonderfertigkeiten und Referenzen.
+Die sechs Draft-2020-12-Schemas und ihr Prüfsummenmanifest werden erzeugt mit:
+
+```powershell
+pnpm rules:schema:generate
+```
+
+Jede spätere YAML-Datei enthält genau einen Eintrag mit `schema_version: 1`,
+`katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
+diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
+`ausstehend`. Das private Regel-Repository übernimmt ausschließlich einen
+bytegleichen, checksum-gesicherten Snapshot. Echte Regeldaten und der
+deterministische JSON-Paketbau gehören zu `DATA-004` beziehungsweise `DATA-003`.
 
 Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
 Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und

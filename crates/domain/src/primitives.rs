@@ -1,5 +1,6 @@
 use std::{fmt, str::FromStr};
 
+use schemars::JsonSchema;
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
@@ -33,10 +34,10 @@ fn ist_ascii_versionstoken(value: &str) -> bool {
 }
 
 macro_rules! string_newtype {
-    ($name:ident, $validation:expr, $message:literal) => {
-        #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, TS)]
+    ($name:ident, $validation:expr, $message:literal, $schema_attribute:meta) => {
+        #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, TS, JsonSchema)]
         #[serde(transparent)]
-        pub struct $name(String);
+        pub struct $name(#[$schema_attribute] String);
 
         impl $name {
             pub fn neu(value: impl Into<String>) -> Result<Self, Validierungsfehler> {
@@ -84,77 +85,92 @@ macro_rules! string_newtype {
 string_newtype!(
     RegelId,
     ist_ascii_kebab_case,
-    "Regel-ID muss ASCII-kebab-case sein"
+    "Regel-ID muss ASCII-kebab-case sein",
+    schemars(regex(pattern = "^[a-z0-9]+(?:-[a-z0-9]+)*$"))
 );
 string_newtype!(
     KatalogId,
     ist_ascii_kebab_case,
-    "Katalog-ID muss ASCII-kebab-case sein"
+    "Katalog-ID muss ASCII-kebab-case sein",
+    schemars(regex(pattern = "^[a-z0-9]+(?:-[a-z0-9]+)*$"))
 );
 string_newtype!(
     Regelversion,
     ist_ascii_versionstoken,
-    "Regelversion muss ein nicht leeres ASCII-Token sein"
+    "Regelversion muss ein nicht leeres ASCII-Token sein",
+    schemars(regex(pattern = "^[a-z0-9][a-z0-9.-]*$"))
 );
 string_newtype!(
     Katalogversion,
     ist_ascii_versionstoken,
-    "Katalogversion muss ein nicht leeres ASCII-Token sein"
+    "Katalogversion muss ein nicht leeres ASCII-Token sein",
+    schemars(regex(pattern = "^[a-z0-9][a-z0-9.-]*$"))
 );
 string_newtype!(
     BuchungsId,
     |value: &str| !value.trim().is_empty(),
-    "Buchungs-ID darf nicht leer sein"
+    "Buchungs-ID darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     InstanzId,
     |value: &str| !value.trim().is_empty(),
-    "Instanz-ID darf nicht leer sein"
+    "Instanz-ID darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     EntscheidungsId,
     |value: &str| !value.trim().is_empty(),
-    "Entscheidungs-ID darf nicht leer sein"
+    "Entscheidungs-ID darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     RegelprofilId,
     |value: &str| !value.trim().is_empty(),
-    "Regelprofil-ID darf nicht leer sein"
+    "Regelprofil-ID darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     QuellenId,
     |value: &str| !value.trim().is_empty(),
-    "Quellen-ID darf nicht leer sein"
+    "Quellen-ID darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     UrsprungId,
     |value: &str| !value.trim().is_empty(),
-    "Ursprungs-ID darf nicht leer sein"
+    "Ursprungs-ID darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     Formeltext,
     |value: &str| !value.trim().is_empty(),
-    "Formeltext darf nicht leer sein"
+    "Formeltext darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     Rabattbeleg,
     |value: &str| !value.trim().is_empty(),
-    "Rabattbeleg darf nicht leer sein"
+    "Rabattbeleg darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     Bereichsbeleg,
     |value: &str| !value.trim().is_empty(),
-    "Bereichsbeleg darf nicht leer sein"
+    "Bereichsbeleg darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     Pruefcode,
     |value: &str| !value.trim().is_empty(),
-    "Prüfcode darf nicht leer sein"
+    "Prüfcode darf nicht leer sein",
+    schemars(length(min = 1))
 );
 string_newtype!(
     Pruefpfad,
     |value: &str| value.is_empty() || value.starts_with('/'),
-    "Prüfpfad muss ein JSON-Pointer sein"
+    "Prüfpfad muss ein JSON-Pointer sein",
+    schemars(regex(pattern = "^(?:$|/).*$"))
 );
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]

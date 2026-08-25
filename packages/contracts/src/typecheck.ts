@@ -1,4 +1,12 @@
-import type { Heldenentwurf, Katalogreferenz } from "./generated";
+import type {
+  Bedingung,
+  Heldenentwurf,
+  Katalogreferenz,
+  Paketoperation,
+  Rassendokument,
+  RegeldatenKatalogreferenz,
+  Wertausdruck,
+} from "./generated";
 
 export function referenzBezeichnung(referenz: Katalogreferenz): string {
   if (referenz.status === "aufgeloest") {
@@ -12,4 +20,29 @@ export function referenzBezeichnung(referenz: Katalogreferenz): string {
 
 export function istEntwurf(held: Heldenentwurf): boolean {
   return held.status === "entwurf";
+}
+
+export function regeldatenReferenzId(
+  referenz: RegeldatenKatalogreferenz,
+): string | null {
+  return referenz.status === "aufgeloest" ? referenz.id : referenz.erwartete_id;
+}
+
+export function beschreibeBedingung(bedingung: Bedingung): string {
+  if (bedingung.typ === "vergleich") {
+    return bedingung.operator;
+  }
+  return bedingung.typ;
+}
+
+export function istKonstante(ausdruck: Wertausdruck): boolean {
+  return ausdruck.typ === "ganzzahl" || ausdruck.typ === "dezimalzahl";
+}
+
+export function katalogart(dokument: Rassendokument): string {
+  return dokument.katalogart;
+}
+
+export function operationsart(operation: Paketoperation): string {
+  return operation.operation;
 }

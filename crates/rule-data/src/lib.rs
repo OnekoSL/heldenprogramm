@@ -1,0 +1,691 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use heldenprogramm_domain::{
+    AusstehenderReferenzgrund, KatalogId, Katalogart, Quellenreferenz, RegelId,
+};
+use schemars::JsonSchema;
+use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
+use ts_rs::TS;
+
+pub mod schema_export;
+
+macro_rules! datenstruktur {
+    ($(#[$meta:meta])* $vis:vis struct $name:ident { $($fields:tt)* }) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+        #[serde(deny_unknown_fields)]
+        $vis struct $name { $($fields)* }
+    };
+}
+
+macro_rules! aufzaehlung {
+    ($(#[$meta:meta])* $vis:vis enum $name:ident { $($variants:tt)* }) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS, JsonSchema)]
+        #[serde(rename_all = "kebab-case")]
+        $vis enum $name { $($variants)* }
+    };
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
+#[serde(transparent)]
+pub struct Schemaversion(#[schemars(range(min = 1, max = 1))] u16);
+
+impl Schemaversion {
+    pub const V1: Self = Self(1);
+}
+
+impl<'de> Deserialize<'de> for Schemaversion {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        match u16::deserialize(deserializer)? {
+            1 => Ok(Self::V1),
+            _ => Err(D::Error::custom("schema_version muss 1 sein")),
+        }
+    }
+}
+
+aufzaehlung! { pub enum AusstehenderRegelgrund {
+    RegelNichtFormalisiert,
+    ExterneQuelleNichtVerfuegbar,
+    QuelltextMehrdeutig,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum RegeldatenKatalogreferenz {
+    Aufgeloest {
+        katalogart: Katalogart,
+        id: KatalogId,
+    },
+    Ausstehend {
+        katalogart: Katalogart,
+        erwartete_id: Option<KatalogId>,
+        #[schemars(length(min = 1))]
+        anzeig_name: String,
+        grund: AusstehenderReferenzgrund,
+        detail: Option<String>,
+        quelle: Option<Quellenreferenz>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Regelreferenz {
+    Aufgeloest {
+        id: RegelId,
+    },
+    Ausstehend {
+        erwartete_id: Option<RegelId>,
+        grund: AusstehenderRegelgrund,
+        #[schemars(length(min = 1))]
+        detail: String,
+        quelle: Option<Quellenreferenz>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(
+    tag = "referenzart",
+    content = "referenz",
+    rename_all = "kebab-case",
+    deny_unknown_fields
+)]
+pub enum Referenzdokument {
+    Katalog(RegeldatenKatalogreferenz),
+    Regel(Regelreferenz),
+}
+
+aufzaehlung! { pub enum OffenerGrund {
+    NichtFormalisiert,
+    QuelltextMehrdeutig,
+    KatalogFehlt,
+} }
+
+aufzaehlung! { pub enum RegelEigenschaft { Mu, Kl, In, Ch, Ff, Ge, Ko, Kk } }
+aufzaehlung! { pub enum Magiestatus { Vollzauberer, Halbzauberer, Viertelzauberer } }
+aufzaehlung! { pub enum Geschlecht { Weiblich, Maennlich, Divers } }
+aufzaehlung! { pub enum Rundungsart { Mathematisch, Aufwaerts, Abwaerts } }
+aufzaehlung! { pub enum Vergleichsoperator {
+    Gleich, Ungleich, Mindestens, Hoechstens, Groesser, Kleiner, Enthaelt, EnthaeltNicht,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "typ", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Wertausdruck {
+    Ganzzahl {
+        wert: i32,
+    },
+    Dezimalzahl {
+        wert: f64,
+    },
+    Wahrheitswert {
+        wert: bool,
+    },
+    Text {
+        #[schemars(length(min = 1))]
+        wert: String,
+    },
+    Eigenschaft {
+        eigenschaft: RegelEigenschaft,
+    },
+    Sozialstatus,
+    Geschlecht,
+    Magiestatus,
+    Merkmalswert {
+        merkmal: RegeldatenKatalogreferenz,
+    },
+    Fertigkeitswert {
+        fertigkeit: RegeldatenKatalogreferenz,
+    },
+    Summe {
+        werte: Vec<Wertausdruck>,
+    },
+    Differenz {
+        links: Box<Wertausdruck>,
+        rechts: Box<Wertausdruck>,
+    },
+    Produkt {
+        werte: Vec<Wertausdruck>,
+    },
+    Quotient {
+        zaehler: Box<Wertausdruck>,
+        nenner: Box<Wertausdruck>,
+    },
+    Minimum {
+        werte: Vec<Wertausdruck>,
+    },
+    Maximum {
+        werte: Vec<Wertausdruck>,
+    },
+    Rundung {
+        art: Rundungsart,
+        wert: Box<Wertausdruck>,
+    },
+    Ausstehend {
+        grund: OffenerGrund,
+        #[schemars(length(min = 1))]
+        detail: String,
+        quelle: Quellenreferenz,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "typ", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Bedingung {
+    Alle {
+        bedingungen: Vec<Bedingung>,
+    },
+    MindestensEine {
+        bedingungen: Vec<Bedingung>,
+    },
+    Nicht {
+        bedingung: Box<Bedingung>,
+    },
+    Vergleich {
+        links: Wertausdruck,
+        operator: Vergleichsoperator,
+        rechts: Wertausdruck,
+    },
+    Katalogauswahl {
+        referenz: RegeldatenKatalogreferenz,
+        gewaehlt: bool,
+    },
+    Ausstehend {
+        grund: OffenerGrund,
+        #[schemars(length(min = 1))]
+        detail: String,
+        quelle: Quellenreferenz,
+    },
+}
+
+aufzaehlung! { pub enum Wertzielart {
+    Eigenschaft, Grundwert, SozialstatusMinimum, SozialstatusMaximum, Talentwert,
+    Sprachwert, Asp, Kap,
+} }
+datenstruktur! { pub struct Wertziel {
+    pub art: Wertzielart,
+    pub id: Option<KatalogId>,
+    pub eigenschaft: Option<RegelEigenschaft>,
+} }
+aufzaehlung! { pub enum Sammlungsziel {
+    Vorteile, Nachteile, EmpfohleneMerkmale, UngeeigneteMerkmale, Sonderfertigkeiten,
+    VerbilligteSonderfertigkeiten, Ausruestung, BesondererBesitz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "operation", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Paketoperation {
+    WertAddieren {
+        ziel: Wertziel,
+        wert: Wertausdruck,
+    },
+    WertErsetzen {
+        ziel: Wertziel,
+        wert: Wertausdruck,
+    },
+    ReferenzHinzufuegen {
+        ziel: Sammlungsziel,
+        referenz: RegeldatenKatalogreferenz,
+    },
+    ReferenzEntfernen {
+        ziel: Sammlungsziel,
+        referenz: RegeldatenKatalogreferenz,
+    },
+    SammlungErsetzen {
+        ziel: Sammlungsziel,
+        referenzen: Vec<RegeldatenKatalogreferenz>,
+    },
+    Ausstehend {
+        grund: OffenerGrund,
+        #[schemars(length(min = 1))]
+        detail: String,
+        quelle: Quellenreferenz,
+    },
+}
+
+aufzaehlung! { pub enum Katalogauswahlstatus { Standard, Optional, Spielleiterentscheid, Spielleiterfreigabe, Ausstehend } }
+aufzaehlung! { pub enum Kostenart { Gesamt, Aufschlag, Profilabhaengig } }
+datenstruktur! { pub struct Kosten {
+    pub kostenart: Kostenart,
+    pub gp_angabe: i16,
+    pub effektive_gp: i16,
+} }
+datenstruktur! { pub struct Intervall { pub von: i16, pub bis: i16 } }
+datenstruktur! { pub struct Wuerfelausdruck {
+    #[schemars(range(min = 1))]
+    pub anzahl: u8,
+    #[schemars(range(min = 2))]
+    pub seiten: u16,
+    pub bonus: i16,
+} }
+datenstruktur! { pub struct BedingterWurf { pub wenn: Bedingung, pub wurf: Wuerfelausdruck } }
+datenstruktur! { pub struct Wuerfeltabelleneintrag {
+    pub von: i16,
+    pub bis: i16,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub wert_id: KatalogId,
+} }
+datenstruktur! { pub struct Wuerfeltabelle {
+    pub id: KatalogId,
+    pub wurf: Wuerfelausdruck,
+    #[schemars(range(min = 1))]
+    pub anzahl_wuerfe: u8,
+    pub eintraege: Vec<Wuerfeltabelleneintrag>,
+    pub bedingung: Option<Bedingung>,
+} }
+datenstruktur! { pub struct Groessenformel {
+    pub konstante_cm: i16,
+    pub wurf: Wuerfelausdruck,
+    pub zusaetzliche_wuerfe: Vec<BedingterWurf>,
+    pub minimum_cm: u16,
+    pub maximum_cm: u16,
+} }
+datenstruktur! { pub struct Gewichtsformel {
+    pub bezug: Gewichtsbezug,
+    pub offset_stein: i16,
+    pub einheit: Gewichtseinheit,
+} }
+aufzaehlung! { pub enum Gewichtsbezug { GroesseCm } }
+aufzaehlung! { pub enum Gewichtseinheit { Stein } }
+datenstruktur! { pub struct Aussehen {
+    pub wuerfeltabellen: Vec<Wuerfeltabelle>,
+    pub groesse: Groessenformel,
+    pub gewicht: Gewichtsformel,
+} }
+datenstruktur! { pub struct BedingteReferenz {
+    pub referenz: RegeldatenKatalogreferenz,
+    pub bedingung: Option<Bedingung>,
+} }
+datenstruktur! { pub struct BedingteRegel {
+    pub regel: Regelreferenz,
+    pub status: Katalogauswahlstatus,
+    pub wenn: Bedingung,
+    pub dann: Vec<Paketoperation>,
+    pub sonst: Vec<Paketoperation>,
+    pub quelle: Quellenreferenz,
+} }
+
+datenstruktur! { pub struct Rasseneintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub auswahlstatus: Katalogauswahlstatus,
+    pub kosten: Kosten,
+    pub aussehen: Aussehen,
+    pub eigenschaftsmodifikatoren: BTreeMap<RegelEigenschaft, i16>,
+    pub grundwertmodifikatoren: BTreeMap<KatalogId, i16>,
+    pub automatische_vorteile: Vec<RegeldatenKatalogreferenz>,
+    pub automatische_nachteile: Vec<RegeldatenKatalogreferenz>,
+    pub empfohlene_vorteile: Vec<RegeldatenKatalogreferenz>,
+    pub empfohlene_nachteile: Vec<RegeldatenKatalogreferenz>,
+    pub ungeeignete_vorteile: Vec<RegeldatenKatalogreferenz>,
+    pub ungeeignete_nachteile: Vec<RegeldatenKatalogreferenz>,
+    pub uebliche_kulturen: Vec<BedingteReferenz>,
+    pub moegliche_kulturen: Vec<BedingteReferenz>,
+    pub talentmodifikatoren: BTreeMap<KatalogId, i16>,
+    pub sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
+    pub verbilligte_sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
+    pub besonderheiten: Vec<BedingteRegel>,
+    pub quelle: Quellenreferenz,
+} }
+datenstruktur! { pub struct Rassenvariante {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub basis_id: KatalogId,
+    pub auswaehlbar_als_eintrag: bool,
+    pub kostenart: Kostenart,
+    pub gp_angabe: i16,
+    pub effektive_gp: i16,
+    pub operationen: Vec<Paketoperation>,
+    pub erbt_unveraendert: BTreeSet<String>,
+    pub kompatibel_mit: BTreeSet<KatalogId>,
+    pub unvereinbar_mit: BTreeSet<KatalogId>,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Rassendokument {
+    Rasse {
+        schema_version: Schemaversion,
+        eintrag: Box<Rasseneintrag>,
+    },
+    Rassenvariante {
+        schema_version: Schemaversion,
+        eintrag: Box<Rassenvariante>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum GpKosten {
+    Fest {
+        wert: i16,
+    },
+    Geschlechtsabhaengig {
+        weiblich: i16,
+        maennlich: i16,
+        divers: i16,
+    },
+}
+aufzaehlung! { pub enum Haeufigkeit { Ueblich, Selten } }
+datenstruktur! { pub struct Professionzugang {
+    pub referenz: RegeldatenKatalogreferenz,
+    pub haeufigkeit: Haeufigkeit,
+    pub bedingungen: Vec<Bedingung>,
+    pub ausschluesse: Vec<RegeldatenKatalogreferenz>,
+} }
+aufzaehlung! { pub enum Sprachrolle { Muttersprache, Zweitsprache, Lehrsprache, Weitere } }
+datenstruktur! { pub struct Sprachwert {
+    pub sprache: RegeldatenKatalogreferenz,
+    pub rolle: Sprachrolle,
+    pub wert: Wertausdruck,
+} }
+datenstruktur! { pub struct Wertvergabe {
+    pub referenz: RegeldatenKatalogreferenz,
+    pub wert: Wertausdruck,
+} }
+datenstruktur! { pub struct Wahlgruppe {
+    pub id: KatalogId,
+    pub minimum: u16,
+    pub maximum: u16,
+    pub verschieden: bool,
+    pub optionen: Vec<RegeldatenKatalogreferenz>,
+    pub wert_je_wahl: Wertausdruck,
+} }
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "typ", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum WertOderWahlgruppe {
+    Wert { vergabe: Wertvergabe },
+    Wahl { gruppe: Wahlgruppe },
+}
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "typ", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum ReferenzOderWahlgruppe {
+    Referenz { referenz: RegeldatenKatalogreferenz },
+    Wahl { gruppe: Wahlgruppe },
+}
+datenstruktur! { pub struct Magiepaket {
+    pub zauberlisten: Vec<ReferenzOderWahlgruppe>,
+    pub hauszauber_wahlen: Vec<Wahlgruppe>,
+    pub leittalent_wahlen: Vec<Wahlgruppe>,
+    pub magische_sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
+    pub ausruestung: Vec<ReferenzOderWahlgruppe>,
+    pub besonderer_besitz: Vec<ReferenzOderWahlgruppe>,
+} }
+datenstruktur! { pub struct Kultureintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub auswahlstatus: Katalogauswahlstatus,
+    pub gp_kosten: GpKosten,
+    pub so_maximum: Option<u8>,
+    pub modifikationen: Vec<Paketoperation>,
+    pub automatische_merkmale: Vec<RegeldatenKatalogreferenz>,
+    pub empfohlene_merkmale: Vec<RegeldatenKatalogreferenz>,
+    pub ungeeignete_merkmale: Vec<RegeldatenKatalogreferenz>,
+    pub professionzugaenge: Vec<Professionzugang>,
+    pub talentwerte: Vec<WertOderWahlgruppe>,
+    pub sprachwerte: Vec<Sprachwert>,
+    pub sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
+    pub verbilligte_sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
+    pub magiepaket: Option<Magiepaket>,
+    pub ausruestung: Vec<ReferenzOderWahlgruppe>,
+    pub besonderer_besitz: Vec<ReferenzOderWahlgruppe>,
+    pub varianten: Vec<KatalogId>,
+    pub quelle: Quellenreferenz,
+} }
+aufzaehlung! { pub enum Kombinationsstatus { Erlaubt, Verboten, Spielleiterentscheid } }
+datenstruktur! { pub struct Kulturvariante {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub basis_id: KatalogId,
+    pub gp_aufschlag: i16,
+    pub voraussetzungen: Vec<Bedingung>,
+    pub konflikte: BTreeSet<KatalogId>,
+    pub kombinationsstatus: Kombinationsstatus,
+    pub operationen: Vec<Paketoperation>,
+    pub quelle: Quellenreferenz,
+} }
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Kulturdokument {
+    Kultur {
+        schema_version: Schemaversion,
+        eintrag: Box<Kultureintrag>,
+    },
+    Kulturvariante {
+        schema_version: Schemaversion,
+        eintrag: Box<Kulturvariante>,
+    },
+}
+
+aufzaehlung! { pub enum Paketrolle { Eigenstaendig, BasisMitPflichtprofil, Pflichtprofil, Variante } }
+aufzaehlung! { pub enum Zeitaufwandsgrund { Ausdruecklich, PreisUeberFuenfzehnGp, AkademischeAusbildung, Ausnahme } }
+aufzaehlung! { pub enum VoraussetzungArt {
+    Eigenschaft, Geschlecht, Rasse, Kultur, Sozialstatus, Vorteil, Nachteil, Magiestatus, Ausschluss, Sonstige,
+} }
+aufzaehlung! { pub enum VoraussetzungOperator { Gleich, Mindestens, Hoechstens, Enthalten, NichtEnthalten } }
+aufzaehlung! { pub enum Pruefzeitpunkt { NachRasseUndKulturVorProfession } }
+datenstruktur! { pub struct Professionsvoraussetzung {
+    pub art: VoraussetzungArt,
+    pub operator: VoraussetzungOperator,
+    pub sollwert: Wertausdruck,
+    pub pruefzeitpunkt: Pruefzeitpunkt,
+} }
+datenstruktur! { pub struct ProfessionsMagiepaket {
+    pub magiestatus: Option<Magiestatus>,
+    pub asp_modifikation: Option<i16>,
+    pub repraesentation: Option<RegeldatenKatalogreferenz>,
+    pub ritualkenntnis: Option<Wertvergabe>,
+    pub merkmale: Vec<ReferenzOderWahlgruppe>,
+    pub hauszauber: Vec<ReferenzOderWahlgruppe>,
+    pub zauber: Vec<WertOderWahlgruppe>,
+    pub verbilligte_zauber: Vec<RegeldatenKatalogreferenz>,
+    pub sonderfertigkeiten: Vec<ReferenzOderWahlgruppe>,
+} }
+datenstruktur! { pub struct Liturgiepaket {
+    pub weihe: RegeldatenKatalogreferenz,
+    pub moralkodex: RegeldatenKatalogreferenz,
+    pub kap_modifikation: Option<i16>,
+    pub liturgiekenntnis: Wertvergabe,
+    pub mirakel: Vec<RegeldatenKatalogreferenz>,
+    pub liturgien: Vec<ReferenzOderWahlgruppe>,
+    pub verbilligte_liturgien: Vec<ReferenzOderWahlgruppe>,
+} }
+datenstruktur! { pub struct Ritualpaket {
+    pub tradition: RegeldatenKatalogreferenz,
+    pub ritualkenntnis: Wertvergabe,
+    pub rituale: Vec<ReferenzOderWahlgruppe>,
+    pub ritualgegenstaende: Vec<ReferenzOderWahlgruppe>,
+    pub bedingungen: Vec<Bedingung>,
+} }
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum GpAngabe {
+    Fest { wert: i16 },
+    Profilabhaengig,
+}
+datenstruktur! { pub struct Professionseintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub auswahlstatus: Katalogauswahlstatus,
+    pub gp_angabe: GpAngabe,
+    pub paketrolle: Paketrolle,
+    pub basisreferenz: Option<RegeldatenKatalogreferenz>,
+    pub kostenart: Kostenart,
+    pub so_rahmen: Option<Intervall>,
+    pub voraussetzungen: Vec<Professionsvoraussetzung>,
+    pub zeitaufwendig: bool,
+    pub zeitaufwandsgrund: BTreeSet<Zeitaufwandsgrund>,
+    pub operationen: Vec<Paketoperation>,
+    pub wahlgruppen: Vec<Wahlgruppe>,
+    pub ausruestung: Vec<ReferenzOderWahlgruppe>,
+    pub besonderer_besitz: Vec<ReferenzOderWahlgruppe>,
+    pub magiepaket: Option<ProfessionsMagiepaket>,
+    pub liturgiepaket: Option<Liturgiepaket>,
+    pub ritualpaket: Option<Ritualpaket>,
+    pub quelle: Quellenreferenz,
+} }
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Professionsdokument {
+    Profession {
+        schema_version: Schemaversion,
+        eintrag: Professionseintrag,
+    },
+    Professionsvariante {
+        schema_version: Schemaversion,
+        eintrag: Professionseintrag,
+    },
+}
+
+aufzaehlung! { pub enum Merkmalsart { Vorteil, Nachteil } }
+aufzaehlung! { pub enum Merkmalsdefinitionauspraegung { Binaer, Stufen, Punkte, Spezialisiert, Varianten } }
+datenstruktur! { pub struct Merkmalsdefinitionsmarker {
+    pub magisch: bool,
+    pub magiestatus: BTreeSet<Magiestatus>,
+    pub schlechte_eigenschaft: bool,
+    pub gabe: bool,
+} }
+datenstruktur! { pub struct Merkmalseintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub art: Merkmalsart,
+    pub auspraegung: Merkmalsdefinitionauspraegung,
+    pub auswahlstatus: Katalogauswahlstatus,
+    pub gp_berechnung: Wertausdruck,
+    pub marker: Merkmalsdefinitionsmarker,
+    pub voraussetzungen: Vec<Bedingung>,
+    pub unvereinbar_mit: BTreeSet<KatalogId>,
+    pub quelle: Quellenreferenz,
+} }
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Merkmalsdokument {
+    Merkmal {
+        schema_version: Schemaversion,
+        eintrag: Merkmalseintrag,
+    },
+}
+
+aufzaehlung! { pub enum Sonderfertigkeitskategorie { Allgemein, Kampf, Magisch, Klerikal } }
+aufzaehlung! { pub enum Sonderfertigkeitsmarker { M, Z, H, V, G, Or, Paketgebunden } }
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Regelverbreitung {
+    Fest { wert: u8 },
+    Bereich { minimum: u8, maximum: u8 },
+    Variantenabhaengig,
+}
+datenstruktur! { pub struct Rabattregel {
+    pub wenn: Bedingung,
+    pub faktor: Wertausdruck,
+    pub quelle: Quellenreferenz,
+} }
+datenstruktur! { pub struct Sonderfertigkeitskosten {
+    pub ap_berechnung: Wertausdruck,
+    pub rabattregeln: Vec<Rabattregel>,
+    pub gp_bei_generierung: Wertausdruck,
+} }
+datenstruktur! { pub struct Sonderfertigkeitsvariante {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub voraussetzungen: Vec<Bedingung>,
+    pub verbreitung: Option<Regelverbreitung>,
+    pub kosten: Option<Sonderfertigkeitskosten>,
+    pub quelle: Quellenreferenz,
+} }
+datenstruktur! { pub struct Sonderfertigkeitseintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub kategorie: Sonderfertigkeitskategorie,
+    pub marker: BTreeSet<Sonderfertigkeitsmarker>,
+    pub voraussetzungen: Vec<Bedingung>,
+    pub verbreitung: Regelverbreitung,
+    pub kosten: Sonderfertigkeitskosten,
+    pub varianten: Vec<Sonderfertigkeitsvariante>,
+    pub quelle: Quellenreferenz,
+} }
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Sonderfertigkeitsdokument {
+    Sonderfertigkeit {
+        schema_version: Schemaversion,
+        eintrag: Sonderfertigkeitseintrag,
+    },
+}
+
+pub trait Katalogdokument {
+    fn katalogart(&self) -> Katalogart;
+    fn id(&self) -> &KatalogId;
+}
+
+macro_rules! dokument_impl {
+    ($type:ty, $( $variant:ident => $art:expr ),+ $(,)?) => {
+        impl Katalogdokument for $type {
+            fn katalogart(&self) -> Katalogart {
+                match self { $(Self::$variant { .. } => $art),+ }
+            }
+            fn id(&self) -> &KatalogId {
+                match self { $(Self::$variant { eintrag, .. } => &eintrag.id),+ }
+            }
+        }
+    };
+}
+
+dokument_impl!(Rassendokument, Rasse => Katalogart::Rasse, Rassenvariante => Katalogart::Rassenvariante);
+dokument_impl!(Kulturdokument, Kultur => Katalogart::Kultur, Kulturvariante => Katalogart::Kulturvariante);
+dokument_impl!(Professionsdokument, Profession => Katalogart::Profession, Professionsvariante => Katalogart::Professionsvariante);
+dokument_impl!(Merkmalsdokument, Merkmal => Katalogart::Merkmal);
+dokument_impl!(Sonderfertigkeitsdokument, Sonderfertigkeit => Katalogart::Sonderfertigkeit);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn schema_version_ist_ausschliesslich_eins() {
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("1").unwrap(),
+            Schemaversion::V1
+        );
+        assert!(serde_json::from_str::<Schemaversion>("2").is_err());
+    }
+
+    #[test]
+    fn referenzen_bleiben_diskriminiert() {
+        let referenz = RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Kultur,
+            id: KatalogId::neu("neutrale-kultur").unwrap(),
+        };
+        let json = serde_json::to_value(referenz).unwrap();
+        assert_eq!(json["status"], "aufgeloest");
+        assert_eq!(json["katalogart"], "kultur");
+        assert!(json.get("anzeig_name").is_none());
+    }
+
+    #[test]
+    fn ausdruck_und_bedingung_haben_stabile_typen() {
+        let bedingung = Bedingung::Vergleich {
+            links: Wertausdruck::Eigenschaft {
+                eigenschaft: RegelEigenschaft::Mu,
+            },
+            operator: Vergleichsoperator::Mindestens,
+            rechts: Wertausdruck::Ganzzahl { wert: 11 },
+        };
+        let json = serde_json::to_value(bedingung).unwrap();
+        assert_eq!(json["typ"], "vergleich");
+        assert_eq!(json["links"]["typ"], "eigenschaft");
+    }
+}

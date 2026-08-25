@@ -14,6 +14,8 @@
     "cargo:check": "cargo check --workspace --locked",
     "contracts:generate": "cargo run --locked -p heldenprogramm-contracts --bin export-typescript -- generate packages/contracts/src/generated",
     "contracts:check": "cargo run --locked -p heldenprogramm-contracts --bin export-typescript -- check packages/contracts/src/generated",
+    "rules:schema:generate": "cargo run --locked -p heldenprogramm-rule-data --bin export-json-schema -- generate schemas/regeldaten/v1",
+    "rules:schema:check": "cargo run --locked -p heldenprogramm-rule-data --bin export-json-schema -- check schemas/regeldaten/v1",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "pnpm --recursive --if-present typecheck",
@@ -22,7 +24,7 @@
     "test:rust": "cargo test --workspace --all-targets --all-features --locked",
     "rust:fmt": "cargo fmt --all --check",
     "rust:clippy": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
-    "check": "pnpm format:check && pnpm lint && pnpm contracts:check && pnpm typecheck && pnpm schema:check && pnpm test:web && pnpm rust:fmt && pnpm rust:clippy && pnpm test:rust && pnpm build:web && pnpm build:desktop"
+    "check": "pnpm format:check && pnpm lint && pnpm rules:schema:check && pnpm contracts:check && pnpm typecheck && pnpm schema:check && pnpm test:web && pnpm rust:fmt && pnpm rust:clippy && pnpm test:rust && pnpm build:web && pnpm build:desktop"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
