@@ -15,3 +15,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0007](0007-regeldatenvertraege-und-schema-snapshot.md) | akzeptiert | Rust-generierte Regeldatenschemas und privater Snapshot                 |
 | [0008](0008-regelpaketvertrag-und-determinismus.md)     | akzeptiert | Versionierter Regelpaketvertrag und deterministischer privater Build    |
 | [0009](0009-heldendateiformat-und-migrationen.md)       | akzeptiert | Strikte Heldendateihülle mit Paketbindung und expliziten Migrationen    |
+| [0010](0010-deterministische-regel-engine.md)           | akzeptiert | Reine kanonische Regelauswertung und abgeleiteter Heldenstatus          |

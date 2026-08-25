@@ -1293,6 +1293,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "heldenprogramm-rule-engine"
+version = "0.1.0-alpha.0"
+dependencies = [
+ "heldenprogramm-domain",
+ "heldenprogramm-rule-data",
+ "serde_json",
+]
+
+[[package]]
 name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

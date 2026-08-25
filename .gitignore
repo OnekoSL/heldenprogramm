@@ -15,6 +15,7 @@ rule-packs/
 generated-rules/
 private-data/
 *.rulepack.json
+!crates/rule-engine/tests/fixtures/*.rulepack.json
 
 # Persönliche Helden- und Quelldaten
 *.hld

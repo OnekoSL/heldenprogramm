@@ -6,6 +6,9 @@
   versionierten TypeScript-Verträge.
 - `rule-data` definiert Regeldaten- und Regelpaketverträge sowie die daraus
   erzeugten JSON-Schemas.
+- `rule-engine` wertet einen Heldenentwurf rein und deterministisch gegen ein
+  unveränderliches Regelpaket aus. Es erzeugt kanonische Berechnungen,
+  Buchungen, Prüfergebnisse und den abgeleiteten Heldenstatus.
 - `hero-file` kapselt die strikte Heldendateihülle, deterministische
   JSON-Serialisierung und reine In-Memory-Migrationen. Dateisystemzugriffe
   gehören nicht in dieses Crate.

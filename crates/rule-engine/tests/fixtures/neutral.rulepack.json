@@ -1,0 +1,638 @@
+{
+  "kataloge": {
+    "kultur": {
+      "neutrale-kultur": {
+        "anzeig_name": "Neutrale Kultur",
+        "ausruestung": [],
+        "auswahlstatus": "standard",
+        "automatische_merkmale": [],
+        "besonderer_besitz": [],
+        "empfohlene_merkmale": [],
+        "gp_kosten": {
+          "art": "fest",
+          "wert": 0
+        },
+        "id": "neutrale-kultur",
+        "modifikationen": [],
+        "professionzugaenge": [
+          {
+            "ausschluesse": [],
+            "bedingungen": [],
+            "haeufigkeit": "ueblich",
+            "referenz": {
+              "id": "neutrale-profession",
+              "katalogart": "profession",
+              "status": "aufgeloest"
+            }
+          }
+        ],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "sonderfertigkeiten": [],
+        "sprachwerte": [],
+        "talentwerte": [],
+        "ungeeignete_merkmale": [],
+        "varianten": [
+          "neutrale-kulturvariante"
+        ],
+        "verbilligte_sonderfertigkeiten": []
+      }
+    },
+    "kulturvariante": {
+      "neutrale-kulturvariante": {
+        "anzeig_name": "Neutrale Kulturvariante",
+        "basis_id": "neutrale-kultur",
+        "gp_aufschlag": 0,
+        "id": "neutrale-kulturvariante",
+        "kombinationsstatus": "erlaubt",
+        "konflikte": [],
+        "operationen": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "voraussetzungen": []
+      }
+    },
+    "merkmal": {
+      "neutrales-merkmal": {
+        "anzeig_name": "Neutrales Merkmal",
+        "art": "vorteil",
+        "auspraegung": "binaer",
+        "auswahlstatus": "standard",
+        "gp_berechnung": {
+          "typ": "ganzzahl",
+          "wert": 1
+        },
+        "id": "neutrales-merkmal",
+        "marker": {
+          "gabe": false,
+          "magiestatus": [],
+          "magisch": false,
+          "schlechte_eigenschaft": false
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "unvereinbar_mit": [],
+        "voraussetzungen": []
+      }
+    },
+    "profession": {
+      "neutrale-profession": {
+        "anzeig_name": "Neutrale Profession",
+        "ausruestung": [],
+        "auswahlstatus": "standard",
+        "besonderer_besitz": [],
+        "gp_angabe": {
+          "art": "fest",
+          "wert": 0
+        },
+        "id": "neutrale-profession",
+        "kostenart": "gesamt",
+        "operationen": [],
+        "paketrolle": "eigenstaendig",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "voraussetzungen": [],
+        "wahlgruppen": [],
+        "zeitaufwandsgrund": [],
+        "zeitaufwendig": false
+      }
+    },
+    "professionsvariante": {
+      "neutrale-professionsvariante": {
+        "anzeig_name": "Neutrale Professionsvariante",
+        "ausruestung": [],
+        "auswahlstatus": "optional",
+        "basisreferenz": {
+          "id": "neutrale-profession",
+          "katalogart": "profession",
+          "status": "aufgeloest"
+        },
+        "besonderer_besitz": [],
+        "gp_angabe": {
+          "art": "fest",
+          "wert": 0
+        },
+        "id": "neutrale-professionsvariante",
+        "kostenart": "aufschlag",
+        "operationen": [],
+        "paketrolle": "variante",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "voraussetzungen": [
+          {
+            "art": "sonstige",
+            "operator": "gleich",
+            "pruefzeitpunkt": "nach-rasse-und-kultur-vor-profession",
+            "sollwert": {
+              "detail": "Neutrale offene Voraussetzung",
+              "grund": "quelltext-mehrdeutig",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "typ": "ausstehend"
+            }
+          }
+        ],
+        "wahlgruppen": [],
+        "zeitaufwandsgrund": [],
+        "zeitaufwendig": false
+      }
+    },
+    "rasse": {
+      "neutrale-rasse": {
+        "anzeig_name": "Neutrale Rasse",
+        "aussehen": {
+          "gewicht": {
+            "bezug": "groesse-cm",
+            "einheit": "stein",
+            "offset_stein": -100
+          },
+          "groesse": {
+            "konstante_cm": 160,
+            "maximum_cm": 166,
+            "minimum_cm": 161,
+            "wurf": {
+              "anzahl": 1,
+              "bonus": 0,
+              "seiten": 6
+            },
+            "zusaetzliche_wuerfe": []
+          },
+          "wuerfeltabellen": [
+            {
+              "anzahl_wuerfe": 1,
+              "eintraege": [
+                {
+                  "anzeig_name": "Neutral",
+                  "bis": 6,
+                  "von": 1,
+                  "wert_id": "neutral"
+                }
+              ],
+              "id": "neutrales-aussehen",
+              "wurf": {
+                "anzahl": 1,
+                "bonus": 0,
+                "seiten": 6
+              }
+            }
+          ]
+        },
+        "auswahlstatus": "standard",
+        "automatische_nachteile": [],
+        "automatische_vorteile": [
+          {
+            "id": "neutrales-merkmal",
+            "katalogart": "merkmal",
+            "status": "aufgeloest"
+          }
+        ],
+        "besonderheiten": [
+          {
+            "dann": [],
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "regel": {
+              "id": "neutrale-regel",
+              "status": "aufgeloest"
+            },
+            "sonst": [],
+            "status": "standard",
+            "wenn": {
+              "links": {
+                "eigenschaft": "mu",
+                "typ": "eigenschaft"
+              },
+              "operator": "mindestens",
+              "rechts": {
+                "typ": "ganzzahl",
+                "wert": 8
+              },
+              "typ": "vergleich"
+            }
+          }
+        ],
+        "eigenschaftsmodifikatoren": {},
+        "empfohlene_nachteile": [],
+        "empfohlene_vorteile": [],
+        "grundwertmodifikatoren": {},
+        "id": "neutrale-rasse",
+        "kosten": {
+          "effektive_gp": 0,
+          "gp_angabe": 0,
+          "kostenart": "gesamt"
+        },
+        "moegliche_kulturen": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "sonderfertigkeiten": [],
+        "talentmodifikatoren": {},
+        "uebliche_kulturen": [
+          {
+            "referenz": {
+              "id": "neutrale-kultur",
+              "katalogart": "kultur",
+              "status": "aufgeloest"
+            }
+          }
+        ],
+        "ungeeignete_nachteile": [],
+        "ungeeignete_vorteile": [],
+        "verbilligte_sonderfertigkeiten": []
+      }
+    },
+    "rassenvariante": {
+      "neutrale-rassenvariante": {
+        "anzeig_name": "Neutrale Rassenvariante",
+        "auswaehlbar_als_eintrag": false,
+        "basis_id": "neutrale-rasse",
+        "effektive_gp": 0,
+        "erbt_unveraendert": [],
+        "gp_angabe": 0,
+        "id": "neutrale-rassenvariante",
+        "kompatibel_mit": [],
+        "kostenart": "aufschlag",
+        "operationen": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "unvereinbar_mit": []
+      }
+    },
+    "sonderfertigkeit": {
+      "neutrale-sonderfertigkeit": {
+        "anzeig_name": "Neutrale Sonderfertigkeit",
+        "id": "neutrale-sonderfertigkeit",
+        "kategorie": "allgemein",
+        "kosten": {
+          "ap_berechnung": {
+            "typ": "ganzzahl",
+            "wert": 100
+          },
+          "gp_bei_generierung": {
+            "typ": "ganzzahl",
+            "wert": 2
+          },
+          "rabattregeln": []
+        },
+        "marker": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "varianten": [],
+        "verbreitung": {
+          "art": "fest",
+          "wert": 4
+        },
+        "voraussetzungen": [
+          {
+            "gewaehlt": true,
+            "referenz": {
+              "anzeig_name": "Neutrales Talent",
+              "erwartete_id": "neutrales-talent",
+              "grund": "katalogtyp-noch-nicht-formalisiert",
+              "katalogart": "fertigkeit",
+              "status": "ausstehend"
+            },
+            "typ": "katalogauswahl"
+          }
+        ]
+      }
+    }
+  },
+  "manifest": {
+    "eintragsanzahlen": {
+      "kultur": 1,
+      "kulturvariante": 1,
+      "merkmal": 1,
+      "profession": 1,
+      "professionsvariante": 1,
+      "rasse": 1,
+      "rassenvariante": 1,
+      "sonderfertigkeit": 1
+    },
+    "format_version": 1,
+    "paket_version": "0.1.0-alpha.0",
+    "pruefsumme": {
+      "algorithmus": "sha256",
+      "wert": "df01bab5d9d859417cbea2f9bffbc70851bdd2bd59e0dce14723268df50366d6"
+    },
+    "regelversion": "dsa-4.1-wdh3",
+    "schema_version": 1
+  },
+  "referenzindex": {
+    "kultur": {
+      "neutrale-kultur": {
+        "anzeig_name": "Neutrale Kultur",
+        "katalogversion": "0.1.0-alpha.0",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "kulturvariante": {
+      "neutrale-kulturvariante": {
+        "anzeig_name": "Neutrale Kulturvariante",
+        "katalogversion": "0.1.0-alpha.0",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "merkmal": {
+      "neutrales-merkmal": {
+        "anzeig_name": "Neutrales Merkmal",
+        "katalogversion": "0.1.0-alpha.0",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "profession": {
+      "neutrale-profession": {
+        "anzeig_name": "Neutrale Profession",
+        "katalogversion": "0.1.0-alpha.0",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "professionsvariante": {
+      "neutrale-professionsvariante": {
+        "anzeig_name": "Neutrale Professionsvariante",
+        "katalogversion": "0.1.0-alpha.0",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "rasse": {
+      "neutrale-rasse": {
+        "anzeig_name": "Neutrale Rasse",
+        "katalogversion": "0.1.0-alpha.0",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "rassenvariante": {
+      "neutrale-rassenvariante": {
+        "anzeig_name": "Neutrale Rassenvariante",
+        "katalogversion": "0.1.0-alpha.0",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "sonderfertigkeit": {
+      "neutrale-sonderfertigkeit": {
+        "anzeig_name": "Neutrale Sonderfertigkeit",
+        "katalogversion": "0.1.0-alpha.0",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    }
+  }
+}

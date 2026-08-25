@@ -46,6 +46,7 @@ apps/desktop/          React-/Vite-Oberfläche und Tauri-Anwendung
 crates/domain/         plattformunabhängiges Rust-Domänenmodell
 crates/contracts/      öffentliche DTOs und TypeScript-Export
 crates/rule-data/      typisierte Regeldatenverträge und Schemaexport
+crates/rule-engine/    reine, deterministische Regelauswertung
 crates/hero-file/      Heldendateivertrag, Serialisierung und Migrationen
 packages/contracts/    generiertes privates TypeScript-Vertragspaket
 Cargo.toml             gemeinsamer Cargo-Workspace
@@ -162,6 +163,21 @@ Dateidialoge, Pfadauswahl, atomisches Speichern und Sicherungen folgen mit
 `IO-002`. Persönliche `*.held.json`-Dateien bleiben durch `.gitignore` außerhalb
 des Repositorys, ausgenommen die neutralen Test-Fixtures des Crates.
 
+## Regel-Engine
+
+`heldenprogramm-rule-engine` stellt mit `werte_heldenentwurf_aus` die reine
+fachliche Auswertung bereit. Die Funktion verändert weder Heldenentwurf noch
+Regelpaket, verwirft alte berechnete Werte und erzeugt einen kanonischen neuen
+Entwurf mit GP-/AP-Buchungen, Berechnungen, Prüfergebnissen und abgeleitetem
+Status. Widersprüchliche Regelversionen und intern inkonsistente Pakete sind
+Systemfehler; unvollständige oder fachlich falsche Eingaben bleiben als
+Prüfergebnisse im lesbaren Entwurf erhalten.
+
+Ausstehende Fertigkeits-, Zauber-, Alters- und Ausrüstungsreferenzen bleiben
+typisiert sichtbar und blockieren einen Abschluss. Die vollständige Übernahme
+der benannten Fachprüffälle folgt mit `QA-001`, das gezielte Verwerfen abhängiger
+Folgeentscheidungen mit `CORE-003`.
+
 Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
 Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und
 lädt weder die erzeugte EXE noch private Regeldaten als Artefakt hoch. Bei einem
@@ -182,6 +198,6 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 ## Aktueller Funktionsumfang
 
 Der Desktop-Workspace, der typisierte Heldenentwurf, das versionierte
-Heldendateiformat und generierte TypeScript-Verträge sind vorhanden. Die
-Startseite liest Anwendungsname und Version weiterhin aus dem Rust-Kern. Die
-Regel-Engine und der eigentliche Erstellungsablauf folgen in den nächsten TODOs.
+Heldendateiformat, generierte TypeScript-Verträge und die reine Regel-Engine sind
+vorhanden. Die Startseite liest Anwendungsname und Version weiterhin aus dem
+Rust-Kern. Der sichtbare Erstellungsablauf folgt in den nächsten TODOs.

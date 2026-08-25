@@ -1,0 +1,438 @@
+use std::collections::BTreeSet;
+
+use heldenprogramm_domain::{
+    Eigenschaft, Geschlecht, Heldenentwurf, KatalogId, Katalogart, Katalogreferenz,
+    Merkmalsauspraegung, Quellenreferenz,
+};
+use heldenprogramm_rule_data::{
+    Bedingung, Magiestatus, OffenerGrund, RegelEigenschaft, RegeldatenKatalogreferenz, Rundungsart,
+    Vergleichsoperator, Wertausdruck,
+};
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Ausdruckswert {
+    Zahl(f64),
+    Wahrheitswert(bool),
+    Text(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Ausdrucksfehler {
+    FehlenderWert(&'static str),
+    Typkonflikt(&'static str),
+    DivisionDurchNull,
+    LeereWertemenge,
+    NichtEndlichesErgebnis,
+    NegativeRundung,
+    Ausstehend {
+        grund: OffenerGrund,
+        detail: String,
+        quelle: Option<Quellenreferenz>,
+    },
+}
+
+pub(crate) struct Auswertungskontext<'a> {
+    pub held: &'a Heldenentwurf,
+    pub gewaehlt: BTreeSet<(Katalogart, KatalogId)>,
+    pub magiestatus: Option<Magiestatus>,
+}
+
+impl Auswertungskontext<'_> {
+    fn eigenschaft(&self, eigenschaft: RegelEigenschaft) -> Result<f64, Ausdrucksfehler> {
+        let fachwert = match eigenschaft {
+            RegelEigenschaft::Mu => Eigenschaft::Mut,
+            RegelEigenschaft::Kl => Eigenschaft::Klugheit,
+            RegelEigenschaft::In => Eigenschaft::Intuition,
+            RegelEigenschaft::Ch => Eigenschaft::Charisma,
+            RegelEigenschaft::Ff => Eigenschaft::Fingerfertigkeit,
+            RegelEigenschaft::Ge => Eigenschaft::Gewandtheit,
+            RegelEigenschaft::Ko => Eigenschaft::Konstitution,
+            RegelEigenschaft::Kk => Eigenschaft::Koerperkraft,
+        };
+        self.held
+            .eigenschaften
+            .as_ref()
+            .and_then(|werte| werte.get(&fachwert))
+            .map(|wert| wert.endwert.wert())
+            .ok_or(Ausdrucksfehler::FehlenderWert("Eigenschaft"))
+    }
+
+    fn merkmalswert(&self, referenz: &RegeldatenKatalogreferenz) -> Result<f64, Ausdrucksfehler> {
+        let id = referenz_id(referenz)?;
+        self.held
+            .vorteile
+            .iter()
+            .chain(self.held.nachteile.iter())
+            .flatten()
+            .find(|wahl| heldenreferenz_id(&wahl.katalog) == Some(id))
+            .map(|wahl| match &wahl.auspraegung {
+                Merkmalsauspraegung::Boolean(wert) => f64::from(*wert as u8),
+                Merkmalsauspraegung::Integer(wert) | Merkmalsauspraegung::Stufe(wert) => {
+                    f64::from(*wert)
+                }
+                Merkmalsauspraegung::Spezialisierung(_) => 1.0,
+            })
+            .ok_or(Ausdrucksfehler::FehlenderWert("Merkmal"))
+    }
+
+    fn fertigkeitswert(
+        &self,
+        referenz: &RegeldatenKatalogreferenz,
+    ) -> Result<f64, Ausdrucksfehler> {
+        let id = referenz_id(referenz)?;
+        self.held
+            .talente
+            .as_ref()
+            .and_then(|werte| werte.get(id))
+            .map(|wert| f64::from(wert.endwert))
+            .ok_or(Ausdrucksfehler::FehlenderWert("Fertigkeit"))
+    }
+}
+
+pub(crate) fn werte_ausdruck_aus(
+    ausdruck: &Wertausdruck,
+    kontext: &Auswertungskontext<'_>,
+) -> Result<Ausdruckswert, Ausdrucksfehler> {
+    let wert = match ausdruck {
+        Wertausdruck::Ganzzahl { wert } => Ausdruckswert::Zahl(f64::from(*wert)),
+        Wertausdruck::Dezimalzahl { wert } => Ausdruckswert::Zahl(*wert),
+        Wertausdruck::Wahrheitswert { wert } => Ausdruckswert::Wahrheitswert(*wert),
+        Wertausdruck::Text { wert } => Ausdruckswert::Text(wert.clone()),
+        Wertausdruck::Eigenschaft { eigenschaft } => {
+            Ausdruckswert::Zahl(kontext.eigenschaft(*eigenschaft)?)
+        }
+        Wertausdruck::Sozialstatus => Ausdruckswert::Zahl(f64::from(
+            kontext
+                .held
+                .sozialstatus
+                .as_ref()
+                .ok_or(Ausdrucksfehler::FehlenderWert("Sozialstatus"))?
+                .gewaehlt,
+        )),
+        Wertausdruck::Geschlecht => Ausdruckswert::Text(
+            match kontext
+                .held
+                .geschlecht
+                .ok_or(Ausdrucksfehler::FehlenderWert("Geschlecht"))?
+            {
+                Geschlecht::Weiblich => "weiblich",
+                Geschlecht::Maennlich => "maennlich",
+                Geschlecht::Divers => "divers",
+            }
+            .to_owned(),
+        ),
+        Wertausdruck::Magiestatus => Ausdruckswert::Text(
+            match kontext
+                .magiestatus
+                .ok_or(Ausdrucksfehler::FehlenderWert("Magiestatus"))?
+            {
+                Magiestatus::Vollzauberer => "vollzauberer",
+                Magiestatus::Halbzauberer => "halbzauberer",
+                Magiestatus::Viertelzauberer => "viertelzauberer",
+            }
+            .to_owned(),
+        ),
+        Wertausdruck::Merkmalswert { merkmal } => {
+            Ausdruckswert::Zahl(kontext.merkmalswert(merkmal)?)
+        }
+        Wertausdruck::Fertigkeitswert { fertigkeit } => {
+            Ausdruckswert::Zahl(kontext.fertigkeitswert(fertigkeit)?)
+        }
+        Wertausdruck::Summe { werte } => Ausdruckswert::Zahl(
+            werte
+                .iter()
+                .map(|wert| zahl(werte_ausdruck_aus(wert, kontext)?))
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .sum(),
+        ),
+        Wertausdruck::Differenz { links, rechts } => Ausdruckswert::Zahl(
+            zahl(werte_ausdruck_aus(links, kontext)?)?
+                - zahl(werte_ausdruck_aus(rechts, kontext)?)?,
+        ),
+        Wertausdruck::Produkt { werte } => Ausdruckswert::Zahl(
+            werte
+                .iter()
+                .map(|wert| zahl(werte_ausdruck_aus(wert, kontext)?))
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .product(),
+        ),
+        Wertausdruck::Quotient { zaehler, nenner } => {
+            let nenner = zahl(werte_ausdruck_aus(nenner, kontext)?)?;
+            if nenner == 0.0 {
+                return Err(Ausdrucksfehler::DivisionDurchNull);
+            }
+            Ausdruckswert::Zahl(zahl(werte_ausdruck_aus(zaehler, kontext)?)? / nenner)
+        }
+        Wertausdruck::Minimum { werte } => Ausdruckswert::Zahl(extremum(werte, kontext, f64::min)?),
+        Wertausdruck::Maximum { werte } => Ausdruckswert::Zahl(extremum(werte, kontext, f64::max)?),
+        Wertausdruck::Rundung { art, wert } => {
+            let wert = zahl(werte_ausdruck_aus(wert, kontext)?)?;
+            if wert < 0.0 {
+                return Err(Ausdrucksfehler::NegativeRundung);
+            }
+            Ausdruckswert::Zahl(match art {
+                Rundungsart::Mathematisch => (wert + 0.5).floor(),
+                Rundungsart::Aufwaerts => wert.ceil(),
+                Rundungsart::Abwaerts => wert.floor(),
+            })
+        }
+        Wertausdruck::Ausstehend {
+            grund,
+            detail,
+            quelle,
+        } => {
+            return Err(Ausdrucksfehler::Ausstehend {
+                grund: *grund,
+                detail: detail.clone(),
+                quelle: Some(quelle.clone()),
+            });
+        }
+    };
+
+    if matches!(wert, Ausdruckswert::Zahl(zahl) if !zahl.is_finite()) {
+        Err(Ausdrucksfehler::NichtEndlichesErgebnis)
+    } else {
+        Ok(wert)
+    }
+}
+
+pub(crate) fn pruefe_bedingung(
+    bedingung: &Bedingung,
+    kontext: &Auswertungskontext<'_>,
+) -> Result<bool, Ausdrucksfehler> {
+    match bedingung {
+        Bedingung::Alle { bedingungen } => {
+            for bedingung in bedingungen {
+                if !pruefe_bedingung(bedingung, kontext)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        }
+        Bedingung::MindestensEine { bedingungen } => {
+            for bedingung in bedingungen {
+                if pruefe_bedingung(bedingung, kontext)? {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        }
+        Bedingung::Nicht { bedingung } => Ok(!pruefe_bedingung(bedingung, kontext)?),
+        Bedingung::Vergleich {
+            links,
+            operator,
+            rechts,
+        } => vergleiche(
+            werte_ausdruck_aus(links, kontext)?,
+            *operator,
+            werte_ausdruck_aus(rechts, kontext)?,
+        ),
+        Bedingung::Katalogauswahl { referenz, gewaehlt } => {
+            let id = referenz_id(referenz)?;
+            let art = referenz_art(referenz)?;
+            Ok(kontext.gewaehlt.contains(&(art, id.clone())) == *gewaehlt)
+        }
+        Bedingung::Ausstehend {
+            grund,
+            detail,
+            quelle,
+        } => Err(Ausdrucksfehler::Ausstehend {
+            grund: *grund,
+            detail: detail.clone(),
+            quelle: Some(quelle.clone()),
+        }),
+    }
+}
+
+fn extremum(
+    werte: &[Wertausdruck],
+    kontext: &Auswertungskontext<'_>,
+    operation: fn(f64, f64) -> f64,
+) -> Result<f64, Ausdrucksfehler> {
+    let mut werte = werte.iter();
+    let erster = werte.next().ok_or(Ausdrucksfehler::LeereWertemenge)?;
+    let mut ergebnis = zahl(werte_ausdruck_aus(erster, kontext)?)?;
+    for wert in werte {
+        ergebnis = operation(ergebnis, zahl(werte_ausdruck_aus(wert, kontext)?)?);
+    }
+    Ok(ergebnis)
+}
+
+fn zahl(wert: Ausdruckswert) -> Result<f64, Ausdrucksfehler> {
+    match wert {
+        Ausdruckswert::Zahl(wert) => Ok(wert),
+        _ => Err(Ausdrucksfehler::Typkonflikt("Zahl erwartet")),
+    }
+}
+
+fn vergleiche(
+    links: Ausdruckswert,
+    operator: Vergleichsoperator,
+    rechts: Ausdruckswert,
+) -> Result<bool, Ausdrucksfehler> {
+    match operator {
+        Vergleichsoperator::Gleich => Ok(links == rechts),
+        Vergleichsoperator::Ungleich => Ok(links != rechts),
+        Vergleichsoperator::Mindestens
+        | Vergleichsoperator::Hoechstens
+        | Vergleichsoperator::Groesser
+        | Vergleichsoperator::Kleiner => {
+            let links = zahl(links)?;
+            let rechts = zahl(rechts)?;
+            Ok(match operator {
+                Vergleichsoperator::Mindestens => links >= rechts,
+                Vergleichsoperator::Hoechstens => links <= rechts,
+                Vergleichsoperator::Groesser => links > rechts,
+                Vergleichsoperator::Kleiner => links < rechts,
+                _ => unreachable!(),
+            })
+        }
+        Vergleichsoperator::Enthaelt | Vergleichsoperator::EnthaeltNicht => {
+            let (Ausdruckswert::Text(links), Ausdruckswert::Text(rechts)) = (links, rechts) else {
+                return Err(Ausdrucksfehler::Typkonflikt("Text erwartet"));
+            };
+            let enthaelt = links.contains(&rechts);
+            Ok(if operator == Vergleichsoperator::Enthaelt {
+                enthaelt
+            } else {
+                !enthaelt
+            })
+        }
+    }
+}
+
+fn referenz_id(referenz: &RegeldatenKatalogreferenz) -> Result<&KatalogId, Ausdrucksfehler> {
+    match referenz {
+        RegeldatenKatalogreferenz::Aufgeloest { id, .. } => Ok(id),
+        RegeldatenKatalogreferenz::Ausstehend {
+            grund,
+            detail,
+            quelle,
+            ..
+        } => Err(Ausdrucksfehler::Ausstehend {
+            grund: match grund {
+                heldenprogramm_domain::AusstehenderReferenzgrund::KatalogeintragFehlt => {
+                    OffenerGrund::KatalogFehlt
+                }
+                _ => OffenerGrund::NichtFormalisiert,
+            },
+            detail: detail
+                .clone()
+                .unwrap_or_else(|| "Katalogreferenz ist ausstehend".to_owned()),
+            quelle: quelle.clone(),
+        }),
+    }
+}
+
+fn referenz_art(referenz: &RegeldatenKatalogreferenz) -> Result<Katalogart, Ausdrucksfehler> {
+    match referenz {
+        RegeldatenKatalogreferenz::Aufgeloest { katalogart, .. } => Ok(*katalogart),
+        RegeldatenKatalogreferenz::Ausstehend { .. } => {
+            referenz_id(referenz)?;
+            unreachable!()
+        }
+    }
+}
+
+fn heldenreferenz_id(referenz: &Katalogreferenz) -> Option<&KatalogId> {
+    match referenz {
+        Katalogreferenz::Aufgeloest { id, .. } => Some(id),
+        Katalogreferenz::Ausstehend { .. } => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use heldenprogramm_domain::{Fachzahl, Regelprofil, RegelprofilId, Regelversion, Wertzustand};
+
+    use super::*;
+
+    fn kontext() -> (Heldenentwurf, BTreeSet<(Katalogart, KatalogId)>) {
+        let mut held = Heldenentwurf::neu(
+            Regelversion::neu("dsa-4.1-wdh3").unwrap(),
+            Regelprofil {
+                id: RegelprofilId::neu("standard").unwrap(),
+                standardregeln_aktiv: true,
+                optionale_regeln: BTreeSet::new(),
+                spielleiterentscheidungen: BTreeSet::new(),
+            },
+        );
+        held.geschlecht = Some(Geschlecht::Weiblich);
+        held.eigenschaften = Some(BTreeMap::from([(
+            Eigenschaft::Mut,
+            Wertzustand {
+                basiswert: Fachzahl::neu(12.0).unwrap(),
+                modifikatoren: Vec::new(),
+                endwert: Fachzahl::neu(12.0).unwrap(),
+            },
+        )]));
+        (held, BTreeSet::new())
+    }
+
+    #[test]
+    fn wertet_unionvarianten_und_rundung_aus() {
+        let (held, gewaehlt) = kontext();
+        let kontext = Auswertungskontext {
+            held: &held,
+            gewaehlt,
+            magiestatus: None,
+        };
+        let summe = Wertausdruck::Summe {
+            werte: vec![
+                Wertausdruck::Eigenschaft {
+                    eigenschaft: RegelEigenschaft::Mu,
+                },
+                Wertausdruck::Rundung {
+                    art: Rundungsart::Mathematisch,
+                    wert: Box::new(Wertausdruck::Dezimalzahl { wert: 1.5 }),
+                },
+            ],
+        };
+        assert_eq!(
+            werte_ausdruck_aus(&summe, &kontext),
+            Ok(Ausdruckswert::Zahl(14.0))
+        );
+        assert_eq!(
+            werte_ausdruck_aus(&Wertausdruck::Geschlecht, &kontext),
+            Ok(Ausdruckswert::Text("weiblich".to_owned()))
+        );
+    }
+
+    #[test]
+    fn meldet_division_leere_extrema_typfehler_und_negative_rundung() {
+        let (held, gewaehlt) = kontext();
+        let kontext = Auswertungskontext {
+            held: &held,
+            gewaehlt,
+            magiestatus: None,
+        };
+        assert_eq!(
+            werte_ausdruck_aus(
+                &Wertausdruck::Quotient {
+                    zaehler: Box::new(Wertausdruck::Ganzzahl { wert: 1 }),
+                    nenner: Box::new(Wertausdruck::Ganzzahl { wert: 0 }),
+                },
+                &kontext,
+            ),
+            Err(Ausdrucksfehler::DivisionDurchNull)
+        );
+        assert_eq!(
+            werte_ausdruck_aus(&Wertausdruck::Minimum { werte: vec![] }, &kontext),
+            Err(Ausdrucksfehler::LeereWertemenge)
+        );
+        assert_eq!(
+            werte_ausdruck_aus(
+                &Wertausdruck::Rundung {
+                    art: Rundungsart::Mathematisch,
+                    wert: Box::new(Wertausdruck::Ganzzahl { wert: -1 }),
+                },
+                &kontext,
+            ),
+            Err(Ausdrucksfehler::NegativeRundung)
+        );
+    }
+}

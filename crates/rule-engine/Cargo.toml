@@ -1,0 +1,12 @@
+[package]
+name = "heldenprogramm-rule-engine"
+version.workspace = true
+edition.workspace = true
+description = "Reine deterministische Auswertung von Heldenentwürfen"
+
+[dependencies]
+heldenprogramm-domain.workspace = true
+heldenprogramm-rule-data.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
