@@ -7,6 +7,7 @@ import type { Biografie } from "./Biografie";
 import type { Eigenschaft } from "./Eigenschaft";
 import type { Entscheidung } from "./Entscheidung";
 import type { Fertigkeitszustand } from "./Fertigkeitszustand";
+import type { Geschlecht } from "./Geschlecht";
 import type { HeldenId } from "./HeldenId";
 import type { Heldenstatus } from "./Heldenstatus";
 import type { Kampfwert } from "./Kampfwert";
@@ -22,4 +23,4 @@ import type { Sozialstatus } from "./Sozialstatus";
 import type { Wertzustand } from "./Wertzustand";
 import type { Zauberzustand } from "./Zauberzustand";
 
-export type Heldenentwurf = { id: HeldenId, regelversion: Regelversion, regelprofil: Regelprofil, status: Heldenstatus, konzept: Konzept | null, auswahlen: Auswahlen | null, eigenschaften: { [key in Eigenschaft]?: Wertzustand } | null, sozialstatus: Sozialstatus | null, gp_konto: Punktekonto, vorteile: Array<Merkmalswahl> | null, nachteile: Array<Merkmalswahl> | null, sonderfertigkeiten: Array<Sonderfertigkeitszustand>, ap_konto: Punktekonto | null, talente: { [key in KatalogId]: Fertigkeitszustand } | null, zauber: { [key in KatalogId]: Zauberzustand } | null, weitere_fertigkeiten: Array<Fertigkeitszustand>, alter: Alterszustand | null, abgeleitete_werte: AbgeleiteteWerte | null, kampfwerte: Array<Kampfwert> | null, ausruestung: Ausruestung | null, biografie: Biografie | null, entscheidungen: Array<Entscheidung>, pruefergebnisse: Array<Pruefergebnis>, };
+export type Heldenentwurf = { id: HeldenId, regelversion: Regelversion, regelprofil: Regelprofil, status: Heldenstatus, geschlecht: Geschlecht | null, konzept: Konzept | null, auswahlen: Auswahlen | null, eigenschaften: { [key in Eigenschaft]?: Wertzustand } | null, sozialstatus: Sozialstatus | null, gp_konto: Punktekonto, vorteile: Array<Merkmalswahl> | null, nachteile: Array<Merkmalswahl> | null, sonderfertigkeiten: Array<Sonderfertigkeitszustand>, ap_konto: Punktekonto | null, talente: { [key in KatalogId]: Fertigkeitszustand } | null, zauber: { [key in KatalogId]: Zauberzustand } | null, weitere_fertigkeiten: Array<Fertigkeitszustand>, alter: Alterszustand | null, abgeleitete_werte: AbgeleiteteWerte | null, kampfwerte: Array<Kampfwert> | null, ausruestung: Ausruestung | null, biografie: Biografie | null, entscheidungen: Array<Entscheidung>, pruefergebnisse: Array<Pruefergebnis>, };

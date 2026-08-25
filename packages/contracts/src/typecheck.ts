@@ -1,4 +1,6 @@
 import type {
+  ApAusgabenkategorie,
+  ApZweckbindung,
   Bedingung,
   GeladeneHeldendatei,
   Heldendatei,
@@ -10,6 +12,16 @@ import type {
   Regelpaket,
   Wertausdruck,
 } from "./generated";
+
+export function istZweckgebunden(
+  bindung: ApZweckbindung,
+  kategorie: ApAusgabenkategorie,
+): boolean {
+  return (
+    bindung.erlaubte_kategorien.length === 0 ||
+    bindung.erlaubte_kategorien.includes(kategorie)
+  );
+}
 
 export function referenzBezeichnung(referenz: Katalogreferenz): string {
   if (referenz.status === "aufgeloest") {

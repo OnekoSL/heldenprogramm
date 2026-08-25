@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+pub use heldenprogramm_domain::Geschlecht;
 use heldenprogramm_domain::{
     AusstehenderReferenzgrund, KatalogId, Katalogart, Quellenreferenz, RegelId,
 };
@@ -113,7 +114,6 @@ aufzaehlung! { pub enum OffenerGrund {
 
 aufzaehlung! { pub enum RegelEigenschaft { Mu, Kl, In, Ch, Ff, Ge, Ko, Kk } }
 aufzaehlung! { pub enum Magiestatus { Vollzauberer, Halbzauberer, Viertelzauberer } }
-aufzaehlung! { pub enum Geschlecht { Weiblich, Maennlich, Divers } }
 aufzaehlung! { pub enum Rundungsart { Mathematisch, Aufwaerts, Abwaerts } }
 aufzaehlung! { pub enum Vergleichsoperator {
     Gleich, Ungleich, Mindestens, Hoechstens, Groesser, Kleiner, Enthaelt, EnthaeltNicht,

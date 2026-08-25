@@ -2,6 +2,8 @@
 
 export type { AbgeleiteteWerte } from "./AbgeleiteteWerte";
 export type { Alterszustand } from "./Alterszustand";
+export type { ApAusgabenkategorie } from "./ApAusgabenkategorie";
+export type { ApZweckbindung } from "./ApZweckbindung";
 export type { AppInfoDto } from "./AppInfoDto";
 export type { Ausruestung } from "./Ausruestung";
 export type { Ausruestungsposition } from "./Ausruestungsposition";
@@ -28,6 +30,7 @@ export type { Fertigkeitsart } from "./Fertigkeitsart";
 export type { Fertigkeitszustand } from "./Fertigkeitszustand";
 export type { Formeltext } from "./Formeltext";
 export type { GeladeneHeldendatei } from "./GeladeneHeldendatei";
+export type { Geschlecht } from "./Geschlecht";
 export type { Gewichtsbezug } from "./Gewichtsbezug";
 export type { Gewichtseinheit } from "./Gewichtseinheit";
 export type { Gewichtsformel } from "./Gewichtsformel";

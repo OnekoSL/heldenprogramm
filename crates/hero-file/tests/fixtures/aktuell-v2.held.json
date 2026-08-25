@@ -1,0 +1,49 @@
+{
+  "format_version": 2,
+  "regelpaket": {
+    "format_version": 1,
+    "regelversion": "dsa-4.1-wdh3",
+    "paket_version": "0.1.0-alpha.0",
+    "schema_version": 1,
+    "pruefsumme": {
+      "algorithmus": "sha256",
+      "wert": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "heldenentwurf": {
+    "id": "018f22b8-7c00-7000-8000-000000000001",
+    "regelversion": "dsa-4.1-wdh3",
+    "regelprofil": {
+      "id": "standard",
+      "standardregeln_aktiv": true,
+      "optionale_regeln": [],
+      "spielleiterentscheidungen": []
+    },
+    "status": "entwurf",
+    "geschlecht": null,
+    "konzept": null,
+    "auswahlen": null,
+    "eigenschaften": null,
+    "sozialstatus": null,
+    "gp_konto": {
+      "waehrung": "gp",
+      "startwert": 110,
+      "buchungen": [],
+      "saldo": 110
+    },
+    "vorteile": null,
+    "nachteile": null,
+    "sonderfertigkeiten": [],
+    "ap_konto": null,
+    "talente": null,
+    "zauber": null,
+    "weitere_fertigkeiten": [],
+    "alter": null,
+    "abgeleitete_werte": null,
+    "kampfwerte": null,
+    "ausruestung": null,
+    "biografie": null,
+    "entscheidungen": [],
+    "pruefergebnisse": []
+  }
+}

@@ -8,9 +8,10 @@ use heldenprogramm_rule_data::{
     Regelpaketmanifest, Regelpaketpruefsumme, Regelpaketversion, Schemaversion, Sha256Pruefsumme,
 };
 
-const AKTUELL: &[u8] = include_bytes!("fixtures/aktuell-v1.held.json");
+const AKTUELL: &[u8] = include_bytes!("fixtures/aktuell-v2.held.json");
+const V1: &[u8] = include_bytes!("fixtures/aktuell-v1.held.json");
 const ALT: &[u8] = include_bytes!("fixtures/alt-v0.held.json");
-const ZUKUENFTIG: &[u8] = include_bytes!("fixtures/zukuenftig-v2.held.json");
+const ZUKUENFTIG: &[u8] = include_bytes!("fixtures/zukuenftig-v3.held.json");
 const BESCHAEDIGT: &[u8] = include_bytes!("fixtures/beschaedigt.held.json");
 
 fn manifest() -> Regelpaketmanifest {
@@ -49,12 +50,13 @@ fn neuer_held(regelversion: &str) -> Heldenentwurf {
 }
 
 #[test]
-fn laedt_und_serialisiert_v1_bytegleich() {
+fn laedt_und_serialisiert_v2_bytegleich() {
     let original = AKTUELL.to_vec();
     let geladen = lade_heldendatei(&original).unwrap();
 
     assert!(geladen.migrationen.is_empty());
-    assert_eq!(geladen.dokument.format_version.wert(), 1);
+    assert_eq!(geladen.dokument.format_version.wert(), 2);
+    assert_eq!(geladen.dokument.heldenentwurf.geschlecht, None);
     assert_eq!(geladen.dokument.heldenentwurf.konzept, None);
     assert!(geladen.dokument.heldenentwurf.sonderfertigkeiten.is_empty());
     assert_eq!(
@@ -69,15 +71,55 @@ fn laedt_und_serialisiert_v1_bytegleich() {
 }
 
 #[test]
-fn migriert_v0_verlustfrei_auf_v1() {
+fn migriert_v0_und_v1_sequenziell_auf_v2() {
     let original = ALT.to_vec();
     let alt = lade_heldendatei(&original).unwrap();
     let aktuell = lade_heldendatei(AKTUELL).unwrap();
 
-    assert_eq!(alt.migrationen, vec![Migrationsschritt { von: 0, nach: 1 }]);
+    let v1 = lade_heldendatei(V1).unwrap();
+
+    assert_eq!(
+        alt.migrationen,
+        vec![
+            Migrationsschritt { von: 0, nach: 1 },
+            Migrationsschritt { von: 1, nach: 2 }
+        ]
+    );
+    assert_eq!(v1.migrationen, vec![Migrationsschritt { von: 1, nach: 2 }]);
     assert_eq!(alt.dokument, aktuell.dokument);
+    assert_eq!(v1.dokument, aktuell.dokument);
     assert_eq!(serialisiere_heldendatei(&alt.dokument).unwrap(), AKTUELL);
     assert_eq!(original, ALT);
+}
+
+#[test]
+fn migriert_historische_buchungen_mit_expliziter_leerer_zweckbindung() {
+    let buchung = r#""buchungen": [
+        {
+          "id": "start-ap",
+          "betrag": 100,
+          "kategorie": "start-ap",
+          "ursprung_id": "gen-schritt-07-startwerte",
+          "zahlungsart": "automatisch",
+          "quelle": {
+            "quelle_id": "WdH3",
+            "buchseiten": [{ "von": 18, "bis": 18 }],
+            "pdf_seiten": [{ "von": 19, "bis": 19 }],
+            "hinweis": null
+          }
+        }
+      ]"#;
+    let alt = String::from_utf8(V1.to_vec())
+        .unwrap()
+        .replacen("\"buchungen\": []", buchung, 1);
+
+    let geladen = lade_heldendatei(alt.as_bytes()).unwrap();
+    let buchung = &geladen.dokument.heldenentwurf.gp_konto.buchungen[0];
+    assert_eq!(buchung.zweckbindung, None);
+    assert_eq!(
+        serde_json::to_value(buchung).unwrap()["zweckbindung"],
+        serde_json::Value::Null
+    );
 }
 
 #[test]
@@ -99,8 +141,8 @@ fn unterscheidet_versionsfehler() {
     assert!(matches!(
         lade_heldendatei(ZUKUENFTIG),
         Err(Heldendateifehler::NichtUnterstuetzteFormatversion {
-            gefunden: 2,
-            aktuell: 1
+            gefunden: 3,
+            aktuell: 2
         })
     ));
 }
@@ -124,7 +166,7 @@ fn unterscheidet_utf8_json_und_versionsstrukturfehler() {
     assert!(matches!(
         lade_heldendatei(ohne_biografie.as_bytes()),
         Err(Heldendateifehler::UngueltigeVersionsstruktur {
-            format_version: 1,
+            format_version: 2,
             ..
         })
     ));
@@ -135,8 +177,8 @@ fn lehnt_unbekannte_felder_auf_mehreren_ebenen_ab() {
     let source = String::from_utf8(AKTUELL.to_vec()).unwrap();
     for changed in [
         source.replacen(
-            "  \"format_version\": 1,",
-            "  \"format_version\": 1,\n  \"zusatz\": true,",
+            "  \"format_version\": 2,",
+            "  \"format_version\": 2,\n  \"zusatz\": true,",
             1,
         ),
         source.replacen(
@@ -153,7 +195,7 @@ fn lehnt_unbekannte_felder_auf_mehreren_ebenen_ab() {
         assert!(matches!(
             lade_heldendatei(changed.as_bytes()),
             Err(Heldendateifehler::UngueltigeVersionsstruktur {
-                format_version: 1,
+                format_version: 2,
                 ..
             })
         ));

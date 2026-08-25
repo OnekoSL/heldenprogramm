@@ -18,6 +18,14 @@ pub enum Heldenstatus {
     Freigegeben,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Geschlecht {
+    Weiblich,
+    Maennlich,
+    Divers,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Regelprofil {
@@ -133,6 +141,65 @@ pub enum Zahlungsart {
     Verbilligt,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum ApAusgabenkategorie {
+    Talent,
+    Zauber,
+    Gabe,
+    UebernatuerlicheBegabung,
+    Liturgiekenntnis,
+    Ritualkenntnis,
+    Sonderfertigkeit,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct ApZweckbindung {
+    pub erlaubte_kategorien: BTreeSet<ApAusgabenkategorie>,
+    pub erlaubte_katalog_ids: BTreeSet<KatalogId>,
+}
+
+impl ApZweckbindung {
+    pub fn neu(
+        erlaubte_kategorien: BTreeSet<ApAusgabenkategorie>,
+        erlaubte_katalog_ids: BTreeSet<KatalogId>,
+    ) -> Result<Self, &'static str> {
+        if erlaubte_kategorien.is_empty() && erlaubte_katalog_ids.is_empty() {
+            Err("mindestens ein Zweckbindungsfilter muss gesetzt sein")
+        } else {
+            Ok(Self {
+                erlaubte_kategorien,
+                erlaubte_katalog_ids,
+            })
+        }
+    }
+
+    pub fn erlaubt(&self, kategorie: ApAusgabenkategorie, katalog_id: Option<&KatalogId>) -> bool {
+        (self.erlaubte_kategorien.is_empty() || self.erlaubte_kategorien.contains(&kategorie))
+            && (self.erlaubte_katalog_ids.is_empty()
+                || katalog_id.is_some_and(|id| self.erlaubte_katalog_ids.contains(id)))
+    }
+}
+
+impl<'de> Deserialize<'de> for ApZweckbindung {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Rohwert {
+            erlaubte_kategorien: BTreeSet<ApAusgabenkategorie>,
+            erlaubte_katalog_ids: BTreeSet<KatalogId>,
+        }
+
+        let rohwert = Rohwert::deserialize(deserializer)?;
+        Self::neu(rohwert.erlaubte_kategorien, rohwert.erlaubte_katalog_ids)
+            .map_err(serde::de::Error::custom)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Buchung {
@@ -142,6 +209,8 @@ pub struct Buchung {
     pub ursprung_id: UrsprungId,
     pub zahlungsart: Zahlungsart,
     pub quelle: Quellenreferenz,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
+    pub zweckbindung: Option<ApZweckbindung>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -534,6 +603,8 @@ pub struct Heldenentwurf {
     pub regelprofil: Regelprofil,
     pub status: Heldenstatus,
     #[serde(deserialize_with = "crate::deserialize_required_option")]
+    pub geschlecht: Option<Geschlecht>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub konzept: Option<Konzept>,
     #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub auswahlen: Option<Auswahlen>,
@@ -575,6 +646,7 @@ impl Heldenentwurf {
             regelversion,
             regelprofil,
             status: Heldenstatus::Entwurf,
+            geschlecht: None,
             konzept: None,
             auswahlen: None,
             eigenschaften: None,
@@ -650,6 +722,7 @@ mod tests {
         assert_eq!(entwurf.status, Heldenstatus::Entwurf);
         assert_eq!(entwurf.gp_konto.startwert, 110);
         assert_eq!(entwurf.gp_konto.saldo, 110);
+        assert_eq!(json["geschlecht"], Value::Null);
         assert_eq!(json["konzept"], Value::Null);
         assert_eq!(json["auswahlen"], Value::Null);
         assert_eq!(json["zauber"], Value::Null);
@@ -773,5 +846,32 @@ mod tests {
             "a-plus"
         );
         assert_eq!(serde_json::to_value(Eigenschaft::Mut).unwrap(), "MU");
+        assert_eq!(
+            serde_json::to_value(Geschlecht::Maennlich).unwrap(),
+            "maennlich"
+        );
+    }
+
+    #[test]
+    fn ap_zweckbindungen_verlangen_filter_und_verknuepfen_sie() {
+        assert!(ApZweckbindung::neu(BTreeSet::new(), BTreeSet::new()).is_err());
+        assert!(serde_json::from_value::<ApZweckbindung>(serde_json::json!({
+            "erlaubte_kategorien": [],
+            "erlaubte_katalog_ids": []
+        }))
+        .is_err());
+
+        let id = KatalogId::neu("schwerter").unwrap();
+        let bindung = ApZweckbindung::neu(
+            BTreeSet::from([ApAusgabenkategorie::Talent]),
+            BTreeSet::from([id.clone()]),
+        )
+        .unwrap();
+        assert!(bindung.erlaubt(ApAusgabenkategorie::Talent, Some(&id)));
+        assert!(!bindung.erlaubt(ApAusgabenkategorie::Zauber, Some(&id)));
+        assert!(!bindung.erlaubt(
+            ApAusgabenkategorie::Talent,
+            Some(&KatalogId::neu("dolche").unwrap())
+        ));
     }
 }
