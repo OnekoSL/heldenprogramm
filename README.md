@@ -125,7 +125,7 @@ werden nicht manuell bearbeitet.
 
 `heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge von
 Rassen, Kulturen, Professionen, Merkmalen, Sonderfertigkeiten und Referenzen.
-Die sechs Draft-2020-12-Schemas und ihr Prüfsummenmanifest werden erzeugt mit:
+Die sieben Draft-2020-12-Schemas und ihr Prüfsummenmanifest werden erzeugt mit:
 
 ```powershell
 pnpm rules:schema:generate
@@ -137,6 +137,11 @@ diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
 `ausstehend`. Das private Regel-Repository übernimmt ausschließlich einen
 bytegleichen, checksum-gesicherten Snapshot. Echte Regeldaten und der
 deterministische JSON-Paketbau gehören zu `DATA-004` beziehungsweise `DATA-003`.
+
+Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
+Crate. Er beschreibt Manifest, Versionen, Kataloge, Referenzindex und die
+eingebettete SHA-256-Prüfsumme. Der private YAML→JSON-Builder liegt dagegen im
+Regel-Repository; erzeugte `*.rulepack.json`-Dateien werden nicht versioniert.
 
 Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
 Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und

@@ -7,7 +7,10 @@ use schemars::JsonSchema;
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
+mod rule_package;
 pub mod schema_export;
+
+pub use rule_package::*;
 
 macro_rules! datenstruktur {
     ($(#[$meta:meta])* $vis:vis struct $name:ident { $($fields:tt)* }) => {

@@ -5,6 +5,7 @@ import type {
   Paketoperation,
   Rassendokument,
   RegeldatenKatalogreferenz,
+  Regelpaket,
   Wertausdruck,
 } from "./generated";
 
@@ -45,4 +46,8 @@ export function katalogart(dokument: Rassendokument): string {
 
 export function operationsart(operation: Paketoperation): string {
   return operation.operation;
+}
+
+export function paketversion(paket: Regelpaket): string {
+  return paket.manifest.paket_version;
 }

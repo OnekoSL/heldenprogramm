@@ -12,13 +12,13 @@ use tempfile::Builder;
 
 use crate::{
     Kulturdokument, Merkmalsdokument, Professionsdokument, Rassendokument, Referenzdokument,
-    Sonderfertigkeitsdokument,
+    Regelpaket, Sonderfertigkeitsdokument,
 };
 
 type Schemafactory = fn() -> Value;
 type Schemabeschreibung = (&'static str, &'static str, Schemafactory);
 
-const SCHEMAS: [Schemabeschreibung; 6] = [
+const SCHEMAS: [Schemabeschreibung; 7] = [
     (
         "kulturen.schema.json",
         "kulturen",
@@ -43,6 +43,11 @@ const SCHEMAS: [Schemabeschreibung; 6] = [
         "referenzen.schema.json",
         "referenzen",
         schema_value::<Referenzdokument>,
+    ),
+    (
+        "regelpaket.schema.json",
+        "regelpaket",
+        schema_value::<Regelpaket>,
     ),
     (
         "sonderfertigkeiten.schema.json",

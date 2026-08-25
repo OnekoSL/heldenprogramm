@@ -36,6 +36,7 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     Merkmalsdokument::export_all(&config)?;
     Sonderfertigkeitsdokument::export_all(&config)?;
     Referenzdokument::export_all(&config)?;
+    Regelpaket::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
     schreibe_index(output)?;
     Ok(())

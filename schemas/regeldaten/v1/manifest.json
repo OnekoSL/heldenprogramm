@@ -5,6 +5,7 @@
     "professionen.schema.json": "bedff9e27d151de2f496a1ad20e1edde10781c47996bf74fc865a99721e011f8",
     "rassen.schema.json": "c66e1926cfbc8fe44958ac6ffd2919877f4d926d3f78d8dfaaefab143d8e920b",
     "referenzen.schema.json": "554468403fe07d642c8fbc50f58d5b183ead92e041e3b0844f32419c40ebbec6",
+    "regelpaket.schema.json": "3dbcc7539752e68752d9c63eca1c506cda649f4745a4551e94afa44e9400b6b8",
     "sonderfertigkeiten.schema.json": "57aac379844c9f07ad53399ddd0e6ed88edf65f8b4af39315c5f85385646f42d"
   },
   "generator_version": "0.1.0-alpha.0",

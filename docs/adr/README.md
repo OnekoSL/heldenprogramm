@@ -13,3 +13,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0005](0005-qualitaetsgates-und-ci.md)                  | akzeptiert | Verbindlicher Gesamtcheck und private Windows-CI                        |
 | [0006](0006-rust-domain-und-typescript-vertraege.md)    | akzeptiert | Rust-Domänenkern und generierte TypeScript-Verträge                     |
 | [0007](0007-regeldatenvertraege-und-schema-snapshot.md) | akzeptiert | Rust-generierte Regeldatenschemas und privater Snapshot                 |
+| [0008](0008-regelpaketvertrag-und-determinismus.md)     | akzeptiert | Versionierter Regelpaketvertrag und deterministischer privater Build    |

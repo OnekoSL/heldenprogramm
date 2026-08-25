@@ -1,0 +1,35 @@
+manifest:
+  format_version: 1
+  regelversion: dsa-4.1-wdh3
+  paket_version: 0.1.0-alpha.0
+  schema_version: 1
+  eintragsanzahlen:
+    rasse: 0
+    rassenvariante: 0
+    kultur: 0
+    kulturvariante: 0
+    profession: 0
+    professionsvariante: 0
+    merkmal: 0
+    sonderfertigkeit: 0
+  pruefsumme:
+    algorithmus: sha256
+    wert: "0000000000000000000000000000000000000000000000000000000000000000"
+kataloge:
+  rasse: {}
+  rassenvariante: {}
+  kultur: {}
+  kulturvariante: {}
+  profession: {}
+  professionsvariante: {}
+  merkmal: {}
+  sonderfertigkeit: {}
+referenzindex:
+  rasse: {}
+  rassenvariante: {}
+  kultur: {}
+  kulturvariante: {}
+  profession: {}
+  professionsvariante: {}
+  merkmal: {}
+  sonderfertigkeit: {}
