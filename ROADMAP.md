@@ -53,6 +53,8 @@ reproduzierbare Entwicklungsbasis.
 
 ## M2 – Domänenkern
 
+**Status:** aktiv.
+
 **Ziel:** Deterministische Regel-Engine ohne Abhängigkeit von der Oberfläche.
 
 **Abhängigkeiten:** M1; die Formalisierung der Regeldaten kann parallel laufen.
