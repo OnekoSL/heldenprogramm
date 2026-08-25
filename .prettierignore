@@ -4,6 +4,7 @@
 apps/desktop/src-tauri/gen/
 packages/contracts/src/generated/
 schemas/regeldaten/
+crates/rule-engine/tests/fixtures/*.rulepack.json
 crates/hero-file/tests/fixtures/beschaedigt.held.json
 Cargo.lock
 pnpm-lock.yaml
