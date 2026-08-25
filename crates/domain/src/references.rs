@@ -46,6 +46,7 @@ pub struct Quellenreferenz {
     pub quelle_id: QuellenId,
     pub buchseiten: Vec<Seitenbereich>,
     pub pdf_seiten: Vec<Seitenbereich>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub hinweis: Option<String>,
 }
 
@@ -95,10 +96,13 @@ pub enum Katalogreferenz {
     },
     Ausstehend {
         katalogart: Katalogart,
+        #[serde(deserialize_with = "crate::deserialize_required_option")]
         erwartete_id: Option<KatalogId>,
         anzeig_name: String,
         grund: AusstehenderReferenzgrund,
+        #[serde(deserialize_with = "crate::deserialize_required_option")]
         detail: Option<String>,
+        #[serde(deserialize_with = "crate::deserialize_required_option")]
         quelle: Option<Quellenreferenz>,
     },
 }

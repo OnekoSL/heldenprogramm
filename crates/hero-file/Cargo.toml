@@ -1,0 +1,15 @@
+[package]
+name = "heldenprogramm-hero-file"
+version.workspace = true
+edition.workspace = true
+description = "Versionierter Heldendateivertrag und reine Migrationen"
+
+[dependencies]
+heldenprogramm-domain.workspace = true
+heldenprogramm-rule-data.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,5 +1,5 @@
 [workspace]
-members = ["apps/desktop/src-tauri", "crates/contracts", "crates/domain", "crates/rule-data"]
+members = ["apps/desktop/src-tauri", "crates/contracts", "crates/domain", "crates/hero-file", "crates/rule-data"]
 resolver = "2"
 
 [workspace.package]
@@ -9,6 +9,7 @@ version = "0.1.0-alpha.0"
 [workspace.dependencies]
 heldenprogramm-contracts = { path = "crates/contracts" }
 heldenprogramm-domain = { path = "crates/domain" }
+heldenprogramm-hero-file = { path = "crates/hero-file" }
 heldenprogramm-rule-data = { path = "crates/rule-data" }
 jiff = "0.2.35"
 schemars = "=1.2.2"

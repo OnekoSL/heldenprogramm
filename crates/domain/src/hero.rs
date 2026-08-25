@@ -19,6 +19,7 @@ pub enum Heldenstatus {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Regelprofil {
     pub id: RegelprofilId,
     pub standardregeln_aktiv: bool,
@@ -27,17 +28,23 @@ pub struct Regelprofil {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Konzept {
     pub rolle: String,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub notizen: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Auswahlen {
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub rasse: Option<Katalogreferenz>,
     pub rassenvarianten: Vec<Katalogreferenz>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub kultur: Option<Katalogreferenz>,
     pub kulturvarianten: Vec<Katalogreferenz>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub profession: Option<Katalogreferenz>,
     pub professionsvarianten: Vec<Katalogreferenz>,
 }
@@ -95,6 +102,7 @@ pub enum Wertbeitragsart {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Wertbeitrag {
     pub wert: Fachzahl,
     pub art: Wertbeitragsart,
@@ -103,6 +111,7 @@ pub struct Wertbeitrag {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Wertzustand {
     pub basiswert: Fachzahl,
     pub modifikatoren: Vec<Wertbeitrag>,
@@ -125,6 +134,7 @@ pub enum Zahlungsart {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Buchung {
     pub id: BuchungsId,
     pub betrag: i32,
@@ -135,6 +145,7 @@ pub struct Buchung {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Punktekonto {
     pub waehrung: Waehrung,
     pub startwert: i32,
@@ -154,8 +165,10 @@ impl Punktekonto {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Sozialstatus {
     pub profession_minimum: i32,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub kultur_maximum: Option<i32>,
     pub profession_maximum: i32,
     pub effektives_maximum: i32,
@@ -164,7 +177,12 @@ pub struct Sozialstatus {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "art", content = "wert", rename_all = "kebab-case")]
+#[serde(
+    tag = "art",
+    content = "wert",
+    rename_all = "kebab-case",
+    deny_unknown_fields
+)]
 pub enum Merkmalsauspraegung {
     Boolean(bool),
     Integer(i32),
@@ -203,6 +221,7 @@ pub enum Auswahlstatus {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Merkmalswahl {
     pub katalog: Katalogreferenz,
     pub instanz_id: InstanzId,
@@ -252,7 +271,9 @@ pub enum Steigerungsgrund {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Steigerung {
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub von: Option<i32>,
     pub auf: i32,
     pub ap_kosten: i32,
@@ -261,11 +282,13 @@ pub struct Steigerung {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Fertigkeitszustand {
     pub katalog: Katalogreferenz,
     pub art: Fertigkeitsart,
     pub basis_talent: bool,
     pub aktiviert: bool,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub startwert_aus_paketen: Option<i32>,
     pub steigerungen: Vec<Steigerung>,
     pub endwert: i32,
@@ -288,9 +311,11 @@ pub enum Zauberkomplexitaet {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Zauberzustand {
     pub katalog: Katalogreferenz,
     pub aktiviert: bool,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub startwert_aus_paketen: Option<i32>,
     pub steigerungen: Vec<Steigerung>,
     pub endwert: i32,
@@ -322,14 +347,24 @@ pub enum Zahlungswaehrung {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "art", content = "wert", rename_all = "kebab-case")]
+#[serde(
+    tag = "art",
+    content = "wert",
+    rename_all = "kebab-case",
+    deny_unknown_fields
+)]
 pub enum ListenpreisAp {
     Fest(i32),
     Formel(Formeltext),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "art", content = "wert", rename_all = "kebab-case")]
+#[serde(
+    tag = "art",
+    content = "wert",
+    rename_all = "kebab-case",
+    deny_unknown_fields
+)]
 pub enum Verbreitung {
     Fest(i32),
     Bereich(Bereichsbeleg),
@@ -337,15 +372,19 @@ pub enum Verbreitung {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Sonderfertigkeitszustand {
     pub katalog: Katalogreferenz,
     pub instanz_id: InstanzId,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub variante: Option<Katalogreferenz>,
     pub herkunft: Sonderfertigkeitsherkunft,
     pub zahlungswaehrung: Zahlungswaehrung,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub listenpreis_ap: Option<ListenpreisAp>,
     pub rabattquellen: Vec<Rabattbeleg>,
     pub effektive_ap_kosten: i32,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub effektive_gp_kosten: Option<i32>,
     pub verbreitung: Verbreitung,
     pub voraussetzungen_erfuellt: bool,
@@ -354,6 +393,7 @@ pub struct Sonderfertigkeitszustand {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Alterszustand {
     pub grundgruppe: Katalogreferenz,
     pub minimum: Fachzahl,
@@ -365,11 +405,14 @@ pub struct Alterszustand {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct AbgeleiteteWerte {
     pub lebensenergie: Wertzustand,
     pub ausdauer: Wertzustand,
     pub wundschwelle: Wertzustand,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub astralenergie: Option<Wertzustand>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub karmaenergie: Option<Wertzustand>,
     pub at_basis: Wertzustand,
     pub pa_basis: Wertzustand,
@@ -388,31 +431,41 @@ pub enum Kampfmodus {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Kampfwert {
     pub talent: Katalogreferenz,
     pub modus: Kampfmodus,
     pub talentwert: i32,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub at_anteil: Option<i32>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub pa_anteil: Option<i32>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub attacke: Option<i32>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub parade: Option<i32>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub fernkampf: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Ausruestungsreferenz {
     pub katalog: Katalogreferenz,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Ausruestungsposition {
     pub katalog: Katalogreferenz,
     pub anzahl: u32,
     pub gesamtpreis_silbertaler: Fachzahl,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub notiz: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Ausruestung {
     pub professionspaket: Vec<Ausruestungsreferenz>,
     pub startkapital_silbertaler: i32,
@@ -423,10 +476,14 @@ pub struct Ausruestung {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Biografie {
     pub name: String,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub aussehen: Option<String>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub hintergrund: Option<String>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub motivation: Option<String>,
     pub zwanzig_fragen: BTreeMap<String, String>,
 }
@@ -441,6 +498,7 @@ pub enum Pruefschweregrad {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Pruefergebnis {
     pub regel_id: RegelId,
     pub code: crate::Pruefcode,
@@ -458,6 +516,7 @@ pub enum Entscheidungswert {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Entscheidung {
     pub id: EntscheidungsId,
     pub regel_id: RegelId,
@@ -468,27 +527,42 @@ pub struct Entscheidung {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct Heldenentwurf {
     pub id: HeldenId,
     pub regelversion: Regelversion,
     pub regelprofil: Regelprofil,
     pub status: Heldenstatus,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub konzept: Option<Konzept>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub auswahlen: Option<Auswahlen>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub eigenschaften: Option<BTreeMap<Eigenschaft, Wertzustand>>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub sozialstatus: Option<Sozialstatus>,
     pub gp_konto: Punktekonto,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub vorteile: Option<Vec<Merkmalswahl>>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub nachteile: Option<Vec<Merkmalswahl>>,
     pub sonderfertigkeiten: Vec<Sonderfertigkeitszustand>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub ap_konto: Option<Punktekonto>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub talente: Option<BTreeMap<KatalogId, Fertigkeitszustand>>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub zauber: Option<BTreeMap<KatalogId, Zauberzustand>>,
     pub weitere_fertigkeiten: Vec<Fertigkeitszustand>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub alter: Option<Alterszustand>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub abgeleitete_werte: Option<AbgeleiteteWerte>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub kampfwerte: Option<Vec<Kampfwert>>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub ausruestung: Option<Ausruestung>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub biografie: Option<Biografie>,
     pub entscheidungen: Vec<Entscheidung>,
     pub pruefergebnisse: Vec<Pruefergebnis>,

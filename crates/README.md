@@ -4,6 +4,11 @@
   Grundtypen. Berechnungen und Regelpaketauflösung gehören nicht in dieses Crate.
 - `contracts` bündelt öffentliche Transporttypen und erzeugt daraus die
   versionierten TypeScript-Verträge.
+- `rule-data` definiert Regeldaten- und Regelpaketverträge sowie die daraus
+  erzeugten JSON-Schemas.
+- `hero-file` kapselt die strikte Heldendateihülle, deterministische
+  JSON-Serialisierung und reine In-Memory-Migrationen. Dateisystemzugriffe
+  gehören nicht in dieses Crate.
 
 Der Tauri-Anwendungskern unter `apps/desktop/src-tauri` verwendet ausschließlich
 die öffentlichen Verträge und enthält keine parallelen Fachtypen.

@@ -36,6 +36,10 @@ pub struct Schemaversion(#[schemars(range(min = 1, max = 1))] u16);
 
 impl Schemaversion {
     pub const V1: Self = Self(1);
+
+    pub const fn wert(self) -> u16 {
+        self.0
+    }
 }
 
 impl<'de> Deserialize<'de> for Schemaversion {

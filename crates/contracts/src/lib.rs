@@ -5,6 +5,7 @@ use std::{
 };
 
 pub use heldenprogramm_domain::*;
+pub use heldenprogramm_hero_file::*;
 pub use heldenprogramm_rule_data::*;
 use serde::{Deserialize, Serialize};
 use tempfile::Builder;
@@ -37,6 +38,8 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     Sonderfertigkeitsdokument::export_all(&config)?;
     Referenzdokument::export_all(&config)?;
     Regelpaket::export_all(&config)?;
+    Heldendatei::export_all(&config)?;
+    GeladeneHeldendatei::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
     schreibe_index(output)?;
     Ok(())

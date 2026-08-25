@@ -45,6 +45,7 @@ apps/desktop/          React-/Vite-Oberfläche und Tauri-Anwendung
 crates/domain/         plattformunabhängiges Rust-Domänenmodell
 crates/contracts/      öffentliche DTOs und TypeScript-Export
 crates/rule-data/      typisierte Regeldatenverträge und Schemaexport
+crates/hero-file/      Heldendateivertrag, Serialisierung und Migrationen
 packages/contracts/    generiertes privates TypeScript-Vertragspaket
 Cargo.toml             gemeinsamer Cargo-Workspace
 pnpm-workspace.yaml    gemeinsamer JavaScript-Workspace
@@ -143,6 +144,21 @@ Crate. Er beschreibt Manifest, Versionen, Kataloge, Referenzindex und die
 eingebettete SHA-256-Prüfsumme. Der private YAML→JSON-Builder liegt dagegen im
 Regel-Repository; erzeugte `*.rulepack.json`-Dateien werden nicht versioniert.
 
+## Heldendateien
+
+`heldenprogramm-hero-file` definiert das eigene Format `*.held.json`. Das
+aktuelle Format v1 bindet jeden Heldenentwurf an Regel-, Paket-, Schema- und
+Paketformatversion sowie die SHA-256-Prüfsumme des verwendeten Regelpakets.
+`lade_heldendatei` liest ausschließlich UTF-8-JSON, prüft alle Felder strikt und
+migriert die dokumentierte flache v0-Hülle verlustfrei nach v1. Das Ergebnis
+enthält das aktuelle Dokument und die ausgeführten Migrationsschritte.
+
+`serialisiere_heldendatei` erzeugt deterministisches, eingerücktes JSON mit LF
+und abschließendem Zeilenumbruch. Beide Funktionen arbeiten nur im Speicher;
+Dateidialoge, Pfadauswahl, atomisches Speichern und Sicherungen folgen mit
+`IO-002`. Persönliche `*.held.json`-Dateien bleiben durch `.gitignore` außerhalb
+des Repositorys, ausgenommen die neutralen Test-Fixtures des Crates.
+
 Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
 Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und
 lädt weder die erzeugte EXE noch private Regeldaten als Artefakt hoch. Bei einem
@@ -162,7 +178,7 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
 
-Der Desktop-Workspace, der typisierte Heldenentwurf und generierte
-TypeScript-Verträge sind vorhanden. Die Startseite liest Anwendungsname und
-Version weiterhin aus dem Rust-Kern. Regeldaten-Pipeline, Regel-Engine und der
-eigentliche Erstellungsablauf folgen in den nächsten TODOs.
+Der Desktop-Workspace, der typisierte Heldenentwurf, das versionierte
+Heldendateiformat und generierte TypeScript-Verträge sind vorhanden. Die
+Startseite liest Anwendungsname und Version weiterhin aus dem Rust-Kern. Die
+Regel-Engine und der eigentliche Erstellungsablauf folgen in den nächsten TODOs.

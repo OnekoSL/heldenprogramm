@@ -1,5 +1,7 @@
 import type {
   Bedingung,
+  GeladeneHeldendatei,
+  Heldendatei,
   Heldenentwurf,
   Katalogreferenz,
   Paketoperation,
@@ -50,4 +52,12 @@ export function operationsart(operation: Paketoperation): string {
 
 export function paketversion(paket: Regelpaket): string {
   return paket.manifest.paket_version;
+}
+
+export function heldendateiPaketversion(datei: Heldendatei): string {
+  return datei.regelpaket.paket_version;
+}
+
+export function wurdeMigriert(geladen: GeladeneHeldendatei): boolean {
+  return geladen.migrationen.length > 0;
 }

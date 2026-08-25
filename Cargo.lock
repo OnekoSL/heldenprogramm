@@ -1248,6 +1248,7 @@ name = "heldenprogramm-contracts"
 version = "0.1.0-alpha.0"
 dependencies = [
  "heldenprogramm-domain",
+ "heldenprogramm-hero-file",
  "heldenprogramm-rule-data",
  "serde",
  "serde_json",
@@ -1265,6 +1266,17 @@ dependencies = [
  "serde_json",
  "ts-rs",
  "uuid",
+]
+
+[[package]]
+name = "heldenprogramm-hero-file"
+version = "0.1.0-alpha.0"
+dependencies = [
+ "heldenprogramm-domain",
+ "heldenprogramm-rule-data",
+ "serde",
+ "serde_json",
+ "ts-rs",
 ]
 
 [[package]]
