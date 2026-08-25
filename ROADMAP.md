@@ -34,6 +34,8 @@ reproduzierbare Entwicklungsbasis.
 
 ## M1 – Verträge und Regeldaten-Pipeline
 
+**Status:** abgeschlossen.
+
 **Ziel:** Versionierte, validierbare und deterministisch erzeugbare Datenverträge.
 
 **Abhängigkeiten:** M0.
