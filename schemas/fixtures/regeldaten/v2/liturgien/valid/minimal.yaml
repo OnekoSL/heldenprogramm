@@ -1,0 +1,16 @@
+schema_version: 2
+katalogart: liturgie
+eintrag:
+  id: neutrale-liturgie
+  anzeig_name: Neutrale Liturgie
+  grad: 1
+  weihe:
+    status: ausstehend
+    katalogart: weihe
+    erwartete_id: neutrale-weihe
+    anzeig_name: Neutrale Weihe
+    grund: katalogeintrag-fehlt
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

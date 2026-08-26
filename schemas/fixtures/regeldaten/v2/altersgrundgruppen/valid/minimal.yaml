@@ -1,0 +1,13 @@
+schema_version: 2
+katalogart: altersgrundgruppe
+eintrag:
+  id: neutrale-altersgrundgruppe
+  anzeig_name: Neutrale Altersgrundgruppe
+  minimum: 16
+  maximum: 18
+  zufallsformel: { anzahl: 1, seiten: 3, bonus: 15 }
+  allgemeiner_professionsaufschlag_enthalten: false
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

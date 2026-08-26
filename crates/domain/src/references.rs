@@ -46,7 +46,6 @@ pub struct Quellenreferenz {
     pub quelle_id: QuellenId,
     pub buchseiten: Vec<Seitenbereich>,
     pub pdf_seiten: Vec<Seitenbereich>,
-    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub hinweis: Option<String>,
 }
 

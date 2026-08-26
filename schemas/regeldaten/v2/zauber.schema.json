@@ -1,0 +1,273 @@
+{
+  "$defs": {
+    "AusstehenderReferenzgrund": {
+      "enum": [
+        "katalogeintrag-fehlt",
+        "katalogtyp-noch-nicht-formalisiert",
+        "externe-quelle-nicht-verfuegbar",
+        "importwert-nicht-zugeordnet"
+      ],
+      "type": "string"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "Katalogart": {
+      "enum": [
+        "rasse",
+        "rassenvariante",
+        "kultur",
+        "kulturvariante",
+        "profession",
+        "professionsvariante",
+        "professionsgruppe",
+        "merkmal",
+        "sonderfertigkeit",
+        "fertigkeit",
+        "zauber",
+        "repraesentation",
+        "liturgie",
+        "ritual",
+        "tradition",
+        "weihe",
+        "altersgrundgruppe",
+        "ausruestung"
+      ],
+      "type": "string"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "RegelEigenschaft": {
+      "enum": [
+        "mu",
+        "kl",
+        "in",
+        "ch",
+        "ff",
+        "ge",
+        "ko",
+        "kk"
+      ],
+      "type": "string"
+    },
+    "RegeldatenKatalogreferenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "status": {
+              "const": "aufgeloest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "erwartete_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KatalogId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grund": {
+              "$ref": "#/$defs/AusstehenderReferenzgrund"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "quelle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quellenreferenz"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "anzeig_name",
+            "grund"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 2,
+      "minimum": 2,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    },
+    "Zaubereintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "eigenschaftsprobe": {
+          "items": {
+            "$ref": "#/$defs/RegelEigenschaft"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "komplexitaet": {
+          "$ref": "#/$defs/Zauberkomplexitaet"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "repraesentationen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "komplexitaet",
+        "eigenschaftsprobe",
+        "repraesentationen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Zauberkomplexitaet": {
+      "enum": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v2:zauber",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Zaubereintrag"
+        },
+        "katalogart": {
+          "const": "zauber",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Zauberdokument"
+}

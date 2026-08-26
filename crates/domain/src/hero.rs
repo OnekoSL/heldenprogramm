@@ -307,7 +307,7 @@ pub struct Merkmalswahl {
     pub quelle: Quellenreferenz,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Fertigkeitsart {
     Talent,
@@ -317,7 +317,7 @@ pub enum Fertigkeitsart {
     Ritualkenntnis,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Steigerungsspalte {
     APlus,
@@ -366,7 +366,7 @@ pub struct Fertigkeitszustand {
     pub begabung: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Zauberkomplexitaet {
     A,

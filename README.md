@@ -126,23 +126,27 @@ werden nicht manuell bearbeitet.
 
 ## Regeldatenschemas
 
-`heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge von
-Rassen, Kulturen, Professionen, Merkmalen, Sonderfertigkeiten und Referenzen.
-Die sieben Draft-2020-12-Schemas und ihr Prüfsummenmanifest werden erzeugt mit:
+`heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge der
+17 formalisierten Katalogarten und ihrer Referenzen. Schema v2 umfasst neben
+Rassen, Kulturen, Professionen, Merkmalen und Sonderfertigkeiten auch
+Fertigkeiten, Zauber, Repräsentationen, Liturgien, Rituale, Traditionen, Weihen,
+Altersgrundgruppen und Ausrüstung. Die 16 Draft-2020-12-Schemas und ihr
+Prüfsummenmanifest werden erzeugt mit:
 
 ```powershell
 pnpm rules:schema:generate
 ```
 
-Jede spätere YAML-Datei enthält genau einen Eintrag mit `schema_version: 1`,
+Jede YAML-Datei enthält genau einen Eintrag mit `schema_version: 2`,
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
-`ausstehend`. Das private Regel-Repository übernimmt ausschließlich einen
-bytegleichen, checksum-gesicherten Snapshot. Echte Regeldaten und der
-deterministische JSON-Paketbau gehören zu `DATA-004` beziehungsweise `DATA-003`.
+`ausstehend`. Das private Regel-Repository bewahrt Schema v1 als historischen
+Snapshot und übernimmt Schema v2 bytegleich und checksum-gesichert. Echte
+Regeldaten und der deterministische JSON-Paketbau gehören zu `DATA-004`
+beziehungsweise `DATA-003`.
 
 Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
-Crate. Er beschreibt Manifest, Versionen, Kataloge, Referenzindex und die
+Crate. Paketformat v2 beschreibt Manifest, alle 17 Katalogmaps, Referenzindex und die
 eingebettete SHA-256-Prüfsumme. Der private YAML→JSON-Builder liegt dagegen im
 Regel-Repository; erzeugte `*.rulepack.json`-Dateien werden nicht versioniert.
 

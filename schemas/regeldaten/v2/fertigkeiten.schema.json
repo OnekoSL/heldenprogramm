@@ -1,0 +1,176 @@
+{
+  "$defs": {
+    "Fertigkeitsart": {
+      "enum": [
+        "talent",
+        "gabe",
+        "uebernatuerliche-begabung",
+        "liturgiekenntnis",
+        "ritualkenntnis"
+      ],
+      "type": "string"
+    },
+    "Fertigkeitseintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "art": {
+          "$ref": "#/$defs/Fertigkeitsart"
+        },
+        "basis_talent": {
+          "type": "boolean"
+        },
+        "eigenschaftsprobe": {
+          "items": {
+            "$ref": "#/$defs/RegelEigenschaft"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "steigerungsspalte": {
+          "$ref": "#/$defs/Steigerungsspalte"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "art",
+        "steigerungsspalte",
+        "eigenschaftsprobe",
+        "basis_talent",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "RegelEigenschaft": {
+      "enum": [
+        "mu",
+        "kl",
+        "in",
+        "ch",
+        "ff",
+        "ge",
+        "ko",
+        "kk"
+      ],
+      "type": "string"
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 2,
+      "minimum": 2,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    },
+    "Steigerungsspalte": {
+      "enum": [
+        "a-plus",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v2:fertigkeiten",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Fertigkeitseintrag"
+        },
+        "katalogart": {
+          "const": "fertigkeit",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Fertigkeitsdokument"
+}

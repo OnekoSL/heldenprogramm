@@ -2,7 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub use heldenprogramm_domain::Geschlecht;
 use heldenprogramm_domain::{
-    AusstehenderReferenzgrund, KatalogId, Katalogart, Quellenreferenz, RegelId,
+    AusstehenderReferenzgrund, Fertigkeitsart, KatalogId, Katalogart, Quellenreferenz, RegelId,
+    Steigerungsspalte, Zauberkomplexitaet,
 };
 use schemars::JsonSchema;
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
@@ -33,10 +34,10 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 1, max = 1))] u16);
+pub struct Schemaversion(#[schemars(range(min = 2, max = 2))] u16);
 
 impl Schemaversion {
-    pub const V1: Self = Self(1);
+    pub const V2: Self = Self(2);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -49,8 +50,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
         D: Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            1 => Ok(Self::V1),
-            _ => Err(D::Error::custom("schema_version muss 1 sein")),
+            2 => Ok(Self::V2),
+            _ => Err(D::Error::custom("schema_version muss 2 sein")),
         }
     }
 }
@@ -573,8 +574,46 @@ datenstruktur! { pub struct Merkmalseintrag {
     pub marker: Merkmalsdefinitionsmarker,
     pub voraussetzungen: Vec<Bedingung>,
     pub unvereinbar_mit: BTreeSet<KatalogId>,
+    pub wirkungen: Vec<Merkmalswirkung>,
     pub quelle: Quellenreferenz,
 } }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Merkmalswirkung {
+    StartapProGp {
+        faktor: i32,
+    },
+    AktivierungslimitTalent {
+        maximum: u16,
+    },
+    AktivierungslimitZauber {
+        maximum: u16,
+    },
+    FertigkeitsmaximumBonus {
+        bonus: i16,
+    },
+    StartkapitalFaktor {
+        faktor: f64,
+    },
+    AltersmodifikatorFest {
+        jahre: f64,
+    },
+    AltersmodifikatorProGp {
+        jahre: f64,
+    },
+    Geschwindigkeitsmodifikator {
+        wert: i16,
+    },
+    FreieWahlVerboten,
+    Paketgebunden,
+    Ausstehend {
+        grund: OffenerGrund,
+        #[schemars(length(min = 1))]
+        detail: String,
+        quelle: Quellenreferenz,
+    },
+}
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Merkmalsdokument {
@@ -622,6 +661,8 @@ datenstruktur! { pub struct Sonderfertigkeitseintrag {
     pub verbreitung: Regelverbreitung,
     pub kosten: Sonderfertigkeitskosten,
     pub varianten: Vec<Sonderfertigkeitsvariante>,
+    pub bei_generierung_waehlbar: bool,
+    pub ersatzverbilligung_uebertragbar: bool,
     pub quelle: Quellenreferenz,
 } }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
@@ -630,6 +671,171 @@ pub enum Sonderfertigkeitsdokument {
     Sonderfertigkeit {
         schema_version: Schemaversion,
         eintrag: Sonderfertigkeitseintrag,
+    },
+}
+
+datenstruktur! { pub struct Fertigkeitseintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub art: Fertigkeitsart,
+    pub steigerungsspalte: Steigerungsspalte,
+    #[schemars(length(min = 1))]
+    pub eigenschaftsprobe: Vec<RegelEigenschaft>,
+    pub basis_talent: bool,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Fertigkeitsdokument {
+    Fertigkeit {
+        schema_version: Schemaversion,
+        eintrag: Fertigkeitseintrag,
+    },
+}
+
+datenstruktur! { pub struct Zaubereintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub komplexitaet: Zauberkomplexitaet,
+    #[schemars(length(min = 1))]
+    pub eigenschaftsprobe: Vec<RegelEigenschaft>,
+    pub repraesentationen: Vec<RegeldatenKatalogreferenz>,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Zauberdokument {
+    Zauber {
+        schema_version: Schemaversion,
+        eintrag: Zaubereintrag,
+    },
+}
+
+datenstruktur! { pub struct Repraesentationseintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Repraesentationsdokument {
+    Repraesentation {
+        schema_version: Schemaversion,
+        eintrag: Repraesentationseintrag,
+    },
+}
+
+datenstruktur! { pub struct Liturgieeintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    #[schemars(range(min = 0))]
+    pub grad: u8,
+    pub weihe: RegeldatenKatalogreferenz,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Liturgiedokument {
+    Liturgie {
+        schema_version: Schemaversion,
+        eintrag: Liturgieeintrag,
+    },
+}
+
+datenstruktur! { pub struct Ritualeintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub tradition: RegeldatenKatalogreferenz,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Ritualdokument {
+    Ritual {
+        schema_version: Schemaversion,
+        eintrag: Ritualeintrag,
+    },
+}
+
+datenstruktur! { pub struct Traditionseintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Traditionsdokument {
+    Tradition {
+        schema_version: Schemaversion,
+        eintrag: Traditionseintrag,
+    },
+}
+
+datenstruktur! { pub struct Weiheeintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Weihedokument {
+    Weihe {
+        schema_version: Schemaversion,
+        eintrag: Weiheeintrag,
+    },
+}
+
+datenstruktur! { pub struct Altersgrundgruppeneintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub minimum: f64,
+    pub maximum: f64,
+    pub zufallsformel: Wuerfelausdruck,
+    pub allgemeiner_professionsaufschlag_enthalten: bool,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Altersgrundgruppendokument {
+    Altersgrundgruppe {
+        schema_version: Schemaversion,
+        eintrag: Altersgrundgruppeneintrag,
+    },
+}
+
+aufzaehlung! { pub enum Ausruestungsart { Gegenstand, Bargeld } }
+datenstruktur! { pub struct Ausruestungseintrag {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub anzeig_name: String,
+    pub art: Ausruestungsart,
+    pub preis_silbertaler: f64,
+    pub als_besonderer_besitz_zulaessig: bool,
+    pub quelle: Quellenreferenz,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Ausruestungsdokument {
+    Ausruestung {
+        schema_version: Schemaversion,
+        eintrag: Ausruestungseintrag,
     },
 }
 
@@ -656,18 +862,27 @@ dokument_impl!(Kulturdokument, Kultur => Katalogart::Kultur, Kulturvariante => K
 dokument_impl!(Professionsdokument, Profession => Katalogart::Profession, Professionsvariante => Katalogart::Professionsvariante);
 dokument_impl!(Merkmalsdokument, Merkmal => Katalogart::Merkmal);
 dokument_impl!(Sonderfertigkeitsdokument, Sonderfertigkeit => Katalogart::Sonderfertigkeit);
+dokument_impl!(Fertigkeitsdokument, Fertigkeit => Katalogart::Fertigkeit);
+dokument_impl!(Zauberdokument, Zauber => Katalogart::Zauber);
+dokument_impl!(Repraesentationsdokument, Repraesentation => Katalogart::Repraesentation);
+dokument_impl!(Liturgiedokument, Liturgie => Katalogart::Liturgie);
+dokument_impl!(Ritualdokument, Ritual => Katalogart::Ritual);
+dokument_impl!(Traditionsdokument, Tradition => Katalogart::Tradition);
+dokument_impl!(Weihedokument, Weihe => Katalogart::Weihe);
+dokument_impl!(Altersgrundgruppendokument, Altersgrundgruppe => Katalogart::Altersgrundgruppe);
+dokument_impl!(Ausruestungsdokument, Ausruestung => Katalogart::Ausruestung);
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_ist_ausschliesslich_eins() {
+    fn schema_version_ist_ausschliesslich_zwei() {
         assert_eq!(
-            serde_json::from_str::<Schemaversion>("1").unwrap(),
-            Schemaversion::V1
+            serde_json::from_str::<Schemaversion>("2").unwrap(),
+            Schemaversion::V2
         );
-        assert!(serde_json::from_str::<Schemaversion>("2").is_err());
+        assert!(serde_json::from_str::<Schemaversion>("1").is_err());
     }
 
     #[test]

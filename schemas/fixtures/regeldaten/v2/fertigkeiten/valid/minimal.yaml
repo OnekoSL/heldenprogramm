@@ -1,0 +1,13 @@
+schema_version: 2
+katalogart: fertigkeit
+eintrag:
+  id: neutrales-talent
+  anzeig_name: Neutrales Talent
+  art: talent
+  steigerungsspalte: b
+  eigenschaftsprobe: [mu, kl, in]
+  basis_talent: true
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

@@ -1,0 +1,21 @@
+schema_version: 2
+katalogart: merkmal
+eintrag:
+  id: neutrales-merkmal
+  anzeig_name: Neutrales Merkmal
+  art: vorteil
+  auspraegung: binaer
+  auswahlstatus: standard
+  gp_berechnung: { typ: ganzzahl, wert: 1 }
+  marker:
+    magisch: false
+    magiestatus: []
+    schlechte_eigenschaft: false
+    gabe: false
+  voraussetzungen: []
+  unvereinbar_mit: []
+  wirkungen: []
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

@@ -6,16 +6,18 @@ use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
 use crate::{
-    Kultureintrag, Kulturvariante, Merkmalseintrag, Professionseintrag, Rasseneintrag,
-    Rassenvariante, Schemaversion, Sonderfertigkeitseintrag,
+    Altersgrundgruppeneintrag, Ausruestungseintrag, Fertigkeitseintrag, Kultureintrag,
+    Kulturvariante, Liturgieeintrag, Merkmalseintrag, Professionseintrag, Rasseneintrag,
+    Rassenvariante, Repraesentationseintrag, Ritualeintrag, Schemaversion,
+    Sonderfertigkeitseintrag, Traditionseintrag, Weiheeintrag, Zaubereintrag,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Regelpaketformatversion(#[schemars(range(min = 1, max = 1))] u16);
+pub struct Regelpaketformatversion(#[schemars(range(min = 2, max = 2))] u16);
 
 impl Regelpaketformatversion {
-    pub const V1: Self = Self(1);
+    pub const V2: Self = Self(2);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -28,8 +30,8 @@ impl<'de> Deserialize<'de> for Regelpaketformatversion {
         D: Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            1 => Ok(Self::V1),
-            _ => Err(D::Error::custom("format_version muss 1 sein")),
+            2 => Ok(Self::V2),
+            _ => Err(D::Error::custom("format_version muss 2 sein")),
         }
     }
 }
@@ -123,6 +125,10 @@ pub struct Regelpaketpruefsumme {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Regelpaketeintragsanzahlen {
+    pub altersgrundgruppe: u32,
+    pub ausruestung: u32,
+    pub fertigkeit: u32,
+    pub liturgie: u32,
     pub rasse: u32,
     pub rassenvariante: u32,
     pub kultur: u32,
@@ -130,7 +136,12 @@ pub struct Regelpaketeintragsanzahlen {
     pub profession: u32,
     pub professionsvariante: u32,
     pub merkmal: u32,
+    pub repraesentation: u32,
+    pub ritual: u32,
     pub sonderfertigkeit: u32,
+    pub tradition: u32,
+    pub weihe: u32,
+    pub zauber: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
@@ -147,6 +158,10 @@ pub struct Regelpaketmanifest {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Regelpaketkataloge {
+    pub altersgrundgruppe: BTreeMap<KatalogId, Altersgrundgruppeneintrag>,
+    pub ausruestung: BTreeMap<KatalogId, Ausruestungseintrag>,
+    pub fertigkeit: BTreeMap<KatalogId, Fertigkeitseintrag>,
+    pub liturgie: BTreeMap<KatalogId, Liturgieeintrag>,
     pub rasse: BTreeMap<KatalogId, Rasseneintrag>,
     pub rassenvariante: BTreeMap<KatalogId, Rassenvariante>,
     pub kultur: BTreeMap<KatalogId, Kultureintrag>,
@@ -154,7 +169,12 @@ pub struct Regelpaketkataloge {
     pub profession: BTreeMap<KatalogId, Professionseintrag>,
     pub professionsvariante: BTreeMap<KatalogId, Professionseintrag>,
     pub merkmal: BTreeMap<KatalogId, Merkmalseintrag>,
+    pub repraesentation: BTreeMap<KatalogId, Repraesentationseintrag>,
+    pub ritual: BTreeMap<KatalogId, Ritualeintrag>,
     pub sonderfertigkeit: BTreeMap<KatalogId, Sonderfertigkeitseintrag>,
+    pub tradition: BTreeMap<KatalogId, Traditionseintrag>,
+    pub weihe: BTreeMap<KatalogId, Weiheeintrag>,
+    pub zauber: BTreeMap<KatalogId, Zaubereintrag>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
@@ -169,6 +189,10 @@ pub struct Katalogindexeintrag {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Regelpaketreferenzindex {
+    pub altersgrundgruppe: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub ausruestung: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub fertigkeit: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub liturgie: BTreeMap<KatalogId, Katalogindexeintrag>,
     pub rasse: BTreeMap<KatalogId, Katalogindexeintrag>,
     pub rassenvariante: BTreeMap<KatalogId, Katalogindexeintrag>,
     pub kultur: BTreeMap<KatalogId, Katalogindexeintrag>,
@@ -176,7 +200,12 @@ pub struct Regelpaketreferenzindex {
     pub profession: BTreeMap<KatalogId, Katalogindexeintrag>,
     pub professionsvariante: BTreeMap<KatalogId, Katalogindexeintrag>,
     pub merkmal: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub repraesentation: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub ritual: BTreeMap<KatalogId, Katalogindexeintrag>,
     pub sonderfertigkeit: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub tradition: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub weihe: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub zauber: BTreeMap<KatalogId, Katalogindexeintrag>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
@@ -194,12 +223,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn akzeptiert_nur_formatversion_eins() {
+    fn akzeptiert_nur_formatversion_zwei() {
         assert_eq!(
-            serde_json::from_value::<Regelpaketformatversion>(json!(1)).unwrap(),
-            Regelpaketformatversion::V1
+            serde_json::from_value::<Regelpaketformatversion>(json!(2)).unwrap(),
+            Regelpaketformatversion::V2
         );
-        assert!(serde_json::from_value::<Regelpaketformatversion>(json!(2)).is_err());
+        assert!(serde_json::from_value::<Regelpaketformatversion>(json!(1)).is_err());
     }
 
     #[test]
@@ -221,30 +250,48 @@ mod tests {
     #[test]
     fn deserialisiert_ein_geschlossenes_leeres_regelpaket() {
         let leere_kataloge = json!({
+            "altersgrundgruppe": {},
+            "ausruestung": {},
+            "fertigkeit": {},
+            "liturgie": {},
             "rasse": {},
             "rassenvariante": {},
             "kultur": {},
             "kulturvariante": {},
             "profession": {},
             "professionsvariante": {},
+            "repraesentation": {},
+            "ritual": {},
             "merkmal": {},
-            "sonderfertigkeit": {}
+            "sonderfertigkeit": {},
+            "tradition": {},
+            "weihe": {},
+            "zauber": {}
         });
         let paket = json!({
             "manifest": {
-                "format_version": 1,
+                "format_version": 2,
                 "regelversion": "dsa-4.1-wdh3",
-                "paket_version": "0.1.0-alpha.0",
-                "schema_version": 1,
+                "paket_version": "0.1.0-alpha.1",
+                "schema_version": 2,
                 "eintragsanzahlen": {
+                    "altersgrundgruppe": 0,
+                    "ausruestung": 0,
+                    "fertigkeit": 0,
+                    "liturgie": 0,
                     "rasse": 0,
                     "rassenvariante": 0,
                     "kultur": 0,
                     "kulturvariante": 0,
                     "profession": 0,
                     "professionsvariante": 0,
+                    "repraesentation": 0,
+                    "ritual": 0,
                     "merkmal": 0,
-                    "sonderfertigkeit": 0
+                    "sonderfertigkeit": 0,
+                    "tradition": 0,
+                    "weihe": 0,
+                    "zauber": 0
                 },
                 "pruefsumme": {
                     "algorithmus": "sha256",

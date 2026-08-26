@@ -1,5 +1,87 @@
 {
   "kataloge": {
+    "altersgrundgruppe": {
+      "neutrale-altersgrundgruppe": {
+        "allgemeiner_professionsaufschlag_enthalten": false,
+        "anzeig_name": "Neutrale Altersgrundgruppe",
+        "id": "neutrale-altersgrundgruppe",
+        "maximum": 18,
+        "minimum": 16,
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "zufallsformel": {
+          "anzahl": 1,
+          "bonus": 15,
+          "seiten": 3
+        }
+      }
+    },
+    "ausruestung": {
+      "neutrales-werkzeug": {
+        "als_besonderer_besitz_zulaessig": true,
+        "anzeig_name": "Neutrales Werkzeug",
+        "art": "gegenstand",
+        "id": "neutrales-werkzeug",
+        "preis_silbertaler": 1,
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "fertigkeit": {
+      "neutrales-talent": {
+        "anzeig_name": "Neutrales Talent",
+        "art": "talent",
+        "basis_talent": true,
+        "eigenschaftsprobe": [
+          "mu",
+          "kl",
+          "in"
+        ],
+        "id": "neutrales-talent",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "steigerungsspalte": "b"
+      }
+    },
     "kultur": {
       "neutrale-kultur": {
         "anzeig_name": "Neutrale Kultur",
@@ -33,7 +115,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -68,7 +149,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -78,6 +158,33 @@
           "quelle_id": "wdh3"
         },
         "voraussetzungen": []
+      }
+    },
+    "liturgie": {
+      "neutrale-liturgie": {
+        "anzeig_name": "Neutrale Liturgie",
+        "grad": 1,
+        "id": "neutrale-liturgie",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "weihe": {
+          "id": "neutrale-weihe",
+          "katalogart": "weihe",
+          "status": "aufgeloest"
+        }
       }
     },
     "merkmal": {
@@ -104,7 +211,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -114,7 +220,8 @@
           "quelle_id": "wdh3"
         },
         "unvereinbar_mit": [],
-        "voraussetzungen": []
+        "voraussetzungen": [],
+        "wirkungen": []
       }
     },
     "profession": {
@@ -138,7 +245,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -179,7 +285,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -203,7 +308,6 @@
                     "von": 1
                   }
                 ],
-                "hinweis": null,
                 "pdf_seiten": [
                   {
                     "bis": 2,
@@ -280,7 +384,6 @@
                   "von": 1
                 }
               ],
-              "hinweis": null,
               "pdf_seiten": [
                 {
                   "bis": 2,
@@ -327,7 +430,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -371,7 +473,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -383,9 +484,58 @@
         "unvereinbar_mit": []
       }
     },
+    "repraesentation": {
+      "neutrale-repraesentation": {
+        "anzeig_name": "Neutrale Repräsentation",
+        "id": "neutrale-repraesentation",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "ritual": {
+      "neutrales-ritual": {
+        "anzeig_name": "Neutrales Ritual",
+        "id": "neutrales-ritual",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "tradition": {
+          "id": "neutrale-tradition",
+          "katalogart": "tradition",
+          "status": "aufgeloest"
+        }
+      }
+    },
     "sonderfertigkeit": {
       "neutrale-sonderfertigkeit": {
         "anzeig_name": "Neutrale Sonderfertigkeit",
+        "bei_generierung_waehlbar": true,
+        "ersatzverbilligung_uebertragbar": false,
         "id": "neutrale-sonderfertigkeit",
         "kategorie": "allgemein",
         "kosten": {
@@ -407,7 +557,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -435,33 +584,11 @@
           }
         ]
       }
-    }
-  },
-  "manifest": {
-    "eintragsanzahlen": {
-      "kultur": 1,
-      "kulturvariante": 1,
-      "merkmal": 1,
-      "profession": 1,
-      "professionsvariante": 1,
-      "rasse": 1,
-      "rassenvariante": 1,
-      "sonderfertigkeit": 1
     },
-    "format_version": 1,
-    "paket_version": "0.1.0-alpha.0",
-    "pruefsumme": {
-      "algorithmus": "sha256",
-      "wert": "df01bab5d9d859417cbea2f9bffbc70851bdd2bd59e0dce14723268df50366d6"
-    },
-    "regelversion": "dsa-4.1-wdh3",
-    "schema_version": 1
-  },
-  "referenzindex": {
-    "kultur": {
-      "neutrale-kultur": {
-        "anzeig_name": "Neutrale Kultur",
-        "katalogversion": "0.1.0-alpha.0",
+    "tradition": {
+      "neutrale-tradition": {
+        "anzeig_name": "Neutrale Tradition",
+        "id": "neutrale-tradition",
         "quelle": {
           "buchseiten": [
             {
@@ -469,7 +596,176 @@
               "von": 1
             }
           ],
-          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "weihe": {
+      "neutrale-weihe": {
+        "anzeig_name": "Neutrale Weihe",
+        "id": "neutrale-weihe",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "zauber": {
+      "neutraler-zauber": {
+        "anzeig_name": "Neutraler Zauber",
+        "eigenschaftsprobe": [
+          "mu",
+          "kl",
+          "in"
+        ],
+        "id": "neutraler-zauber",
+        "komplexitaet": "c",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "repraesentationen": [
+          {
+            "id": "neutrale-repraesentation",
+            "katalogart": "repraesentation",
+            "status": "aufgeloest"
+          }
+        ]
+      }
+    }
+  },
+  "manifest": {
+    "eintragsanzahlen": {
+      "altersgrundgruppe": 1,
+      "ausruestung": 1,
+      "fertigkeit": 1,
+      "kultur": 1,
+      "kulturvariante": 1,
+      "liturgie": 1,
+      "merkmal": 1,
+      "profession": 1,
+      "professionsvariante": 1,
+      "rasse": 1,
+      "rassenvariante": 1,
+      "repraesentation": 1,
+      "ritual": 1,
+      "sonderfertigkeit": 1,
+      "tradition": 1,
+      "weihe": 1,
+      "zauber": 1
+    },
+    "format_version": 2,
+    "paket_version": "0.1.0-alpha.1",
+    "pruefsumme": {
+      "algorithmus": "sha256",
+      "wert": "1585f908d4616dbcf4e17cc9e48517c896f2cb0184288b366412b7ea510389c3"
+    },
+    "regelversion": "dsa-4.1-wdh3",
+    "schema_version": 2
+  },
+  "referenzindex": {
+    "altersgrundgruppe": {
+      "neutrale-altersgrundgruppe": {
+        "anzeig_name": "Neutrale Altersgrundgruppe",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "ausruestung": {
+      "neutrales-werkzeug": {
+        "anzeig_name": "Neutrales Werkzeug",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "fertigkeit": {
+      "neutrales-talent": {
+        "anzeig_name": "Neutrales Talent",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "kultur": {
+      "neutrale-kultur": {
+        "anzeig_name": "Neutrale Kultur",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
           "pdf_seiten": [
             {
               "bis": 2,
@@ -483,7 +779,7 @@
     "kulturvariante": {
       "neutrale-kulturvariante": {
         "anzeig_name": "Neutrale Kulturvariante",
-        "katalogversion": "0.1.0-alpha.0",
+        "katalogversion": "0.1.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -491,7 +787,27 @@
               "von": 1
             }
           ],
-          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "liturgie": {
+      "neutrale-liturgie": {
+        "anzeig_name": "Neutrale Liturgie",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
           "pdf_seiten": [
             {
               "bis": 2,
@@ -505,7 +821,7 @@
     "merkmal": {
       "neutrales-merkmal": {
         "anzeig_name": "Neutrales Merkmal",
-        "katalogversion": "0.1.0-alpha.0",
+        "katalogversion": "0.1.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -513,7 +829,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -527,7 +842,7 @@
     "profession": {
       "neutrale-profession": {
         "anzeig_name": "Neutrale Profession",
-        "katalogversion": "0.1.0-alpha.0",
+        "katalogversion": "0.1.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -535,7 +850,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -549,7 +863,7 @@
     "professionsvariante": {
       "neutrale-professionsvariante": {
         "anzeig_name": "Neutrale Professionsvariante",
-        "katalogversion": "0.1.0-alpha.0",
+        "katalogversion": "0.1.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -557,7 +871,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -571,7 +884,7 @@
     "rasse": {
       "neutrale-rasse": {
         "anzeig_name": "Neutrale Rasse",
-        "katalogversion": "0.1.0-alpha.0",
+        "katalogversion": "0.1.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -579,7 +892,6 @@
               "von": 1
             }
           ],
-          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
@@ -593,7 +905,7 @@
     "rassenvariante": {
       "neutrale-rassenvariante": {
         "anzeig_name": "Neutrale Rassenvariante",
-        "katalogversion": "0.1.0-alpha.0",
+        "katalogversion": "0.1.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -601,7 +913,48 @@
               "von": 1
             }
           ],
-          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "repraesentation": {
+      "neutrale-repraesentation": {
+        "anzeig_name": "Neutrale Repräsentation",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "ritual": {
+      "neutrales-ritual": {
+        "anzeig_name": "Neutrales Ritual",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
           "pdf_seiten": [
             {
               "bis": 2,
@@ -615,7 +968,7 @@
     "sonderfertigkeit": {
       "neutrale-sonderfertigkeit": {
         "anzeig_name": "Neutrale Sonderfertigkeit",
-        "katalogversion": "0.1.0-alpha.0",
+        "katalogversion": "0.1.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -623,7 +976,69 @@
               "von": 1
             }
           ],
-          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "tradition": {
+      "neutrale-tradition": {
+        "anzeig_name": "Neutrale Tradition",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "weihe": {
+      "neutrale-weihe": {
+        "anzeig_name": "Neutrale Weihe",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "zauber": {
+      "neutraler-zauber": {
+        "anzeig_name": "Neutraler Zauber",
+        "katalogversion": "0.1.0-alpha.1",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
           "pdf_seiten": [
             {
               "bis": 2,

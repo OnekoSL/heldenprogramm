@@ -11,14 +11,36 @@ use sha2::{Digest, Sha256};
 use tempfile::Builder;
 
 use crate::{
-    Kulturdokument, Merkmalsdokument, Professionsdokument, Rassendokument, Referenzdokument,
-    Regelpaket, Sonderfertigkeitsdokument,
+    Altersgrundgruppendokument, Ausruestungsdokument, Fertigkeitsdokument, Kulturdokument,
+    Liturgiedokument, Merkmalsdokument, Professionsdokument, Rassendokument, Referenzdokument,
+    Regelpaket, Repraesentationsdokument, Ritualdokument, Sonderfertigkeitsdokument,
+    Traditionsdokument, Weihedokument, Zauberdokument,
 };
 
 type Schemafactory = fn() -> Value;
 type Schemabeschreibung = (&'static str, &'static str, Schemafactory);
 
-const SCHEMAS: [Schemabeschreibung; 7] = [
+const SCHEMAS: [Schemabeschreibung; 16] = [
+    (
+        "altersgrundgruppen.schema.json",
+        "altersgrundgruppen",
+        schema_value::<Altersgrundgruppendokument>,
+    ),
+    (
+        "ausruestung.schema.json",
+        "ausruestung",
+        schema_value::<Ausruestungsdokument>,
+    ),
+    (
+        "fertigkeiten.schema.json",
+        "fertigkeiten",
+        schema_value::<Fertigkeitsdokument>,
+    ),
+    (
+        "liturgien.schema.json",
+        "liturgien",
+        schema_value::<Liturgiedokument>,
+    ),
     (
         "kulturen.schema.json",
         "kulturen",
@@ -45,6 +67,16 @@ const SCHEMAS: [Schemabeschreibung; 7] = [
         schema_value::<Referenzdokument>,
     ),
     (
+        "repraesentationen.schema.json",
+        "repraesentationen",
+        schema_value::<Repraesentationsdokument>,
+    ),
+    (
+        "rituale.schema.json",
+        "rituale",
+        schema_value::<Ritualdokument>,
+    ),
+    (
         "regelpaket.schema.json",
         "regelpaket",
         schema_value::<Regelpaket>,
@@ -53,6 +85,21 @@ const SCHEMAS: [Schemabeschreibung; 7] = [
         "sonderfertigkeiten.schema.json",
         "sonderfertigkeiten",
         schema_value::<Sonderfertigkeitsdokument>,
+    ),
+    (
+        "traditionen.schema.json",
+        "traditionen",
+        schema_value::<Traditionsdokument>,
+    ),
+    (
+        "weihen.schema.json",
+        "weihen",
+        schema_value::<Weihedokument>,
+    ),
+    (
+        "zauber.schema.json",
+        "zauber",
+        schema_value::<Zauberdokument>,
     ),
 ];
 
@@ -103,7 +150,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
             .expect("Wurzelschema ist ein Objekt")
             .insert(
                 "$id".to_owned(),
-                Value::String(format!("urn:heldenprogramm:regeldaten:v1:{id}")),
+                Value::String(format!("urn:heldenprogramm:regeldaten:v2:{id}")),
             );
         let bytes = serialisiere(&kanonisch(schema))?;
         pruefsummen.insert(datei.to_owned(), format!("{:x}", Sha256::digest(&bytes)));
@@ -111,7 +158,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
     }
 
     let manifest = Schemamanifest {
-        schema_version: 1,
+        schema_version: 2,
         generator_version: env!("CARGO_PKG_VERSION"),
         dateien: pruefsummen,
     };
@@ -156,7 +203,7 @@ fn pruefe_ziel(ziel: &Path) -> Result<(), Schemafehler> {
         .take(3)
         .map(|teil| teil.as_os_str().to_string_lossy().into_owned())
         .collect::<Vec<_>>();
-    if teile == ["v1", "regeldaten", "schemas"] {
+    if teile == ["v2", "regeldaten", "schemas"] {
         Ok(())
     } else {
         Err(Schemafehler::UnsicheresZiel(ziel.into()))

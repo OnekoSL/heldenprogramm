@@ -1847,6 +1847,21 @@ impl Auswertung {
 fn pruefe_paket(paket: &Regelpaket) -> Result<(), Regelenginefehler> {
     let zaehler = &paket.manifest.eintragsanzahlen;
     let erwartet = [
+        (
+            "altersgrundgruppe",
+            zaehler.altersgrundgruppe,
+            paket.kataloge.altersgrundgruppe.len(),
+        ),
+        (
+            "ausruestung",
+            zaehler.ausruestung,
+            paket.kataloge.ausruestung.len(),
+        ),
+        (
+            "fertigkeit",
+            zaehler.fertigkeit,
+            paket.kataloge.fertigkeit.len(),
+        ),
         ("rasse", zaehler.rasse, paket.kataloge.rasse.len()),
         (
             "rassenvariante",
@@ -1859,6 +1874,7 @@ fn pruefe_paket(paket: &Regelpaket) -> Result<(), Regelenginefehler> {
             zaehler.kulturvariante,
             paket.kataloge.kulturvariante.len(),
         ),
+        ("liturgie", zaehler.liturgie, paket.kataloge.liturgie.len()),
         (
             "profession",
             zaehler.profession,
@@ -1871,10 +1887,23 @@ fn pruefe_paket(paket: &Regelpaket) -> Result<(), Regelenginefehler> {
         ),
         ("merkmal", zaehler.merkmal, paket.kataloge.merkmal.len()),
         (
+            "repraesentation",
+            zaehler.repraesentation,
+            paket.kataloge.repraesentation.len(),
+        ),
+        ("ritual", zaehler.ritual, paket.kataloge.ritual.len()),
+        (
             "sonderfertigkeit",
             zaehler.sonderfertigkeit,
             paket.kataloge.sonderfertigkeit.len(),
         ),
+        (
+            "tradition",
+            zaehler.tradition,
+            paket.kataloge.tradition.len(),
+        ),
+        ("weihe", zaehler.weihe, paket.kataloge.weihe.len()),
+        ("zauber", zaehler.zauber, paket.kataloge.zauber.len()),
     ];
     for (name, manifest, tatsaechlich) in erwartet {
         if manifest as usize != tatsaechlich {
@@ -1885,6 +1914,27 @@ fn pruefe_paket(paket: &Regelpaket) -> Result<(), Regelenginefehler> {
             });
         }
     }
+    pruefe_katalogindex(
+        &paket.kataloge.altersgrundgruppe,
+        &paket.referenzindex.altersgrundgruppe,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "altersgrundgruppe",
+    )?;
+    pruefe_katalogindex(
+        &paket.kataloge.ausruestung,
+        &paket.referenzindex.ausruestung,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "ausruestung",
+    )?;
+    pruefe_katalogindex(
+        &paket.kataloge.fertigkeit,
+        &paket.referenzindex.fertigkeit,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "fertigkeit",
+    )?;
     pruefe_katalogindex(
         &paket.kataloge.rasse,
         &paket.referenzindex.rasse,
@@ -1914,6 +1964,13 @@ fn pruefe_paket(paket: &Regelpaket) -> Result<(), Regelenginefehler> {
         "kulturvariante",
     )?;
     pruefe_katalogindex(
+        &paket.kataloge.liturgie,
+        &paket.referenzindex.liturgie,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "liturgie",
+    )?;
+    pruefe_katalogindex(
         &paket.kataloge.profession,
         &paket.referenzindex.profession,
         &paket.manifest.paket_version,
@@ -1935,11 +1992,46 @@ fn pruefe_paket(paket: &Regelpaket) -> Result<(), Regelenginefehler> {
         "merkmal",
     )?;
     pruefe_katalogindex(
+        &paket.kataloge.repraesentation,
+        &paket.referenzindex.repraesentation,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "repraesentation",
+    )?;
+    pruefe_katalogindex(
+        &paket.kataloge.ritual,
+        &paket.referenzindex.ritual,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "ritual",
+    )?;
+    pruefe_katalogindex(
         &paket.kataloge.sonderfertigkeit,
         &paket.referenzindex.sonderfertigkeit,
         &paket.manifest.paket_version,
         |wert| (&wert.anzeig_name, &wert.quelle),
         "sonderfertigkeit",
+    )?;
+    pruefe_katalogindex(
+        &paket.kataloge.tradition,
+        &paket.referenzindex.tradition,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "tradition",
+    )?;
+    pruefe_katalogindex(
+        &paket.kataloge.weihe,
+        &paket.referenzindex.weihe,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "weihe",
+    )?;
+    pruefe_katalogindex(
+        &paket.kataloge.zauber,
+        &paket.referenzindex.zauber,
+        &paket.manifest.paket_version,
+        |wert| (&wert.anzeig_name, &wert.quelle),
+        "zauber",
     )?;
     Ok(())
 }
@@ -1982,15 +2074,24 @@ fn indexeintrag<'a>(
     id: &KatalogId,
 ) -> Option<&'a Katalogindexeintrag> {
     match art {
+        Katalogart::Altersgrundgruppe => paket.referenzindex.altersgrundgruppe.get(id),
+        Katalogart::Ausruestung => paket.referenzindex.ausruestung.get(id),
+        Katalogart::Fertigkeit => paket.referenzindex.fertigkeit.get(id),
         Katalogart::Rasse => paket.referenzindex.rasse.get(id),
         Katalogart::Rassenvariante => paket.referenzindex.rassenvariante.get(id),
         Katalogart::Kultur => paket.referenzindex.kultur.get(id),
         Katalogart::Kulturvariante => paket.referenzindex.kulturvariante.get(id),
+        Katalogart::Liturgie => paket.referenzindex.liturgie.get(id),
         Katalogart::Profession => paket.referenzindex.profession.get(id),
         Katalogart::Professionsvariante => paket.referenzindex.professionsvariante.get(id),
         Katalogart::Merkmal => paket.referenzindex.merkmal.get(id),
+        Katalogart::Repraesentation => paket.referenzindex.repraesentation.get(id),
+        Katalogart::Ritual => paket.referenzindex.ritual.get(id),
         Katalogart::Sonderfertigkeit => paket.referenzindex.sonderfertigkeit.get(id),
-        _ => None,
+        Katalogart::Tradition => paket.referenzindex.tradition.get(id),
+        Katalogart::Weihe => paket.referenzindex.weihe.get(id),
+        Katalogart::Zauber => paket.referenzindex.zauber.get(id),
+        Katalogart::Professionsgruppe => None,
     }
 }
 

@@ -16,11 +16,15 @@ const BESCHAEDIGT: &[u8] = include_bytes!("fixtures/beschaedigt.held.json");
 
 fn manifest() -> Regelpaketmanifest {
     Regelpaketmanifest {
-        format_version: Regelpaketformatversion::V1,
+        format_version: Regelpaketformatversion::V2,
         regelversion: Regelversion::neu("dsa-4.1-wdh3").unwrap(),
-        paket_version: Regelpaketversion::neu("0.1.0-alpha.0").unwrap(),
-        schema_version: Schemaversion::V1,
+        paket_version: Regelpaketversion::neu("0.1.0-alpha.1").unwrap(),
+        schema_version: Schemaversion::V2,
         eintragsanzahlen: Regelpaketeintragsanzahlen {
+            altersgrundgruppe: 0,
+            ausruestung: 0,
+            fertigkeit: 0,
+            liturgie: 0,
             rasse: 0,
             rassenvariante: 0,
             kultur: 0,
@@ -28,7 +32,12 @@ fn manifest() -> Regelpaketmanifest {
             profession: 0,
             professionsvariante: 0,
             merkmal: 0,
+            repraesentation: 0,
+            ritual: 0,
             sonderfertigkeit: 0,
+            tradition: 0,
+            weihe: 0,
+            zauber: 0,
         },
         pruefsumme: Regelpaketpruefsumme {
             algorithmus: Pruefsummenalgorithmus::Sha256,
@@ -230,7 +239,7 @@ fn vergleicht_den_vollstaendigen_regelpaketfingerabdruck() {
 
     let mutations: [Referenzmutation; 5] = [
         (Regelpaketfeld::FormatVersion, |value| {
-            value.format_version = 2
+            value.format_version = 1
         }),
         (Regelpaketfeld::Regelversion, |value| {
             value.regelversion = Regelversion::neu("dsa-4.1-anders").unwrap();
@@ -239,7 +248,7 @@ fn vergleicht_den_vollstaendigen_regelpaketfingerabdruck() {
             value.paket_version = Regelpaketversion::neu("0.2.0").unwrap();
         }),
         (Regelpaketfeld::SchemaVersion, |value| {
-            value.schema_version = 2
+            value.schema_version = 1
         }),
         (Regelpaketfeld::Pruefsumme, |value| {
             value.pruefsumme.wert = Sha256Pruefsumme::neu("f".repeat(64)).unwrap();
