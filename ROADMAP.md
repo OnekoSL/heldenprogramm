@@ -53,7 +53,7 @@ reproduzierbare Entwicklungsbasis.
 
 ## M2 – Domänenkern
 
-**Status:** aktiv.
+**Status:** abgeschlossen.
 
 **Ziel:** Deterministische Regel-Engine ohne Abhängigkeit von der Oberfläche.
 
@@ -70,6 +70,8 @@ reproduzierbare Entwicklungsbasis.
 - Formatmigrationen für Heldendateien besitzen Tests.
 
 ## M3 – Heldenerstellung
+
+**Status:** aktiv.
 
 **Ziel:** Vollständiger, verständlicher zwölfstufiger Erstellungsablauf.
 

@@ -6,9 +6,9 @@ plattformunabhängig.
 
 ## Projektstatus
 
-Die Meilensteine **M0 – Projektfundament** und **M1 – Verträge und
-Regeldaten-Pipeline** sind abgeschlossen. Das Projekt befindet sich jetzt in
-**M2 – Domänenkern**. Die stabile Zielreihenfolge steht in
+Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
+Regeldaten-Pipeline** sowie **M2 – Domänenkern** sind abgeschlossen. Das Projekt
+befindet sich jetzt in **M3 – Heldenerstellung**. Die stabile Zielreihenfolge steht in
 [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
