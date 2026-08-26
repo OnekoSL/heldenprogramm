@@ -641,6 +641,15 @@
       "pattern": "^[a-z0-9][a-z0-9.-]*$",
       "type": "string"
     },
+    "Kombinationsprioritaet": {
+      "enum": [
+        "gleichrangig",
+        "kultur-gewinnt",
+        "profession-gewinnt",
+        "ausschluss-gewinnt"
+      ],
+      "type": "string"
+    },
     "Kombinationsstatus": {
       "enum": [
         "erlaubt",
@@ -723,6 +732,12 @@
         "id": {
           "$ref": "#/$defs/KatalogId"
         },
+        "kontextregeln": {
+          "items": {
+            "$ref": "#/$defs/BedingteRegel"
+          },
+          "type": "array"
+        },
         "magiepaket": {
           "anyOf": [
             {
@@ -787,6 +802,12 @@
           },
           "type": "array"
         },
+        "variantenwahlgruppen": {
+          "items": {
+            "$ref": "#/$defs/Variantenwahlgruppe"
+          },
+          "type": "array"
+        },
         "verbilligte_sonderfertigkeiten": {
           "items": {
             "$ref": "#/$defs/RegeldatenKatalogreferenz"
@@ -811,6 +832,8 @@
         "ausruestung",
         "besonderer_besitz",
         "varianten",
+        "variantenwahlgruppen",
+        "kontextregeln",
         "quelle"
       ],
       "type": "object"
@@ -1450,6 +1473,220 @@
         {
           "additionalProperties": false,
           "properties": {
+            "operation": {
+              "const": "eigenschaftsmodifikatoren-ersetzen",
+              "type": "string"
+            },
+            "werte": {
+              "additionalProperties": false,
+              "properties": {
+                "ch": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "ff": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "ge": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "in": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "kk": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "kl": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "ko": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "mu": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "operation",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "grundwertmodifikatoren-ersetzen",
+              "type": "string"
+            },
+            "werte": {
+              "additionalProperties": false,
+              "patternProperties": {
+                "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "operation",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "talentmodifikatoren-ersetzen",
+              "type": "string"
+            },
+            "werte": {
+              "additionalProperties": false,
+              "patternProperties": {
+                "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "operation",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "wuerfeltabelle-ersetzen",
+              "type": "string"
+            },
+            "tabelle": {
+              "$ref": "#/$defs/Wuerfeltabelle"
+            }
+          },
+          "required": [
+            "operation",
+            "tabelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "operation": {
+              "const": "wuerfeltabelle-entfernen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "operation": {
+              "const": "aussehenswert-festsetzen",
+              "type": "string"
+            },
+            "wert_id": {
+              "$ref": "#/$defs/KatalogId"
+            }
+          },
+          "required": [
+            "operation",
+            "id",
+            "wert_id",
+            "anzeig_name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "formel": {
+              "$ref": "#/$defs/Groessenformel"
+            },
+            "operation": {
+              "const": "groessenformel-ersetzen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "formel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "formel": {
+              "$ref": "#/$defs/Gewichtsformel"
+            },
+            "operation": {
+              "const": "gewichtsformel-ersetzen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "formel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
             "detail": {
               "minLength": 1,
               "type": "string"
@@ -1604,6 +1841,20 @@
         "id": {
           "$ref": "#/$defs/KatalogId"
         },
+        "kompatibel_mit": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "kontextregeln": {
+          "items": {
+            "$ref": "#/$defs/BedingteRegel"
+          },
+          "type": "array"
+        },
         "kostenart": {
           "$ref": "#/$defs/Kostenart"
         },
@@ -1659,6 +1910,20 @@
             }
           ]
         },
+        "unvereinbar_mit": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "variantenwahlgruppen": {
+          "items": {
+            "$ref": "#/$defs/Variantenwahlgruppe"
+          },
+          "type": "array"
+        },
         "voraussetzungen": {
           "items": {
             "$ref": "#/$defs/Professionsvoraussetzung"
@@ -1694,6 +1959,8 @@
         "zeitaufwandsgrund",
         "operationen",
         "wahlgruppen",
+        "variantenwahlgruppen",
+        "kontextregeln",
         "ausruestung",
         "besonderer_besitz",
         "quelle"
@@ -1762,6 +2029,9 @@
         "haeufigkeit": {
           "$ref": "#/$defs/Haeufigkeit"
         },
+        "prioritaet": {
+          "$ref": "#/$defs/Kombinationsprioritaet"
+        },
         "referenz": {
           "$ref": "#/$defs/RegeldatenKatalogreferenz"
         }
@@ -1770,7 +2040,8 @@
         "referenz",
         "haeufigkeit",
         "bedingungen",
-        "ausschluesse"
+        "ausschluesse",
+        "prioritaet"
       ],
       "type": "object"
     },
@@ -2002,6 +2273,12 @@
           },
           "type": "array"
         },
+        "variantenwahlgruppen": {
+          "items": {
+            "$ref": "#/$defs/Variantenwahlgruppe"
+          },
+          "type": "array"
+        },
         "verbilligte_sonderfertigkeiten": {
           "items": {
             "$ref": "#/$defs/RegeldatenKatalogreferenz"
@@ -2028,6 +2305,7 @@
         "talentmodifikatoren",
         "sonderfertigkeiten",
         "verbilligte_sonderfertigkeiten",
+        "variantenwahlgruppen",
         "besonderheiten",
         "quelle"
       ],
@@ -3253,6 +3531,40 @@
       ],
       "type": "object"
     },
+    "Variantenwahlgruppe": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "maximum": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minimum": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "optionen": {
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "minimum",
+        "maximum",
+        "optionen"
+      ],
+      "type": "object"
+    },
     "Vergleichsoperator": {
       "enum": [
         "gleich",
@@ -3303,6 +3615,15 @@
           "minimum": 0,
           "type": "integer"
         },
+        "maximum_pro_option": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "minimum": {
           "format": "uint16",
           "maximum": 65535,
@@ -3315,11 +3636,23 @@
           },
           "type": "array"
         },
+        "punktebudget": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "verschieden": {
           "type": "boolean"
         },
         "wert_je_wahl": {
           "$ref": "#/$defs/Wertausdruck"
+        },
+        "ziel_muss_aktiv_sein": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -3328,7 +3661,8 @@
         "maximum",
         "verschieden",
         "optionen",
-        "wert_je_wahl"
+        "wert_je_wahl",
+        "ziel_muss_aktiv_sein"
       ],
       "type": "object"
     },
@@ -3815,6 +4149,14 @@
       ],
       "type": "object"
     },
+    "Wuerfelauswertungsart": {
+      "enum": [
+        "summe",
+        "je-wurf",
+        "zwei-wuerfe-gleichheit"
+      ],
+      "type": "string"
+    },
     "Wuerfeltabelle": {
       "additionalProperties": false,
       "properties": {
@@ -3823,6 +4165,9 @@
           "maximum": 255,
           "minimum": 1,
           "type": "integer"
+        },
+        "auswertung": {
+          "$ref": "#/$defs/Wuerfelauswertungsart"
         },
         "bedingung": {
           "anyOf": [
@@ -3851,6 +4196,7 @@
         "id",
         "wurf",
         "anzahl_wuerfe",
+        "auswertung",
         "eintraege"
       ],
       "type": "object"

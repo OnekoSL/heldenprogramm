@@ -2,6 +2,7 @@
 import type { Bedingung } from "./Bedingung";
 import type { KatalogId } from "./KatalogId";
 import type { Wuerfelausdruck } from "./Wuerfelausdruck";
+import type { Wuerfelauswertungsart } from "./Wuerfelauswertungsart";
 import type { Wuerfeltabelleneintrag } from "./Wuerfeltabelleneintrag";
 
-export type Wuerfeltabelle = { id: KatalogId, wurf: Wuerfelausdruck, anzahl_wuerfe: number, eintraege: Array<Wuerfeltabelleneintrag>, bedingung: Bedingung | null, };
+export type Wuerfeltabelle = { id: KatalogId, wurf: Wuerfelausdruck, anzahl_wuerfe: number, auswertung: Wuerfelauswertungsart, eintraege: Array<Wuerfeltabelleneintrag>, bedingung: Bedingung | null, };

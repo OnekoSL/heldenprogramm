@@ -246,6 +246,33 @@ pub enum Paketoperation {
         ziel: Sammlungsziel,
         referenzen: Vec<RegeldatenKatalogreferenz>,
     },
+    EigenschaftsmodifikatorenErsetzen {
+        werte: BTreeMap<RegelEigenschaft, i16>,
+    },
+    GrundwertmodifikatorenErsetzen {
+        werte: BTreeMap<KatalogId, i16>,
+    },
+    TalentmodifikatorenErsetzen {
+        werte: BTreeMap<KatalogId, i16>,
+    },
+    WuerfeltabelleErsetzen {
+        tabelle: Box<Wuerfeltabelle>,
+    },
+    WuerfeltabelleEntfernen {
+        id: KatalogId,
+    },
+    AussehenswertFestsetzen {
+        id: KatalogId,
+        wert_id: KatalogId,
+        #[schemars(length(min = 1))]
+        anzeig_name: String,
+    },
+    GroessenformelErsetzen {
+        formel: Groessenformel,
+    },
+    GewichtsformelErsetzen {
+        formel: Gewichtsformel,
+    },
     Ausstehend {
         grund: OffenerGrund,
         #[schemars(length(min = 1))]
@@ -277,11 +304,15 @@ datenstruktur! { pub struct Wuerfeltabelleneintrag {
     pub anzeig_name: String,
     pub wert_id: KatalogId,
 } }
+aufzaehlung! { pub enum Wuerfelauswertungsart {
+    Summe, JeWurf, ZweiWuerfeGleichheit,
+} }
 datenstruktur! { pub struct Wuerfeltabelle {
     pub id: KatalogId,
     pub wurf: Wuerfelausdruck,
     #[schemars(range(min = 1))]
     pub anzahl_wuerfe: u8,
+    pub auswertung: Wuerfelauswertungsart,
     pub eintraege: Vec<Wuerfeltabelleneintrag>,
     pub bedingung: Option<Bedingung>,
 } }
@@ -316,6 +347,12 @@ datenstruktur! { pub struct BedingteRegel {
     pub sonst: Vec<Paketoperation>,
     pub quelle: Quellenreferenz,
 } }
+datenstruktur! { pub struct Variantenwahlgruppe {
+    pub id: KatalogId,
+    pub minimum: u16,
+    pub maximum: u16,
+    pub optionen: BTreeSet<KatalogId>,
+} }
 
 datenstruktur! { pub struct Rasseneintrag {
     pub id: KatalogId,
@@ -337,6 +374,7 @@ datenstruktur! { pub struct Rasseneintrag {
     pub talentmodifikatoren: BTreeMap<KatalogId, i16>,
     pub sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
     pub verbilligte_sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
+    pub variantenwahlgruppen: Vec<Variantenwahlgruppe>,
     pub besonderheiten: Vec<BedingteRegel>,
     pub quelle: Quellenreferenz,
 } }
@@ -382,11 +420,15 @@ pub enum GpKosten {
     },
 }
 aufzaehlung! { pub enum Haeufigkeit { Ueblich, Selten } }
+aufzaehlung! { pub enum Kombinationsprioritaet {
+    Gleichrangig, KulturGewinnt, ProfessionGewinnt, AusschlussGewinnt,
+} }
 datenstruktur! { pub struct Professionzugang {
     pub referenz: RegeldatenKatalogreferenz,
     pub haeufigkeit: Haeufigkeit,
     pub bedingungen: Vec<Bedingung>,
     pub ausschluesse: Vec<RegeldatenKatalogreferenz>,
+    pub prioritaet: Kombinationsprioritaet,
 } }
 aufzaehlung! { pub enum Sprachrolle { Muttersprache, Zweitsprache, Lehrsprache, Weitere } }
 datenstruktur! { pub struct Sprachwert {
@@ -405,6 +447,9 @@ datenstruktur! { pub struct Wahlgruppe {
     pub verschieden: bool,
     pub optionen: Vec<RegeldatenKatalogreferenz>,
     pub wert_je_wahl: Wertausdruck,
+    pub punktebudget: Option<i16>,
+    pub maximum_pro_option: Option<i16>,
+    pub ziel_muss_aktiv_sein: bool,
 } }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "typ", rename_all = "kebab-case", deny_unknown_fields)]
@@ -446,6 +491,8 @@ datenstruktur! { pub struct Kultureintrag {
     pub ausruestung: Vec<ReferenzOderWahlgruppe>,
     pub besonderer_besitz: Vec<ReferenzOderWahlgruppe>,
     pub varianten: Vec<KatalogId>,
+    pub variantenwahlgruppen: Vec<Variantenwahlgruppe>,
+    pub kontextregeln: Vec<BedingteRegel>,
     pub quelle: Quellenreferenz,
 } }
 aufzaehlung! { pub enum Kombinationsstatus { Erlaubt, Verboten, Spielleiterentscheid } }
@@ -537,6 +584,12 @@ datenstruktur! { pub struct Professionseintrag {
     pub zeitaufwandsgrund: BTreeSet<Zeitaufwandsgrund>,
     pub operationen: Vec<Paketoperation>,
     pub wahlgruppen: Vec<Wahlgruppe>,
+    pub variantenwahlgruppen: Vec<Variantenwahlgruppe>,
+    pub kontextregeln: Vec<BedingteRegel>,
+    #[serde(default)]
+    pub kompatibel_mit: BTreeSet<KatalogId>,
+    #[serde(default)]
+    pub unvereinbar_mit: BTreeSet<KatalogId>,
     pub ausruestung: Vec<ReferenzOderWahlgruppe>,
     pub besonderer_besitz: Vec<ReferenzOderWahlgruppe>,
     pub magiepaket: Option<ProfessionsMagiepaket>,
@@ -911,5 +964,39 @@ mod tests {
         let json = serde_json::to_value(bedingung).unwrap();
         assert_eq!(json["typ"], "vergleich");
         assert_eq!(json["links"]["typ"], "eigenschaft");
+    }
+
+    #[test]
+    fn data_004_auswahl_und_wuerfelvertraege_haben_stabile_namen() {
+        assert_eq!(
+            serde_json::to_value(Wuerfelauswertungsart::ZweiWuerfeGleichheit).unwrap(),
+            "zwei-wuerfe-gleichheit"
+        );
+        assert_eq!(
+            serde_json::to_value(Kombinationsprioritaet::AusschlussGewinnt).unwrap(),
+            "ausschluss-gewinnt"
+        );
+        let gruppe = Variantenwahlgruppe {
+            id: KatalogId::neu("pflichtprofil").unwrap(),
+            minimum: 1,
+            maximum: 1,
+            optionen: BTreeSet::from([KatalogId::neu("profil-eins").unwrap()]),
+        };
+        let json = serde_json::to_value(gruppe).unwrap();
+        assert_eq!(json["minimum"], 1);
+        assert_eq!(json["optionen"][0], "profil-eins");
+    }
+
+    #[test]
+    fn data_004_paketoperationen_bleiben_typisiert() {
+        let operation = Paketoperation::AussehenswertFestsetzen {
+            id: KatalogId::neu("haarfarbe").unwrap(),
+            wert_id: KatalogId::neu("schwarz").unwrap(),
+            anzeig_name: "schwarz".to_owned(),
+        };
+        let json = serde_json::to_value(operation).unwrap();
+        assert_eq!(json["operation"], "aussehenswert-festsetzen");
+        assert_eq!(json["id"], "haarfarbe");
+        assert!(json.get("feldpfad").is_none());
     }
 }

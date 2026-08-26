@@ -12,6 +12,8 @@ eintrag:
   zeitaufwandsgrund: []
   operationen: []
   wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
   ausruestung: []
   besonderer_besitz: []
   quelle: &quelle

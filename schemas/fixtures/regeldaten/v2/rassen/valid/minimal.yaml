@@ -27,6 +27,7 @@ eintrag:
   talentmodifikatoren: {}
   sonderfertigkeiten: []
   verbilligte_sonderfertigkeiten: []
+  variantenwahlgruppen: []
   besonderheiten: []
   quelle: &quelle
     quelle_id: wdh3

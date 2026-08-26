@@ -17,6 +17,8 @@ eintrag:
   ausruestung: []
   besonderer_besitz: []
   varianten: []
+  variantenwahlgruppen: []
+  kontextregeln: []
   quelle: &quelle
     quelle_id: wdh3
     buchseiten: [{ von: 1, bis: 1 }]

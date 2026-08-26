@@ -641,6 +641,14 @@ impl Auswertung {
                     Paketoperation::WertErsetzen { .. }
                         | Paketoperation::ReferenzEntfernen { .. }
                         | Paketoperation::SammlungErsetzen { .. }
+                        | Paketoperation::EigenschaftsmodifikatorenErsetzen { .. }
+                        | Paketoperation::GrundwertmodifikatorenErsetzen { .. }
+                        | Paketoperation::TalentmodifikatorenErsetzen { .. }
+                        | Paketoperation::WuerfeltabelleErsetzen { .. }
+                        | Paketoperation::WuerfeltabelleEntfernen { .. }
+                        | Paketoperation::AussehenswertFestsetzen { .. }
+                        | Paketoperation::GroessenformelErsetzen { .. }
+                        | Paketoperation::GewichtsformelErsetzen { .. }
                 );
                 if ist_ersetzend != ersetzend {
                     continue;
@@ -729,6 +737,18 @@ impl Auswertung {
                             PROFESSION_REGEL,
                             "/auswahlen",
                         ),
+                    Paketoperation::EigenschaftsmodifikatorenErsetzen { .. }
+                    | Paketoperation::GrundwertmodifikatorenErsetzen { .. }
+                    | Paketoperation::TalentmodifikatorenErsetzen { .. }
+                    | Paketoperation::WuerfeltabelleErsetzen { .. }
+                    | Paketoperation::WuerfeltabelleEntfernen { .. }
+                    | Paketoperation::AussehenswertFestsetzen { .. }
+                    | Paketoperation::GroessenformelErsetzen { .. }
+                    | Paketoperation::GewichtsformelErsetzen { .. } => {
+                        // DATA-004 formalisiert diese verlustfreien Paketoperationen.
+                        // Ihre fachliche Auswertung wird durch die fallgenauen
+                        // QA-001-Szenarien vervollständigt.
+                    }
                     Paketoperation::Ausstehend { detail, quelle, .. } => self.blocker_mit_quelle(
                         PROFESSION_REGEL,
                         "REGEL_AUSSTEHEND",

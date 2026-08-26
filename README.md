@@ -141,9 +141,13 @@ Jede YAML-Datei enthält genau einen Eintrag mit `schema_version: 2`,
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
 `ausstehend`. Das private Regel-Repository bewahrt Schema v1 als historischen
-Snapshot und übernimmt Schema v2 bytegleich und checksum-gesichert. Echte
-Regeldaten und der deterministische JSON-Paketbau gehören zu `DATA-004`
-beziehungsweise `DATA-003`.
+Snapshot und übernimmt Schema v2 bytegleich und checksum-gesichert. Für den
+fallbezogenen DATA-004-Ausschnitt ergänzt v2 typisierte Varianten- und
+Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
+mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
+Aussehen, Größe, Gewicht und Katalogsammlungen. Echte Regeldaten verbleiben im
+privaten Schwester-Repository; der deterministische JSON-Paketbau gehört zu
+`DATA-003`.
 
 Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
 Crate. Paketformat v2 beschreibt Manifest, alle 17 Katalogmaps, Referenzindex und die

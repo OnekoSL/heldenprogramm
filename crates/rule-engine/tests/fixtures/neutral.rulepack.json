@@ -101,6 +101,7 @@
             "ausschluesse": [],
             "bedingungen": [],
             "haeufigkeit": "ueblich",
+            "prioritaet": "gleichrangig",
             "referenz": {
               "id": "neutrale-profession",
               "katalogart": "profession",
@@ -130,6 +131,8 @@
         "varianten": [
           "neutrale-kulturvariante"
         ],
+        "variantenwahlgruppen": [],
+        "kontextregeln": [],
         "verbilligte_sonderfertigkeiten": []
       }
     },
@@ -255,6 +258,8 @@
         },
         "voraussetzungen": [],
         "wahlgruppen": [],
+        "variantenwahlgruppen": [],
+        "kontextregeln": [],
         "zeitaufwandsgrund": [],
         "zeitaufwendig": false
       }
@@ -321,6 +326,8 @@
           }
         ],
         "wahlgruppen": [],
+        "variantenwahlgruppen": [],
+        "kontextregeln": [],
         "zeitaufwandsgrund": [],
         "zeitaufwendig": false
       }
@@ -348,6 +355,7 @@
           "wuerfeltabellen": [
             {
               "anzahl_wuerfe": 1,
+              "auswertung": "summe",
               "eintraege": [
                 {
                   "anzeig_name": "Neutral",
@@ -451,6 +459,7 @@
         ],
         "ungeeignete_nachteile": [],
         "ungeeignete_vorteile": [],
+        "variantenwahlgruppen": [],
         "verbilligte_sonderfertigkeiten": []
       }
     },

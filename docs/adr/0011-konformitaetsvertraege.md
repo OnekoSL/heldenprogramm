@@ -18,6 +18,12 @@ DSA-IDs ableiten.
 - Geschlossene Effekttypen erweitern Merkmale und Sonderfertigkeiten. Fachlogik
   wird ausschließlich durch typisierte Felder, Bedingungen und Operationen
   beschrieben.
+- Der fallbezogene DATA-004-Ausschnitt stabilisiert Schema v2 vor seiner ersten
+  privaten Nutzung: Pflicht- und Variantenwahlen besitzen Kardinalitäten und
+  optionale Punktebudgets, Kultur-/Professionskonflikte eine ausdrückliche
+  Priorität und Würfeltabellen eine typisierte Auswertungsart. Ersetzungen von
+  Aussehen, Größe, Gewicht und Modifikator-Maps sind eigene Operationsarme;
+  freie Feldpfade oder Formelausdrücke bleiben ausgeschlossen.
 - Paketformat v2 führt für jede formalisierte Katalogart eine verpflichtende
   Katalog-, Zähler- und Referenzindex-Map. Die Paketversion des privaten
   QA-Ausschnitts ist `0.1.0-alpha.1`.
