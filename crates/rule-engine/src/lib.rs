@@ -766,11 +766,17 @@ impl Auswertung {
             match werte.get(&eigenschaft) {
                 Some(wert) => {
                     basis_summe += wert.basiswert.wert();
-                    if !(8.0..=14.0).contains(&wert.basiswert.wert()) {
+                    if wert.basiswert.wert() < 8.0 {
                         meldungen.push((
-                            "EIGENSCHAFT_AUSSERHALB_GRENZE",
+                            "EIGENSCHAFT_UNTER_8",
                             format!("/eigenschaften/{}", eigenschaft_code(eigenschaft)),
-                            "Ein Eigenschaftsbasiswert liegt nicht zwischen 8 und 14.",
+                            "Ein Eigenschaftsbasiswert liegt unter 8.",
+                        ));
+                    } else if wert.basiswert.wert() > 14.0 {
+                        meldungen.push((
+                            "EIGENSCHAFT_UEBER_14",
+                            format!("/eigenschaften/{}", eigenschaft_code(eigenschaft)),
+                            "Ein Eigenschaftsbasiswert liegt über 14.",
                         ));
                     }
                 }
@@ -783,6 +789,14 @@ impl Auswertung {
         }
         for (code, pfad, meldung) in meldungen {
             self.fehler(EIGENSCHAFTEN_REGEL, code, &pfad, meldung);
+        }
+        if basis_summe > 100.0 {
+            self.fehler(
+                EIGENSCHAFTEN_REGEL,
+                "EIGENSCHAFTSSUMME_UEBER_100",
+                "/eigenschaften",
+                "Die Summe der Eigenschaftsbasiswerte liegt über 100.",
+            );
         }
         let gp = (basis_summe - 100.0).round() as i32;
         if gp != 0 {
@@ -809,12 +823,19 @@ impl Auswertung {
         so.gp_kosten = (so.gewaehlt - minimum).max(0);
         let gewaehlt = so.gewaehlt;
         let kosten = so.gp_kosten;
-        if gewaehlt < minimum || gewaehlt > maximum {
+        if gewaehlt < minimum {
             self.fehler(
                 SO_REGEL,
-                "SO_AUSSERHALB_RAHMEN",
+                "SO_UNTER_MINIMUM",
                 "/sozialstatus/gewaehlt",
-                "Der gewählte Sozialstatus liegt außerhalb des wirksamen Rahmens.",
+                "Der gewählte Sozialstatus liegt unter dem wirksamen Minimum.",
+            );
+        } else if gewaehlt > maximum {
+            self.fehler(
+                SO_REGEL,
+                "SO_UEBER_MAXIMUM",
+                "/sozialstatus/gewaehlt",
+                "Der gewählte Sozialstatus liegt über dem wirksamen Maximum.",
             );
         }
         if kosten != 0 {
@@ -1867,6 +1888,11 @@ impl Auswertung {
         for voraussetzung in &eintrag.voraussetzungen {
             let sollwert = werte_ausdruck_aus(&voraussetzung.sollwert, &kontext);
             let erfuellt = match (voraussetzung.art, sollwert) {
+                (VoraussetzungArt::Eigenschaft, Ok(Ausdruckswert::Zahl(soll))) => voraussetzung
+                    .eigenschaft
+                    .map(regel_eigenschaft)
+                    .and_then(|eigenschaft| self.eigenschaftswert(eigenschaft))
+                    .is_some_and(|wert| vergleiche_zahl(wert, soll, voraussetzung.operator)),
                 (VoraussetzungArt::Sozialstatus, Ok(Ausdruckswert::Zahl(soll))) => {
                     self.held.sozialstatus.as_ref().is_some_and(|so| {
                         vergleiche_zahl(f64::from(so.gewaehlt), soll, voraussetzung.operator)
@@ -1891,7 +1917,7 @@ impl Auswertung {
             match ergebnis {
                 Ok(false) => self.fehler(
                     PROFESSION_REGEL,
-                    "PROFESSION_VORAUSSETZUNG_FEHLT",
+                    "PROFESSIONSVORAUSSETZUNG_NICHT_ERFUELLT",
                     "/auswahlen/profession",
                     "Eine Professionsvoraussetzung ist nicht erfüllt.",
                 ),

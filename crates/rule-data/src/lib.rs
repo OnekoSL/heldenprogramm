@@ -483,6 +483,8 @@ aufzaehlung! { pub enum VoraussetzungOperator { Gleich, Mindestens, Hoechstens, 
 aufzaehlung! { pub enum Pruefzeitpunkt { NachRasseUndKulturVorProfession } }
 datenstruktur! { pub struct Professionsvoraussetzung {
     pub art: VoraussetzungArt,
+    pub eigenschaft: Option<RegelEigenschaft>,
+    pub referenz: Option<RegeldatenKatalogreferenz>,
     pub operator: VoraussetzungOperator,
     pub sollwert: Wertausdruck,
     pub pruefzeitpunkt: Pruefzeitpunkt,

@@ -681,11 +681,31 @@
         "art": {
           "$ref": "#/$defs/VoraussetzungArt"
         },
+        "eigenschaft": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegelEigenschaft"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "operator": {
           "$ref": "#/$defs/VoraussetzungOperator"
         },
         "pruefzeitpunkt": {
           "$ref": "#/$defs/Pruefzeitpunkt"
+        },
+        "referenz": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "sollwert": {
           "$ref": "#/$defs/Wertausdruck"
