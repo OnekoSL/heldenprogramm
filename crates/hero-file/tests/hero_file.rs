@@ -1,4 +1,4 @@
-use heldenprogramm_domain::{Heldenentwurf, Regelprofil, RegelprofilId, Regelversion};
+use heldenprogramm_domain::{Alterswahl, Heldenentwurf, Regelprofil, RegelprofilId, Regelversion};
 use heldenprogramm_hero_file::{
     lade_heldendatei, serialisiere_heldendatei, Heldendatei, Heldendateifehler, Migrationsschritt,
     Regelpaketfeld, Regelpaketreferenz,
@@ -8,10 +8,11 @@ use heldenprogramm_rule_data::{
     Regelpaketmanifest, Regelpaketpruefsumme, Regelpaketversion, Schemaversion, Sha256Pruefsumme,
 };
 
-const AKTUELL: &[u8] = include_bytes!("fixtures/aktuell-v2.held.json");
+const AKTUELL: &[u8] = include_bytes!("fixtures/aktuell-v3.held.json");
+const V2: &[u8] = include_bytes!("fixtures/aktuell-v2.held.json");
 const V1: &[u8] = include_bytes!("fixtures/aktuell-v1.held.json");
 const ALT: &[u8] = include_bytes!("fixtures/alt-v0.held.json");
-const ZUKUENFTIG: &[u8] = include_bytes!("fixtures/zukuenftig-v3.held.json");
+const ZUKUENFTIG: &[u8] = include_bytes!("fixtures/zukuenftig-v4.held.json");
 const BESCHAEDIGT: &[u8] = include_bytes!("fixtures/beschaedigt.held.json");
 
 fn manifest() -> Regelpaketmanifest {
@@ -59,12 +60,12 @@ fn neuer_held(regelversion: &str) -> Heldenentwurf {
 }
 
 #[test]
-fn laedt_und_serialisiert_v2_bytegleich() {
+fn laedt_und_serialisiert_v3_bytegleich() {
     let original = AKTUELL.to_vec();
     let geladen = lade_heldendatei(&original).unwrap();
 
     assert!(geladen.migrationen.is_empty());
-    assert_eq!(geladen.dokument.format_version.wert(), 2);
+    assert_eq!(geladen.dokument.format_version.wert(), 3);
     assert_eq!(geladen.dokument.heldenentwurf.geschlecht, None);
     assert_eq!(geladen.dokument.heldenentwurf.konzept, None);
     assert!(geladen.dokument.heldenentwurf.sonderfertigkeiten.is_empty());
@@ -80,23 +81,33 @@ fn laedt_und_serialisiert_v2_bytegleich() {
 }
 
 #[test]
-fn migriert_v0_und_v1_sequenziell_auf_v2() {
+fn migriert_v0_bis_v2_sequenziell_auf_v3() {
     let original = ALT.to_vec();
     let alt = lade_heldendatei(&original).unwrap();
     let aktuell = lade_heldendatei(AKTUELL).unwrap();
 
     let v1 = lade_heldendatei(V1).unwrap();
+    let v2 = lade_heldendatei(V2).unwrap();
 
     assert_eq!(
         alt.migrationen,
         vec![
             Migrationsschritt { von: 0, nach: 1 },
-            Migrationsschritt { von: 1, nach: 2 }
+            Migrationsschritt { von: 1, nach: 2 },
+            Migrationsschritt { von: 2, nach: 3 }
         ]
     );
-    assert_eq!(v1.migrationen, vec![Migrationsschritt { von: 1, nach: 2 }]);
+    assert_eq!(
+        v1.migrationen,
+        vec![
+            Migrationsschritt { von: 1, nach: 2 },
+            Migrationsschritt { von: 2, nach: 3 }
+        ]
+    );
+    assert_eq!(v2.migrationen, vec![Migrationsschritt { von: 2, nach: 3 }]);
     assert_eq!(alt.dokument, aktuell.dokument);
     assert_eq!(v1.dokument, aktuell.dokument);
+    assert_eq!(v2.dokument, aktuell.dokument);
     assert_eq!(serialisiere_heldendatei(&alt.dokument).unwrap(), AKTUELL);
     assert_eq!(original, ALT);
 }
@@ -132,6 +143,46 @@ fn migriert_historische_buchungen_mit_expliziter_leerer_zweckbindung() {
 }
 
 #[test]
+fn migriert_v2_eingaben_ohne_fachentscheidungen_zu_erfinden() {
+    let mut dokument: serde_json::Value = serde_json::from_slice(V2).unwrap();
+    dokument["heldenentwurf"]["auswahlen"] = serde_json::json!({
+        "rasse": null,
+        "rassenvarianten": [],
+        "kultur": null,
+        "kulturvarianten": [],
+        "profession": null,
+        "professionsvarianten": []
+    });
+    dokument["heldenentwurf"]["alter"] = serde_json::json!({
+        "grundgruppe": {
+            "status": "ausstehend",
+            "katalogart": "altersgrundgruppe",
+            "erwartete_id": "mittellaender",
+            "anzeig_name": "Mittelländer",
+            "grund": "katalogeintrag-fehlt",
+            "detail": null,
+            "quelle": null
+        },
+        "minimum": 16.0,
+        "maximum": 40.0,
+        "zufallsformel": "16+2W6",
+        "gewaehlt_oder_gewuerfelt": 24.0,
+        "modifikatoren": [],
+        "endalter": 24.0
+    });
+
+    let geladen = lade_heldendatei(&serde_json::to_vec(&dokument).unwrap()).unwrap();
+    let auswahlen = geladen.dokument.heldenentwurf.auswahlen.unwrap();
+    assert!(auswahlen.weitere_professionen.is_empty());
+    assert!(auswahlen.paketwahlen.is_empty());
+    assert_eq!(geladen.dokument.heldenentwurf.aussehen, None);
+    assert!(matches!(
+        geladen.dokument.heldenentwurf.alter.unwrap().wahl,
+        Alterswahl::Frei { alter } if alter.wert() == 24.0
+    ));
+}
+
+#[test]
 fn unterscheidet_versionsfehler() {
     assert_eq!(
         lade_heldendatei(b"{}"),
@@ -150,8 +201,8 @@ fn unterscheidet_versionsfehler() {
     assert!(matches!(
         lade_heldendatei(ZUKUENFTIG),
         Err(Heldendateifehler::NichtUnterstuetzteFormatversion {
-            gefunden: 3,
-            aktuell: 2
+            gefunden: 4,
+            aktuell: 3
         })
     ));
 }
@@ -175,7 +226,7 @@ fn unterscheidet_utf8_json_und_versionsstrukturfehler() {
     assert!(matches!(
         lade_heldendatei(ohne_biografie.as_bytes()),
         Err(Heldendateifehler::UngueltigeVersionsstruktur {
-            format_version: 2,
+            format_version: 3,
             ..
         })
     ));
@@ -186,8 +237,8 @@ fn lehnt_unbekannte_felder_auf_mehreren_ebenen_ab() {
     let source = String::from_utf8(AKTUELL.to_vec()).unwrap();
     for changed in [
         source.replacen(
-            "  \"format_version\": 2,",
-            "  \"format_version\": 2,\n  \"zusatz\": true,",
+            "  \"format_version\": 3,",
+            "  \"format_version\": 3,\n  \"zusatz\": true,",
             1,
         ),
         source.replacen(
@@ -204,7 +255,7 @@ fn lehnt_unbekannte_felder_auf_mehreren_ebenen_ab() {
         assert!(matches!(
             lade_heldendatei(changed.as_bytes()),
             Err(Heldendateifehler::UngueltigeVersionsstruktur {
-                format_version: 2,
+                format_version: 3,
                 ..
             })
         ));

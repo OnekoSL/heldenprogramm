@@ -1,6 +1,6 @@
 # ADR 0009: Heldendateiformat und Migrationen
 
-- Status: akzeptiert, durch CORE-002 auf Format v2 fortgeschrieben
+- Status: akzeptiert, durch QA-001 auf Format v3 fortgeschrieben
 - Datum: 2026-08-25
 
 ## Kontext
@@ -15,7 +15,7 @@ dieser Entscheidung.
 
 - `heldenprogramm-hero-file` ist die plattformunabhängige Rust-Quelle für den
   öffentlichen Heldendateivertrag `*.held.json`.
-- Die aktuelle v2-Hülle enthält eine explizite Formatversion, den vollständigen
+- Die aktuelle v3-Hülle enthält eine explizite Formatversion, den vollständigen
   Regelpaketfingerabdruck und den typisierten `Heldenentwurf`.
 - Persistierte Domänenstrukturen lehnen unbekannte Felder ab. Optionale
   schrittgebundene Zustände müssen als vorhandene Felder mit `null` gespeichert
@@ -23,10 +23,12 @@ dieser Entscheidung.
 - Der Loader liest zunächst nur den numerischen Versionskopf und deserialisiert
   anschließend den vollständig typisierten Vertrag dieser Version.
 - Die flache interne v0-Hülle wird zunächst verlustfrei umgehüllt. CORE-002
-  ergänzt in v2 `geschlecht` und die optionale AP-Zweckbindung. v0 wird über
-  `0 → 1 → 2`, v1 über `1 → 2` migriert; dabei werden ausschließlich `null`-Werte
-  ergänzt. Jede Migration wird im Ergebnis berichtet, Versionssprünge werden
-  nicht übersprungen.
+  ergänzt in v2 `geschlecht` und die optionale AP-Zweckbindung. QA-001 ergänzt
+  in v3 Aussehenswürfe, Paketwahlen, Mehrfachprofessionen, eine eindeutige
+  Alterswahl und typisierten Besonderen Besitz. Migrationen laufen ausschließlich
+  sequenziell bis v3; fehlende Entscheidungen werden als `null` beziehungsweise
+  leere Sammlung ergänzt und ein v2-Alterswert wird als freie Alterswahl
+  übernommen.
 - Die Serialisierung ist deterministisch und erzeugt UTF-8-JSON mit zwei
   Leerzeichen, LF und genau einem abschließenden Zeilenumbruch.
 - Für die Dateihülle wird kein separates JSON Schema erzeugt. Rust und die daraus

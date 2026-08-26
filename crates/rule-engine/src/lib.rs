@@ -75,6 +75,7 @@ pub fn werte_heldenentwurf_aus(
     let mut auswertung = Auswertung::neu(entwurf.clone());
     auswertung.kanonisiere_berechnete_felder();
     auswertung.werte_pakete_aus(regelpaket)?;
+    auswertung.werte_aussehen_aus(regelpaket);
     auswertung.werte_merkmale_aus(regelpaket);
     auswertung.werte_sonderfertigkeiten_aus(regelpaket);
     auswertung.werte_gp_aus();
@@ -147,6 +148,15 @@ impl Auswertung {
         if let Some(so) = &mut self.held.sozialstatus {
             so.gp_kosten = 0;
             so.effektives_maximum = so.profession_maximum;
+        }
+        if let Some(aussehen) = &mut self.held.aussehen {
+            aussehen.tabellenwerte.clear();
+            aussehen.groesse_cm = None;
+            aussehen.gewicht_stein = None;
+        }
+        if let Some(alter) = &mut self.held.alter {
+            alter.modifikatoren.clear();
+            alter.endalter = Fachzahl::neu(0.0).expect("endlich");
         }
         if let Some(konto) = &mut self.held.ap_konto {
             self.ap_buchungen = konto
@@ -498,6 +508,121 @@ impl Auswertung {
         self.wende_eigenschaftsmodifikationen_an(eigenschaftsmods);
         self.werte_so_aus(so_minimum, so_maxima);
         Ok(())
+    }
+
+    fn werte_aussehen_aus(&mut self, paket: &Regelpaket) {
+        let Some(mut aussehen) = self.held.aussehen.take() else {
+            return;
+        };
+        let rassen_id = self
+            .held
+            .auswahlen
+            .as_ref()
+            .and_then(|auswahlen| auswahlen.rasse.as_ref())
+            .and_then(heldenreferenz_id)
+            .cloned();
+        let Some(rasse) = rassen_id
+            .as_ref()
+            .and_then(|id| paket.kataloge.rasse.get(id))
+        else {
+            self.held.aussehen = Some(aussehen);
+            return;
+        };
+
+        for tabelle in &rasse.aussehen.wuerfeltabellen {
+            let Some(wurf) = aussehen
+                .wuerfe
+                .iter()
+                .find(|wurf| wurf.tabelle_id == tabelle.id)
+            else {
+                self.fehler(
+                    RASSE_REGEL,
+                    "AUSSEHENSWURF_FEHLT",
+                    "/aussehen/wuerfe",
+                    &format!("Für {} fehlt ein Würfelergebnis.", tabelle.id.as_str()),
+                );
+                continue;
+            };
+            let gruppengroesse = usize::from(tabelle.wurf.anzahl);
+            let erwartete_anzahl = gruppengroesse * usize::from(tabelle.anzahl_wuerfe);
+            if wurf.ergebnisse.len() != erwartete_anzahl
+                || wurf
+                    .ergebnisse
+                    .iter()
+                    .any(|wert| *wert == 0 || *wert > tabelle.wurf.seiten)
+            {
+                self.fehler(
+                    RASSE_REGEL,
+                    "AUSSEHENSWURF_UNGUELTIG",
+                    "/aussehen/wuerfe",
+                    &format!("Der Würfelwurf für {} ist ungültig.", tabelle.id.as_str()),
+                );
+                continue;
+            }
+            let werte = wurf
+                .ergebnisse
+                .chunks(gruppengroesse)
+                .filter_map(|gruppe| {
+                    let summe = gruppe.iter().map(|wert| i32::from(*wert)).sum::<i32>()
+                        + i32::from(tabelle.wurf.bonus);
+                    tabelle
+                        .eintraege
+                        .iter()
+                        .find(|eintrag| {
+                            summe >= i32::from(eintrag.von) && summe <= i32::from(eintrag.bis)
+                        })
+                        .map(|eintrag| eintrag.anzeig_name.clone())
+                })
+                .collect::<Vec<_>>();
+            if werte.len() == usize::from(tabelle.anzahl_wuerfe) {
+                aussehen
+                    .tabellenwerte
+                    .insert(tabelle.id.clone(), werte.join(", "));
+            }
+        }
+
+        let groessen_id = KatalogId::neu("groesse").expect("stabile ID");
+        if let Some(wurf) = aussehen
+            .wuerfe
+            .iter()
+            .find(|wurf| wurf.tabelle_id == groessen_id)
+        {
+            let formel = &rasse.aussehen.groesse;
+            if wurf.ergebnisse.len() == usize::from(formel.wurf.anzahl)
+                && wurf
+                    .ergebnisse
+                    .iter()
+                    .all(|wert| *wert > 0 && *wert <= formel.wurf.seiten)
+            {
+                let groesse = i32::from(formel.konstante_cm)
+                    + wurf
+                        .ergebnisse
+                        .iter()
+                        .map(|wert| i32::from(*wert))
+                        .sum::<i32>()
+                    + i32::from(formel.wurf.bonus);
+                aussehen.groesse_cm = Some(groesse);
+                aussehen.gewicht_stein = Fachzahl::neu(f64::from(
+                    groesse + i32::from(rasse.aussehen.gewicht.offset_stein),
+                ))
+                .ok();
+            } else {
+                self.fehler(
+                    RASSE_REGEL,
+                    "GROESSENWURF_UNGUELTIG",
+                    "/aussehen/wuerfe",
+                    "Der Größenwurf ist ungültig.",
+                );
+            }
+        } else {
+            self.fehler(
+                RASSE_REGEL,
+                "GROESSENWURF_FEHLT",
+                "/aussehen/wuerfe",
+                "Der Größenwurf fehlt.",
+            );
+        }
+        self.held.aussehen = Some(aussehen);
     }
 
     fn wende_operationen_an(
@@ -1223,8 +1348,18 @@ impl Auswertung {
 
     fn werte_alter_und_ausruestung_aus(&mut self, paket: &Regelpaket) {
         if let Some(mut alter) = self.held.alter.take() {
+            let grundalter = match &alter.wahl {
+                Alterswahl::Frei { alter } => alter.wert(),
+                Alterswahl::Gewuerfelt { ergebnisse } => {
+                    let bonus = heldenreferenz_id(&alter.grundgruppe)
+                        .and_then(|id| paket.kataloge.altersgrundgruppe.get(id))
+                        .map_or(0, |gruppe| gruppe.zufallsformel.bonus);
+                    f64::from(ergebnisse.iter().map(|wert| u32::from(*wert)).sum::<u32>())
+                        + f64::from(bonus)
+                }
+            };
             alter.endalter = Fachzahl::neu(
-                alter.gewaehlt_oder_gewuerfelt.wert()
+                grundalter
                     + alter
                         .modifikatoren
                         .iter()
@@ -1232,14 +1367,19 @@ impl Auswertung {
                         .sum::<f64>(),
             )
             .expect("endlich");
-            if alter.gewaehlt_oder_gewuerfelt.wert() < alter.minimum.wert()
-                || alter.gewaehlt_oder_gewuerfelt.wert() > alter.maximum.wert()
-            {
+            if grundalter < alter.minimum.wert() {
                 self.fehler(
                     ALTER_REGEL,
-                    "STARTALTER_AUSSERHALB_BEREICH",
-                    "/alter/gewaehlt_oder_gewuerfelt",
-                    "Das gewählte Startalter liegt außerhalb des zulässigen Bereichs.",
+                    "STARTALTER_UNTER_MINIMUM",
+                    "/alter/wahl",
+                    "Das gewählte Startalter liegt unter dem zulässigen Minimum.",
+                );
+            } else if grundalter > alter.maximum.wert() {
+                self.fehler(
+                    ALTER_REGEL,
+                    "STARTALTER_UEBER_MAXIMUM",
+                    "/alter/wahl",
+                    "Das gewählte Startalter liegt über dem zulässigen Maximum.",
                 );
             }
             self.pruefe_einzelne_heldenreferenz(
@@ -1250,6 +1390,13 @@ impl Auswertung {
             );
             self.held.alter = Some(alter);
         }
+        let besonderer_besitz_als_geld =
+            self.held.ausruestung.as_ref().is_some_and(|ausruestung| {
+                ausruestung
+                    .besonderer_besitz
+                    .iter()
+                    .any(|wert| matches!(wert, BesondererBesitz::Bargeld { .. }))
+            });
         if let Some(ausruestung) = &mut self.held.ausruestung {
             let so = self
                 .held
@@ -1276,6 +1423,14 @@ impl Auswertung {
                     "Die Ausrüstung überschreitet das Startbudget.",
                 );
             }
+        }
+        if besonderer_besitz_als_geld {
+            self.fehler(
+                AUSRUESTUNG_REGEL,
+                "BESONDERER_BESITZ_ALS_GELD",
+                "/ausruestung/besonderer_besitz",
+                "Besonderer Besitz darf nicht als frei verfügbares Bargeld gewählt werden.",
+            );
         }
     }
 
@@ -1785,6 +1940,36 @@ impl Auswertung {
 
     fn pruefe_alle_heldenreferenzen(&mut self, paket: &Regelpaket) {
         let mut referenzen = Vec::<(Katalogreferenz, String, &'static str)>::new();
+        if let Some(auswahlen) = &self.held.auswahlen {
+            for (ordinal, profession) in auswahlen.weitere_professionen.iter().enumerate() {
+                referenzen.push((
+                    profession.profession.clone(),
+                    format!("/auswahlen/weitere_professionen/{ordinal}/profession"),
+                    PROFESSION_REGEL,
+                ));
+                for (variantenordinal, variante) in profession.varianten.iter().enumerate() {
+                    referenzen.push((
+                        variante.clone(),
+                        format!("/auswahlen/weitere_professionen/{ordinal}/varianten/{variantenordinal}"),
+                        PROFESSION_REGEL,
+                    ));
+                }
+            }
+            for (ordinal, wahl) in auswahlen.paketwahlen.iter().enumerate() {
+                referenzen.push((
+                    wahl.ursprung.clone(),
+                    format!("/auswahlen/paketwahlen/{ordinal}/ursprung"),
+                    PROFESSION_REGEL,
+                ));
+                for (wahlordinal, gewaehlt) in wahl.gewaehlt.iter().enumerate() {
+                    referenzen.push((
+                        gewaehlt.clone(),
+                        format!("/auswahlen/paketwahlen/{ordinal}/gewaehlt/{wahlordinal}"),
+                        PROFESSION_REGEL,
+                    ));
+                }
+            }
+        }
         for (ordinal, wert) in self
             .held
             .vorteile
@@ -1836,6 +2021,15 @@ impl Auswertung {
                     format!("/ausruestung/kauefe/{ordinal}/katalog"),
                     AUSRUESTUNG_REGEL,
                 ));
+            }
+            for (ordinal, wert) in ausruestung.besonderer_besitz.iter().enumerate() {
+                if let BesondererBesitz::Gegenstand { katalog } = wert {
+                    referenzen.push((
+                        katalog.clone(),
+                        format!("/ausruestung/besonderer_besitz/{ordinal}/katalog"),
+                        AUSRUESTUNG_REGEL,
+                    ));
+                }
             }
         }
         for (referenz, pfad, regel) in referenzen {
@@ -2261,6 +2455,7 @@ fn magiestatus(paket: &Regelpaket, held: &Heldenentwurf) -> Option<Magiestatus> 
 
 fn vollstaendige_gp_eingaben(held: &Heldenentwurf) -> bool {
     held.geschlecht.is_some()
+        && held.aussehen.is_some()
         && held.auswahlen.is_some()
         && held.eigenschaften.is_some()
         && held.sozialstatus.is_some()

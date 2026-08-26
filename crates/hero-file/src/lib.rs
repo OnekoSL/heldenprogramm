@@ -10,7 +10,7 @@ use ts_rs::TS;
 pub struct Heldendateiformatversion(u16);
 
 impl Heldendateiformatversion {
-    pub const V2: Self = Self(2);
+    pub const V3: Self = Self(3);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -23,8 +23,8 @@ impl<'de> Deserialize<'de> for Heldendateiformatversion {
         D: serde::Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            2 => Ok(Self::V2),
-            _ => Err(serde::de::Error::custom("format_version muss 2 sein")),
+            3 => Ok(Self::V3),
+            _ => Err(serde::de::Error::custom("format_version muss 3 sein")),
         }
     }
 }
@@ -108,7 +108,7 @@ impl Heldendatei {
         manifest: &Regelpaketmanifest,
     ) -> Result<Self, Heldendateifehler> {
         let datei = Self {
-            format_version: Heldendateiformatversion::V2,
+            format_version: Heldendateiformatversion::V3,
             regelpaket: Regelpaketreferenz::aus_manifest(manifest),
             heldenentwurf,
         };
@@ -179,6 +179,101 @@ struct HeldendateiV1 {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct HeldendateiV2 {
+    format_version: Zweiversion,
+    regelpaket: Regelpaketreferenz,
+    heldenentwurf: HeldenentwurfV2,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AuswahlenV2 {
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    rasse: Option<Katalogreferenz>,
+    rassenvarianten: Vec<Katalogreferenz>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    kultur: Option<Katalogreferenz>,
+    kulturvarianten: Vec<Katalogreferenz>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    profession: Option<Katalogreferenz>,
+    professionsvarianten: Vec<Katalogreferenz>,
+}
+
+impl From<AuswahlenV2> for Auswahlen {
+    fn from(alt: AuswahlenV2) -> Self {
+        Self {
+            rasse: alt.rasse,
+            rassenvarianten: alt.rassenvarianten,
+            kultur: alt.kultur,
+            kulturvarianten: alt.kulturvarianten,
+            profession: alt.profession,
+            professionsvarianten: alt.professionsvarianten,
+            weitere_professionen: Vec::new(),
+            paketwahlen: Vec::new(),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AlterszustandV2 {
+    grundgruppe: Katalogreferenz,
+    minimum: Fachzahl,
+    maximum: Fachzahl,
+    zufallsformel: Formeltext,
+    gewaehlt_oder_gewuerfelt: Fachzahl,
+    modifikatoren: Vec<Wertbeitrag>,
+    endalter: Fachzahl,
+}
+
+impl From<AlterszustandV2> for Alterszustand {
+    fn from(alt: AlterszustandV2) -> Self {
+        Self {
+            grundgruppe: alt.grundgruppe,
+            minimum: alt.minimum,
+            maximum: alt.maximum,
+            zufallsformel: alt.zufallsformel,
+            wahl: Alterswahl::Frei {
+                alter: alt.gewaehlt_oder_gewuerfelt,
+            },
+            modifikatoren: alt.modifikatoren,
+            endalter: alt.endalter,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AusruestungV2 {
+    professionspaket: Vec<Ausruestungsreferenz>,
+    startkapital_silbertaler: i32,
+    zusatzbudget_silbertaler: i32,
+    kauefe: Vec<Ausruestungsposition>,
+    restgeld_silbertaler: Fachzahl,
+    besonderer_besitz: Vec<Ausruestungsreferenz>,
+}
+
+impl From<AusruestungV2> for Ausruestung {
+    fn from(alt: AusruestungV2) -> Self {
+        Self {
+            professionspaket: alt.professionspaket,
+            startkapital_silbertaler: alt.startkapital_silbertaler,
+            zusatzbudget_silbertaler: alt.zusatzbudget_silbertaler,
+            kauefe: alt.kauefe,
+            restgeld_silbertaler: alt.restgeld_silbertaler,
+            besonderer_besitz: alt
+                .besonderer_besitz
+                .into_iter()
+                .map(|wert| BesondererBesitz::Gegenstand {
+                    katalog: wert.katalog,
+                })
+                .collect(),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct HeldenentwurfV1 {
     id: HeldenId,
     regelversion: Regelversion,
@@ -187,7 +282,7 @@ struct HeldenentwurfV1 {
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
     konzept: Option<Konzept>,
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
-    auswahlen: Option<Auswahlen>,
+    auswahlen: Option<AuswahlenV2>,
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
     eigenschaften: Option<BTreeMap<Eigenschaft, Wertzustand>>,
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
@@ -206,13 +301,57 @@ struct HeldenentwurfV1 {
     zauber: Option<BTreeMap<KatalogId, Zauberzustand>>,
     weitere_fertigkeiten: Vec<Fertigkeitszustand>,
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
-    alter: Option<Alterszustand>,
+    alter: Option<AlterszustandV2>,
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
     abgeleitete_werte: Option<AbgeleiteteWerte>,
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
     kampfwerte: Option<Vec<Kampfwert>>,
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
-    ausruestung: Option<Ausruestung>,
+    ausruestung: Option<AusruestungV2>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    biografie: Option<Biografie>,
+    entscheidungen: Vec<Entscheidung>,
+    pruefergebnisse: Vec<Pruefergebnis>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HeldenentwurfV2 {
+    id: HeldenId,
+    regelversion: Regelversion,
+    regelprofil: Regelprofil,
+    status: Heldenstatus,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    geschlecht: Option<Geschlecht>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    konzept: Option<Konzept>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    auswahlen: Option<AuswahlenV2>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    eigenschaften: Option<BTreeMap<Eigenschaft, Wertzustand>>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    sozialstatus: Option<Sozialstatus>,
+    gp_konto: Punktekonto,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    vorteile: Option<Vec<Merkmalswahl>>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    nachteile: Option<Vec<Merkmalswahl>>,
+    sonderfertigkeiten: Vec<Sonderfertigkeitszustand>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    ap_konto: Option<Punktekonto>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    talente: Option<BTreeMap<KatalogId, Fertigkeitszustand>>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    zauber: Option<BTreeMap<KatalogId, Zauberzustand>>,
+    weitere_fertigkeiten: Vec<Fertigkeitszustand>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    alter: Option<AlterszustandV2>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    abgeleitete_werte: Option<AbgeleiteteWerte>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    kampfwerte: Option<Vec<Kampfwert>>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    ausruestung: Option<AusruestungV2>,
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
     biografie: Option<Biografie>,
     entscheidungen: Vec<Entscheidung>,
@@ -272,8 +411,9 @@ impl From<HeldenentwurfV1> for Heldenentwurf {
             regelprofil: alt.regelprofil,
             status: alt.status,
             geschlecht: None,
+            aussehen: None,
             konzept: alt.konzept,
-            auswahlen: alt.auswahlen,
+            auswahlen: alt.auswahlen.map(Into::into),
             eigenschaften: alt.eigenschaften,
             sozialstatus: alt.sozialstatus,
             gp_konto: alt.gp_konto.into(),
@@ -284,10 +424,42 @@ impl From<HeldenentwurfV1> for Heldenentwurf {
             talente: alt.talente,
             zauber: alt.zauber,
             weitere_fertigkeiten: alt.weitere_fertigkeiten,
-            alter: alt.alter,
+            alter: alt.alter.map(Into::into),
             abgeleitete_werte: alt.abgeleitete_werte,
             kampfwerte: alt.kampfwerte,
-            ausruestung: alt.ausruestung,
+            ausruestung: alt.ausruestung.map(Into::into),
+            biografie: alt.biografie,
+            entscheidungen: alt.entscheidungen,
+            pruefergebnisse: alt.pruefergebnisse,
+        }
+    }
+}
+
+impl From<HeldenentwurfV2> for Heldenentwurf {
+    fn from(alt: HeldenentwurfV2) -> Self {
+        Self {
+            id: alt.id,
+            regelversion: alt.regelversion,
+            regelprofil: alt.regelprofil,
+            status: alt.status,
+            geschlecht: alt.geschlecht,
+            aussehen: None,
+            konzept: alt.konzept,
+            auswahlen: alt.auswahlen.map(Into::into),
+            eigenschaften: alt.eigenschaften,
+            sozialstatus: alt.sozialstatus,
+            gp_konto: alt.gp_konto,
+            vorteile: alt.vorteile,
+            nachteile: alt.nachteile,
+            sonderfertigkeiten: alt.sonderfertigkeiten,
+            ap_konto: alt.ap_konto,
+            talente: alt.talente,
+            zauber: alt.zauber,
+            weitere_fertigkeiten: alt.weitere_fertigkeiten,
+            alter: alt.alter.map(Into::into),
+            abgeleitete_werte: alt.abgeleitete_werte,
+            kampfwerte: alt.kampfwerte,
+            ausruestung: alt.ausruestung.map(Into::into),
             biografie: alt.biografie,
             entscheidungen: alt.entscheidungen,
             pruefergebnisse: alt.pruefergebnisse,
@@ -302,6 +474,10 @@ struct Nullversion(u16);
 #[derive(Deserialize)]
 #[serde(transparent)]
 struct Einsversion(u16);
+
+#[derive(Deserialize)]
+#[serde(transparent)]
+struct Zweiversion(u16);
 
 impl Nullversion {
     fn pruefe(self) -> Result<(), Heldendateifehler> {
@@ -329,6 +505,19 @@ impl Einsversion {
     }
 }
 
+impl Zweiversion {
+    fn pruefe(self) -> Result<(), Heldendateifehler> {
+        if self.0 == 2 {
+            Ok(())
+        } else {
+            Err(Heldendateifehler::UngueltigeVersionsstruktur {
+                format_version: 2,
+                detail: "v2-Dokument muss format_version 2 enthalten".to_owned(),
+            })
+        }
+    }
+}
+
 pub fn lade_heldendatei(bytes: &[u8]) -> Result<GeladeneHeldendatei, Heldendateifehler> {
     let source = str::from_utf8(bytes).map_err(|_| Heldendateifehler::UngueltigesUtf8)?;
     serde_json::from_str::<IgnoredAny>(source)
@@ -342,14 +531,15 @@ pub fn lade_heldendatei(bytes: &[u8]) -> Result<GeladeneHeldendatei, Heldendatei
     let geladen = match format_version {
         0 => migriere_v0(parse_version::<HeldendateiV0>(source, 0)?)?,
         1 => migriere_v1(parse_version::<HeldendateiV1>(source, 1)?)?,
-        2 => GeladeneHeldendatei {
-            dokument: parse_version::<Heldendatei>(source, 2)?,
+        2 => migriere_v2(parse_version::<HeldendateiV2>(source, 2)?)?,
+        3 => GeladeneHeldendatei {
+            dokument: parse_version::<Heldendatei>(source, 3)?,
             migrationen: Vec::new(),
         },
         gefunden => {
             return Err(Heldendateifehler::NichtUnterstuetzteFormatversion {
                 gefunden,
-                aktuell: Heldendateiformatversion::V2.wert(),
+                aktuell: Heldendateiformatversion::V3.wert(),
             });
         }
     };
@@ -384,6 +574,7 @@ fn migriere_v0(alt: HeldendateiV0) -> Result<GeladeneHeldendatei, Heldendateifeh
         migrationen: vec![
             Migrationsschritt { von: 0, nach: 1 },
             Migrationsschritt { von: 1, nach: 2 },
+            Migrationsschritt { von: 2, nach: 3 },
         ],
     })
 }
@@ -392,7 +583,22 @@ fn migriere_v1(alt: HeldendateiV1) -> Result<GeladeneHeldendatei, Heldendateifeh
     alt.format_version.pruefe()?;
     Ok(GeladeneHeldendatei {
         dokument: migriere_v1_dokument(alt.regelpaket, alt.heldenentwurf),
-        migrationen: vec![Migrationsschritt { von: 1, nach: 2 }],
+        migrationen: vec![
+            Migrationsschritt { von: 1, nach: 2 },
+            Migrationsschritt { von: 2, nach: 3 },
+        ],
+    })
+}
+
+fn migriere_v2(alt: HeldendateiV2) -> Result<GeladeneHeldendatei, Heldendateifehler> {
+    alt.format_version.pruefe()?;
+    Ok(GeladeneHeldendatei {
+        dokument: Heldendatei {
+            format_version: Heldendateiformatversion::V3,
+            regelpaket: alt.regelpaket,
+            heldenentwurf: alt.heldenentwurf.into(),
+        },
+        migrationen: vec![Migrationsschritt { von: 2, nach: 3 }],
     })
 }
 
@@ -401,7 +607,7 @@ fn migriere_v1_dokument(
     heldenentwurf: HeldenentwurfV1,
 ) -> Heldendatei {
     Heldendatei {
-        format_version: Heldendateiformatversion::V2,
+        format_version: Heldendateiformatversion::V3,
         regelpaket,
         heldenentwurf: heldenentwurf.into(),
     }

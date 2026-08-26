@@ -153,12 +153,13 @@ Regel-Repository; erzeugte `*.rulepack.json`-Dateien werden nicht versioniert.
 ## Heldendateien
 
 `heldenprogramm-hero-file` definiert das eigene Format `*.held.json`. Das
-aktuelle Format v2 bindet jeden Heldenentwurf an Regel-, Paket-, Schema- und
+aktuelle Format v3 bindet jeden Heldenentwurf an Regel-, Paket-, Schema- und
 Paketformatversion sowie die SHA-256-Prüfsumme des verwendeten Regelpakets.
 `lade_heldendatei` liest ausschließlich UTF-8-JSON, prüft alle Felder strikt und
-migriert v0 und v1 sequenziell nach v2. Dabei werden lediglich das neue
-Geschlechtsfeld und die Zweckbindung historischer Buchungen mit `null` ergänzt.
-Das Ergebnis
+migriert v0 bis v2 sequenziell nach v3. Neben Geschlecht und AP-Zweckbindungen
+ergänzt die v3-Migration leere Mehrfachprofessionen und Paketwahlen sowie
+`aussehen: null`; ein historischer Alterswert wird verlustfrei als freie
+Alterswahl übernommen. Das Ergebnis
 enthält das aktuelle Dokument und die ausgeführten Migrationsschritte.
 
 `serialisiere_heldendatei` erzeugt deterministisches, eingerücktes JSON mit LF

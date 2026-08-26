@@ -2,6 +2,7 @@
 import type { AbgeleiteteWerte } from "./AbgeleiteteWerte";
 import type { Alterszustand } from "./Alterszustand";
 import type { Ausruestung } from "./Ausruestung";
+import type { Aussehenszustand } from "./Aussehenszustand";
 import type { Auswahlen } from "./Auswahlen";
 import type { Biografie } from "./Biografie";
 import type { Eigenschaft } from "./Eigenschaft";
@@ -23,4 +24,4 @@ import type { Sozialstatus } from "./Sozialstatus";
 import type { Wertzustand } from "./Wertzustand";
 import type { Zauberzustand } from "./Zauberzustand";
 
-export type Heldenentwurf = { id: HeldenId, regelversion: Regelversion, regelprofil: Regelprofil, status: Heldenstatus, geschlecht: Geschlecht | null, konzept: Konzept | null, auswahlen: Auswahlen | null, eigenschaften: { [key in Eigenschaft]?: Wertzustand } | null, sozialstatus: Sozialstatus | null, gp_konto: Punktekonto, vorteile: Array<Merkmalswahl> | null, nachteile: Array<Merkmalswahl> | null, sonderfertigkeiten: Array<Sonderfertigkeitszustand>, ap_konto: Punktekonto | null, talente: { [key in KatalogId]: Fertigkeitszustand } | null, zauber: { [key in KatalogId]: Zauberzustand } | null, weitere_fertigkeiten: Array<Fertigkeitszustand>, alter: Alterszustand | null, abgeleitete_werte: AbgeleiteteWerte | null, kampfwerte: Array<Kampfwert> | null, ausruestung: Ausruestung | null, biografie: Biografie | null, entscheidungen: Array<Entscheidung>, pruefergebnisse: Array<Pruefergebnis>, };
+export type Heldenentwurf = { id: HeldenId, regelversion: Regelversion, regelprofil: Regelprofil, status: Heldenstatus, geschlecht: Geschlecht | null, aussehen: Aussehenszustand | null, konzept: Konzept | null, auswahlen: Auswahlen | null, eigenschaften: { [key in Eigenschaft]?: Wertzustand } | null, sozialstatus: Sozialstatus | null, gp_konto: Punktekonto, vorteile: Array<Merkmalswahl> | null, nachteile: Array<Merkmalswahl> | null, sonderfertigkeiten: Array<Sonderfertigkeitszustand>, ap_konto: Punktekonto | null, talente: { [key in KatalogId]: Fertigkeitszustand } | null, zauber: { [key in KatalogId]: Zauberzustand } | null, weitere_fertigkeiten: Array<Fertigkeitszustand>, alter: Alterszustand | null, abgeleitete_werte: AbgeleiteteWerte | null, kampfwerte: Array<Kampfwert> | null, ausruestung: Ausruestung | null, biografie: Biografie | null, entscheidungen: Array<Entscheidung>, pruefergebnisse: Array<Pruefergebnis>, };

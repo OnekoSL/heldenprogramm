@@ -55,6 +55,33 @@ pub struct Auswahlen {
     #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub profession: Option<Katalogreferenz>,
     pub professionsvarianten: Vec<Katalogreferenz>,
+    pub weitere_professionen: Vec<Professionsauswahl>,
+    pub paketwahlen: Vec<Paketwahl>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum WeitereProfessionsgrund {
+    BreitgefaecherteBildung,
+    Veteran,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct Professionsauswahl {
+    pub profession: Katalogreferenz,
+    pub varianten: Vec<Katalogreferenz>,
+    pub grund: WeitereProfessionsgrund,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct Paketwahl {
+    pub ursprung: Katalogreferenz,
+    pub wahlgruppen_id: KatalogId,
+    pub gewaehlt: Vec<Katalogreferenz>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
+    pub punkteverteilung: Option<BTreeMap<KatalogId, i32>>,
 }
 
 impl Auswahlen {
@@ -66,6 +93,8 @@ impl Auswahlen {
             kulturvarianten: Vec::new(),
             profession: None,
             professionsvarianten: Vec::new(),
+            weitere_professionen: Vec::new(),
+            paketwahlen: Vec::new(),
         }
     }
 }
@@ -74,6 +103,24 @@ impl Default for Auswahlen {
     fn default() -> Self {
         Self::leer()
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct Aussehenswurf {
+    pub tabelle_id: KatalogId,
+    pub ergebnisse: Vec<u16>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct Aussehenszustand {
+    pub wuerfe: Vec<Aussehenswurf>,
+    pub tabellenwerte: BTreeMap<KatalogId, String>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
+    pub groesse_cm: Option<i32>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
+    pub gewicht_stein: Option<Fachzahl>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
@@ -468,9 +515,16 @@ pub struct Alterszustand {
     pub minimum: Fachzahl,
     pub maximum: Fachzahl,
     pub zufallsformel: Formeltext,
-    pub gewaehlt_oder_gewuerfelt: Fachzahl,
+    pub wahl: Alterswahl,
     pub modifikatoren: Vec<Wertbeitrag>,
     pub endalter: Fachzahl,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Alterswahl {
+    Frei { alter: Fachzahl },
+    Gewuerfelt { ergebnisse: Vec<u16> },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -524,6 +578,13 @@ pub struct Ausruestungsreferenz {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum BesondererBesitz {
+    Gegenstand { katalog: Katalogreferenz },
+    Bargeld { betrag_silbertaler: Fachzahl },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Ausruestungsposition {
     pub katalog: Katalogreferenz,
@@ -541,7 +602,7 @@ pub struct Ausruestung {
     pub zusatzbudget_silbertaler: i32,
     pub kauefe: Vec<Ausruestungsposition>,
     pub restgeld_silbertaler: Fachzahl,
-    pub besonderer_besitz: Vec<Ausruestungsreferenz>,
+    pub besonderer_besitz: Vec<BesondererBesitz>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -605,6 +666,8 @@ pub struct Heldenentwurf {
     #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub geschlecht: Option<Geschlecht>,
     #[serde(deserialize_with = "crate::deserialize_required_option")]
+    pub aussehen: Option<Aussehenszustand>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub konzept: Option<Konzept>,
     #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub auswahlen: Option<Auswahlen>,
@@ -647,6 +710,7 @@ impl Heldenentwurf {
             regelprofil,
             status: Heldenstatus::Entwurf,
             geschlecht: None,
+            aussehen: None,
             konzept: None,
             auswahlen: None,
             eigenschaften: None,
@@ -723,6 +787,7 @@ mod tests {
         assert_eq!(entwurf.gp_konto.startwert, 110);
         assert_eq!(entwurf.gp_konto.saldo, 110);
         assert_eq!(json["geschlecht"], Value::Null);
+        assert_eq!(json["aussehen"], Value::Null);
         assert_eq!(json["konzept"], Value::Null);
         assert_eq!(json["auswahlen"], Value::Null);
         assert_eq!(json["zauber"], Value::Null);
@@ -736,6 +801,15 @@ mod tests {
         entwurf.konzept = Some(Konzept {
             rolle: "Handwerker".to_owned(),
             notizen: None,
+        });
+        entwurf.aussehen = Some(Aussehenszustand {
+            wuerfe: vec![Aussehenswurf {
+                tabelle_id: KatalogId::neu("groesse").unwrap(),
+                ergebnisse: vec![8, 12],
+            }],
+            tabellenwerte: BTreeMap::new(),
+            groesse_cm: Some(180),
+            gewicht_stein: Some(Fachzahl::neu(80.0).unwrap()),
         });
         entwurf.auswahlen = Some(Auswahlen {
             rasse: Some(referenz(Katalogart::Rasse, "mittellaender", "Mittelländer")),
@@ -752,6 +826,8 @@ mod tests {
                 "Handwerker/Handwerkerin",
             )),
             professionsvarianten: Vec::new(),
+            weitere_professionen: Vec::new(),
+            paketwahlen: Vec::new(),
         });
         entwurf.eigenschaften = Some(BTreeMap::from([
             (Eigenschaft::Mut, wertzustand(12.0)),
@@ -789,7 +865,9 @@ mod tests {
             minimum: Fachzahl::neu(16.0).unwrap(),
             maximum: Fachzahl::neu(40.0).unwrap(),
             zufallsformel: Formeltext::neu("16+2W6").unwrap(),
-            gewaehlt_oder_gewuerfelt: Fachzahl::neu(24.0).unwrap(),
+            wahl: Alterswahl::Frei {
+                alter: Fachzahl::neu(24.0).unwrap(),
+            },
             modifikatoren: Vec::new(),
             endalter: Fachzahl::neu(24.0).unwrap(),
         });
@@ -814,7 +892,9 @@ mod tests {
             zusatzbudget_silbertaler: 0,
             kauefe: Vec::new(),
             restgeld_silbertaler: Fachzahl::neu(100.0).unwrap(),
-            besonderer_besitz: Vec::new(),
+            besonderer_besitz: vec![BesondererBesitz::Gegenstand {
+                katalog: referenz(Katalogart::Ausruestung, "werkzeug", "Werkzeug"),
+            }],
         });
         entwurf.biografie = Some(Biografie {
             name: "Alrik".to_owned(),

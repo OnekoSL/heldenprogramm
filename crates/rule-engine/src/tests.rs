@@ -50,6 +50,18 @@ fn ausstehendes_alter() -> Katalogreferenz {
 fn vollstaendiger_held(paket: &Regelpaket) -> Heldenentwurf {
     let mut held = Heldenentwurf::neu(paket.manifest.regelversion.clone(), profil());
     held.geschlecht = Some(Geschlecht::Divers);
+    held.aussehen = Some(Aussehenszustand {
+        wuerfe: vec![Aussehenswurf {
+            tabelle_id: KatalogId::neu("groesse").unwrap(),
+            ergebnisse: vec![4],
+        }],
+        tabellenwerte: BTreeMap::from([(
+            KatalogId::neu("alt").unwrap(),
+            "darf nicht erhalten bleiben".to_owned(),
+        )]),
+        groesse_cm: Some(999),
+        gewicht_stein: Some(Fachzahl::neu(999.0).unwrap()),
+    });
     held.konzept = Some(Konzept {
         rolle: "Neutraler Referenzheld".to_owned(),
         notizen: None,
@@ -65,6 +77,8 @@ fn vollstaendiger_held(paket: &Regelpaket) -> Heldenentwurf {
             "neutrale-profession",
         )),
         professionsvarianten: Vec::new(),
+        weitere_professionen: Vec::new(),
+        paketwahlen: Vec::new(),
     });
     held.eigenschaften = Some(BTreeMap::from([
         (Eigenschaft::Mut, wert(12.0)),
@@ -98,7 +112,9 @@ fn vollstaendiger_held(paket: &Regelpaket) -> Heldenentwurf {
         minimum: Fachzahl::neu(16.0).unwrap(),
         maximum: Fachzahl::neu(18.0).unwrap(),
         zufallsformel: Formeltext::neu("15+W3").unwrap(),
-        gewaehlt_oder_gewuerfelt: Fachzahl::neu(17.0).unwrap(),
+        wahl: Alterswahl::Frei {
+            alter: Fachzahl::neu(17.0).unwrap(),
+        },
         modifikatoren: Vec::new(),
         endalter: Fachzahl::neu(999.0).unwrap(),
     });
@@ -179,6 +195,19 @@ fn auswertung_ist_rein_kanonisch_und_bytegleich() {
         0.0
     );
     assert_eq!(erste.alter.as_ref().unwrap().endalter.wert(), 17.0);
+    assert_eq!(erste.aussehen.as_ref().unwrap().groesse_cm, Some(164));
+    assert_eq!(
+        erste
+            .aussehen
+            .as_ref()
+            .unwrap()
+            .gewicht_stein
+            .as_ref()
+            .unwrap()
+            .wert(),
+        64.0
+    );
+    assert!(erste.aussehen.as_ref().unwrap().tabellenwerte.is_empty());
     assert_eq!(
         erste
             .ausruestung
@@ -279,4 +308,27 @@ fn ap_zweckbindung_wird_gegen_ausgabenkategorie_geprueft() {
         .pruefergebnisse
         .iter()
         .any(|wert| wert.code.as_str() == "AP_ZWECKBINDUNG_VERLETZT"));
+}
+
+#[test]
+fn besonderer_besitz_als_bargeld_bleibt_sichtbar_und_wird_abgelehnt() {
+    let paket = paket();
+    let mut held = vollstaendiger_held(&paket);
+    held.ausruestung
+        .as_mut()
+        .unwrap()
+        .besonderer_besitz
+        .push(BesondererBesitz::Bargeld {
+            betrag_silbertaler: Fachzahl::neu(100.0).unwrap(),
+        });
+
+    let ergebnis = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert!(ergebnis.pruefergebnisse.iter().any(|wert| {
+        wert.code.as_str() == "BESONDERER_BESITZ_ALS_GELD"
+            && wert.pfad.as_str() == "/ausruestung/besonderer_besitz"
+    }));
+    assert!(matches!(
+        ergebnis.ausruestung.unwrap().besonderer_besitz.last(),
+        Some(BesondererBesitz::Bargeld { .. })
+    ));
 }
