@@ -11,8 +11,10 @@ use ts_rs::TS;
 
 mod rule_package;
 pub mod schema_export;
+mod validation;
 
 pub use rule_package::*;
+pub use validation::*;
 
 macro_rules! datenstruktur {
     ($(#[$meta:meta])* $vis:vis struct $name:ident { $($fields:tt)* }) => {

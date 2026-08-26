@@ -182,10 +182,15 @@ Status. Widersprüchliche Regelversionen und intern inkonsistente Pakete sind
 Systemfehler; unvollständige oder fachlich falsche Eingaben bleiben als
 Prüfergebnisse im lesbaren Entwurf erhalten.
 
-Ausstehende Fertigkeits-, Zauber-, Alters- und Ausrüstungsreferenzen bleiben
-typisiert sichtbar und blockieren einen Abschluss. Die vollständige Übernahme
-der benannten Fachprüffälle folgt mit `QA-001`, das gezielte Verwerfen abhängiger
-Folgeentscheidungen mit `CORE-003`.
+Vor der Auswertung prüft `pruefe_regeldaten` katalogübergreifende Invarianten,
+unter anderem vollständige und überschneidungsfreie Würfeltabellen sowie
+widerspruchsfreie Paketoperationen. Die Probleme besitzen stabile Codes,
+JSON-Pfade, Quellen und deterministische deutsche Meldungen.
+
+QA-001 führt die 172 benannten Fachfälle gegen das private, deterministisch
+gebaute Regelpaket aus. Das Code-Repository bleibt davon unabhängig und prüft
+Engine sowie Validator mit neutralen Paketen. Das gezielte Verwerfen abhängiger
+Folgeentscheidungen folgt mit `CORE-003`.
 
 Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
 Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und

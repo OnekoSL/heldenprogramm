@@ -1,0 +1,302 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use heldenprogramm_domain::{Pruefcode, Pruefpfad, Quellenreferenz};
+
+use crate::{
+    Kostenart, Paketoperation, RegelEigenschaft, Regelpaket, Wertziel, Wertzielart, Wuerfeltabelle,
+};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Regeldatenproblem {
+    pub code: Pruefcode,
+    pub pfad: Pruefpfad,
+    pub quelle: Quellenreferenz,
+    pub meldung: String,
+}
+
+/// Prüft fachliche Invarianten, die über JSON Schema hinausgehen.
+///
+/// Die Reihenfolge ist stabil nach Pfad, Code und Meldung. Ein leeres Ergebnis
+/// bedeutet, dass keine der implementierten Strukturprüfungen verletzt ist.
+pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
+    let mut probleme = Vec::new();
+
+    for (id, rasse) in &paket.kataloge.rasse {
+        for (ordinal, tabelle) in rasse.aussehen.wuerfeltabellen.iter().enumerate() {
+            pruefe_wuerfeltabelle(
+                tabelle,
+                &format!(
+                    "/kataloge/rasse/{}/aussehen/wuerfeltabellen/{ordinal}",
+                    id.as_str()
+                ),
+                &rasse.quelle,
+                &mut probleme,
+            );
+        }
+    }
+
+    for (id, variante) in &paket.kataloge.rassenvariante {
+        if let Some(basis) = paket.kataloge.rasse.get(&variante.basis_id) {
+            let erwartet = match variante.kostenart {
+                Kostenart::Aufschlag => basis.kosten.effektive_gp + variante.gp_angabe,
+                Kostenart::Gesamt | Kostenart::Profilabhaengig => variante.gp_angabe,
+            };
+            if variante.effektive_gp != erwartet {
+                problem(
+                    &mut probleme,
+                    "RASSENVARIANTE_PREIS_FALSCH",
+                    &format!("/kataloge/rassenvariante/{}/effektive_gp", id.as_str()),
+                    &variante.quelle,
+                    "Der effektive Variantenpreis stimmt nicht mit Kostenart, Basis und GP-Angabe überein.",
+                );
+            }
+        }
+        pruefe_operationen(
+            &variante.operationen,
+            &format!("/kataloge/rassenvariante/{}/operationen", id.as_str()),
+            &variante.quelle,
+            "RASSENVARIANTE_VERERBUNG_UNEINDEUTIG",
+            &mut probleme,
+        );
+        if id.as_str() == "wilde-zwerge"
+            && variante
+                .operationen
+                .iter()
+                .any(|operation| match operation {
+                    Paketoperation::WertAddieren { ziel, .. }
+                    | Paketoperation::WertErsetzen { ziel, .. } => {
+                        ziel.art == Wertzielart::Eigenschaft
+                            && ziel.eigenschaft == Some(RegelEigenschaft::Ff)
+                    }
+                    Paketoperation::EigenschaftsmodifikatorenErsetzen { werte } => werte
+                        .get(&RegelEigenschaft::Ff)
+                        .is_some_and(|wert| *wert != 0),
+                    _ => false,
+                })
+        {
+            problem(
+                &mut probleme,
+                "WILDER_ZWERG_UEBERSICHTSWERT_VERWENDET",
+                &format!("/kataloge/rassenvariante/{}/operationen", id.as_str()),
+                &variante.quelle,
+                "Der fehlerhafte FF-Übersichtswert für Wilde Zwerge darf nicht verwendet werden.",
+            );
+        }
+    }
+    for (id, variante) in &paket.kataloge.kulturvariante {
+        pruefe_operationen(
+            &variante.operationen,
+            &format!("/kataloge/kulturvariante/{}/operationen", id.as_str()),
+            &variante.quelle,
+            "PAKETOPERATION_WIDERSPRUCH",
+            &mut probleme,
+        );
+    }
+    for (id, profession) in paket
+        .kataloge
+        .profession
+        .iter()
+        .chain(paket.kataloge.professionsvariante.iter())
+    {
+        pruefe_operationen(
+            &profession.operationen,
+            &format!("/kataloge/profession/{}/operationen", id.as_str()),
+            &profession.quelle,
+            "PAKETOPERATION_WIDERSPRUCH",
+            &mut probleme,
+        );
+    }
+
+    probleme.sort_by(|links, rechts| {
+        links
+            .pfad
+            .as_str()
+            .cmp(rechts.pfad.as_str())
+            .then_with(|| links.code.as_str().cmp(rechts.code.as_str()))
+            .then_with(|| links.meldung.cmp(&rechts.meldung))
+    });
+    probleme.dedup();
+    probleme
+}
+
+fn pruefe_wuerfeltabelle(
+    tabelle: &Wuerfeltabelle,
+    pfad: &str,
+    quelle: &Quellenreferenz,
+    probleme: &mut Vec<Regeldatenproblem>,
+) {
+    let minimum = i32::from(tabelle.wurf.anzahl) + i32::from(tabelle.wurf.bonus);
+    let maximum = i32::from(tabelle.wurf.anzahl) * i32::from(tabelle.wurf.seiten)
+        + i32::from(tabelle.wurf.bonus);
+    let mut abgedeckt = BTreeSet::new();
+    let mut ueberschneidung = false;
+
+    for eintrag in &tabelle.eintraege {
+        for wert in i32::from(eintrag.von)..=i32::from(eintrag.bis) {
+            if !abgedeckt.insert(wert) {
+                ueberschneidung = true;
+            }
+        }
+    }
+
+    if ueberschneidung {
+        problem(
+            probleme,
+            "WUERFELTABELLE_UEBERSCHNEIDUNG",
+            pfad,
+            quelle,
+            "Die Würfeltabelle enthält überlappende Intervalle.",
+        );
+    }
+    if tabelle.bedingung.is_none() && (minimum..=maximum).any(|wert| !abgedeckt.contains(&wert)) {
+        problem(
+            probleme,
+            "WUERFELTABELLE_UNVOLLSTAENDIG",
+            pfad,
+            quelle,
+            "Die unbedingte Würfeltabelle deckt nicht alle möglichen Ergebnisse ab.",
+        );
+    }
+}
+
+fn pruefe_operationen(
+    operationen: &[Paketoperation],
+    pfad: &str,
+    quelle: &Quellenreferenz,
+    code: &str,
+    probleme: &mut Vec<Regeldatenproblem>,
+) {
+    let mut arten = BTreeMap::<String, BTreeSet<&'static str>>::new();
+    for operation in operationen {
+        let (ziel, art) = match operation {
+            Paketoperation::WertAddieren { ziel, .. } => (wertziel(ziel), "addieren"),
+            Paketoperation::WertErsetzen { ziel, .. } => (wertziel(ziel), "ersetzen"),
+            Paketoperation::EigenschaftsmodifikatorenErsetzen { .. } => {
+                ("eigenschaftsmodifikatoren".to_owned(), "ersetzen")
+            }
+            Paketoperation::GrundwertmodifikatorenErsetzen { .. } => {
+                ("grundwertmodifikatoren".to_owned(), "ersetzen")
+            }
+            Paketoperation::TalentmodifikatorenErsetzen { .. } => {
+                ("talentmodifikatoren".to_owned(), "ersetzen")
+            }
+            Paketoperation::GroessenformelErsetzen { .. } => {
+                ("groessenformel".to_owned(), "ersetzen")
+            }
+            Paketoperation::GewichtsformelErsetzen { .. } => {
+                ("gewichtsformel".to_owned(), "ersetzen")
+            }
+            _ => continue,
+        };
+        arten.entry(ziel).or_default().insert(art);
+    }
+    for (ziel, arten) in arten {
+        if arten.len() > 1 {
+            problem(
+                probleme,
+                code,
+                pfad,
+                quelle,
+                &format!("Das Ziel {ziel} wird zugleich addiert und ersetzt."),
+            );
+        }
+    }
+}
+
+fn wertziel(ziel: &Wertziel) -> String {
+    let art = match ziel.art {
+        Wertzielart::Eigenschaft => "eigenschaft",
+        Wertzielart::Grundwert => "grundwert",
+        Wertzielart::SozialstatusMinimum => "sozialstatus-minimum",
+        Wertzielart::SozialstatusMaximum => "sozialstatus-maximum",
+        Wertzielart::Talentwert => "talentwert",
+        Wertzielart::Sprachwert => "sprachwert",
+        Wertzielart::Asp => "asp",
+        Wertzielart::Kap => "kap",
+    };
+    format!(
+        "{art}:{}:{}",
+        ziel.id.as_ref().map_or("", |id| id.as_str()),
+        ziel.eigenschaft
+            .map_or_else(String::new, |wert| format!("{wert:?}"))
+    )
+}
+
+fn problem(
+    probleme: &mut Vec<Regeldatenproblem>,
+    code: &str,
+    pfad: &str,
+    quelle: &Quellenreferenz,
+    meldung: &str,
+) {
+    probleme.push(Regeldatenproblem {
+        code: Pruefcode::neu(code).expect("stabiler Prüfcode"),
+        pfad: Pruefpfad::neu(pfad).expect("gültiger JSON-Pointer"),
+        quelle: quelle.clone(),
+        meldung: meldung.to_owned(),
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use crate::Wertausdruck;
+
+    fn paket() -> Regelpaket {
+        serde_json::from_str(include_str!(
+            "../../rule-engine/tests/fixtures/neutral.rulepack.json"
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn akzeptiert_neutrales_paket() {
+        assert!(pruefe_regeldaten(&paket()).is_empty());
+    }
+
+    #[test]
+    fn erkennt_luecke_und_ueberschneidung_stabil() {
+        let mut luecke = paket();
+        let rasse = luecke.kataloge.rasse.values_mut().next().unwrap();
+        rasse.aussehen.wuerfeltabellen[0].eintraege[0].bis = 5;
+        assert_eq!(
+            pruefe_regeldaten(&luecke)[0].code.as_str(),
+            "WUERFELTABELLE_UNVOLLSTAENDIG"
+        );
+
+        let mut ueberlappung = paket();
+        let rasse = ueberlappung.kataloge.rasse.values_mut().next().unwrap();
+        let mut zweiter = rasse.aussehen.wuerfeltabellen[0].eintraege[0].clone();
+        zweiter.von = 5;
+        rasse.aussehen.wuerfeltabellen[0].eintraege.push(zweiter);
+        assert!(pruefe_regeldaten(&ueberlappung)
+            .iter()
+            .any(|problem| problem.code.as_str() == "WUERFELTABELLE_UEBERSCHNEIDUNG"));
+    }
+
+    #[test]
+    fn erkennt_widerspruechliche_operationen() {
+        let mut paket = paket();
+        let variante = paket.kataloge.rassenvariante.values_mut().next().unwrap();
+        let ziel = Wertziel {
+            art: Wertzielart::Eigenschaft,
+            id: None,
+            eigenschaft: Some(RegelEigenschaft::Mu),
+        };
+        variante.operationen = vec![
+            Paketoperation::WertAddieren {
+                ziel: ziel.clone(),
+                wert: Wertausdruck::Ganzzahl { wert: 1 },
+            },
+            Paketoperation::WertErsetzen {
+                ziel,
+                wert: Wertausdruck::Ganzzahl { wert: 2 },
+            },
+        ];
+
+        assert!(pruefe_regeldaten(&paket)
+            .iter()
+            .any(|problem| { problem.code.as_str() == "RASSENVARIANTE_VERERBUNG_UNEINDEUTIG" }));
+    }
+}
