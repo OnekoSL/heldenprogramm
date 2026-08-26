@@ -2598,6 +2598,17 @@ fn berechne_steigerungen(
             });
         }
     }
+    let maximum = if zustand.begabung { 18 } else { 16 };
+    if endwert > maximum {
+        ergebnisse.push(Pruefergebnis {
+            regel_id: RegelId::neu(TALENT_REGEL).unwrap(),
+            code: Pruefcode::neu("FERTIGKEITSWERT_UEBER_MAXIMUM").unwrap(),
+            schweregrad: Pruefschweregrad::Fehler,
+            pfad: Pruefpfad::neu(format!("/talente/{}/endwert", id.as_str())).unwrap(),
+            meldung: format!("Der Fertigkeitswert {endwert} überschreitet das Maximum {maximum}."),
+            quelle: quelle.clone(),
+        });
+    }
     zustand.endwert = endwert;
 }
 
