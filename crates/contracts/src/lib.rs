@@ -7,6 +7,7 @@ use std::{
 pub use heldenprogramm_domain::*;
 pub use heldenprogramm_hero_file::*;
 pub use heldenprogramm_rule_data::*;
+pub use heldenprogramm_rule_engine::*;
 use serde::{Deserialize, Serialize};
 use tempfile::Builder;
 use ts_rs::{Config, TS};
@@ -49,6 +50,7 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     Regelpaket::export_all(&config)?;
     Heldendatei::export_all(&config)?;
     GeladeneHeldendatei::export_all(&config)?;
+    Entwurfsabgleich::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
     schreibe_index(output)?;
     Ok(())

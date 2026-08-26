@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub use heldenprogramm_domain::Geschlecht;
 use heldenprogramm_domain::{
     AusstehenderReferenzgrund, Fertigkeitsart, KatalogId, Katalogart, Quellenreferenz, RegelId,
-    Steigerungsspalte, Zauberkomplexitaet,
+    Steigerungsspalte, WeitereProfessionsgrund, Zauberkomplexitaet,
 };
 use schemars::JsonSchema;
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
@@ -661,6 +661,9 @@ pub enum Merkmalswirkung {
     },
     Geschwindigkeitsmodifikator {
         wert: i16,
+    },
+    WeitereProfession {
+        grund: WeitereProfessionsgrund,
     },
     FreieWahlVerboten,
     Paketgebunden,

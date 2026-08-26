@@ -8,7 +8,9 @@
   erzeugten JSON-Schemas.
 - `rule-engine` wertet einen Heldenentwurf rein und deterministisch gegen ein
   unveränderliches Regelpaket aus. Es erzeugt kanonische Berechnungen,
-  Buchungen, Prüfergebnisse und den abgeleiteten Heldenstatus.
+  Buchungen, Prüfergebnisse und den abgeleiteten Heldenstatus. Ein separater
+  Abgleich bereinigt bei Rücksprüngen ausschließlich strukturell ungültige
+  Folgeentscheidungen und liefert dazu einen typisierten Bericht.
 - `hero-file` kapselt die strikte Heldendateihülle, deterministische
   JSON-Serialisierung und reine In-Memory-Migrationen. Dateisystemzugriffe
   gehören nicht in dieses Crate.

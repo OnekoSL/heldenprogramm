@@ -1302,6 +1302,23 @@
           "additionalProperties": false,
           "properties": {
             "art": {
+              "const": "weitere-profession",
+              "type": "string"
+            },
+            "grund": {
+              "$ref": "#/$defs/WeitereProfessionsgrund"
+            }
+          },
+          "required": [
+            "art",
+            "grund"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
               "const": "freie-wahl-verboten",
               "type": "string"
             }
@@ -3686,6 +3703,13 @@
         "quelle"
       ],
       "type": "object"
+    },
+    "WeitereProfessionsgrund": {
+      "enum": [
+        "breitgefaecherte-bildung",
+        "veteran"
+      ],
+      "type": "string"
     },
     "WertOderWahlgruppe": {
       "oneOf": [

@@ -1250,6 +1250,7 @@ dependencies = [
  "heldenprogramm-domain",
  "heldenprogramm-hero-file",
  "heldenprogramm-rule-data",
+ "heldenprogramm-rule-engine",
  "serde",
  "serde_json",
  "tempfile",
@@ -1298,7 +1299,9 @@ version = "0.1.0-alpha.0"
 dependencies = [
  "heldenprogramm-domain",
  "heldenprogramm-rule-data",
+ "serde",
  "serde_json",
+ "ts-rs",
 ]
 
 [[package]]

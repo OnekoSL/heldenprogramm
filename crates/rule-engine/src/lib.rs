@@ -1,5 +1,11 @@
 mod ausdruck;
+mod reconciliation;
 mod talentkosten;
+
+pub use reconciliation::{
+    gleiche_heldenentwurf_nach_aenderung_ab, Entwurfsabgleich, Erstellungsschritt,
+    Folgeentscheidungsart, Verwerfungsgrund, VerworfeneFolgeentscheidung,
+};
 
 use std::{collections::BTreeMap, fmt};
 
@@ -692,14 +698,14 @@ impl Auswertung {
                     .uebliche_kulturen
                     .iter()
                     .chain(rasse.moegliche_kulturen.iter())
-                    .filter_map(|wert| regeldatenreferenz_id(&wert.referenz));
-                let im_paket = paket.kataloge.kultur.contains_key(kultur_id);
-                if !im_paket && !bekannte_kulturen.into_iter().any(|id| id == kultur_id) {
+                    .filter_map(|wert| regeldatenreferenz_id(&wert.referenz))
+                    .collect::<Vec<_>>();
+                if !bekannte_kulturen.is_empty() && !bekannte_kulturen.contains(&kultur_id) {
                     self.fehler(
                         RASSE_REGEL,
-                        "RASSENREFERENZ_UNGEKLAERT",
+                        "KULTUR_NICHT_MIT_RASSE_KOMPATIBEL",
                         "/auswahlen/kultur",
-                        "Die Kulturreferenz der Rassenwahl ist ungeklärt.",
+                        "Die gewählte Kultur ist der Rasse nicht zugeordnet.",
                     );
                 }
             }
@@ -721,11 +727,19 @@ impl Auswertung {
                 }
             }
             if let Some(profession_id) = profession_id {
-                if let Some(zugang) = kultur
+                let zugang = kultur
                     .professionzugaenge
                     .iter()
-                    .find(|zugang| regeldatenreferenz_id(&zugang.referenz) == Some(profession_id))
-                {
+                    .find(|zugang| regeldatenreferenz_id(&zugang.referenz) == Some(profession_id));
+                if !kultur.professionzugaenge.is_empty() && zugang.is_none() {
+                    self.fehler(
+                        PROFESSION_REGEL,
+                        "PROFESSION_NICHT_MIT_KULTUR_KOMPATIBEL",
+                        "/auswahlen/profession",
+                        "Die gewählte Profession ist der Kultur nicht zugeordnet.",
+                    );
+                }
+                if let Some(zugang) = zugang {
                     if zugang.haeufigkeit == Haeufigkeit::Selten
                         && auswahlen.weitere_professionen.iter().any(|weitere| {
                             heldenreferenz_id(&weitere.profession) == Some(profession_id)
@@ -2115,6 +2129,7 @@ impl Auswertung {
                             );
                         }
                         Merkmalswirkung::FertigkeitsmaximumBonus { .. }
+                        | Merkmalswirkung::WeitereProfession { .. }
                         | Merkmalswirkung::FreieWahlVerboten
                         | Merkmalswirkung::Paketgebunden => {}
                     }

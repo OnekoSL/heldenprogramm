@@ -6,6 +6,103 @@ fn paket() -> Regelpaket {
     serde_json::from_slice(include_bytes!("../tests/fixtures/neutral.rulepack.json")).unwrap()
 }
 
+fn paket_mit_alternativen() -> Regelpaket {
+    let mut paket = paket();
+    let alternative_rasse = KatalogId::neu("alternative-rasse").unwrap();
+    let alternative_kultur = KatalogId::neu("alternative-kultur").unwrap();
+    let alternative_profession = KatalogId::neu("alternative-profession").unwrap();
+
+    let mut rasse = paket
+        .kataloge
+        .rasse
+        .get(&KatalogId::neu("neutrale-rasse").unwrap())
+        .unwrap()
+        .clone();
+    rasse.id = alternative_rasse.clone();
+    rasse.anzeig_name = "Alternative Rasse".to_owned();
+    rasse.uebliche_kulturen = vec![BedingteReferenz {
+        referenz: RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Kultur,
+            id: alternative_kultur.clone(),
+        },
+        bedingung: None,
+    }];
+    paket
+        .kataloge
+        .rasse
+        .insert(alternative_rasse.clone(), rasse);
+
+    let mut kultur = paket
+        .kataloge
+        .kultur
+        .get(&KatalogId::neu("neutrale-kultur").unwrap())
+        .unwrap()
+        .clone();
+    kultur.id = alternative_kultur.clone();
+    kultur.anzeig_name = "Alternative Kultur".to_owned();
+    kultur.professionzugaenge[0].referenz = RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Profession,
+        id: alternative_profession.clone(),
+    };
+    paket
+        .kataloge
+        .kultur
+        .insert(alternative_kultur.clone(), kultur);
+
+    let mut profession = paket
+        .kataloge
+        .profession
+        .get(&KatalogId::neu("neutrale-profession").unwrap())
+        .unwrap()
+        .clone();
+    profession.id = alternative_profession.clone();
+    profession.anzeig_name = "Alternative Profession".to_owned();
+    paket
+        .kataloge
+        .profession
+        .insert(alternative_profession.clone(), profession);
+
+    for (art, id, vorlage, name) in [
+        (
+            Katalogart::Rasse,
+            alternative_rasse,
+            KatalogId::neu("neutrale-rasse").unwrap(),
+            "Alternative Rasse",
+        ),
+        (
+            Katalogart::Kultur,
+            alternative_kultur,
+            KatalogId::neu("neutrale-kultur").unwrap(),
+            "Alternative Kultur",
+        ),
+        (
+            Katalogart::Profession,
+            alternative_profession,
+            KatalogId::neu("neutrale-profession").unwrap(),
+            "Alternative Profession",
+        ),
+    ] {
+        let mut index = indexeintrag(&paket, art, &vorlage).unwrap().clone();
+        index.anzeig_name = name.to_owned();
+        match art {
+            Katalogart::Rasse => {
+                paket.referenzindex.rasse.insert(id, index);
+            }
+            Katalogart::Kultur => {
+                paket.referenzindex.kultur.insert(id, index);
+            }
+            Katalogart::Profession => {
+                paket.referenzindex.profession.insert(id, index);
+            }
+            _ => unreachable!(),
+        }
+    }
+    paket.manifest.eintragsanzahlen.rasse = paket.kataloge.rasse.len() as u32;
+    paket.manifest.eintragsanzahlen.kultur = paket.kataloge.kultur.len() as u32;
+    paket.manifest.eintragsanzahlen.profession = paket.kataloge.profession.len() as u32;
+    paket
+}
+
 fn profil() -> Regelprofil {
     Regelprofil {
         id: RegelprofilId::neu("standard").unwrap(),
@@ -331,4 +428,292 @@ fn besonderer_besitz_als_bargeld_bleibt_sichtbar_und_wird_abgelehnt() {
         ergebnis.ausruestung.unwrap().besonderer_besitz.last(),
         Some(BesondererBesitz::Bargeld { .. })
     ));
+}
+
+#[test]
+fn abgleich_bewahrt_weiterhin_gueltige_folgeeingaben() {
+    let paket = paket();
+    let held = vollstaendiger_held(&paket);
+    let original = held.clone();
+
+    let ergebnis =
+        gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Rasse).unwrap();
+
+    assert_eq!(held, original);
+    assert!(ergebnis.verworfene_folgeentscheidungen.is_empty());
+    assert_eq!(
+        ergebnis.heldenentwurf.auswahlen.as_ref().unwrap().kultur,
+        held.auswahlen.as_ref().unwrap().kultur
+    );
+    assert_eq!(
+        ergebnis
+            .heldenentwurf
+            .auswahlen
+            .as_ref()
+            .unwrap()
+            .profession,
+        held.auswahlen.as_ref().unwrap().profession
+    );
+}
+
+#[test]
+fn rassenwechsel_bereinigt_varianten_kultur_und_profession_kaskadierend() {
+    let paket = paket_mit_alternativen();
+    let mut held = vollstaendiger_held(&paket);
+    let auswahlen = held.auswahlen.as_mut().unwrap();
+    auswahlen.rasse = Some(referenz(&paket, Katalogart::Rasse, "alternative-rasse"));
+    auswahlen.rassenvarianten = vec![referenz(
+        &paket,
+        Katalogart::Rassenvariante,
+        "neutrale-rassenvariante",
+    )];
+    auswahlen.kulturvarianten = vec![referenz(
+        &paket,
+        Katalogart::Kulturvariante,
+        "neutrale-kulturvariante",
+    )];
+    auswahlen.professionsvarianten = vec![referenz(
+        &paket,
+        Katalogart::Professionsvariante,
+        "neutrale-professionsvariante",
+    )];
+
+    let erstes =
+        gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Rasse).unwrap();
+    let auswahlen = erstes.heldenentwurf.auswahlen.as_ref().unwrap();
+    assert!(auswahlen.rassenvarianten.is_empty());
+    assert!(auswahlen.kultur.is_none());
+    assert!(auswahlen.kulturvarianten.is_empty());
+    assert!(auswahlen.profession.is_none());
+    assert!(auswahlen.professionsvarianten.is_empty());
+    assert_eq!(erstes.verworfene_folgeentscheidungen.len(), 5);
+    assert!(erstes.heldenentwurf.pruefergebnisse.iter().any(|wert| {
+        wert.code.as_str() == "FOLGEENTSCHEIDUNG_VERWORFEN"
+            && wert.schweregrad == Pruefschweregrad::Hinweis
+    }));
+
+    let zweites =
+        gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Rasse).unwrap();
+    assert_eq!(
+        serde_json::to_vec(&erstes).unwrap(),
+        serde_json::to_vec(&zweites).unwrap()
+    );
+    let stabil = gleiche_heldenentwurf_nach_aenderung_ab(
+        &erstes.heldenentwurf,
+        &paket,
+        Erstellungsschritt::Rasse,
+    )
+    .unwrap();
+    assert!(stabil.verworfene_folgeentscheidungen.is_empty());
+}
+
+#[test]
+fn direkt_geaenderte_inkompatible_kultur_bleibt_als_fehler_lesbar() {
+    let paket = paket_mit_alternativen();
+    let mut held = vollstaendiger_held(&paket);
+    held.auswahlen.as_mut().unwrap().kultur =
+        Some(referenz(&paket, Katalogart::Kultur, "alternative-kultur"));
+
+    let ergebnis =
+        gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Kultur).unwrap();
+
+    assert_eq!(
+        heldenreferenz_id(
+            ergebnis
+                .heldenentwurf
+                .auswahlen
+                .as_ref()
+                .unwrap()
+                .kultur
+                .as_ref()
+                .unwrap()
+        )
+        .unwrap()
+        .as_str(),
+        "alternative-kultur"
+    );
+    assert!(ergebnis
+        .verworfene_folgeentscheidungen
+        .iter()
+        .all(|wert| wert.urspruenglicher_pfad.as_str() != "/auswahlen/kultur"));
+    assert!(ergebnis.heldenentwurf.pruefergebnisse.iter().any(|wert| {
+        wert.code.as_str() == "KULTUR_NICHT_MIT_RASSE_KOMPATIBEL"
+            && wert.pfad.as_str() == "/auswahlen/kultur"
+    }));
+}
+
+#[test]
+fn paketwahloption_und_punkteverteilung_werden_gemeinsam_bereinigt() {
+    let mut paket = paket();
+    let kultur_id = KatalogId::neu("neutrale-kultur").unwrap();
+    let talent_id = KatalogId::neu("neutrales-talent").unwrap();
+    paket
+        .kataloge
+        .kultur
+        .get_mut(&kultur_id)
+        .unwrap()
+        .talentwerte
+        .push(WertOderWahlgruppe::Wahl {
+            gruppe: Wahlgruppe {
+                id: KatalogId::neu("neutrale-wahl").unwrap(),
+                minimum: 1,
+                maximum: 1,
+                verschieden: true,
+                optionen: vec![RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Fertigkeit,
+                    id: talent_id.clone(),
+                }],
+                wert_je_wahl: Wertausdruck::Ganzzahl { wert: 1 },
+                punktebudget: Some(1),
+                maximum_pro_option: Some(1),
+                ziel_muss_aktiv_sein: false,
+            },
+        });
+    let mut held = vollstaendiger_held(&paket);
+    let unzulaessig = referenz(&paket, Katalogart::Ausruestung, "neutrales-werkzeug");
+    held.auswahlen.as_mut().unwrap().paketwahlen = vec![Paketwahl {
+        ursprung: referenz(&paket, Katalogart::Kultur, "neutrale-kultur"),
+        wahlgruppen_id: KatalogId::neu("neutrale-wahl").unwrap(),
+        gewaehlt: vec![
+            referenz(&paket, Katalogart::Fertigkeit, "neutrales-talent"),
+            unzulaessig,
+        ],
+        punkteverteilung: Some(BTreeMap::from([
+            (talent_id.clone(), 1),
+            (KatalogId::neu("neutrales-werkzeug").unwrap(), 1),
+        ])),
+    }];
+
+    let ergebnis =
+        gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Rasse).unwrap();
+    let wahl = &ergebnis
+        .heldenentwurf
+        .auswahlen
+        .as_ref()
+        .unwrap()
+        .paketwahlen[0];
+    assert_eq!(wahl.gewaehlt.len(), 1);
+    assert_eq!(
+        wahl.punkteverteilung.as_ref().unwrap(),
+        &BTreeMap::from([(talent_id, 1)])
+    );
+    assert!(ergebnis
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|wert| wert.art == Folgeentscheidungsart::Paketwahloption));
+}
+
+#[test]
+fn verwaiste_folgewerte_und_sl_entscheidung_werden_sichtbar_entfernt() {
+    let paket = paket();
+    let mut held = vollstaendiger_held(&paket);
+    held.aussehen.as_mut().unwrap().wuerfe.push(Aussehenswurf {
+        tabelle_id: KatalogId::neu("verwaiste-tabelle").unwrap(),
+        ergebnisse: vec![1],
+    });
+    held.kampfwerte = Some(vec![Kampfwert {
+        talent: referenz(&paket, Katalogart::Ausruestung, "neutrales-werkzeug"),
+        modus: Kampfmodus::Nahkampf,
+        talentwert: 1,
+        at_anteil: Some(1),
+        pa_anteil: Some(0),
+        attacke: None,
+        parade: None,
+        fernkampf: None,
+    }]);
+    let entscheidungs_id = EntscheidungsId::neu("verwaist-001").unwrap();
+    held.regelprofil
+        .spielleiterentscheidungen
+        .insert(entscheidungs_id.clone());
+    held.entscheidungen.push(Entscheidung {
+        id: entscheidungs_id,
+        regel_id: RegelId::neu(KULTUR_REGEL).unwrap(),
+        entscheidung: Entscheidungswert::Akzeptiert,
+        begruendung: "Nicht mehr erforderlich".to_owned(),
+        entschieden_von: "SL".to_owned(),
+        zeitpunkt: Zeitstempel::neu("2026-08-26T12:00:00Z").unwrap(),
+    });
+
+    let ergebnis =
+        gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Rasse).unwrap();
+
+    assert_eq!(ergebnis.heldenentwurf.aussehen.unwrap().wuerfe.len(), 1);
+    assert!(ergebnis.heldenentwurf.kampfwerte.unwrap().is_empty());
+    assert!(ergebnis.heldenentwurf.entscheidungen.is_empty());
+    assert!(ergebnis
+        .heldenentwurf
+        .regelprofil
+        .spielleiterentscheidungen
+        .is_empty());
+    assert!(ergebnis
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|wert| wert.art == Folgeentscheidungsart::Spielleiterentscheidung));
+}
+
+#[test]
+fn weitere_profession_und_falsche_sf_variante_verlieren_ihren_ursprung() {
+    let paket = paket();
+    let mut held = vollstaendiger_held(&paket);
+    held.auswahlen
+        .as_mut()
+        .unwrap()
+        .weitere_professionen
+        .push(Professionsauswahl {
+            profession: referenz(&paket, Katalogart::Profession, "neutrale-profession"),
+            varianten: Vec::new(),
+            grund: WeitereProfessionsgrund::Veteran,
+        });
+    held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+        katalog: referenz(
+            &paket,
+            Katalogart::Sonderfertigkeit,
+            "neutrale-sonderfertigkeit",
+        ),
+        instanz_id: InstanzId::neu("gekauft:neutrale-sonderfertigkeit").unwrap(),
+        variante: Some(referenz(
+            &paket,
+            Katalogart::Ausruestung,
+            "neutrales-werkzeug",
+        )),
+        herkunft: Sonderfertigkeitsherkunft::Gekauft,
+        zahlungswaehrung: Zahlungswaehrung::Ap,
+        listenpreis_ap: None,
+        rabattquellen: Vec::new(),
+        effektive_ap_kosten: 0,
+        effektive_gp_kosten: None,
+        verbreitung: Verbreitung::Variantenabhaengig,
+        voraussetzungen_erfuellt: false,
+        erworben: true,
+        einsetzbar: false,
+    });
+
+    let ergebnis = gleiche_heldenentwurf_nach_aenderung_ab(
+        &held,
+        &paket,
+        Erstellungsschritt::VorNachteileUndSonderfertigkeiten,
+    )
+    .unwrap();
+
+    assert!(ergebnis
+        .heldenentwurf
+        .auswahlen
+        .as_ref()
+        .unwrap()
+        .weitere_professionen
+        .is_empty());
+    assert!(ergebnis
+        .heldenentwurf
+        .sonderfertigkeiten
+        .iter()
+        .filter(|wert| wert.herkunft == Sonderfertigkeitsherkunft::Gekauft)
+        .all(|wert| wert.variante.is_none()));
+    assert!(ergebnis
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|wert| wert.art == Folgeentscheidungsart::WeitereProfession));
+    assert!(ergebnis
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|wert| wert.art == Folgeentscheidungsart::Sonderfertigkeitsvariante));
 }

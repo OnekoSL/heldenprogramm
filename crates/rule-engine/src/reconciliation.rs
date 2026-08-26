@@ -1,0 +1,890 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use super::*;
+
+const VERWERFUNGS_CODE: &str = "FOLGEENTSCHEIDUNG_VERWORFEN";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Erstellungsschritt {
+    Konzept,
+    Rasse,
+    Kultur,
+    Profession,
+    EigenschaftenUndSozialstatus,
+    VorNachteileUndSonderfertigkeiten,
+    StartApFertigkeitenZauberUndAlter,
+    AbgeleiteteWerte,
+    Kampfwerte,
+    Ausruestung,
+    Persoenlichkeit,
+    Abschluss,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Folgeentscheidungsart {
+    Katalogauswahl,
+    Variantenwahl,
+    WeitereProfession,
+    Paketwahl,
+    Paketwahloption,
+    Aussehenswurf,
+    Sonderfertigkeitsvariante,
+    Kampfwert,
+    Spielleiterentscheidung,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Verwerfungsgrund {
+    BasisEntfallen,
+    UrsprungEntfallen,
+    NichtMehrKompatibel,
+    OptionNichtMehrZulaessig,
+    ReferenzNichtMehrGueltig,
+    FreigabegrundEntfallen,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct VerworfeneFolgeentscheidung {
+    pub schritt: Erstellungsschritt,
+    pub art: Folgeentscheidungsart,
+    pub grund: Verwerfungsgrund,
+    pub urspruenglicher_pfad: Pruefpfad,
+    pub anzeig_name: String,
+    pub regel_id: RegelId,
+    pub quelle: Quellenreferenz,
+    pub meldung: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct Entwurfsabgleich {
+    pub heldenentwurf: Heldenentwurf,
+    pub verworfene_folgeentscheidungen: Vec<VerworfeneFolgeentscheidung>,
+}
+
+pub fn gleiche_heldenentwurf_nach_aenderung_ab(
+    entwurf: &Heldenentwurf,
+    regelpaket: &Regelpaket,
+    geaenderter_schritt: Erstellungsschritt,
+) -> Result<Entwurfsabgleich, Regelenginefehler> {
+    // Die bestehende Auswertung bleibt die verbindliche Prüfung für Paket- und
+    // Regelversionsinvarianten. Das Ergebnis wird hier noch nicht übernommen.
+    werte_heldenentwurf_aus(entwurf, regelpaket)?;
+
+    let mut arbeitsstand = entwurf.clone();
+    let mut verworfen = Vec::new();
+
+    loop {
+        let runde = bereinige_strukturelle_folgeentscheidungen(
+            &mut arbeitsstand,
+            regelpaket,
+            geaenderter_schritt,
+        )?;
+        if runde.is_empty() {
+            break;
+        }
+        verworfen.extend(runde);
+    }
+
+    verworfen.extend(bereinige_spielleiterentscheidungen(
+        &mut arbeitsstand,
+        regelpaket,
+    )?);
+    sortiere_verwerfungen(&mut verworfen);
+
+    let mut heldenentwurf = werte_heldenentwurf_aus(&arbeitsstand, regelpaket)?;
+    for eintrag in &verworfen {
+        heldenentwurf.pruefergebnisse.push(Pruefergebnis {
+            regel_id: eintrag.regel_id.clone(),
+            code: Pruefcode::neu(VERWERFUNGS_CODE).expect("stabiler Prüfcode"),
+            schweregrad: Pruefschweregrad::Hinweis,
+            pfad: eintrag.urspruenglicher_pfad.clone(),
+            meldung: eintrag.meldung.clone(),
+            quelle: eintrag.quelle.clone(),
+        });
+    }
+    heldenentwurf.pruefergebnisse.sort_by(|links, rechts| {
+        (
+            links.pfad.as_str(),
+            links.code.as_str(),
+            links.regel_id.as_str(),
+            links.meldung.as_str(),
+        )
+            .cmp(&(
+                rechts.pfad.as_str(),
+                rechts.code.as_str(),
+                rechts.regel_id.as_str(),
+                rechts.meldung.as_str(),
+            ))
+    });
+
+    Ok(Entwurfsabgleich {
+        heldenentwurf,
+        verworfene_folgeentscheidungen: verworfen,
+    })
+}
+
+fn bereinige_strukturelle_folgeentscheidungen(
+    held: &mut Heldenentwurf,
+    paket: &Regelpaket,
+    geaenderter_schritt: Erstellungsschritt,
+) -> Result<Vec<VerworfeneFolgeentscheidung>, Regelenginefehler> {
+    let mut verworfen = Vec::new();
+    bereinige_auswahlen(held, paket, geaenderter_schritt, &mut verworfen);
+    bereinige_aussehenswuerfe(held, paket, &mut verworfen);
+    bereinige_sonderfertigkeitsvarianten(held, paket, &mut verworfen);
+
+    let kanonisch = werte_heldenentwurf_aus(held, paket)?;
+    bereinige_kampfwerte(held, &kanonisch, &mut verworfen);
+    Ok(verworfen)
+}
+
+fn bereinige_auswahlen(
+    held: &mut Heldenentwurf,
+    paket: &Regelpaket,
+    geaenderter_schritt: Erstellungsschritt,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) {
+    let Some(mut auswahlen) = held.auswahlen.take() else {
+        return;
+    };
+
+    let rasse_id = auswahlen
+        .rasse
+        .as_ref()
+        .and_then(heldenreferenz_id)
+        .cloned();
+    filtere_varianten(
+        &mut auswahlen.rassenvarianten,
+        rasse_id.as_ref(),
+        |id| {
+            paket
+                .kataloge
+                .rassenvariante
+                .get(id)
+                .map(|wert| &wert.basis_id)
+        },
+        Erstellungsschritt::Rasse,
+        RASSE_REGEL,
+        "/auswahlen/rassenvarianten",
+        verworfen,
+    );
+
+    if geaenderter_schritt != Erstellungsschritt::Kultur {
+        if let Some(kultur) = auswahlen.kultur.as_ref() {
+            let kultur_id = heldenreferenz_id(kultur);
+            if !kultur_passt_zu_rasse(rasse_id.as_ref(), kultur_id, paket) {
+                let entfernt = auswahlen.kultur.take().expect("oben vorhanden");
+                verworfen.push(verwerfung_fuer_referenz(
+                    Erstellungsschritt::Kultur,
+                    Folgeentscheidungsart::Katalogauswahl,
+                    Verwerfungsgrund::NichtMehrKompatibel,
+                    "/auswahlen/kultur",
+                    &entfernt,
+                    KULTUR_REGEL,
+                    "Die Kultur wurde entfernt, weil sie der gewählten Rasse nicht mehr zugeordnet ist.",
+                ));
+            }
+        }
+    }
+
+    let kultur_id = auswahlen
+        .kultur
+        .as_ref()
+        .and_then(heldenreferenz_id)
+        .cloned();
+    filtere_varianten(
+        &mut auswahlen.kulturvarianten,
+        kultur_id.as_ref(),
+        |id| {
+            paket
+                .kataloge
+                .kulturvariante
+                .get(id)
+                .map(|wert| &wert.basis_id)
+        },
+        Erstellungsschritt::Kultur,
+        KULTUR_REGEL,
+        "/auswahlen/kulturvarianten",
+        verworfen,
+    );
+
+    if matches!(
+        geaenderter_schritt,
+        Erstellungsschritt::Konzept | Erstellungsschritt::Rasse | Erstellungsschritt::Kultur
+    ) {
+        if let Some(profession) = auswahlen.profession.as_ref() {
+            let profession_id = heldenreferenz_id(profession);
+            if !profession_passt_zu_kultur(kultur_id.as_ref(), profession_id, paket) {
+                let entfernt = auswahlen.profession.take().expect("oben vorhanden");
+                verworfen.push(verwerfung_fuer_referenz(
+                    Erstellungsschritt::Profession,
+                    Folgeentscheidungsart::Katalogauswahl,
+                    Verwerfungsgrund::NichtMehrKompatibel,
+                    "/auswahlen/profession",
+                    &entfernt,
+                    PROFESSION_REGEL,
+                    "Die Profession wurde entfernt, weil sie der gewählten Kultur nicht mehr zugeordnet ist.",
+                ));
+            }
+        }
+    }
+
+    let profession_id = auswahlen
+        .profession
+        .as_ref()
+        .and_then(heldenreferenz_id)
+        .cloned();
+    filtere_professionsvarianten(
+        &mut auswahlen.professionsvarianten,
+        profession_id.as_ref(),
+        paket,
+        "/auswahlen/professionsvarianten",
+        verworfen,
+    );
+
+    let erlaubte_weitere_gruende = erlaubte_weitere_professionsgruende(held, paket);
+    let mut weitere = Vec::new();
+    for (ordinal, mut auswahl) in auswahlen.weitere_professionen.drain(..).enumerate() {
+        let pfad = format!("/auswahlen/weitere_professionen/{ordinal}");
+        if !erlaubte_weitere_gruende.contains(&auswahl.grund) {
+            verworfen.push(verwerfung_fuer_referenz(
+                Erstellungsschritt::Profession,
+                Folgeentscheidungsart::WeitereProfession,
+                Verwerfungsgrund::UrsprungEntfallen,
+                &pfad,
+                &auswahl.profession,
+                PROFESSION_REGEL,
+                "Die zusätzliche Profession wurde entfernt, weil ihr Vorteil nicht mehr gewählt ist.",
+            ));
+            continue;
+        }
+        let basis = heldenreferenz_id(&auswahl.profession).cloned();
+        filtere_professionsvarianten(
+            &mut auswahl.varianten,
+            basis.as_ref(),
+            paket,
+            &format!("{pfad}/varianten"),
+            verworfen,
+        );
+        weitere.push(auswahl);
+    }
+    auswahlen.weitere_professionen = weitere;
+
+    let gruppen = sammle_aktive_wahlgruppen(&auswahlen, paket);
+    bereinige_paketwahlen(&mut auswahlen.paketwahlen, &gruppen, verworfen);
+    held.auswahlen = Some(auswahlen);
+}
+
+fn filtere_varianten<'a, F>(
+    varianten: &mut Vec<Katalogreferenz>,
+    basis: Option<&KatalogId>,
+    basis_fuer: F,
+    schritt: Erstellungsschritt,
+    regel: &str,
+    pfad: &str,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) where
+    F: Fn(&KatalogId) -> Option<&'a KatalogId>,
+{
+    let mut behalten = Vec::new();
+    for (ordinal, referenz) in varianten.drain(..).enumerate() {
+        let gueltig = heldenreferenz_id(&referenz)
+            .and_then(&basis_fuer)
+            .zip(basis)
+            .is_some_and(|(variantenbasis, gewaehlt)| variantenbasis == gewaehlt);
+        if gueltig {
+            behalten.push(referenz);
+        } else {
+            verworfen.push(verwerfung_fuer_referenz(
+                schritt,
+                Folgeentscheidungsart::Variantenwahl,
+                Verwerfungsgrund::BasisEntfallen,
+                &format!("{pfad}/{ordinal}"),
+                &referenz,
+                regel,
+                "Die Variante wurde entfernt, weil ihre Basis nicht mehr gewählt ist.",
+            ));
+        }
+    }
+    *varianten = behalten;
+}
+
+fn filtere_professionsvarianten(
+    varianten: &mut Vec<Katalogreferenz>,
+    basis: Option<&KatalogId>,
+    paket: &Regelpaket,
+    pfad: &str,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) {
+    let mut behalten = Vec::new();
+    for (ordinal, referenz) in varianten.drain(..).enumerate() {
+        let gueltig = heldenreferenz_id(&referenz)
+            .and_then(|id| paket.kataloge.professionsvariante.get(id))
+            .and_then(|variante| variante.basisreferenz.as_ref())
+            .and_then(regeldatenreferenz_id)
+            .zip(basis)
+            .is_some_and(|(variantenbasis, gewaehlt)| variantenbasis == gewaehlt);
+        if gueltig {
+            behalten.push(referenz);
+        } else {
+            verworfen.push(verwerfung_fuer_referenz(
+                Erstellungsschritt::Profession,
+                Folgeentscheidungsart::Variantenwahl,
+                Verwerfungsgrund::BasisEntfallen,
+                &format!("{pfad}/{ordinal}"),
+                &referenz,
+                PROFESSION_REGEL,
+                "Die Professionsvariante wurde entfernt, weil ihre Basis nicht mehr gewählt ist.",
+            ));
+        }
+    }
+    *varianten = behalten;
+}
+
+fn kultur_passt_zu_rasse(
+    rasse: Option<&KatalogId>,
+    kultur: Option<&KatalogId>,
+    paket: &Regelpaket,
+) -> bool {
+    let (Some(rasse), Some(kultur)) = (rasse, kultur) else {
+        return false;
+    };
+    let Some(rasse) = paket.kataloge.rasse.get(rasse) else {
+        return false;
+    };
+    let referenzen = rasse
+        .uebliche_kulturen
+        .iter()
+        .chain(rasse.moegliche_kulturen.iter())
+        .collect::<Vec<_>>();
+    referenzen.is_empty()
+        || referenzen
+            .iter()
+            .any(|wert| regeldatenreferenz_id(&wert.referenz) == Some(kultur))
+}
+
+fn profession_passt_zu_kultur(
+    kultur: Option<&KatalogId>,
+    profession: Option<&KatalogId>,
+    paket: &Regelpaket,
+) -> bool {
+    let (Some(kultur), Some(profession)) = (kultur, profession) else {
+        return false;
+    };
+    let Some(kultur) = paket.kataloge.kultur.get(kultur) else {
+        return false;
+    };
+    kultur.professionzugaenge.is_empty()
+        || kultur
+            .professionzugaenge
+            .iter()
+            .any(|wert| regeldatenreferenz_id(&wert.referenz) == Some(profession))
+}
+
+fn erlaubte_weitere_professionsgruende(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+) -> BTreeSet<WeitereProfessionsgrund> {
+    held.vorteile
+        .iter()
+        .flat_map(|werte| werte.iter())
+        .chain(held.nachteile.iter().flat_map(|werte| werte.iter()))
+        .filter_map(|merkmal| heldenreferenz_id(&merkmal.katalog))
+        .filter_map(|id| paket.kataloge.merkmal.get(id))
+        .flat_map(|merkmal| merkmal.wirkungen.iter())
+        .filter_map(|wirkung| match wirkung {
+            Merkmalswirkung::WeitereProfession { grund } => Some(*grund),
+            _ => None,
+        })
+        .collect()
+}
+
+type Wahlgruppenschluessel = (KatalogId, KatalogId);
+
+#[derive(Clone)]
+struct AktiveWahlgruppe {
+    optionen: BTreeSet<KatalogId>,
+}
+
+fn sammle_aktive_wahlgruppen(
+    auswahlen: &Auswahlen,
+    paket: &Regelpaket,
+) -> BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe> {
+    let mut gruppen = BTreeMap::new();
+    if let Some(id) = auswahlen.kultur.as_ref().and_then(heldenreferenz_id) {
+        if let Some(kultur) = paket.kataloge.kultur.get(id) {
+            sammle_kulturwahlgruppen(id, kultur, &mut gruppen);
+        }
+    }
+    for referenz in auswahlen
+        .profession
+        .iter()
+        .chain(auswahlen.professionsvarianten.iter())
+    {
+        let Some(id) = heldenreferenz_id(referenz) else {
+            continue;
+        };
+        let eintrag = paket
+            .kataloge
+            .profession
+            .get(id)
+            .or_else(|| paket.kataloge.professionsvariante.get(id));
+        if let Some(eintrag) = eintrag {
+            sammle_professionswahlgruppen(id, eintrag, &mut gruppen);
+        }
+    }
+    for weitere in &auswahlen.weitere_professionen {
+        for referenz in std::iter::once(&weitere.profession).chain(weitere.varianten.iter()) {
+            let Some(id) = heldenreferenz_id(referenz) else {
+                continue;
+            };
+            let eintrag = paket
+                .kataloge
+                .profession
+                .get(id)
+                .or_else(|| paket.kataloge.professionsvariante.get(id));
+            if let Some(eintrag) = eintrag {
+                sammle_professionswahlgruppen(id, eintrag, &mut gruppen);
+            }
+        }
+    }
+    gruppen
+}
+
+fn sammle_kulturwahlgruppen(
+    id: &KatalogId,
+    kultur: &Kultureintrag,
+    gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
+) {
+    for wert in &kultur.talentwerte {
+        if let WertOderWahlgruppe::Wahl { gruppe } = wert {
+            fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+        }
+    }
+    sammle_referenzwahlgruppen(id, &kultur.ausruestung, gruppen);
+    sammle_referenzwahlgruppen(id, &kultur.besonderer_besitz, gruppen);
+    if let Some(magie) = &kultur.magiepaket {
+        sammle_referenzwahlgruppen(id, &magie.zauberlisten, gruppen);
+        for gruppe in magie
+            .hauszauber_wahlen
+            .iter()
+            .chain(magie.leittalent_wahlen.iter())
+        {
+            fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+        }
+        sammle_referenzwahlgruppen(id, &magie.ausruestung, gruppen);
+        sammle_referenzwahlgruppen(id, &magie.besonderer_besitz, gruppen);
+    }
+}
+
+fn sammle_professionswahlgruppen(
+    id: &KatalogId,
+    profession: &Professionseintrag,
+    gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
+) {
+    for gruppe in &profession.wahlgruppen {
+        fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+    }
+    sammle_referenzwahlgruppen(id, &profession.ausruestung, gruppen);
+    sammle_referenzwahlgruppen(id, &profession.besonderer_besitz, gruppen);
+    if let Some(magie) = &profession.magiepaket {
+        sammle_referenzwahlgruppen(id, &magie.merkmale, gruppen);
+        sammle_referenzwahlgruppen(id, &magie.hauszauber, gruppen);
+        for wert in &magie.zauber {
+            if let WertOderWahlgruppe::Wahl { gruppe } = wert {
+                fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+            }
+        }
+        sammle_referenzwahlgruppen(id, &magie.sonderfertigkeiten, gruppen);
+    }
+    if let Some(liturgie) = &profession.liturgiepaket {
+        sammle_referenzwahlgruppen(id, &liturgie.liturgien, gruppen);
+        sammle_referenzwahlgruppen(id, &liturgie.verbilligte_liturgien, gruppen);
+    }
+    if let Some(ritual) = &profession.ritualpaket {
+        sammle_referenzwahlgruppen(id, &ritual.rituale, gruppen);
+        sammle_referenzwahlgruppen(id, &ritual.ritualgegenstaende, gruppen);
+    }
+}
+
+fn sammle_referenzwahlgruppen(
+    id: &KatalogId,
+    werte: &[ReferenzOderWahlgruppe],
+    gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
+) {
+    for wert in werte {
+        if let ReferenzOderWahlgruppe::Wahl { gruppe } = wert {
+            fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+        }
+    }
+}
+
+fn fuege_wahlgruppe_hinzu(
+    ursprung: &KatalogId,
+    gruppe: &Wahlgruppe,
+    gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
+) {
+    gruppen.insert(
+        (ursprung.clone(), gruppe.id.clone()),
+        AktiveWahlgruppe {
+            optionen: gruppe
+                .optionen
+                .iter()
+                .filter_map(regeldatenreferenz_id)
+                .cloned()
+                .collect(),
+        },
+    );
+}
+
+fn bereinige_paketwahlen(
+    paketwahlen: &mut Vec<Paketwahl>,
+    gruppen: &BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) {
+    let mut behalten = Vec::new();
+    for (ordinal, mut wahl) in paketwahlen.drain(..).enumerate() {
+        let pfad = format!("/auswahlen/paketwahlen/{ordinal}");
+        let schluessel =
+            heldenreferenz_id(&wahl.ursprung).map(|id| (id.clone(), wahl.wahlgruppen_id.clone()));
+        let Some(gruppe) = schluessel.as_ref().and_then(|wert| gruppen.get(wert)) else {
+            verworfen.push(verwerfung_fuer_referenz(
+                schritt_fuer_ursprung(&wahl.ursprung),
+                Folgeentscheidungsart::Paketwahl,
+                Verwerfungsgrund::UrsprungEntfallen,
+                &pfad,
+                &wahl.ursprung,
+                regel_fuer_ursprung(&wahl.ursprung),
+                "Die Paketwahl wurde entfernt, weil ihr Ursprung oder ihre Wahlgruppe nicht mehr aktiv ist.",
+            ));
+            continue;
+        };
+
+        let mut optionen = Vec::new();
+        let mut behaltene_ids = BTreeSet::new();
+        for (optionsordinal, referenz) in wahl.gewaehlt.drain(..).enumerate() {
+            let gueltig =
+                heldenreferenz_id(&referenz).is_some_and(|id| gruppe.optionen.contains(id));
+            if gueltig {
+                if let Some(id) = heldenreferenz_id(&referenz) {
+                    behaltene_ids.insert(id.clone());
+                }
+                optionen.push(referenz);
+            } else {
+                verworfen.push(verwerfung_fuer_referenz(
+                    schritt_fuer_ursprung(&wahl.ursprung),
+                    Folgeentscheidungsart::Paketwahloption,
+                    Verwerfungsgrund::OptionNichtMehrZulaessig,
+                    &format!("{pfad}/gewaehlt/{optionsordinal}"),
+                    &referenz,
+                    regel_fuer_ursprung(&wahl.ursprung),
+                    "Die Paketwahloption wurde entfernt, weil sie nicht mehr zur aktiven Wahlgruppe gehört.",
+                ));
+            }
+        }
+        wahl.gewaehlt = optionen;
+        if let Some(verteilung) = &mut wahl.punkteverteilung {
+            verteilung.retain(|id, _| gruppe.optionen.contains(id) && behaltene_ids.contains(id));
+        }
+        behalten.push(wahl);
+    }
+    *paketwahlen = behalten;
+}
+
+fn bereinige_aussehenswuerfe(
+    held: &mut Heldenentwurf,
+    paket: &Regelpaket,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) {
+    let Some(aussehen) = &mut held.aussehen else {
+        return;
+    };
+    let rasse = held
+        .auswahlen
+        .as_ref()
+        .and_then(|auswahlen| auswahlen.rasse.as_ref())
+        .and_then(heldenreferenz_id)
+        .and_then(|id| paket.kataloge.rasse.get(id));
+    let mut tabellen = rasse
+        .map(|wert| {
+            wert.aussehen
+                .wuerfeltabellen
+                .iter()
+                .map(|tabelle| tabelle.id.clone())
+                .collect::<BTreeSet<_>>()
+        })
+        .unwrap_or_default();
+    if rasse.is_some() {
+        tabellen.insert(KatalogId::neu("groesse").expect("stabile ID"));
+    }
+    if let Some(auswahlen) = &held.auswahlen {
+        for referenz in &auswahlen.rassenvarianten {
+            let Some(variante) =
+                heldenreferenz_id(referenz).and_then(|id| paket.kataloge.rassenvariante.get(id))
+            else {
+                continue;
+            };
+            for operation in &variante.operationen {
+                match operation {
+                    Paketoperation::WuerfeltabelleErsetzen { tabelle } => {
+                        tabellen.insert(tabelle.id.clone());
+                    }
+                    Paketoperation::WuerfeltabelleEntfernen { id } => {
+                        tabellen.remove(id);
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    let mut behalten = Vec::new();
+    for (ordinal, wurf) in aussehen.wuerfe.drain(..).enumerate() {
+        if tabellen.contains(&wurf.tabelle_id) {
+            behalten.push(wurf);
+        } else {
+            verworfen.push(verwerfung(
+                Erstellungsschritt::Rasse,
+                Folgeentscheidungsart::Aussehenswurf,
+                Verwerfungsgrund::UrsprungEntfallen,
+                &format!("/aussehen/wuerfe/{ordinal}"),
+                format!("Würfeltabelle {}", wurf.tabelle_id.as_str()),
+                RASSE_REGEL,
+                quelle_fuer(RASSE_REGEL),
+                "Der Aussehenswurf wurde entfernt, weil seine Tabelle für die gewählte Rasse nicht mehr aktiv ist.",
+            ));
+        }
+    }
+    aussehen.wuerfe = behalten;
+}
+
+fn bereinige_sonderfertigkeitsvarianten(
+    held: &mut Heldenentwurf,
+    paket: &Regelpaket,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) {
+    for (ordinal, sf) in held.sonderfertigkeiten.iter_mut().enumerate() {
+        let Some(variante) = sf.variante.as_ref() else {
+            continue;
+        };
+        let sf_definition =
+            heldenreferenz_id(&sf.katalog).and_then(|id| paket.kataloge.sonderfertigkeit.get(id));
+        let varianten_id = heldenreferenz_id(variante);
+        let gueltig = sf_definition.is_some_and(|definition| {
+            varianten_id.is_some_and(|id| definition.varianten.iter().any(|wert| &wert.id == id))
+        });
+        if !gueltig {
+            let entfernt = sf.variante.take().expect("oben vorhanden");
+            verworfen.push(verwerfung_fuer_referenz(
+                Erstellungsschritt::VorNachteileUndSonderfertigkeiten,
+                Folgeentscheidungsart::Sonderfertigkeitsvariante,
+                Verwerfungsgrund::BasisEntfallen,
+                &format!("/sonderfertigkeiten/{ordinal}/variante"),
+                &entfernt,
+                SF_REGEL,
+                "Die Sonderfertigkeitsvariante wurde entfernt, weil sie nicht mehr zur gewählten Sonderfertigkeit gehört.",
+            ));
+        }
+    }
+}
+
+fn bereinige_kampfwerte(
+    held: &mut Heldenentwurf,
+    kanonisch: &Heldenentwurf,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) {
+    let Some(kampfwerte) = &mut held.kampfwerte else {
+        return;
+    };
+    let aktive_talente = kanonisch
+        .talente
+        .iter()
+        .flat_map(|werte| werte.iter())
+        .filter(|(_, wert)| wert.aktiviert)
+        .map(|(id, _)| id.clone())
+        .chain(
+            kanonisch
+                .weitere_fertigkeiten
+                .iter()
+                .filter(|wert| wert.aktiviert)
+                .filter_map(|wert| heldenreferenz_id(&wert.katalog).cloned()),
+        )
+        .collect::<BTreeSet<_>>();
+    let mut behalten = Vec::new();
+    for (ordinal, wert) in kampfwerte.drain(..).enumerate() {
+        if heldenreferenz_id(&wert.talent).is_some_and(|id| aktive_talente.contains(id)) {
+            behalten.push(wert);
+        } else {
+            verworfen.push(verwerfung_fuer_referenz(
+                Erstellungsschritt::Kampfwerte,
+                Folgeentscheidungsart::Kampfwert,
+                Verwerfungsgrund::UrsprungEntfallen,
+                &format!("/kampfwerte/{ordinal}"),
+                &wert.talent,
+                KAMPF_REGEL,
+                "Der Kampfwert wurde entfernt, weil das zugehörige Talent nicht mehr aktiv ist.",
+            ));
+        }
+    }
+    *kampfwerte = behalten;
+}
+
+fn bereinige_spielleiterentscheidungen(
+    held: &mut Heldenentwurf,
+    paket: &Regelpaket,
+) -> Result<Vec<VerworfeneFolgeentscheidung>, Regelenginefehler> {
+    let mut ohne_entscheidungen = held.clone();
+    ohne_entscheidungen.entscheidungen.clear();
+    ohne_entscheidungen
+        .regelprofil
+        .spielleiterentscheidungen
+        .clear();
+    let ausgewertet = werte_heldenentwurf_aus(&ohne_entscheidungen, paket)?;
+    let aktive_regeln = ausgewertet
+        .pruefergebnisse
+        .iter()
+        .filter(|wert| wert.schweregrad == Pruefschweregrad::FreigabeErforderlich)
+        .map(|wert| wert.regel_id.clone())
+        .collect::<BTreeSet<_>>();
+    let protokollierte_ids = held.regelprofil.spielleiterentscheidungen.clone();
+    let mut behalten = Vec::new();
+    let mut verworfen = Vec::new();
+    for (ordinal, entscheidung) in held.entscheidungen.drain(..).enumerate() {
+        if aktive_regeln.contains(&entscheidung.regel_id)
+            && protokollierte_ids.contains(&entscheidung.id)
+        {
+            behalten.push(entscheidung);
+        } else {
+            held.regelprofil
+                .spielleiterentscheidungen
+                .remove(&entscheidung.id);
+            let regel = entscheidung.regel_id.as_str().to_owned();
+            verworfen.push(verwerfung(
+                Erstellungsschritt::Abschluss,
+                Folgeentscheidungsart::Spielleiterentscheidung,
+                Verwerfungsgrund::FreigabegrundEntfallen,
+                &format!("/entscheidungen/{ordinal}"),
+                format!("SL-Entscheidung {}", entscheidung.id.as_str()),
+                &regel,
+                quelle_fuer(&regel),
+                "Die SL-Entscheidung wurde entfernt, weil der zugehörige Freigabegrund nicht mehr besteht.",
+            ));
+        }
+    }
+    held.entscheidungen = behalten;
+    let behaltene_ids = held
+        .entscheidungen
+        .iter()
+        .map(|wert| wert.id.clone())
+        .collect::<BTreeSet<_>>();
+    held.regelprofil
+        .spielleiterentscheidungen
+        .retain(|id| behaltene_ids.contains(id));
+    Ok(verworfen)
+}
+
+fn schritt_fuer_ursprung(referenz: &Katalogreferenz) -> Erstellungsschritt {
+    match referenz_katalogart(referenz) {
+        Katalogart::Rasse | Katalogart::Rassenvariante => Erstellungsschritt::Rasse,
+        Katalogart::Kultur | Katalogart::Kulturvariante => Erstellungsschritt::Kultur,
+        _ => Erstellungsschritt::Profession,
+    }
+}
+
+fn regel_fuer_ursprung(referenz: &Katalogreferenz) -> &'static str {
+    match referenz_katalogart(referenz) {
+        Katalogart::Rasse | Katalogart::Rassenvariante => RASSE_REGEL,
+        Katalogart::Kultur | Katalogart::Kulturvariante => KULTUR_REGEL,
+        _ => PROFESSION_REGEL,
+    }
+}
+
+fn referenz_katalogart(referenz: &Katalogreferenz) -> Katalogart {
+    match referenz {
+        Katalogreferenz::Aufgeloest { katalogart, .. }
+        | Katalogreferenz::Ausstehend { katalogart, .. } => *katalogart,
+    }
+}
+
+fn verwerfung_fuer_referenz(
+    schritt: Erstellungsschritt,
+    art: Folgeentscheidungsart,
+    grund: Verwerfungsgrund,
+    pfad: &str,
+    referenz: &Katalogreferenz,
+    regel: &str,
+    meldung: &str,
+) -> VerworfeneFolgeentscheidung {
+    let (anzeig_name, quelle) = match referenz {
+        Katalogreferenz::Aufgeloest {
+            anzeig_name,
+            quelle,
+            ..
+        } => (anzeig_name.clone(), quelle.clone()),
+        Katalogreferenz::Ausstehend {
+            anzeig_name,
+            quelle,
+            ..
+        } => (
+            anzeig_name.clone(),
+            quelle.clone().unwrap_or_else(|| quelle_fuer(regel)),
+        ),
+    };
+    verwerfung(
+        schritt,
+        art,
+        grund,
+        pfad,
+        anzeig_name,
+        regel,
+        quelle,
+        meldung,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn verwerfung(
+    schritt: Erstellungsschritt,
+    art: Folgeentscheidungsart,
+    grund: Verwerfungsgrund,
+    pfad: &str,
+    anzeig_name: String,
+    regel: &str,
+    quelle: Quellenreferenz,
+    meldung: &str,
+) -> VerworfeneFolgeentscheidung {
+    VerworfeneFolgeentscheidung {
+        schritt,
+        art,
+        grund,
+        urspruenglicher_pfad: Pruefpfad::neu(pfad).expect("stabiler JSON-Pfad"),
+        anzeig_name,
+        regel_id: RegelId::neu(regel).expect("stabile Regel-ID"),
+        quelle,
+        meldung: meldung.to_owned(),
+    }
+}
+
+fn sortiere_verwerfungen(werte: &mut [VerworfeneFolgeentscheidung]) {
+    werte.sort_by(|links, rechts| {
+        (
+            links.schritt,
+            links.urspruenglicher_pfad.as_str(),
+            links.art,
+            links.anzeig_name.as_str(),
+        )
+            .cmp(&(
+                rechts.schritt,
+                rechts.urspruenglicher_pfad.as_str(),
+                rechts.art,
+                rechts.anzeig_name.as_str(),
+            ))
+    });
+}

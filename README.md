@@ -189,8 +189,17 @@ JSON-Pfade, Quellen und deterministische deutsche Meldungen.
 
 QA-001 führt die 172 benannten Fachfälle gegen das private, deterministisch
 gebaute Regelpaket aus. Das Code-Repository bleibt davon unabhängig und prüft
-Engine sowie Validator mit neutralen Paketen. Das gezielte Verwerfen abhängiger
-Folgeentscheidungen folgt mit `CORE-003`.
+Engine sowie Validator mit neutralen Paketen.
+
+`gleiche_heldenentwurf_nach_aenderung_ab` ergänzt die Auswertung für Rücksprünge
+im Erstellungsablauf. Die Funktion erhält den bearbeiteten Entwurf, das
+unveränderliche Regelpaket und den geänderten Schritt. Weiterhin gültige
+Folgeeingaben bleiben erhalten; strukturell verwaiste Varianten, Paketwahlen,
+Kampfwerte und SL-Entscheidungen werden entfernt. Das Ergebnis enthält den neu
+ausgewerteten Entwurf sowie einen geordneten Bericht. Jede Entfernung wird bis
+zur nächsten Änderung zusätzlich mit `FOLGEENTSCHEIDUNG_VERWORFEN` als Hinweis
+erklärt. Fachlich falsche, aber weiterhin zugeordnete Eingaben bleiben zur
+Korrektur lesbar.
 
 Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
 Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und

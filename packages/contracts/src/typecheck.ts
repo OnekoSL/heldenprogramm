@@ -2,6 +2,8 @@ import type {
   ApAusgabenkategorie,
   ApZweckbindung,
   Bedingung,
+  Entwurfsabgleich,
+  Folgeentscheidungsart,
   GeladeneHeldendatei,
   Heldendatei,
   Heldenentwurf,
@@ -11,6 +13,7 @@ import type {
   RegeldatenKatalogreferenz,
   Regelpaket,
   Wertausdruck,
+  Verwerfungsgrund,
 } from "./generated";
 
 export function istZweckgebunden(
@@ -72,4 +75,19 @@ export function heldendateiPaketversion(datei: Heldendatei): string {
 
 export function wurdeMigriert(geladen: GeladeneHeldendatei): boolean {
   return geladen.migrationen.length > 0;
+}
+
+export function ersterVerwerfungsgrund(
+  abgleich: Entwurfsabgleich,
+): Verwerfungsgrund | null {
+  return abgleich.verworfene_folgeentscheidungen[0]?.grund ?? null;
+}
+
+export function enthaeltVerworfenePaketwahl(
+  abgleich: Entwurfsabgleich,
+): boolean {
+  const arten: Folgeentscheidungsart[] = ["paketwahl", "paketwahloption"];
+  return abgleich.verworfene_folgeentscheidungen.some((wert) =>
+    arten.includes(wert.art),
+  );
 }
