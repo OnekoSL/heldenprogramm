@@ -9,10 +9,12 @@ use schemars::JsonSchema;
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
+mod package_verification;
 mod rule_package;
 pub mod schema_export;
 mod validation;
 
+pub use package_verification::*;
 pub use rule_package::*;
 pub use validation::*;
 

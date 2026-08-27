@@ -695,7 +695,7 @@
     "paket_version": "0.1.0-alpha.1",
     "pruefsumme": {
       "algorithmus": "sha256",
-      "wert": "1585f908d4616dbcf4e17cc9e48517c896f2cb0184288b366412b7ea510389c3"
+      "wert": "0f0cb80460465da08cd0426a29f55d354202243e1e1c44af99447ca0bacd6133"
     },
     "regelversion": "dsa-4.1-wdh3",
     "schema_version": 2
