@@ -19,6 +19,78 @@ pub struct AppInfoDto {
     pub version: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum WizardSchrittstatus {
+    Aktuell,
+    Offen,
+    Blockiert,
+    Abgeschlossen,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardSchrittDto {
+    pub schritt: Erstellungsschritt,
+    pub nummer: u8,
+    pub titel: String,
+    pub status: WizardSchrittstatus,
+    pub blockierende_anzahl: u16,
+    pub warnungen_anzahl: u16,
+    pub hinweise_anzahl: u16,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPruefergebnisDto {
+    pub schritt: Erstellungsschritt,
+    pub ergebnis: Pruefergebnis,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardSnapshotDto {
+    pub heldenentwurf: Heldenentwurf,
+    pub schritte: Vec<WizardSchrittDto>,
+    pub pruefergebnisse: Vec<WizardPruefergebnisDto>,
+    pub regelversion: String,
+    pub paket_version: String,
+    pub schema_version: u16,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum WizardInitialisierungsfehlercode {
+    UmgebungsvariableFehlt,
+    PfadUngueltig,
+    DateiFehlt,
+    DateiZuGross,
+    DateiNichtLesbar,
+    JsonUngueltig,
+    PruefsummeAbweichend,
+    RegeldatenInkonsistent,
+    Enginefehler,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardInitialisierungsfehlerDto {
+    pub code: WizardInitialisierungsfehlercode,
+    pub meldung: String,
+    pub pfaddetail: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum WizardInitialisierungDto {
+    Bereit {
+        snapshot: Box<WizardSnapshotDto>,
+    },
+    Fehler {
+        fehler: WizardInitialisierungsfehlerDto,
+    },
+}
+
 impl AppInfoDto {
     pub fn neu(name: impl Into<String>, version: impl Into<String>) -> Self {
         Self {
@@ -52,6 +124,7 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     GeladeneHeldendatei::export_all(&config)?;
     Entwurfsabgleich::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
+    WizardInitialisierungDto::export_all(&config)?;
     schreibe_index(output)?;
     Ok(())
 }

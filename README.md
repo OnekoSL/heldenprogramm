@@ -61,6 +61,13 @@ pnpm install --frozen-lockfile
 
 ## Entwicklung und Build
 
+Die Desktop-Anwendung benötigt das separat gebaute private Regelpaket. Für die
+Entwicklung wird ausschließlich ein absoluter Pfad akzeptiert:
+
+```powershell
+$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.1.0-alpha.1.rulepack.json").Path
+```
+
 ```powershell
 # Desktop-Anwendung im Entwicklungsmodus starten
 pnpm dev
@@ -77,6 +84,13 @@ pnpm build:desktop
 
 Die Release-EXE entsteht unter `target/release/heldenprogramm.exe`. Installer,
 Signierung und Veröffentlichung folgen erst mit `REL-001`.
+
+Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
+bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
+aktuelle Paket im benachbarten Regelwerk-Repository. Fehlt die EXE oder das
+Paket, nennt sie den passenden Buildbefehl. Die Anwendung selbst lehnt relative
+Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
+inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
 
 ## Qualitätsprüfung
 
@@ -153,6 +167,27 @@ Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu dies
 Crate. Paketformat v2 beschreibt Manifest, alle 17 Katalogmaps, Referenzindex und die
 eingebettete SHA-256-Prüfsumme. Der private YAML→JSON-Builder liegt dagegen im
 Regel-Repository; erzeugte `*.rulepack.json`-Dateien werden nicht versioniert.
+`pruefe_regelpaket_bytes` stellt die identische RFC-8785-/SHA-256-Prüfung für
+die Laufzeit bereit und führt anschließend die typisierte Regeldatenprüfung aus.
+
+## Wizard-Shell
+
+`initialisiere_wizard` lädt beim ersten erfolgreichen Aufruf das konfigurierte
+Regelpaket, erzeugt einen leeren Heldenentwurf und wertet ihn mit der echten
+Regel-Engine aus. Der Snapshot bleibt bis zum Schließen stabil. Ein Fehler kann
+nach Korrektur von Pfad oder Paket über „Erneut versuchen“ neu geprüft werden.
+
+Die Oberfläche zeigt alle zwölf Erstellungsschritte, GP-/AP-Salden und nach
+Schritt zugeordnete Prüfergebnisse. Alle Schritte sind anklickbar; Zurück und
+Weiter ändern nur die Ansicht. UI-001 ist bewusst schreibgeschützt und zeigt für
+noch nicht erreichte Fachzustände verständliche Leerzustände.
+
+Die Darstellung bietet `System`, `Hell` und `Dunkel`. Eine manuelle Wahl wird
+lokal unter `heldenprogramm.theme` gespeichert; Systemmodus entfernt diese
+Überschreibung. Quellen aus WdH3 und LC2 können über zwei URL-genau freigegebene
+F-Shop-Verweise im Standardbrowser geöffnet werden. Unbekannte Quellen bleiben
+ohne erfundenen Link sichtbar. Es werden keine externen Schriften, Bilder,
+Flufftexte oder Webinhalte innerhalb der Anwendung geladen.
 
 ## Heldendateien
 
@@ -222,5 +257,6 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 Der Desktop-Workspace, der typisierte Heldenentwurf, das versionierte
 Heldendateiformat, generierte TypeScript-Verträge und die reine Regel-Engine sind
-vorhanden. Die Startseite liest Anwendungsname und Version weiterhin aus dem
-Rust-Kern. Der sichtbare Erstellungsablauf folgt in den nächsten TODOs.
+vorhanden. Die schreibgeschützte Wizard-Shell zeigt den echten, gegen das private
+Regelpaket ausgewerteten Zustand. Eingaben, Speichern und erneutes Öffnen folgen
+in IO-002 und UI-002.

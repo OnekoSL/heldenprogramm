@@ -3,5 +3,18 @@
   "identifier": "default",
   "description": "Capability for the main window",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://www.f-shop.de/das-schwarze-auge/rollenspiel/vierte-edition/3680/dsa4-wege-der-helden-remastered"
+        },
+        {
+          "url": "https://www.f-shop.de/das-schwarze-auge/rollenspiel/das-schwarze-auge-4.-edition/3950/dsa4-liber-cantiones-remastered"
+        }
+      ]
+    }
+  ]
 }

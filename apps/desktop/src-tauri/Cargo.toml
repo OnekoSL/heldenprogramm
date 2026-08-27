@@ -19,4 +19,15 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 heldenprogramm-contracts.workspace = true
+heldenprogramm-domain.workspace = true
+heldenprogramm-rule-data.workspace = true
+heldenprogramm-rule-engine.workspace = true
+serde.workspace = true
 tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+
+[dev-dependencies]
+serde_json.workspace = true
+serde_json_canonicalizer.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
