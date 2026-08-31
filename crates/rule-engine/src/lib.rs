@@ -209,7 +209,11 @@ impl Auswertung {
             .flat_map(|werte| werte.values_mut())
             .chain(self.held.weitere_fertigkeiten.iter_mut())
         {
-            fertigkeit.endwert = fertigkeit.startwert_aus_paketen.unwrap_or(0);
+            // Paketwerte sind berechnet und werden bei jeder Auswertung aus den
+            // aktuellen Auswahlen neu aufgebaut. Nur die Benutzereingaben in
+            // `steigerungen` bleiben erhalten.
+            fertigkeit.startwert_aus_paketen = Some(0);
+            fertigkeit.endwert = 0;
             for steigerung in &mut fertigkeit.steigerungen {
                 steigerung.ap_kosten = 0;
             }
@@ -220,7 +224,8 @@ impl Auswertung {
             .iter_mut()
             .flat_map(|werte| werte.values_mut())
         {
-            zauber.endwert = zauber.startwert_aus_paketen.unwrap_or(0);
+            zauber.startwert_aus_paketen = Some(0);
+            zauber.endwert = 0;
             for steigerung in &mut zauber.steigerungen {
                 steigerung.ap_kosten = 0;
             }

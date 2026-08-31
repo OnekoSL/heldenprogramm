@@ -273,9 +273,11 @@ fn auswertung_ist_rein_kanonisch_und_bytegleich() {
     let original = held.clone();
     let erste = werte_heldenentwurf_aus(&held, &paket).unwrap();
     let zweite = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    let erneut_aus_kanonischem_ergebnis = werte_heldenentwurf_aus(&erste, &paket).unwrap();
 
     assert_eq!(held, original);
     assert_eq!(erste, zweite);
+    assert_eq!(erste, erneut_aus_kanonischem_ergebnis);
     assert_eq!(
         serde_json::to_vec(&erste).unwrap(),
         serde_json::to_vec(&zweite).unwrap()
