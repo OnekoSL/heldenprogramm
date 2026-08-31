@@ -71,7 +71,7 @@ reproduzierbare Entwicklungsbasis.
 
 ## M3 – Heldenerstellung
 
-**Status:** aktiv.
+**Status:** abgeschlossen.
 
 **Ziel:** Vollständiger, verständlicher zwölfstufiger Erstellungsablauf.
 
