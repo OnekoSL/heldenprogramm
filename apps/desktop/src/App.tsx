@@ -206,7 +206,7 @@ function App() {
   };
 
   const darfVerwerfen = async (): Promise<boolean> => {
-    if (ladezustand.status !== "ready" || !ladezustand.datei.ungespeichert) {
+    if (!istUngespeichert.current) {
       return true;
     }
     const antwort = await message(
@@ -339,9 +339,10 @@ function App() {
       onRecover={() => void sicherungOeffnen()}
       onDismissError={() => setAktionsfehler(null)}
       onDismissRecovery={() => setWiederherstellung(null)}
-      onWizardUpdate={(snapshot, datei) =>
-        setLadezustand({ status: "ready", snapshot, datei })
-      }
+      onWizardUpdate={(snapshot, datei) => {
+        istUngespeichert.current = datei.ungespeichert;
+        setLadezustand({ status: "ready", snapshot, datei });
+      }}
       onDraftGuard={(guard, dirty) => {
         formularSchliessschutz.current = guard;
         formularOffen.current = dirty;
@@ -682,6 +683,7 @@ function WizardShell({
             entwurf={snapshot.heldenentwurf}
             draft={formularentwurf}
             onChange={aktualisiereEntwurf}
+            renderSource={(source) => <SourceReference source={source} />}
           />
           {wizardFehler && (
             <p className="form-error" role="alert">

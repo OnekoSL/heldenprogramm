@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import type {
   Eigenschaft,
   Heldenentwurf,
+  Quellenreferenz,
   WizardAenderungDto,
   WizardFormularDto,
+  WizardKatalogoptionDto,
   WizardWurfanforderungDto,
 } from "@heldenprogramm/contracts";
 
@@ -16,6 +19,24 @@ const EIGENSCHAFTEN: Eigenschaft[] = [
   "KO",
   "KK",
 ];
+
+function CatalogChoice({
+  option,
+  renderSource,
+}: {
+  option: WizardKatalogoptionDto;
+  renderSource: (source: Quellenreferenz) => ReactNode;
+}) {
+  return (
+    <article className="catalog-choice">
+      <span>
+        <strong>{option.anzeig_name}</strong>
+        <small>{option.id}</small>
+      </span>
+      {renderSource(option.quelle)}
+    </article>
+  );
+}
 
 function sichereZufallszahl(maximum: number): number {
   const bereich = 0x1_0000_0000;
@@ -81,11 +102,13 @@ export function WizardStepForm({
   entwurf,
   draft,
   onChange,
+  renderSource,
 }: {
   formular: WizardFormularDto;
   entwurf: Heldenentwurf;
   draft: WizardAenderungDto | null;
   onChange: (draft: WizardAenderungDto) => void;
+  renderSource: (source: Quellenreferenz) => ReactNode;
 }) {
   if (!draft || formular.typ === "abschluss") {
     return (
@@ -141,10 +164,7 @@ export function WizardStepForm({
   if (formular.typ === "rasse" && draft.schritt === "rasse")
     return (
       <div className="wizard-form">
-        <article className="catalog-choice">
-          <strong>{formular.option.anzeig_name}</strong>
-          <small>{formular.option.id}</small>
-        </article>
+        <CatalogChoice option={formular.option} renderSource={renderSource} />
         {formular.wuerfe.map((wurf) => (
           <WuerfelFelder
             key={wurf.id}
@@ -163,10 +183,7 @@ export function WizardStepForm({
   if (formular.typ === "kultur" && draft.schritt === "kultur")
     return (
       <div className="wizard-form">
-        <article className="catalog-choice">
-          <strong>{formular.option.anzeig_name}</strong>
-          <small>{formular.option.id}</small>
-        </article>
+        <CatalogChoice option={formular.option} renderSource={renderSource} />
         <label>
           Pflichtwahl „Fernkampf“
           <select
@@ -188,10 +205,7 @@ export function WizardStepForm({
   if (formular.typ === "profession" && draft.schritt === "profession")
     return (
       <div className="wizard-form">
-        <article className="catalog-choice">
-          <strong>{formular.option.anzeig_name}</strong>
-          <small>{formular.option.id}</small>
-        </article>
+        <CatalogChoice option={formular.option} renderSource={renderSource} />
         <p className="form-help">
           Weitere Professionen und Varianten folgen in einem späteren
           Arbeitspaket.
@@ -273,6 +287,10 @@ export function WizardStepForm({
             }
           />
         </label>
+        <div className="wide-field source-row">
+          {renderSource(formular.veteran_option.quelle)}
+          {renderSource(formular.gebildet_option.quelle)}
+        </div>
         <p className="form-help">
           Automatische Merkmale und Sonderfertigkeiten werden vom Regelpaket
           berechnet.
@@ -354,6 +372,9 @@ export function WizardStepForm({
             {entwurf.ap_konto?.startwert ?? "wird nach Übernahme berechnet"}
           </strong>
         </p>
+        <div className="wide-field">
+          {renderSource(formular.grundgruppe.quelle)}
+        </div>
       </div>
     );
   }

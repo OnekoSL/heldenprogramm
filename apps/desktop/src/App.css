@@ -137,6 +137,17 @@ select:focus-visible {
   background: var(--surface-soft);
 }
 
+.catalog-choice > span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.source-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .catalog-choice small,
 .form-help {
   color: var(--muted);

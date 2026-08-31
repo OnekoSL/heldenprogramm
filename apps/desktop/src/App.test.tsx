@@ -663,6 +663,39 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "Rasse" })).toBeVisible();
   });
 
+  it("behandelt vor Neu zuerst den Schrittentwurf und dann die Heldendatei", async () => {
+    const dirty = {
+      dateiname: null,
+      gebunden: false,
+      ungespeichert: true,
+      aus_sicherung: false,
+      migrationen: [],
+    } satisfies HeldendateisitzungDto;
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info") {
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      }
+      if (command === "aktualisiere_wizard") {
+        return Promise.resolve(readyResponse(snapshot(), dirty));
+      }
+      return Promise.resolve(readyResponse());
+    });
+    messageMock.mockResolvedValueOnce("Yes").mockResolvedValueOnce("No");
+    renderApp();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Rolle" }), {
+      target: { value: "Handwerker" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Neu" }));
+
+    await waitFor(() => expect(messageMock).toHaveBeenCalledTimes(2));
+    expect(invokeMock.mock.calls.map(([name]) => name)).toEqual(
+      expect.arrayContaining([
+        "aktualisiere_wizard",
+        "erstelle_neuen_heldenentwurf",
+      ]),
+    );
+  });
+
   it("würfelt clientseitig und hält die Ergebnisse bearbeitbar", async () => {
     const wizardSnapshot = snapshot();
     wizardSnapshot.schritte[0].status = "abgeschlossen";
