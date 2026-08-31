@@ -1,5 +1,5 @@
 [workspace]
-members = ["apps/desktop/src-tauri", "crates/contracts", "crates/domain", "crates/hero-file", "crates/rule-data", "crates/rule-engine"]
+members = ["apps/desktop/src-tauri", "crates/contracts", "crates/domain", "crates/hero-file", "crates/hero-storage", "crates/rule-data", "crates/rule-engine"]
 resolver = "2"
 
 [workspace.package]
@@ -10,6 +10,7 @@ version = "0.1.0-alpha.0"
 heldenprogramm-contracts = { path = "crates/contracts" }
 heldenprogramm-domain = { path = "crates/domain" }
 heldenprogramm-hero-file = { path = "crates/hero-file" }
+heldenprogramm-hero-storage = { path = "crates/hero-storage" }
 heldenprogramm-rule-data = { path = "crates/rule-data" }
 heldenprogramm-rule-engine = { path = "crates/rule-engine" }
 jiff = "0.2.35"
@@ -21,3 +22,4 @@ sha2 = "0.10.9"
 tempfile = "3"
 ts-rs = { version = "12.0.1", features = ["no-serde-warnings", "uuid-impl"] }
 uuid = { version = "1.25.0", features = ["serde", "v7"] }
+windows-sys = "0.61.2"

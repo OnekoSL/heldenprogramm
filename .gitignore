@@ -22,6 +22,8 @@ private-data/
 *.erschaffung.hld
 *.held.json
 !crates/hero-file/tests/fixtures/*.held.json
+*.held.json.bak
+.heldenprogramm-*.held.json.tmp
 *.pdf
 *.PDF
 charakterbilder/

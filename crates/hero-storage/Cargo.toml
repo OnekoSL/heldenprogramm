@@ -1,0 +1,16 @@
+[package]
+name = "heldenprogramm-hero-storage"
+version.workspace = true
+edition.workspace = true
+description = "Begrenztes Lesen und atomare lokale Speicherung von Heldendateien"
+
+[dependencies]
+heldenprogramm-hero-file.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
+
+[dev-dependencies]
+tempfile.workspace = true
