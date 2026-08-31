@@ -5,51 +5,204 @@ use std::{
 };
 
 use heldenprogramm_contracts::{
-    WizardInitialisierungDto, WizardInitialisierungsfehlerDto, WizardInitialisierungsfehlercode,
-    WizardPruefergebnisDto, WizardSchrittDto, WizardSchrittstatus, WizardSnapshotDto,
+    HeldendateiaktionDto, HeldendateiaktionsfehlerDto, Heldendateiaktionsfehlercode,
+    HeldendateisitzungDto, WizardInitialisierungDto, WizardInitialisierungsfehlerDto,
+    WizardInitialisierungsfehlercode, WizardPruefergebnisDto, WizardSchrittDto,
+    WizardSchrittstatus, WizardSnapshotDto,
 };
 use heldenprogramm_domain::{
     Heldenentwurf, Pruefergebnis, Pruefschweregrad, Regelprofil, RegelprofilId,
 };
-use heldenprogramm_rule_data::{pruefe_regelpaket_bytes, Regelpaketprueffehler};
+use heldenprogramm_hero_file::{Heldendatei, Heldendateifehler, Migrationsschritt};
+use heldenprogramm_hero_storage::{
+    lade_heldendatei_von_pfad, lade_sicherung_von_pfad, sicherungspfad,
+    speichere_heldendatei_atomar, Dateifingerabdruck, GeleseneHeldendatei, Heldenspeicherfehler,
+};
+use heldenprogramm_rule_data::{pruefe_regelpaket_bytes, Regelpaket, Regelpaketprueffehler};
 use heldenprogramm_rule_engine::{werte_heldenentwurf_aus, Erstellungsschritt, Regelenginefehler};
 
 const RULEPACK_ENV: &str = "HELDENPROGRAMM_RULEPACK";
 const MAX_RULEPACK_BYTES: u64 = 64 * 1024 * 1024;
 
 pub struct WizardSitzung {
-    snapshot: Mutex<Option<WizardSnapshotDto>>,
+    zustand: Mutex<Option<Sitzungszustand>>,
+}
+
+#[derive(Clone)]
+struct Dateibindung {
+    pfad: PathBuf,
+    fingerabdruck: Dateifingerabdruck,
+}
+
+#[derive(Clone)]
+struct Sitzungszustand {
+    paket: Regelpaket,
+    snapshot: WizardSnapshotDto,
+    bindung: Option<Dateibindung>,
+    ungespeichert: bool,
+    aus_sicherung: bool,
+    migrationen: Vec<Migrationsschritt>,
 }
 
 impl Default for WizardSitzung {
     fn default() -> Self {
         Self {
-            snapshot: Mutex::new(None),
+            zustand: Mutex::new(None),
         }
     }
 }
 
 impl WizardSitzung {
     fn initialisiere(&self, pfad: Option<PathBuf>) -> WizardInitialisierungDto {
-        if let Some(snapshot) = self
-            .snapshot
-            .lock()
-            .expect("Wizard-Sitzung vergiftet")
-            .clone()
-        {
+        let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
+        if let Some(zustand) = guard.as_ref() {
             return WizardInitialisierungDto::Bereit {
-                snapshot: Box::new(snapshot),
+                snapshot: Box::new(zustand.snapshot.clone()),
+                datei: dateisitzung(zustand),
             };
         }
 
-        match lade_snapshot(pfad.as_deref()) {
-            Ok(snapshot) => {
-                *self.snapshot.lock().expect("Wizard-Sitzung vergiftet") = Some(snapshot.clone());
+        match lade_paket(pfad.as_deref()).and_then(neuer_zustand) {
+            Ok(zustand) => {
+                let snapshot = zustand.snapshot.clone();
+                let datei = dateisitzung(&zustand);
+                *guard = Some(zustand);
                 WizardInitialisierungDto::Bereit {
                     snapshot: Box::new(snapshot),
+                    datei,
                 }
             }
             Err(fehler) => WizardInitialisierungDto::Fehler { fehler },
+        }
+    }
+
+    fn neuer_held(&self) -> HeldendateiaktionDto {
+        let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
+        let Some(alt) = guard.as_ref() else {
+            return aktionsfehler(
+                Heldendateiaktionsfehlercode::SitzungNichtBereit,
+                "Der Wizard ist noch nicht initialisiert.",
+                None,
+            );
+        };
+        match neuer_zustand(alt.paket.clone()) {
+            Ok(neu) => {
+                let antwort = bereit(&neu);
+                *guard = Some(neu);
+                antwort
+            }
+            Err(error) => aktionsfehler(
+                Heldendateiaktionsfehlercode::Enginefehler,
+                error.meldung,
+                error.pfaddetail,
+            ),
+        }
+    }
+
+    fn oeffnen(&self, pfad: PathBuf) -> HeldendateiaktionDto {
+        let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
+        let Some(alt) = guard.as_ref() else {
+            return aktionsfehler(
+                Heldendateiaktionsfehlercode::SitzungNichtBereit,
+                "Der Wizard ist noch nicht initialisiert.",
+                None,
+            );
+        };
+        match lade_heldendatei_von_pfad(&pfad) {
+            Ok(gelesen) => {
+                match zustand_aus_datei(&alt.paket, gelesen, Some(pfad.clone()), false) {
+                    Ok(neu) => {
+                        let antwort = bereit(&neu);
+                        *guard = Some(neu);
+                        antwort
+                    }
+                    Err(fehler) => HeldendateiaktionDto::Fehler { fehler },
+                }
+            }
+            Err(error) => {
+                let fehler = speicherfehler(&error, Some(&pfad));
+                if lade_sicherung_von_pfad(&pfad)
+                    .ok()
+                    .and_then(|gelesen| zustand_aus_datei(&alt.paket, gelesen, None, true).ok())
+                    .is_some()
+                {
+                    HeldendateiaktionDto::WiederherstellungVerfuegbar {
+                        fehler,
+                        sicherungsname: dateiname(&sicherungspfad(&pfad)),
+                    }
+                } else {
+                    HeldendateiaktionDto::Fehler { fehler }
+                }
+            }
+        }
+    }
+
+    fn sicherung_oeffnen(&self, ursprungspfad: PathBuf) -> HeldendateiaktionDto {
+        let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
+        let Some(alt) = guard.as_ref() else {
+            return aktionsfehler(
+                Heldendateiaktionsfehlercode::SitzungNichtBereit,
+                "Der Wizard ist noch nicht initialisiert.",
+                None,
+            );
+        };
+        match lade_sicherung_von_pfad(&ursprungspfad)
+            .map_err(|error| speicherfehler(&error, Some(&sicherungspfad(&ursprungspfad))))
+            .and_then(|gelesen| zustand_aus_datei(&alt.paket, gelesen, None, true))
+        {
+            Ok(neu) => {
+                let antwort = bereit(&neu);
+                *guard = Some(neu);
+                antwort
+            }
+            Err(fehler) => HeldendateiaktionDto::Fehler { fehler },
+        }
+    }
+
+    fn speichern(&self, neuer_pfad: Option<PathBuf>) -> HeldendateiaktionDto {
+        let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
+        let Some(alt) = guard.as_ref() else {
+            return aktionsfehler(
+                Heldendateiaktionsfehlercode::SitzungNichtBereit,
+                "Der Wizard ist noch nicht initialisiert.",
+                None,
+            );
+        };
+        let (pfad, erwartet) = if let Some(pfad) = neuer_pfad {
+            (pfad, None)
+        } else if let Some(bindung) = &alt.bindung {
+            (bindung.pfad.clone(), Some(&bindung.fingerabdruck))
+        } else {
+            return aktionsfehler(
+                Heldendateiaktionsfehlercode::SpeicherpfadFehlt,
+                "Der Entwurf besitzt noch keinen Speicherpfad.",
+                None,
+            );
+        };
+        let dokument =
+            match Heldendatei::neu(alt.snapshot.heldenentwurf.clone(), &alt.paket.manifest) {
+                Ok(dokument) => dokument,
+                Err(error) => {
+                    return heldendateifehler(error, Some(&pfad));
+                }
+            };
+        match speichere_heldendatei_atomar(&pfad, &dokument, erwartet) {
+            Ok(ergebnis) => {
+                let mut neu = alt.clone();
+                neu.bindung = Some(Dateibindung {
+                    pfad,
+                    fingerabdruck: ergebnis.fingerabdruck,
+                });
+                neu.ungespeichert = false;
+                neu.aus_sicherung = false;
+                neu.migrationen.clear();
+                let antwort = bereit(&neu);
+                *guard = Some(neu);
+                antwort
+            }
+            Err(error) => HeldendateiaktionDto::Fehler {
+                fehler: speicherfehler(&error, Some(&pfad)),
+            },
         }
     }
 }
@@ -59,9 +212,43 @@ pub fn initialisiere_wizard(sitzung: tauri::State<'_, WizardSitzung>) -> WizardI
     sitzung.initialisiere(env::var_os(RULEPACK_ENV).map(PathBuf::from))
 }
 
-fn lade_snapshot(
-    pfad: Option<&Path>,
-) -> Result<WizardSnapshotDto, WizardInitialisierungsfehlerDto> {
+#[tauri::command]
+pub fn erstelle_neuen_heldenentwurf(
+    sitzung: tauri::State<'_, WizardSitzung>,
+) -> HeldendateiaktionDto {
+    sitzung.neuer_held()
+}
+
+#[tauri::command]
+pub fn oeffne_heldendatei(
+    sitzung: tauri::State<'_, WizardSitzung>,
+    pfad: String,
+) -> HeldendateiaktionDto {
+    sitzung.oeffnen(PathBuf::from(pfad))
+}
+
+#[tauri::command]
+pub fn oeffne_heldendatei_sicherung(
+    sitzung: tauri::State<'_, WizardSitzung>,
+    ursprungspfad: String,
+) -> HeldendateiaktionDto {
+    sitzung.sicherung_oeffnen(PathBuf::from(ursprungspfad))
+}
+
+#[tauri::command]
+pub fn speichere_heldendatei(sitzung: tauri::State<'_, WizardSitzung>) -> HeldendateiaktionDto {
+    sitzung.speichern(None)
+}
+
+#[tauri::command]
+pub fn speichere_heldendatei_unter(
+    sitzung: tauri::State<'_, WizardSitzung>,
+    pfad: String,
+) -> HeldendateiaktionDto {
+    sitzung.speichern(Some(PathBuf::from(pfad)))
+}
+
+fn lade_paket(pfad: Option<&Path>) -> Result<Regelpaket, WizardInitialisierungsfehlerDto> {
     let pfad = pfad.ok_or_else(|| fehler(
         WizardInitialisierungsfehlercode::UmgebungsvariableFehlt,
         "Der Regelpaketpfad ist noch nicht eingerichtet. Setze HELDENPROGRAMM_RULEPACK oder starte die Anwendung über die Start-BAT.",
@@ -118,7 +305,19 @@ fn lade_snapshot(
         ));
     }
 
-    let paket = pruefe_regelpaket_bytes(&bytes).map_err(|error| paketfehler(error, detail))?;
+    pruefe_regelpaket_bytes(&bytes).map_err(|error| paketfehler(error, detail))
+}
+
+#[cfg(test)]
+fn lade_snapshot(
+    pfad: Option<&Path>,
+) -> Result<WizardSnapshotDto, WizardInitialisierungsfehlerDto> {
+    lade_paket(pfad)
+        .and_then(neuer_zustand)
+        .map(|zustand| zustand.snapshot)
+}
+
+fn neuer_zustand(paket: Regelpaket) -> Result<Sitzungszustand, WizardInitialisierungsfehlerDto> {
     let regelprofil = Regelprofil {
         id: RegelprofilId::neu("standard").expect("statische Regelprofil-ID ist gültig"),
         standardregeln_aktiv: true,
@@ -128,7 +327,144 @@ fn lade_snapshot(
     let entwurf = Heldenentwurf::neu(paket.manifest.regelversion.clone(), regelprofil);
     let entwurf = werte_heldenentwurf_aus(&entwurf, &paket).map_err(enginefehler)?;
 
-    Ok(projiziere_snapshot(entwurf, &paket.manifest))
+    Ok(Sitzungszustand {
+        snapshot: projiziere_snapshot(entwurf, &paket.manifest),
+        paket,
+        bindung: None,
+        ungespeichert: false,
+        aus_sicherung: false,
+        migrationen: Vec::new(),
+    })
+}
+
+fn zustand_aus_datei(
+    paket: &Regelpaket,
+    gelesen: GeleseneHeldendatei,
+    pfad: Option<PathBuf>,
+    aus_sicherung: bool,
+) -> Result<Sitzungszustand, HeldendateiaktionsfehlerDto> {
+    gelesen
+        .geladen
+        .dokument
+        .pruefe_regelpaket(&paket.manifest)
+        .map_err(|error| dateiaktionsfehler_von_heldendatei(error, pfad.as_deref()))?;
+    let gespeichert = gelesen.geladen.dokument.heldenentwurf;
+    let ausgewertet = werte_heldenentwurf_aus(&gespeichert, paket).map_err(|error| {
+        dateiaktionsfehler(
+            Heldendateiaktionsfehlercode::Enginefehler,
+            format!("Der geöffnete Held konnte nicht ausgewertet werden: {error}"),
+            pfad.as_deref(),
+        )
+    })?;
+    let ungespeichert =
+        aus_sicherung || !gelesen.geladen.migrationen.is_empty() || ausgewertet != gespeichert;
+    Ok(Sitzungszustand {
+        snapshot: projiziere_snapshot(ausgewertet, &paket.manifest),
+        paket: paket.clone(),
+        bindung: pfad.map(|pfad| Dateibindung {
+            pfad,
+            fingerabdruck: gelesen.fingerabdruck,
+        }),
+        ungespeichert,
+        aus_sicherung,
+        migrationen: gelesen.geladen.migrationen,
+    })
+}
+
+fn bereit(zustand: &Sitzungszustand) -> HeldendateiaktionDto {
+    HeldendateiaktionDto::Bereit {
+        snapshot: Box::new(zustand.snapshot.clone()),
+        datei: dateisitzung(zustand),
+    }
+}
+
+fn dateisitzung(zustand: &Sitzungszustand) -> HeldendateisitzungDto {
+    HeldendateisitzungDto {
+        dateiname: zustand
+            .bindung
+            .as_ref()
+            .map(|bindung| dateiname(&bindung.pfad)),
+        gebunden: zustand.bindung.is_some(),
+        ungespeichert: zustand.ungespeichert,
+        aus_sicherung: zustand.aus_sicherung,
+        migrationen: zustand.migrationen.clone(),
+    }
+}
+
+fn dateiname(pfad: &Path) -> String {
+    pfad.file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| pfad.display().to_string())
+}
+
+fn aktionsfehler(
+    code: Heldendateiaktionsfehlercode,
+    meldung: impl Into<String>,
+    pfaddetail: Option<String>,
+) -> HeldendateiaktionDto {
+    HeldendateiaktionDto::Fehler {
+        fehler: HeldendateiaktionsfehlerDto {
+            code,
+            meldung: meldung.into(),
+            pfaddetail,
+        },
+    }
+}
+
+fn dateiaktionsfehler(
+    code: Heldendateiaktionsfehlercode,
+    meldung: impl Into<String>,
+    pfad: Option<&Path>,
+) -> HeldendateiaktionsfehlerDto {
+    HeldendateiaktionsfehlerDto {
+        code,
+        meldung: meldung.into(),
+        pfaddetail: pfad.map(|pfad| pfad.display().to_string()),
+    }
+}
+
+fn heldendateifehler(error: Heldendateifehler, pfad: Option<&Path>) -> HeldendateiaktionDto {
+    HeldendateiaktionDto::Fehler {
+        fehler: dateiaktionsfehler_von_heldendatei(error, pfad),
+    }
+}
+
+fn dateiaktionsfehler_von_heldendatei(
+    error: Heldendateifehler,
+    pfad: Option<&Path>,
+) -> HeldendateiaktionsfehlerDto {
+    let code = if matches!(error, Heldendateifehler::Regelpaketabweichung(_)) {
+        Heldendateiaktionsfehlercode::RegelpaketAbweichend
+    } else {
+        Heldendateiaktionsfehlercode::DateiUngueltig
+    };
+    dateiaktionsfehler(code, error.to_string(), pfad)
+}
+
+fn speicherfehler(
+    error: &Heldenspeicherfehler,
+    pfad: Option<&Path>,
+) -> HeldendateiaktionsfehlerDto {
+    let code = match error {
+        Heldenspeicherfehler::PfadNichtAbsolut
+        | Heldenspeicherfehler::ElternverzeichnisFehlt
+        | Heldenspeicherfehler::KeineRegulaereDatei => Heldendateiaktionsfehlercode::PfadUngueltig,
+        Heldenspeicherfehler::EndungUngueltig => Heldendateiaktionsfehlercode::EndungUngueltig,
+        Heldenspeicherfehler::DateiFehlt => Heldendateiaktionsfehlercode::DateiFehlt,
+        Heldenspeicherfehler::DateiZuGross { .. } => Heldendateiaktionsfehlercode::DateiZuGross,
+        Heldenspeicherfehler::Lesen(_) => Heldendateiaktionsfehlercode::DateiNichtLesbar,
+        Heldenspeicherfehler::Heldendatei(_) => Heldendateiaktionsfehlercode::DateiUngueltig,
+        Heldenspeicherfehler::ZielNichtGueltig(_) => Heldendateiaktionsfehlercode::ZielNichtGueltig,
+        Heldenspeicherfehler::ExternGeaendert => Heldendateiaktionsfehlercode::ExternGeaendert,
+        Heldenspeicherfehler::AtomarerAustausch(_) => {
+            Heldendateiaktionsfehlercode::AtomarerAustauschFehlgeschlagen
+        }
+        Heldenspeicherfehler::Serialisierung(_)
+        | Heldenspeicherfehler::Temporaerdatei(_)
+        | Heldenspeicherfehler::Schreiben(_)
+        | Heldenspeicherfehler::Synchronisieren(_) => Heldendateiaktionsfehlercode::Schreibfehler,
+    };
+    dateiaktionsfehler(code, error.to_string(), pfad)
 }
 
 fn paketfehler(
@@ -380,6 +716,7 @@ fn ordne_regel_id_zu(regel_id: &str) -> Erstellungsschritt {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use heldenprogramm_hero_file::{lade_heldendatei, serialisiere_heldendatei};
     use sha2::{Digest, Sha256};
 
     const NEUTRALES_PAKET: &[u8] =
@@ -389,6 +726,16 @@ mod tests {
         let datei = tempfile::NamedTempFile::new().unwrap();
         fs::write(datei.path(), NEUTRALES_PAKET).unwrap();
         datei
+    }
+
+    fn initialisierte_sitzung() -> WizardSitzung {
+        let datei = paketdatei();
+        let sitzung = WizardSitzung::default();
+        assert!(matches!(
+            sitzung.initialisiere(Some(datei.path().to_path_buf())),
+            WizardInitialisierungDto::Bereit { .. }
+        ));
+        sitzung
     }
 
     fn signiere(wert: &mut serde_json::Value) {
@@ -483,6 +830,147 @@ mod tests {
         assert_eq!(
             ordne_regel_id_zu("vollkommen-unbekannt"),
             Erstellungsschritt::Abschluss
+        );
+    }
+
+    #[test]
+    fn speichert_oeffnet_und_erkennt_externe_aenderungen() {
+        let sitzung = initialisierte_sitzung();
+        let temp = tempfile::tempdir().unwrap();
+        let pfad = temp.path().join("Alrik.held.json");
+        let gespeichert = sitzung.speichern(Some(pfad.clone()));
+        assert!(matches!(gespeichert, HeldendateiaktionDto::Bereit { .. }));
+
+        let geoeffnet = sitzung.oeffnen(pfad.clone());
+        match geoeffnet {
+            HeldendateiaktionDto::Bereit { datei, .. } => {
+                assert_eq!(datei.dateiname.as_deref(), Some("Alrik.held.json"));
+                assert!(datei.gebunden);
+                assert!(!datei.ungespeichert);
+            }
+            andere => panic!("unerwartete Antwort: {andere:?}"),
+        }
+
+        let bytes = fs::read(&pfad).unwrap();
+        let mut dokument = lade_heldendatei(&bytes).unwrap().dokument;
+        dokument.heldenentwurf.gp_konto.saldo -= 1;
+        fs::write(&pfad, serialisiere_heldendatei(&dokument).unwrap()).unwrap();
+        match sitzung.speichern(None) {
+            HeldendateiaktionDto::Fehler { fehler } => {
+                assert_eq!(fehler.code, Heldendateiaktionsfehlercode::ExternGeaendert)
+            }
+            andere => panic!("unerwartete Antwort: {andere:?}"),
+        }
+    }
+
+    #[test]
+    fn migrierte_datei_bleibt_bis_zum_speichern_unveraendert() {
+        let sitzung = initialisierte_sitzung();
+        let temp = tempfile::tempdir().unwrap();
+        let pfad = temp.path().join("Historisch.held.json");
+        let mut wert: serde_json::Value = serde_json::from_slice(include_bytes!(
+            "../../../../crates/hero-file/tests/fixtures/aktuell-v2.held.json"
+        ))
+        .unwrap();
+        let manifest = sitzung
+            .zustand
+            .lock()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .paket
+            .manifest
+            .clone();
+        wert["regelpaket"] = serde_json::json!({
+            "format_version": manifest.format_version.wert(),
+            "regelversion": manifest.regelversion,
+            "paket_version": manifest.paket_version,
+            "schema_version": manifest.schema_version.wert(),
+            "pruefsumme": manifest.pruefsumme,
+        });
+        let original = serde_json::to_vec_pretty(&wert).unwrap();
+        fs::write(&pfad, &original).unwrap();
+
+        match sitzung.oeffnen(pfad.clone()) {
+            HeldendateiaktionDto::Bereit { datei, .. } => {
+                assert!(datei.gebunden);
+                assert!(datei.ungespeichert);
+                assert_eq!(
+                    datei.migrationen,
+                    vec![Migrationsschritt { von: 2, nach: 3 }]
+                );
+            }
+            andere => panic!("unerwartete Antwort: {andere:?}"),
+        }
+        assert_eq!(fs::read(&pfad).unwrap(), original);
+
+        assert!(matches!(
+            sitzung.speichern(None),
+            HeldendateiaktionDto::Bereit { .. }
+        ));
+        assert_eq!(
+            fs::read(heldenprogramm_hero_storage::sicherungspfad(&pfad)).unwrap(),
+            original
+        );
+    }
+
+    #[test]
+    fn bietet_gueltige_sicherung_an_und_oeffnet_sie_ungebunden() {
+        let sitzung = initialisierte_sitzung();
+        let temp = tempfile::tempdir().unwrap();
+        let pfad = temp.path().join("Rettung.held.json");
+        assert!(matches!(
+            sitzung.speichern(Some(pfad.clone())),
+            HeldendateiaktionDto::Bereit { .. }
+        ));
+        assert!(matches!(
+            sitzung.speichern(None),
+            HeldendateiaktionDto::Bereit { .. }
+        ));
+        fs::write(&pfad, b"kaputt").unwrap();
+
+        assert!(matches!(
+            sitzung.oeffnen(pfad.clone()),
+            HeldendateiaktionDto::WiederherstellungVerfuegbar { .. }
+        ));
+        match sitzung.sicherung_oeffnen(pfad) {
+            HeldendateiaktionDto::Bereit { datei, .. } => {
+                assert!(!datei.gebunden);
+                assert!(datei.ungespeichert);
+                assert!(datei.aus_sicherung);
+            }
+            andere => panic!("unerwartete Antwort: {andere:?}"),
+        }
+    }
+
+    #[test]
+    fn paketabweichung_veraendert_die_sitzung_nicht() {
+        let sitzung = initialisierte_sitzung();
+        let vorher = sitzung
+            .zustand
+            .lock()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .snapshot
+            .clone();
+        let temp = tempfile::tempdir().unwrap();
+        let pfad = temp.path().join("Fremd.held.json");
+        fs::write(
+            &pfad,
+            include_bytes!("../../../../crates/hero-file/tests/fixtures/aktuell-v3.held.json"),
+        )
+        .unwrap();
+        match sitzung.oeffnen(pfad) {
+            HeldendateiaktionDto::Fehler { fehler } => assert_eq!(
+                fehler.code,
+                Heldendateiaktionsfehlercode::RegelpaketAbweichend
+            ),
+            andere => panic!("unerwartete Antwort: {andere:?}"),
+        }
+        assert_eq!(
+            sitzung.zustand.lock().unwrap().as_ref().unwrap().snapshot,
+            vorher
         );
     }
 }

@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { message, open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type {
   AppInfoDto,
   Erstellungsschritt,
+  HeldendateiaktionDto,
+  HeldendateiaktionsfehlerDto,
+  HeldendateisitzungDto,
   Heldenentwurf,
   Pruefergebnis,
   Quellenreferenz,
@@ -16,8 +21,18 @@ import "./App.css";
 
 type Ladezustand =
   | { status: "loading" }
-  | { status: "ready"; snapshot: WizardSnapshotDto }
+  | {
+      status: "ready";
+      snapshot: WizardSnapshotDto;
+      datei: HeldendateisitzungDto;
+    }
   | { status: "error"; message: string; detail: string | null };
+
+interface Wiederherstellung {
+  ursprungspfad: string;
+  sicherungsname: string;
+  fehler: HeldendateiaktionsfehlerDto;
+}
 
 const STATUS_LABEL: Record<string, string> = {
   entwurf: "Entwurf",
@@ -30,12 +45,27 @@ function fehlermeldung(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function normalisiereHeldendateipfad(pfad: string): string {
+  const klein = pfad.toLocaleLowerCase("de-DE");
+  if (klein.endsWith(".held.json")) return pfad;
+  if (klein.endsWith(".json")) return `${pfad.slice(0, -5)}.held.json`;
+  return `${pfad}.held.json`;
+}
+
 function App() {
   const requested = useRef(false);
   const [appInfo, setAppInfo] = useState<AppInfoDto | null>(null);
   const [ladezustand, setLadezustand] = useState<Ladezustand>({
     status: "loading",
   });
+  const [aktionLaeuft, setAktionLaeuft] = useState(false);
+  const [aktionsfehler, setAktionsfehler] =
+    useState<HeldendateiaktionsfehlerDto | null>(null);
+  const [wiederherstellung, setWiederherstellung] =
+    useState<Wiederherstellung | null>(null);
+  const schliessenFreigegeben = useRef(false);
+  const schliessschutz = useRef<() => Promise<boolean>>(async () => true);
+  const istUngespeichert = useRef(false);
   const { mode, waehleTheme } = useTheme();
 
   const initialisieren = () => {
@@ -43,7 +73,11 @@ function App() {
     void invoke<WizardInitialisierungDto>("initialisiere_wizard")
       .then((antwort) => {
         if (antwort.status === "bereit") {
-          setLadezustand({ status: "ready", snapshot: antwort.snapshot });
+          setLadezustand({
+            status: "ready",
+            snapshot: antwort.snapshot,
+            datei: antwort.datei,
+          });
         } else {
           setLadezustand({
             status: "error",
@@ -68,6 +102,173 @@ function App() {
       .then(setAppInfo)
       .catch(() => undefined);
     initialisieren();
+  }, []);
+
+  const uebernehmeAntwort = (
+    antwort: HeldendateiaktionDto,
+    ursprungspfad?: string,
+  ): boolean => {
+    if (antwort.status === "bereit") {
+      setLadezustand({
+        status: "ready",
+        snapshot: antwort.snapshot,
+        datei: antwort.datei,
+      });
+      setAktionsfehler(null);
+      setWiederherstellung(null);
+      return true;
+    }
+    if (antwort.status === "wiederherstellung-verfuegbar" && ursprungspfad) {
+      setAktionsfehler(null);
+      setWiederherstellung({
+        ursprungspfad,
+        sicherungsname: antwort.sicherungsname,
+        fehler: antwort.fehler,
+      });
+      return false;
+    }
+    setWiederherstellung(null);
+    setAktionsfehler(antwort.fehler);
+    return false;
+  };
+
+  const fuehreAktionAus = async (
+    command: string,
+    args?: Record<string, string>,
+    ursprungspfad?: string,
+  ): Promise<{ erfolgreich: boolean; antwort: HeldendateiaktionDto }> => {
+    setAktionLaeuft(true);
+    try {
+      const antwort = args
+        ? await invoke<HeldendateiaktionDto>(command, args)
+        : await invoke<HeldendateiaktionDto>(command);
+      return {
+        erfolgreich: uebernehmeAntwort(antwort, ursprungspfad),
+        antwort,
+      };
+    } catch (error) {
+      const fehler = {
+        code: "schreibfehler" as const,
+        meldung: `Die Rust-Schnittstelle ist nicht erreichbar: ${fehlermeldung(error)}`,
+        pfaddetail: null,
+      };
+      setAktionsfehler(fehler);
+      return {
+        erfolgreich: false,
+        antwort: { status: "fehler", fehler },
+      };
+    } finally {
+      setAktionLaeuft(false);
+    }
+  };
+
+  const speichernUnter = async (): Promise<boolean> => {
+    while (true) {
+      const pfad = await save({
+        title: "Held speichern unter",
+        defaultPath:
+          ladezustand.status === "ready"
+            ? (ladezustand.datei.dateiname ?? "neuer-held.held.json")
+            : "neuer-held.held.json",
+        filters: [{ name: "Heldendatei", extensions: ["held.json"] }],
+      });
+      if (pfad === null) return false;
+      const ergebnis = await fuehreAktionAus("speichere_heldendatei_unter", {
+        pfad: normalisiereHeldendateipfad(pfad),
+      });
+      if (ergebnis.erfolgreich) return true;
+      if (
+        ergebnis.antwort.status === "fehler" &&
+        ergebnis.antwort.fehler.code === "ziel-nicht-gueltig"
+      ) {
+        await message(
+          "Die ausgewählte Datei ist keine gültige Heldendatei und wurde nicht überschrieben. Bitte wähle einen anderen Namen.",
+          { title: "Speicherziel geschützt", kind: "warning" },
+        );
+        continue;
+      }
+      return false;
+    }
+  };
+
+  const speichernAktuell = async (): Promise<boolean> => {
+    if (ladezustand.status !== "ready") return false;
+    if (!ladezustand.datei.gebunden) return speichernUnter();
+    const ergebnis = await fuehreAktionAus("speichere_heldendatei");
+    return ergebnis.erfolgreich;
+  };
+
+  const darfVerwerfen = async (): Promise<boolean> => {
+    if (ladezustand.status !== "ready" || !ladezustand.datei.ungespeichert) {
+      return true;
+    }
+    const antwort = await message(
+      "Der aktuelle Heldenentwurf enthält ungespeicherte Änderungen.",
+      {
+        title: "Ungespeicherter Heldenentwurf",
+        kind: "warning",
+        buttons: {
+          yes: "Speichern",
+          no: "Verwerfen",
+          cancel: "Abbrechen",
+        },
+      },
+    );
+    if (antwort === "Yes") return speichernAktuell();
+    return antwort === "No";
+  };
+  useEffect(() => {
+    schliessschutz.current = darfVerwerfen;
+    istUngespeichert.current =
+      ladezustand.status === "ready" && ladezustand.datei.ungespeichert;
+  });
+
+  const neuerHeld = async () => {
+    if (!(await darfVerwerfen())) return;
+    await fuehreAktionAus("erstelle_neuen_heldenentwurf");
+  };
+
+  const heldOeffnen = async () => {
+    if (!(await darfVerwerfen())) return;
+    const pfad = await open({
+      title: "Held öffnen",
+      multiple: false,
+      directory: false,
+      filters: [{ name: "Heldendatei", extensions: ["held.json"] }],
+    });
+    if (typeof pfad !== "string") return;
+    await fuehreAktionAus("oeffne_heldendatei", { pfad }, pfad);
+  };
+
+  const sicherungOeffnen = async () => {
+    if (!wiederherstellung) return;
+    await fuehreAktionAus("oeffne_heldendatei_sicherung", {
+      ursprungspfad: wiederherstellung.ursprungspfad,
+    });
+  };
+
+  useEffect(() => {
+    const appWindow = getCurrentWindow();
+    let unlisten: (() => void) | undefined;
+    let beendet = false;
+    void appWindow
+      .onCloseRequested(async (event) => {
+        if (schliessenFreigegeben.current || !istUngespeichert.current) return;
+        const darfSchliessen = await schliessschutz.current();
+        event.preventDefault();
+        if (darfSchliessen) {
+          schliessenFreigegeben.current = true;
+          await appWindow.close();
+        }
+      })
+      .then((callback) => {
+        if (beendet) callback();
+        else unlisten = callback;
+      });
+    return () => {
+      beendet = true;
+      unlisten?.();
+    };
   }, []);
 
   if (ladezustand.status === "loading") {
@@ -110,25 +311,58 @@ function App() {
   return (
     <WizardShell
       snapshot={ladezustand.snapshot}
+      datei={ladezustand.datei}
       appInfo={appInfo}
       themeMode={mode}
       onThemeChange={waehleTheme}
+      busy={aktionLaeuft}
+      error={aktionsfehler}
+      recovery={wiederherstellung}
+      onNew={() => void neuerHeld()}
+      onOpen={() => void heldOeffnen()}
+      onSave={() => void speichernAktuell()}
+      onSaveAs={() => void speichernUnter()}
+      onRecover={() => void sicherungOeffnen()}
+      onDismissError={() => setAktionsfehler(null)}
+      onDismissRecovery={() => setWiederherstellung(null)}
     />
   );
 }
 
 interface WizardShellProps {
   snapshot: WizardSnapshotDto;
+  datei: HeldendateisitzungDto;
   appInfo: AppInfoDto | null;
   themeMode: ThemeMode;
   onThemeChange: (mode: ThemeMode) => void;
+  busy: boolean;
+  error: HeldendateiaktionsfehlerDto | null;
+  recovery: Wiederherstellung | null;
+  onNew: () => void;
+  onOpen: () => void;
+  onSave: () => void;
+  onSaveAs: () => void;
+  onRecover: () => void;
+  onDismissError: () => void;
+  onDismissRecovery: () => void;
 }
 
 function WizardShell({
   snapshot,
+  datei,
   appInfo,
   themeMode,
   onThemeChange,
+  busy,
+  error,
+  recovery,
+  onNew,
+  onOpen,
+  onSave,
+  onSaveAs,
+  onRecover,
+  onDismissError,
+  onDismissRecovery,
 }: WizardShellProps) {
   const initial = Math.max(
     0,
@@ -171,6 +405,29 @@ function WizardShell({
             </dd>
           </div>
         </dl>
+        <div className="file-controls" aria-label="Heldendatei">
+          <span className="file-name" title={datei.dateiname ?? undefined}>
+            {datei.dateiname ?? "Neuer Heldenentwurf"}
+            {datei.ungespeichert && <strong> · Ungespeichert</strong>}
+            {datei.migrationen.length > 0 && (
+              <em> · von Format v{datei.migrationen[0].von} migriert</em>
+            )}
+          </span>
+          <div className="file-buttons">
+            <button type="button" onClick={onNew} disabled={busy}>
+              Neu
+            </button>
+            <button type="button" onClick={onOpen} disabled={busy}>
+              Öffnen
+            </button>
+            <button type="button" onClick={onSave} disabled={busy}>
+              Speichern
+            </button>
+            <button type="button" onClick={onSaveAs} disabled={busy}>
+              Speichern unter
+            </button>
+          </div>
+        </div>
         <label className="theme-control">
           <span>Darstellung</span>
           <select
@@ -183,6 +440,39 @@ function WizardShell({
           </select>
         </label>
       </header>
+
+      {error && (
+        <section className="file-alert" role="alert">
+          <div>
+            <strong>Dateiaktion fehlgeschlagen</strong>
+            <p>{error.meldung}</p>
+            {error.pfaddetail && <code>{error.pfaddetail}</code>}
+          </div>
+          <button type="button" onClick={onDismissError}>
+            Schließen
+          </button>
+        </section>
+      )}
+      {recovery && (
+        <section className="file-alert recovery-alert" role="alert">
+          <div>
+            <strong>Sicherung verfügbar</strong>
+            <p>
+              {recovery.fehler.meldung} Die geprüfte Sicherung „
+              {recovery.sicherungsname}“ kann als ungespeicherter Rettungsstand
+              geöffnet werden.
+            </p>
+          </div>
+          <div className="alert-actions">
+            <button type="button" onClick={onRecover} disabled={busy}>
+              Sicherung öffnen
+            </button>
+            <button type="button" onClick={onDismissRecovery} disabled={busy}>
+              Abbrechen
+            </button>
+          </div>
+        </section>
+      )}
 
       <div className="wizard-grid">
         <nav className="step-nav" aria-label="Erstellungsschritte">

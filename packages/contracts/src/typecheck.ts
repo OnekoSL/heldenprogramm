@@ -5,6 +5,7 @@ import type {
   Entwurfsabgleich,
   Folgeentscheidungsart,
   GeladeneHeldendatei,
+  HeldendateiaktionDto,
   Heldendatei,
   Heldenentwurf,
   Katalogreferenz,
@@ -15,6 +16,16 @@ import type {
   Wertausdruck,
   Verwerfungsgrund,
 } from "./generated";
+
+export function dateinameNachAktion(
+  aktion: HeldendateiaktionDto,
+): string | null {
+  if (aktion.status === "bereit") return aktion.datei.dateiname;
+  if (aktion.status === "wiederherstellung-verfuegbar") {
+    return aktion.sicherungsname;
+  }
+  return null;
+}
 
 export function istZweckgebunden(
   bindung: ApZweckbindung,

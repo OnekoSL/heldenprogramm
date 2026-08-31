@@ -8,8 +8,9 @@ plattformunabhängig.
 
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
 Regeldaten-Pipeline** sowie **M2 – Domänenkern** sind abgeschlossen. Das Projekt
-befindet sich jetzt in **M3 – Heldenerstellung**. Die stabile Zielreihenfolge steht in
-[ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
+befindet sich jetzt in **M3 – Heldenerstellung** und **M4 – Lokale Daten und
+Altimport**. Die stabile Zielreihenfolge steht in [ROADMAP.md](ROADMAP.md), die
+operative Arbeitsliste in [TODO.md](TODO.md).
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
 Erstellungsschritte führen, validieren und als versionierte JSON-Datei speichern.
@@ -48,6 +49,7 @@ crates/contracts/      öffentliche DTOs und TypeScript-Export
 crates/rule-data/      typisierte Regeldatenverträge und Schemaexport
 crates/rule-engine/    reine, deterministische Regelauswertung
 crates/hero-file/      Heldendateivertrag, Serialisierung und Migrationen
+crates/hero-storage/   begrenztes Lesen und atomare lokale Speicherung
 packages/contracts/    generiertes privates TypeScript-Vertragspaket
 Cargo.toml             gemeinsamer Cargo-Workspace
 pnpm-workspace.yaml    gemeinsamer JavaScript-Workspace
@@ -202,10 +204,29 @@ Alterswahl übernommen. Das Ergebnis
 enthält das aktuelle Dokument und die ausgeführten Migrationsschritte.
 
 `serialisiere_heldendatei` erzeugt deterministisches, eingerücktes JSON mit LF
-und abschließendem Zeilenumbruch. Beide Funktionen arbeiten nur im Speicher;
-Dateidialoge, Pfadauswahl, atomisches Speichern und Sicherungen folgen mit
-`IO-002`. Persönliche `*.held.json`-Dateien bleiben durch `.gitignore` außerhalb
-des Repositorys, ausgenommen die neutralen Test-Fixtures des Crates.
+und abschließendem Zeilenumbruch. Beide Funktionen arbeiten weiterhin nur im
+Speicher. `heldenprogramm-hero-storage` ergänzt ein Größenlimit von 16 MiB,
+SHA-256-Fingerabdrücke gegen externe Änderungen und atomare Dateisystemzugriffe.
+
+Die Wizard-Kopfzeile bietet `Neu`, `Öffnen`, `Speichern` und `Speichern unter`.
+Beim Überschreiben einer gültigen Datei entsteht genau eine bytegleiche
+Sicherung `<name>.held.json.bak`. Beschädigte oder fremde Ziele werden nie
+überschrieben. Ist eine Hauptdatei beschädigt, kann eine gültige Sicherung
+bewusst als ungebundener Rettungsstand geöffnet und anschließend nur unter einem
+neuen Namen gespeichert werden.
+
+Migrierte Dateien und kanonisch neu berechnete Zustände werden als
+`Ungespeichert` gekennzeichnet. Die ursprüngliche Datei ändert sich erst nach
+bewusstem Speichern; ihre vorherigen Bytes landen dabei in der Sicherung. Vor
+`Neu`, `Öffnen` oder dem Schließen schützt ein Dialog mit `Speichern`,
+`Verwerfen` und `Abbrechen` ungespeicherte Änderungen. Persönliche
+`*.held.json`-Dateien, Sicherungen und Temporärdateien bleiben durch `.gitignore`
+außerhalb des Repositorys.
+
+Bei `extern geändert` wurde eine geöffnete Datei nachträglich von einem anderen
+Programm verändert. Verwende `Speichern unter`, um keine der beiden Fassungen zu
+verlieren. Bei `Speicherziel geschützt` muss ein anderer Dateiname gewählt oder
+die vorhandene fremde Datei außerhalb der Anwendung gesichert werden.
 
 ## Regel-Engine
 
@@ -258,5 +279,6 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 Der Desktop-Workspace, der typisierte Heldenentwurf, das versionierte
 Heldendateiformat, generierte TypeScript-Verträge und die reine Regel-Engine sind
 vorhanden. Die schreibgeschützte Wizard-Shell zeigt den echten, gegen das private
-Regelpaket ausgewerteten Zustand. Eingaben, Speichern und erneutes Öffnen folgen
-in IO-002 und UI-002.
+Regelpaket ausgewerteten Zustand und kann Entwürfe atomar speichern, öffnen und
+aus einer geprüften Sicherung retten. Die Bearbeitung der zwölf Schritte und der
+vollständige Referenzheld folgen mit UI-002.

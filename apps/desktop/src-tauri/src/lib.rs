@@ -12,11 +12,17 @@ fn get_app_info() -> AppInfoDto {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(wizard::WizardSitzung::default())
         .invoke_handler(tauri::generate_handler![
             get_app_info,
-            wizard::initialisiere_wizard
+            wizard::initialisiere_wizard,
+            wizard::erstelle_neuen_heldenentwurf,
+            wizard::oeffne_heldendatei,
+            wizard::oeffne_heldendatei_sicherung,
+            wizard::speichere_heldendatei,
+            wizard::speichere_heldendatei_unter
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

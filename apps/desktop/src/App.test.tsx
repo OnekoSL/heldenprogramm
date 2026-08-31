@@ -1,8 +1,15 @@
 import { StrictMode } from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   Erstellungsschritt,
+  HeldendateisitzungDto,
   WizardInitialisierungDto,
   WizardSnapshotDto,
 } from "@heldenprogramm/contracts";
@@ -10,12 +17,36 @@ import sourceCatalog from "./sourceCatalog.json";
 import capability from "../src-tauri/capabilities/default.json";
 import App from "./App";
 
-const { invokeMock, openUrlMock } = vi.hoisted(() => ({
+const {
+  invokeMock,
+  openUrlMock,
+  openMock,
+  saveMock,
+  messageMock,
+  closeMock,
+  onCloseRequestedMock,
+} = vi.hoisted(() => ({
   invokeMock: vi.fn(),
   openUrlMock: vi.fn(),
+  openMock: vi.fn(),
+  saveMock: vi.fn(),
+  messageMock: vi.fn(),
+  closeMock: vi.fn(),
+  onCloseRequestedMock: vi.fn().mockResolvedValue(() => undefined),
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: invokeMock }));
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({
+    close: closeMock,
+    onCloseRequested: onCloseRequestedMock,
+  }),
+}));
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  open: openMock,
+  save: saveMock,
+  message: messageMock,
+}));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: openUrlMock }));
 
 const SCHRITTE: Array<[Erstellungsschritt, string]> = [
@@ -89,8 +120,21 @@ function snapshot(): WizardSnapshotDto {
   } as unknown as WizardSnapshotDto;
 }
 
-function readyResponse(wizardSnapshot = snapshot()): WizardInitialisierungDto {
-  return { status: "bereit", snapshot: wizardSnapshot };
+function readyResponse(
+  wizardSnapshot = snapshot(),
+  datei: HeldendateisitzungDto = {
+    dateiname: null,
+    gebunden: false,
+    ungespeichert: false,
+    aus_sicherung: false,
+    migrationen: [],
+  },
+): WizardInitialisierungDto {
+  return {
+    status: "bereit",
+    snapshot: wizardSnapshot,
+    datei,
+  };
 }
 
 function configureReady(wizardSnapshot = snapshot()) {
@@ -117,6 +161,12 @@ describe("App", () => {
   beforeEach(() => {
     invokeMock.mockReset();
     openUrlMock.mockReset();
+    openMock.mockReset();
+    saveMock.mockReset();
+    messageMock.mockReset();
+    closeMock.mockReset();
+    onCloseRequestedMock.mockReset();
+    onCloseRequestedMock.mockResolvedValue(() => undefined);
     const storage = new Map<string, string>();
     vi.stubGlobal("localStorage", {
       getItem: (key: string) => storage.get(key) ?? null,
@@ -239,6 +289,234 @@ describe("App", () => {
     );
   });
 
+  it("öffnet eine gewählte Heldendatei und übernimmt den Sitzungsnamen", async () => {
+    configureReady();
+    openMock.mockResolvedValue("J:\\Helden\\Alrik.held.json");
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info") {
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      }
+      if (command === "oeffne_heldendatei") {
+        return Promise.resolve({
+          status: "bereit",
+          snapshot: snapshot(),
+          datei: {
+            dateiname: "Alrik.held.json",
+            gebunden: true,
+            ungespeichert: false,
+            aus_sicherung: false,
+            migrationen: [],
+          },
+        });
+      }
+      return Promise.resolve(readyResponse());
+    });
+    renderApp();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Öffnen" }));
+    expect(await screen.findByText("Alrik.held.json")).toBeVisible();
+    expect(invokeMock).toHaveBeenCalledWith("oeffne_heldendatei", {
+      pfad: "J:\\Helden\\Alrik.held.json",
+    });
+  });
+
+  it("speichert ungebundene Entwürfe über Speichern unter", async () => {
+    configureReady();
+    saveMock.mockResolvedValue("J:\\Helden\\Alrik.json");
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info") {
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      }
+      if (command === "speichere_heldendatei_unter") {
+        return Promise.resolve({
+          status: "bereit",
+          snapshot: snapshot(),
+          datei: {
+            dateiname: "Alrik.held.json",
+            gebunden: true,
+            ungespeichert: false,
+            aus_sicherung: false,
+            migrationen: [],
+          },
+        });
+      }
+      return Promise.resolve(readyResponse());
+    });
+    renderApp();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Speichern" }));
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("speichere_heldendatei_unter", {
+        pfad: "J:\\Helden\\Alrik.held.json",
+      }),
+    );
+  });
+
+  it("bietet eine geprüfte Sicherung bewusst als Rettungsstand an", async () => {
+    configureReady();
+    openMock.mockResolvedValue("J:\\Helden\\Alrik.held.json");
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info") {
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      }
+      if (command === "oeffne_heldendatei") {
+        return Promise.resolve({
+          status: "wiederherstellung-verfuegbar",
+          fehler: {
+            code: "datei-ungueltig",
+            meldung: "Die Hauptdatei ist beschädigt.",
+            pfaddetail: "J:\\Helden\\Alrik.held.json",
+          },
+          sicherungsname: "Alrik.held.json.bak",
+        });
+      }
+      if (command === "oeffne_heldendatei_sicherung") {
+        return Promise.resolve({
+          status: "bereit",
+          snapshot: snapshot(),
+          datei: {
+            dateiname: null,
+            gebunden: false,
+            ungespeichert: true,
+            aus_sicherung: true,
+            migrationen: [],
+          },
+        });
+      }
+      return Promise.resolve(readyResponse());
+    });
+    renderApp();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Öffnen" }));
+    expect(await screen.findByText("Sicherung verfügbar")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Sicherung öffnen" }));
+    expect(await screen.findByText(/Ungespeichert/)).toBeVisible();
+    expect(invokeMock).toHaveBeenCalledWith("oeffne_heldendatei_sicherung", {
+      ursprungspfad: "J:\\Helden\\Alrik.held.json",
+    });
+  });
+
+  it("verwirft ungespeicherte Änderungen nur nach ausdrücklicher Wahl", async () => {
+    const dirty = {
+      dateiname: "Alt.held.json",
+      gebunden: true,
+      ungespeichert: true,
+      aus_sicherung: false,
+      migrationen: [{ von: 2, nach: 3 }],
+    } satisfies HeldendateisitzungDto;
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info") {
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      }
+      if (command === "erstelle_neuen_heldenentwurf") {
+        return Promise.resolve({
+          status: "bereit",
+          snapshot: snapshot(),
+          datei: {
+            ...dirty,
+            dateiname: null,
+            gebunden: false,
+            ungespeichert: false,
+          },
+        });
+      }
+      return Promise.resolve(readyResponse(snapshot(), dirty));
+    });
+    messageMock.mockResolvedValueOnce("Cancel").mockResolvedValueOnce("No");
+    renderApp();
+
+    expect(await screen.findByText(/von Format v2 migriert/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Neu" }));
+    await waitFor(() => expect(messageMock).toHaveBeenCalledTimes(1));
+    expect(invokeMock).not.toHaveBeenCalledWith("erstelle_neuen_heldenentwurf");
+
+    fireEvent.click(screen.getByRole("button", { name: "Neu" }));
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("erstelle_neuen_heldenentwurf"),
+    );
+  });
+
+  it("schützt ein beschädigtes Ziel und öffnet Speichern unter erneut", async () => {
+    configureReady();
+    saveMock
+      .mockResolvedValueOnce("J:\\Helden\\kaputt.held.json")
+      .mockResolvedValueOnce("J:\\Helden\\neu.held.json");
+    messageMock.mockResolvedValue("Ok");
+    let versuch = 0;
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info") {
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      }
+      if (command === "speichere_heldendatei_unter") {
+        versuch += 1;
+        if (versuch === 1) {
+          return Promise.resolve({
+            status: "fehler",
+            fehler: {
+              code: "ziel-nicht-gueltig",
+              meldung: "Das Ziel ist beschädigt.",
+              pfaddetail: "J:\\Helden\\kaputt.held.json",
+            },
+          });
+        }
+        return Promise.resolve({
+          status: "bereit",
+          snapshot: snapshot(),
+          datei: {
+            dateiname: "neu.held.json",
+            gebunden: true,
+            ungespeichert: false,
+            aus_sicherung: false,
+            migrationen: [],
+          },
+        });
+      }
+      return Promise.resolve(readyResponse());
+    });
+    renderApp();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Speichern unter" }),
+    );
+    await waitFor(() => expect(saveMock).toHaveBeenCalledTimes(2));
+    expect(messageMock).toHaveBeenCalledWith(
+      expect.stringContaining("nicht überschrieben"),
+      expect.objectContaining({ kind: "warning" }),
+    );
+    expect(await screen.findByText("neu.held.json")).toBeVisible();
+  });
+
+  it("schützt das Schließen einer ungespeicherten Sitzung", async () => {
+    const dirty = {
+      dateiname: "Alt.held.json",
+      gebunden: true,
+      ungespeichert: true,
+      aus_sicherung: false,
+      migrationen: [],
+    } satisfies HeldendateisitzungDto;
+    let closeHandler:
+      ((event: { preventDefault: () => void }) => Promise<void>) | undefined;
+    onCloseRequestedMock.mockImplementation((handler) => {
+      closeHandler = handler;
+      return Promise.resolve(() => undefined);
+    });
+    invokeMock.mockImplementation((command: string) =>
+      command === "get_app_info"
+        ? Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" })
+        : Promise.resolve(readyResponse(snapshot(), dirty)),
+    );
+    messageMock.mockResolvedValue("No");
+    renderApp();
+    await screen.findByText(/Ungespeichert/);
+    await waitFor(() => expect(closeHandler).toBeDefined());
+    const preventDefault = vi.fn();
+
+    await closeHandler?.({ preventDefault });
+
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(closeMock).toHaveBeenCalledOnce();
+  });
+
   it("verlinkt Liber Cantiones exakt und unbekannte Quellen gar nicht", async () => {
     const wizardSnapshot = snapshot();
     const base = wizardSnapshot.pruefergebnisse[0];
@@ -285,5 +563,16 @@ describe("App", () => {
         .map((source) => source.shopUrl)
         .sort(),
     );
+  });
+
+  it("erlaubt nur die benötigten nativen Dateidialoge", () => {
+    expect(capability.permissions).toEqual(
+      expect.arrayContaining([
+        "dialog:allow-open",
+        "dialog:allow-save",
+        "dialog:allow-message",
+      ]),
+    );
+    expect(capability.permissions).not.toContain("fs:default");
   });
 });

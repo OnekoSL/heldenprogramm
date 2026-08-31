@@ -58,6 +58,59 @@ pub struct WizardSnapshotDto {
     pub schema_version: u16,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct HeldendateisitzungDto {
+    pub dateiname: Option<String>,
+    pub gebunden: bool,
+    pub ungespeichert: bool,
+    pub aus_sicherung: bool,
+    pub migrationen: Vec<Migrationsschritt>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum Heldendateiaktionsfehlercode {
+    SitzungNichtBereit,
+    PfadUngueltig,
+    EndungUngueltig,
+    DateiFehlt,
+    DateiZuGross,
+    DateiNichtLesbar,
+    DateiUngueltig,
+    RegelpaketAbweichend,
+    ZielNichtGueltig,
+    ExternGeaendert,
+    SpeicherpfadFehlt,
+    Schreibfehler,
+    AtomarerAustauschFehlgeschlagen,
+    Enginefehler,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct HeldendateiaktionsfehlerDto {
+    pub code: Heldendateiaktionsfehlercode,
+    pub meldung: String,
+    pub pfaddetail: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum HeldendateiaktionDto {
+    Bereit {
+        snapshot: Box<WizardSnapshotDto>,
+        datei: HeldendateisitzungDto,
+    },
+    WiederherstellungVerfuegbar {
+        fehler: HeldendateiaktionsfehlerDto,
+        sicherungsname: String,
+    },
+    Fehler {
+        fehler: HeldendateiaktionsfehlerDto,
+    },
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 pub enum WizardInitialisierungsfehlercode {
@@ -85,6 +138,7 @@ pub struct WizardInitialisierungsfehlerDto {
 pub enum WizardInitialisierungDto {
     Bereit {
         snapshot: Box<WizardSnapshotDto>,
+        datei: HeldendateisitzungDto,
     },
     Fehler {
         fehler: WizardInitialisierungsfehlerDto,
@@ -125,6 +179,7 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     Entwurfsabgleich::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
     WizardInitialisierungDto::export_all(&config)?;
+    HeldendateiaktionDto::export_all(&config)?;
     schreibe_index(output)?;
     Ok(())
 }
