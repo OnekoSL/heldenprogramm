@@ -11,6 +11,7 @@ import type {
   Erstellungsschritt,
   HeldendateisitzungDto,
   WizardInitialisierungDto,
+  WizardFormularDto,
   WizardSnapshotDto,
 } from "@heldenprogramm/contracts";
 import sourceCatalog from "./sourceCatalog.json";
@@ -70,6 +71,84 @@ const SCHRITTE: Array<[Erstellungsschritt, string]> = [
   ["abschluss", "Abschluss"],
 ];
 
+const QUELLE = {
+  quelle_id: "wdh3",
+  buchseiten: [{ von: 1, bis: 1 }],
+  pdf_seiten: [{ von: 2, bis: 2 }],
+  hinweis: null,
+};
+
+function formular(schritt: Erstellungsschritt): WizardFormularDto {
+  const option = { id: "referenz", anzeig_name: "Referenz", quelle: QUELLE };
+  switch (schritt) {
+    case "konzept":
+      return { typ: "konzept", rolle: "", notizen: null, geschlecht: null };
+    case "rasse":
+      return { typ: "rasse", option, ausgewaehlt: false, wuerfe: [] };
+    case "kultur":
+      return {
+        typ: "kultur",
+        option,
+        ausgewaehlt: false,
+        wahlgruppen_id: "fernkampfwahl",
+        fernkampf_optionen: [
+          { ...option, id: "armbrust", anzeig_name: "Armbrust" },
+        ],
+        gewaehlte_fertigkeit: null,
+      };
+    case "profession":
+      return { typ: "profession", option, ausgewaehlt: false };
+    case "eigenschaften-und-sozialstatus":
+      return {
+        typ: "eigenschaften-und-sozialstatus",
+        basiswerte: {},
+        sozialstatus: null,
+        minimum: 8,
+        maximum: 14,
+      };
+    case "vor-nachteile-und-sonderfertigkeiten":
+      return {
+        typ: "vor-nachteile-und-sonderfertigkeiten",
+        veteran: false,
+        gebildet: null,
+        veteran_option: { ...option, id: "veteran", anzeig_name: "Veteran" },
+        gebildet_option: { ...option, id: "gebildet", anzeig_name: "Gebildet" },
+      };
+    case "start-ap-fertigkeiten-zauber-und-alter":
+      return {
+        typ: "start-ap-fertigkeiten-zauber-und-alter",
+        grundgruppe: option,
+        minimum: 16,
+        maximum: 40,
+        wurf: {
+          id: "alter",
+          titel: "Alter",
+          anzahl: 1,
+          seiten: 6,
+          bonus: 15,
+          aktuelle_ergebnisse: [],
+        },
+        alterswahl: null,
+      };
+    case "abgeleitete-werte":
+      return { typ: "abgeleitete-werte", berechnet: false };
+    case "kampfwerte":
+      return { typ: "kampfwerte", bestaetigt: false };
+    case "ausruestung":
+      return { typ: "ausruestung", bestaetigt: false };
+    case "persoenlichkeit":
+      return {
+        typ: "persoenlichkeit",
+        name: "",
+        aussehen: null,
+        hintergrund: null,
+        motivation: null,
+      };
+    case "abschluss":
+      return { typ: "abschluss" };
+  }
+}
+
 function snapshot(): WizardSnapshotDto {
   const result = {
     regel_id: "gen-schritt-03-kultur",
@@ -112,11 +191,13 @@ function snapshot(): WizardSnapshotDto {
       blockierende_anzahl: index === 2 ? 1 : 0,
       warnungen_anzahl: 0,
       hinweise_anzahl: 0,
+      formular: formular(schritt),
     })),
     pruefergebnisse: [{ schritt: "kultur", ergebnis: result }],
     regelversion: "dsa-4.1-wdh3",
     paket_version: "0.1.0-alpha.1",
     schema_version: 2,
+    verworfene_folgeentscheidungen: [],
   } as unknown as WizardSnapshotDto;
 }
 
@@ -214,12 +295,16 @@ describe("App", () => {
     expect(within(navigation).getAllByRole("button")).toHaveLength(12);
     expect(screen.getByText("110", { selector: "strong" })).toBeVisible();
     expect(screen.getByText("Noch nicht verfügbar")).toBeVisible();
-    expect(screen.getByText("Noch keine Auswahl")).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Rolle" })).toBeVisible();
 
-    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
-    expect(screen.getByRole("heading", { name: "Rasse" })).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Übernehmen und weiter" }),
+    );
+    expect(await screen.findByRole("heading", { name: "Rasse" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
-    expect(screen.getByRole("heading", { name: "Konzept" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Konzept" }),
+    ).toBeVisible();
   });
 
   it("öffnet vom Prüfergebnis den zugeordneten Schritt", async () => {
@@ -229,7 +314,9 @@ describe("App", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "Zu Schritt 3" }),
     );
-    expect(screen.getByRole("heading", { name: "Kultur" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Kultur" }),
+    ).toBeVisible();
     expect(
       screen.getAllByText("Eine Kultur muss gewählt werden."),
     ).not.toHaveLength(0);
@@ -515,6 +602,105 @@ describe("App", () => {
 
     expect(preventDefault).toHaveBeenCalledOnce();
     expect(closeMock).toHaveBeenCalledOnce();
+  });
+
+  it("übernimmt einen vollständigen Schritt genau einmal in Rust", async () => {
+    const ausgang = snapshot();
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info") {
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      }
+      if (command === "aktualisiere_wizard") {
+        const neu = snapshot();
+        neu.heldenentwurf.konzept = { rolle: "Handwerker", notizen: null };
+        return Promise.resolve(
+          readyResponse(neu, {
+            dateiname: null,
+            gebunden: false,
+            ungespeichert: true,
+            aus_sicherung: false,
+            migrationen: [],
+          }),
+        );
+      }
+      return Promise.resolve(readyResponse(ausgang));
+    });
+    renderApp();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Rolle" }), {
+      target: { value: "Handwerker" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Übernehmen" }));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", {
+        aenderung: {
+          schritt: "konzept",
+          rolle: "Handwerker",
+          notizen: null,
+          geschlecht: "divers",
+        },
+      }),
+    );
+    expect(
+      invokeMock.mock.calls.filter(([name]) => name === "aktualisiere_wizard"),
+    ).toHaveLength(1);
+    expect(await screen.findByText(/Ungespeichert/)).toBeVisible();
+  });
+
+  it("schützt einen offenen Schrittentwurf beim Navigieren", async () => {
+    configureReady();
+    messageMock.mockResolvedValueOnce("Cancel");
+    renderApp();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Rolle" }), {
+      target: { value: "Handwerker" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /2Rasse/ }));
+    await waitFor(() => expect(messageMock).toHaveBeenCalledOnce());
+    expect(screen.getByRole("heading", { name: "Konzept" })).toBeVisible();
+
+    messageMock.mockResolvedValueOnce("No");
+    fireEvent.click(screen.getByRole("button", { name: /2Rasse/ }));
+    expect(await screen.findByRole("heading", { name: "Rasse" })).toBeVisible();
+  });
+
+  it("würfelt clientseitig und hält die Ergebnisse bearbeitbar", async () => {
+    const wizardSnapshot = snapshot();
+    wizardSnapshot.schritte[0].status = "abgeschlossen";
+    wizardSnapshot.schritte[1].status = "aktuell";
+    wizardSnapshot.schritte[1].formular = {
+      typ: "rasse",
+      option: {
+        id: "mittellaender",
+        anzeig_name: "Mittelländer",
+        quelle: QUELLE,
+      },
+      ausgewaehlt: false,
+      wuerfe: [
+        {
+          id: "groesse",
+          titel: "Größe",
+          anzahl: 2,
+          seiten: 20,
+          bonus: 0,
+          aktuelle_ergebnisse: [],
+        },
+      ],
+    };
+    vi.stubGlobal("crypto", {
+      getRandomValues: vi.fn((werte: Uint32Array) => {
+        werte[0] = 9;
+        return werte;
+      }),
+    });
+    configureReady(wizardSnapshot);
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: "Würfeln" }));
+    const felder = screen.getAllByRole("spinbutton");
+    expect(felder).toHaveLength(2);
+    expect(felder[0]).toHaveValue(10);
+    expect(felder[1]).toHaveValue(10);
+    fireEvent.change(felder[1], { target: { value: "11" } });
+    expect(felder[1]).toHaveValue(11);
   });
 
   it("verlinkt Liber Cantiones exakt und unbekannte Quellen gar nicht", async () => {

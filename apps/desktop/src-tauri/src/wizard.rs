@@ -6,20 +6,23 @@ use std::{
 
 use heldenprogramm_contracts::{
     HeldendateiaktionDto, HeldendateiaktionsfehlerDto, Heldendateiaktionsfehlercode,
-    HeldendateisitzungDto, WizardInitialisierungDto, WizardInitialisierungsfehlerDto,
-    WizardInitialisierungsfehlercode, WizardPruefergebnisDto, WizardSchrittDto,
-    WizardSchrittstatus, WizardSnapshotDto,
+    HeldendateisitzungDto, WizardAenderungDto, WizardAenderungsantwortDto,
+    WizardAenderungsfehlerDto, WizardAenderungsfehlercode, WizardInitialisierungDto,
+    WizardInitialisierungsfehlerDto, WizardInitialisierungsfehlercode, WizardSnapshotDto,
 };
-use heldenprogramm_domain::{
-    Heldenentwurf, Pruefergebnis, Pruefschweregrad, Regelprofil, RegelprofilId,
-};
+use heldenprogramm_domain::{Heldenentwurf, Regelprofil, RegelprofilId};
 use heldenprogramm_hero_file::{Heldendatei, Heldendateifehler, Migrationsschritt};
 use heldenprogramm_hero_storage::{
     lade_heldendatei_von_pfad, lade_sicherung_von_pfad, sicherungspfad,
     speichere_heldendatei_atomar, Dateifingerabdruck, GeleseneHeldendatei, Heldenspeicherfehler,
 };
 use heldenprogramm_rule_data::{pruefe_regelpaket_bytes, Regelpaket, Regelpaketprueffehler};
-use heldenprogramm_rule_engine::{werte_heldenentwurf_aus, Erstellungsschritt, Regelenginefehler};
+use heldenprogramm_rule_engine::{
+    werte_heldenentwurf_aus, Regelenginefehler, VerworfeneFolgeentscheidung,
+};
+use heldenprogramm_wizard::{
+    projiziere_wizard, pruefe_unterstuetzungsprofil, wende_wizardaenderung_an,
+};
 
 const RULEPACK_ENV: &str = "HELDENPROGRAMM_RULEPACK";
 const MAX_RULEPACK_BYTES: u64 = 64 * 1024 * 1024;
@@ -42,6 +45,7 @@ struct Sitzungszustand {
     ungespeichert: bool,
     aus_sicherung: bool,
     migrationen: Vec<Migrationsschritt>,
+    letzte_verwerfungen: Vec<VerworfeneFolgeentscheidung>,
 }
 
 impl Default for WizardSitzung {
@@ -205,6 +209,46 @@ impl WizardSitzung {
             },
         }
     }
+
+    fn aktualisieren(&self, aenderung: WizardAenderungDto) -> WizardAenderungsantwortDto {
+        let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
+        let Some(alt) = guard.as_ref() else {
+            return WizardAenderungsantwortDto::Fehler {
+                fehler: WizardAenderungsfehlerDto {
+                    code: WizardAenderungsfehlercode::SitzungNichtBereit,
+                    meldung: "Der Wizard ist noch nicht initialisiert.".to_owned(),
+                    feldpfad: None,
+                },
+            };
+        };
+        match wende_wizardaenderung_an(&alt.snapshot.heldenentwurf, &alt.paket, aenderung) {
+            Ok(ergebnis) => {
+                let mut neu = alt.clone();
+                neu.letzte_verwerfungen = ergebnis.verworfene_folgeentscheidungen;
+                neu.snapshot = projiziere_wizard(
+                    &ergebnis.heldenentwurf,
+                    &neu.paket,
+                    neu.letzte_verwerfungen.clone(),
+                );
+                if ergebnis.geaendert {
+                    neu.ungespeichert = true;
+                }
+                let antwort = WizardAenderungsantwortDto::Bereit {
+                    snapshot: Box::new(neu.snapshot.clone()),
+                    datei: dateisitzung(&neu),
+                };
+                *guard = Some(neu);
+                antwort
+            }
+            Err(error) => WizardAenderungsantwortDto::Fehler {
+                fehler: WizardAenderungsfehlerDto {
+                    code: error.code,
+                    meldung: error.meldung,
+                    feldpfad: error.feldpfad,
+                },
+            },
+        }
+    }
 }
 
 #[tauri::command]
@@ -246,6 +290,14 @@ pub fn speichere_heldendatei_unter(
     pfad: String,
 ) -> HeldendateiaktionDto {
     sitzung.speichern(Some(PathBuf::from(pfad)))
+}
+
+#[tauri::command]
+pub fn aktualisiere_wizard(
+    sitzung: tauri::State<'_, WizardSitzung>,
+    aenderung: WizardAenderungDto,
+) -> WizardAenderungsantwortDto {
+    sitzung.aktualisieren(aenderung)
 }
 
 fn lade_paket(pfad: Option<&Path>) -> Result<Regelpaket, WizardInitialisierungsfehlerDto> {
@@ -318,6 +370,13 @@ fn lade_snapshot(
 }
 
 fn neuer_zustand(paket: Regelpaket) -> Result<Sitzungszustand, WizardInitialisierungsfehlerDto> {
+    pruefe_unterstuetzungsprofil(&paket).map_err(|error| {
+        fehler(
+            WizardInitialisierungsfehlercode::ReferenzpfadNichtVerfuegbar,
+            error.meldung,
+            error.feldpfad,
+        )
+    })?;
     let regelprofil = Regelprofil {
         id: RegelprofilId::neu("standard").expect("statische Regelprofil-ID ist gültig"),
         standardregeln_aktiv: true,
@@ -328,12 +387,13 @@ fn neuer_zustand(paket: Regelpaket) -> Result<Sitzungszustand, WizardInitialisie
     let entwurf = werte_heldenentwurf_aus(&entwurf, &paket).map_err(enginefehler)?;
 
     Ok(Sitzungszustand {
-        snapshot: projiziere_snapshot(entwurf, &paket.manifest),
+        snapshot: projiziere_wizard(&entwurf, &paket, Vec::new()),
         paket,
         bindung: None,
         ungespeichert: false,
         aus_sicherung: false,
         migrationen: Vec::new(),
+        letzte_verwerfungen: Vec::new(),
     })
 }
 
@@ -359,7 +419,7 @@ fn zustand_aus_datei(
     let ungespeichert =
         aus_sicherung || !gelesen.geladen.migrationen.is_empty() || ausgewertet != gespeichert;
     Ok(Sitzungszustand {
-        snapshot: projiziere_snapshot(ausgewertet, &paket.manifest),
+        snapshot: projiziere_wizard(&ausgewertet, paket, Vec::new()),
         paket: paket.clone(),
         bindung: pfad.map(|pfad| Dateibindung {
             pfad,
@@ -368,6 +428,7 @@ fn zustand_aus_datei(
         ungespeichert,
         aus_sicherung,
         migrationen: gelesen.geladen.migrationen,
+        letzte_verwerfungen: Vec::new(),
     })
 }
 
@@ -512,210 +573,11 @@ fn fehler(
     }
 }
 
-const SCHRITTE: [(Erstellungsschritt, &str); 12] = [
-    (Erstellungsschritt::Konzept, "Konzept"),
-    (Erstellungsschritt::Rasse, "Rasse"),
-    (Erstellungsschritt::Kultur, "Kultur"),
-    (Erstellungsschritt::Profession, "Profession"),
-    (
-        Erstellungsschritt::EigenschaftenUndSozialstatus,
-        "Eigenschaften & Sozialstatus",
-    ),
-    (
-        Erstellungsschritt::VorNachteileUndSonderfertigkeiten,
-        "Vor-/Nachteile & Sonderfertigkeiten",
-    ),
-    (
-        Erstellungsschritt::StartApFertigkeitenZauberUndAlter,
-        "Start-AP, Fertigkeiten, Zauber & Alter",
-    ),
-    (Erstellungsschritt::AbgeleiteteWerte, "Abgeleitete Werte"),
-    (Erstellungsschritt::Kampfwerte, "Kampfwerte"),
-    (Erstellungsschritt::Ausruestung, "Ausrüstung"),
-    (Erstellungsschritt::Persoenlichkeit, "Persönlichkeit"),
-    (Erstellungsschritt::Abschluss, "Abschluss"),
-];
-
-fn projiziere_snapshot(
-    entwurf: Heldenentwurf,
-    manifest: &heldenprogramm_rule_data::Regelpaketmanifest,
-) -> WizardSnapshotDto {
-    let pruefergebnisse = entwurf
-        .pruefergebnisse
-        .iter()
-        .cloned()
-        .map(|ergebnis| WizardPruefergebnisDto {
-            schritt: ordne_pruefergebnis_zu(&ergebnis),
-            ergebnis,
-        })
-        .collect::<Vec<_>>();
-    let erster_offener = SCHRITTE
-        .iter()
-        .map(|(schritt, _)| *schritt)
-        .find(|schritt| !ist_schritt_vollstaendig(&entwurf, *schritt));
-
-    let schritte = SCHRITTE
-        .iter()
-        .enumerate()
-        .map(|(index, (schritt, titel))| {
-            let zugeordnet = pruefergebnisse
-                .iter()
-                .filter(|ergebnis| ergebnis.schritt == *schritt)
-                .collect::<Vec<_>>();
-            let blockierende_anzahl = zugeordnet
-                .iter()
-                .filter(|ergebnis| {
-                    matches!(
-                        ergebnis.ergebnis.schweregrad,
-                        Pruefschweregrad::Fehler | Pruefschweregrad::FreigabeErforderlich
-                    )
-                })
-                .count() as u16;
-            let warnungen_anzahl = zugeordnet
-                .iter()
-                .filter(|ergebnis| ergebnis.ergebnis.schweregrad == Pruefschweregrad::Warnung)
-                .count() as u16;
-            let hinweise_anzahl = zugeordnet
-                .iter()
-                .filter(|ergebnis| ergebnis.ergebnis.schweregrad == Pruefschweregrad::Hinweis)
-                .count() as u16;
-            let status = if erster_offener == Some(*schritt) {
-                WizardSchrittstatus::Aktuell
-            } else if blockierende_anzahl > 0 {
-                WizardSchrittstatus::Blockiert
-            } else if ist_schritt_vollstaendig(&entwurf, *schritt) {
-                WizardSchrittstatus::Abgeschlossen
-            } else {
-                WizardSchrittstatus::Offen
-            };
-            WizardSchrittDto {
-                schritt: *schritt,
-                nummer: (index + 1) as u8,
-                titel: (*titel).to_owned(),
-                status,
-                blockierende_anzahl,
-                warnungen_anzahl,
-                hinweise_anzahl,
-            }
-        })
-        .collect();
-
-    WizardSnapshotDto {
-        regelversion: manifest.regelversion.as_str().to_owned(),
-        paket_version: manifest.paket_version.as_str().to_owned(),
-        schema_version: manifest.schema_version.wert(),
-        heldenentwurf: entwurf,
-        schritte,
-        pruefergebnisse,
-    }
-}
-
-fn ist_schritt_vollstaendig(entwurf: &Heldenentwurf, schritt: Erstellungsschritt) -> bool {
-    match schritt {
-        Erstellungsschritt::Konzept => entwurf.konzept.is_some(),
-        Erstellungsschritt::Rasse => entwurf
-            .auswahlen
-            .as_ref()
-            .is_some_and(|auswahlen| auswahlen.rasse.is_some()),
-        Erstellungsschritt::Kultur => entwurf
-            .auswahlen
-            .as_ref()
-            .is_some_and(|auswahlen| auswahlen.kultur.is_some()),
-        Erstellungsschritt::Profession => entwurf
-            .auswahlen
-            .as_ref()
-            .is_some_and(|auswahlen| auswahlen.profession.is_some()),
-        Erstellungsschritt::EigenschaftenUndSozialstatus => {
-            entwurf.eigenschaften.is_some() && entwurf.sozialstatus.is_some()
-        }
-        Erstellungsschritt::VorNachteileUndSonderfertigkeiten => {
-            entwurf.vorteile.is_some() && entwurf.nachteile.is_some()
-        }
-        Erstellungsschritt::StartApFertigkeitenZauberUndAlter => {
-            entwurf.ap_konto.is_some() && entwurf.alter.is_some()
-        }
-        Erstellungsschritt::AbgeleiteteWerte => entwurf.abgeleitete_werte.is_some(),
-        Erstellungsschritt::Kampfwerte => entwurf.kampfwerte.is_some(),
-        Erstellungsschritt::Ausruestung => entwurf.ausruestung.is_some(),
-        Erstellungsschritt::Persoenlichkeit => entwurf.biografie.is_some(),
-        Erstellungsschritt::Abschluss => matches!(
-            entwurf.status,
-            heldenprogramm_domain::Heldenstatus::Regelkonform
-                | heldenprogramm_domain::Heldenstatus::Freigegeben
-        ),
-    }
-}
-
-fn ordne_pruefergebnis_zu(ergebnis: &Pruefergebnis) -> Erstellungsschritt {
-    let pfad = ergebnis.pfad.as_str();
-    if pfad.starts_with("/konzept") {
-        Erstellungsschritt::Konzept
-    } else if pfad.starts_with("/auswahlen/rasse") || pfad.starts_with("/aussehen") {
-        Erstellungsschritt::Rasse
-    } else if pfad.starts_with("/auswahlen/kultur") {
-        Erstellungsschritt::Kultur
-    } else if pfad.starts_with("/auswahlen/profession")
-        || pfad.starts_with("/auswahlen/weitere_professionen")
-    {
-        Erstellungsschritt::Profession
-    } else if pfad.starts_with("/eigenschaften") || pfad.starts_with("/sozialstatus") {
-        Erstellungsschritt::EigenschaftenUndSozialstatus
-    } else if pfad.starts_with("/vorteile")
-        || pfad.starts_with("/nachteile")
-        || pfad.starts_with("/sonderfertigkeiten")
-    {
-        Erstellungsschritt::VorNachteileUndSonderfertigkeiten
-    } else if pfad.starts_with("/ap_konto")
-        || pfad.starts_with("/talente")
-        || pfad.starts_with("/zauber")
-        || pfad.starts_with("/alter")
-    {
-        Erstellungsschritt::StartApFertigkeitenZauberUndAlter
-    } else if pfad.starts_with("/abgeleitete_werte") {
-        Erstellungsschritt::AbgeleiteteWerte
-    } else if pfad.starts_with("/kampfwerte") {
-        Erstellungsschritt::Kampfwerte
-    } else if pfad.starts_with("/ausruestung") {
-        Erstellungsschritt::Ausruestung
-    } else if pfad.starts_with("/biografie") {
-        Erstellungsschritt::Persoenlichkeit
-    } else {
-        ordne_regel_id_zu(ergebnis.regel_id.as_str())
-    }
-}
-
-fn ordne_regel_id_zu(regel_id: &str) -> Erstellungsschritt {
-    if regel_id.contains("rasse") {
-        Erstellungsschritt::Rasse
-    } else if regel_id.contains("kultur") {
-        Erstellungsschritt::Kultur
-    } else if regel_id.contains("profession") {
-        Erstellungsschritt::Profession
-    } else if regel_id.contains("eigenschaft") || regel_id.contains("sozialstatus") {
-        Erstellungsschritt::EigenschaftenUndSozialstatus
-    } else if regel_id.contains("merkmal")
-        || regel_id.contains("nachteil")
-        || regel_id.contains("sf-")
-    {
-        Erstellungsschritt::VorNachteileUndSonderfertigkeiten
-    } else if regel_id.contains("start-ap")
-        || regel_id.contains("talent")
-        || regel_id.contains("zauber")
-        || regel_id.contains("alter")
-    {
-        Erstellungsschritt::StartApFertigkeitenZauberUndAlter
-    } else if regel_id.contains("kampf") || regel_id.contains("at-pa") {
-        Erstellungsschritt::Kampfwerte
-    } else if regel_id.contains("ausruestung") || regel_id.contains("startkapital") {
-        Erstellungsschritt::Ausruestung
-    } else {
-        Erstellungsschritt::Abschluss
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use heldenprogramm_contracts::{WizardAenderungDto, WizardFormularDto, WizardSchrittstatus};
+    use heldenprogramm_domain::{Alterswahl, Eigenschaft, Geschlecht, KatalogId};
     use heldenprogramm_hero_file::{lade_heldendatei, serialisiere_heldendatei};
     use sha2::{Digest, Sha256};
 
@@ -724,8 +586,55 @@ mod tests {
 
     fn paketdatei() -> tempfile::NamedTempFile {
         let datei = tempfile::NamedTempFile::new().unwrap();
-        fs::write(datei.path(), NEUTRALES_PAKET).unwrap();
+        fs::write(datei.path(), referenzpfad_testpaket()).unwrap();
         datei
+    }
+
+    fn referenzpfad_testpaket() -> Vec<u8> {
+        let text = String::from_utf8(NEUTRALES_PAKET.to_vec())
+            .unwrap()
+            .replace("neutrale-rasse", "mittellaender")
+            .replace("neutrale-kultur", "mittellaendische-staedte")
+            .replace("neutrale-profession", "handwerker-handwerkerin")
+            .replace("neutrale-altersgrundgruppe", "mittellaender")
+            .replace("neutrales-merkmal", "veteran")
+            .replace("neutrales-talent", "armbrust");
+        let mut wert: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let mut gebildet = wert["kataloge"]["merkmal"]["veteran"].clone();
+        gebildet["id"] = serde_json::json!("gebildet");
+        gebildet["anzeig_name"] = serde_json::json!("Gebildet");
+        gebildet["auspraegung"] = serde_json::json!("punkte");
+        gebildet["gp_berechnung"] = serde_json::json!({
+            "typ": "merkmalswert",
+            "merkmal": {
+                "status": "aufgeloest",
+                "katalogart": "merkmal",
+                "id": "gebildet"
+            }
+        });
+        wert["kataloge"]["merkmal"]["gebildet"] = gebildet;
+        let mut index = wert["referenzindex"]["merkmal"]["veteran"].clone();
+        index["anzeig_name"] = serde_json::json!("Gebildet");
+        wert["referenzindex"]["merkmal"]["gebildet"] = index;
+        wert["manifest"]["eintragsanzahlen"]["merkmal"] = serde_json::json!(2);
+        wert["kataloge"]["kultur"]["mittellaendische-staedte"]["talentwerte"] = serde_json::json!([{
+            "typ": "wahl",
+            "gruppe": {
+                "id": "fernkampfwahl",
+                "minimum": 1,
+                "maximum": 1,
+                "verschieden": true,
+                "optionen": [{ "status": "aufgeloest", "katalogart": "fertigkeit", "id": "armbrust" }],
+                "wert_je_wahl": { "typ": "ganzzahl", "wert": 1 },
+                "punktebudget": 1,
+                "maximum_pro_option": 1,
+                "ziel_muss_aktiv_sein": false
+            }
+        }]);
+        wert["kataloge"]["profession"]["handwerker-handwerkerin"]["so_rahmen"] =
+            serde_json::json!({ "von": 1, "bis": 12 });
+        signiere(&mut wert);
+        serde_json::to_vec(&wert).unwrap()
     }
 
     fn initialisierte_sitzung() -> WizardSitzung {
@@ -826,11 +735,110 @@ mod tests {
     }
 
     #[test]
-    fn unbekannte_meldungen_fallen_auf_den_abschluss_zurueck() {
+    fn wendet_referenzschritte_transaktional_an() {
+        let sitzung = initialisierte_sitzung();
+        let vor_fehler = sitzung
+            .zustand
+            .lock()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .snapshot
+            .clone();
+        let fehler = sitzung.aktualisieren(WizardAenderungDto::Rasse {
+            id: KatalogId::neu("falsch").unwrap(),
+            wuerfe: Default::default(),
+        });
+        assert!(matches!(fehler, WizardAenderungsantwortDto::Fehler { .. }));
         assert_eq!(
-            ordne_regel_id_zu("vollkommen-unbekannt"),
-            Erstellungsschritt::Abschluss
+            sitzung.zustand.lock().unwrap().as_ref().unwrap().snapshot,
+            vor_fehler
         );
+
+        let anwenden = |aenderung| {
+            let antwort = sitzung.aktualisieren(aenderung);
+            assert!(matches!(antwort, WizardAenderungsantwortDto::Bereit { .. }));
+        };
+        anwenden(WizardAenderungDto::Konzept {
+            rolle: "Handwerker".to_owned(),
+            notizen: None,
+            geschlecht: Geschlecht::Divers,
+        });
+        let rassenformular = sitzung
+            .zustand
+            .lock()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .snapshot
+            .schritte[1]
+            .formular
+            .clone();
+        let WizardFormularDto::Rasse { wuerfe, .. } = rassenformular else {
+            panic!("Rassenformular erwartet")
+        };
+        anwenden(WizardAenderungDto::Rasse {
+            id: KatalogId::neu("mittellaender").unwrap(),
+            wuerfe: wuerfe
+                .into_iter()
+                .map(|wurf| (wurf.id, vec![1; usize::from(wurf.anzahl)]))
+                .collect(),
+        });
+        anwenden(WizardAenderungDto::Kultur {
+            id: KatalogId::neu("mittellaendische-staedte").unwrap(),
+            fertigkeit: KatalogId::neu("armbrust").unwrap(),
+        });
+        anwenden(WizardAenderungDto::Profession {
+            id: KatalogId::neu("handwerker-handwerkerin").unwrap(),
+        });
+        anwenden(WizardAenderungDto::EigenschaftenUndSozialstatus {
+            basiswerte: [
+                (Eigenschaft::Mut, 12),
+                (Eigenschaft::Klugheit, 13),
+                (Eigenschaft::Intuition, 12),
+                (Eigenschaft::Charisma, 11),
+                (Eigenschaft::Fingerfertigkeit, 14),
+                (Eigenschaft::Gewandtheit, 12),
+                (Eigenschaft::Konstitution, 13),
+                (Eigenschaft::Koerperkraft, 13),
+            ]
+            .into_iter()
+            .collect(),
+            sozialstatus: 5,
+        });
+        anwenden(WizardAenderungDto::VorNachteileUndSonderfertigkeiten {
+            veteran: true,
+            gebildet: Some(6),
+        });
+        anwenden(WizardAenderungDto::StartApFertigkeitenZauberUndAlter {
+            alterswahl: Alterswahl::Frei {
+                alter: heldenprogramm_domain::Fachzahl::neu(16.0).unwrap(),
+            },
+        });
+        anwenden(WizardAenderungDto::AbgeleiteteWerte);
+        anwenden(WizardAenderungDto::Kampfwerte);
+        anwenden(WizardAenderungDto::Ausruestung);
+        anwenden(WizardAenderungDto::Persoenlichkeit {
+            name: "Alrik Handwerker".to_owned(),
+            aussehen: None,
+            hintergrund: None,
+            motivation: None,
+        });
+
+        let zustand = sitzung.zustand.lock().unwrap();
+        let zustand = zustand.as_ref().unwrap();
+        assert_eq!(
+            zustand
+                .snapshot
+                .heldenentwurf
+                .biografie
+                .as_ref()
+                .unwrap()
+                .name,
+            "Alrik Handwerker"
+        );
+        assert!(zustand.ungespeichert);
+        assert_eq!(zustand.snapshot.schritte.len(), 12);
     }
 
     #[test]

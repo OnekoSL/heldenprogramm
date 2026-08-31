@@ -1,0 +1,73 @@
+import type {
+  WizardAenderungDto,
+  WizardFormularDto,
+} from "@heldenprogramm/contracts";
+
+export function erstelleFormularentwurf(
+  formular: WizardFormularDto,
+): WizardAenderungDto | null {
+  switch (formular.typ) {
+    case "konzept":
+      return {
+        schritt: "konzept",
+        rolle: formular.rolle,
+        notizen: formular.notizen,
+        geschlecht: formular.geschlecht ?? "divers",
+      };
+    case "rasse":
+      return {
+        schritt: "rasse",
+        id: formular.option.id,
+        wuerfe: Object.fromEntries(
+          formular.wuerfe.map((wurf) => [wurf.id, wurf.aktuelle_ergebnisse]),
+        ),
+      };
+    case "kultur":
+      return {
+        schritt: "kultur",
+        id: formular.option.id,
+        fertigkeit:
+          formular.gewaehlte_fertigkeit ??
+          formular.fernkampf_optionen[0]?.id ??
+          "",
+      };
+    case "profession":
+      return { schritt: "profession", id: formular.option.id };
+    case "eigenschaften-und-sozialstatus":
+      return {
+        schritt: "eigenschaften-und-sozialstatus",
+        basiswerte: formular.basiswerte,
+        sozialstatus: formular.sozialstatus ?? 5,
+      };
+    case "vor-nachteile-und-sonderfertigkeiten":
+      return {
+        schritt: "vor-nachteile-und-sonderfertigkeiten",
+        veteran: formular.veteran,
+        gebildet: formular.gebildet,
+      };
+    case "start-ap-fertigkeiten-zauber-und-alter":
+      return {
+        schritt: "start-ap-fertigkeiten-zauber-und-alter",
+        alterswahl: formular.alterswahl ?? {
+          art: "frei",
+          alter: formular.minimum,
+        },
+      };
+    case "abgeleitete-werte":
+      return { schritt: "abgeleitete-werte" };
+    case "kampfwerte":
+      return { schritt: "kampfwerte" };
+    case "ausruestung":
+      return { schritt: "ausruestung" };
+    case "persoenlichkeit":
+      return {
+        schritt: "persoenlichkeit",
+        name: formular.name,
+        aussehen: formular.aussehen,
+        hintergrund: formular.hintergrund,
+        motivation: formular.motivation,
+      };
+    case "abschluss":
+      return null;
+  }
+}

@@ -22,7 +22,8 @@ pub fn run() {
             wizard::oeffne_heldendatei,
             wizard::oeffne_heldendatei_sicherung,
             wizard::speichere_heldendatei,
-            wizard::speichere_heldendatei_unter
+            wizard::speichere_heldendatei_unter,
+            wizard::aktualisiere_wizard
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

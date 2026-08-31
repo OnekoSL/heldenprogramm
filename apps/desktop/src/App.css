@@ -78,8 +78,170 @@ select {
 }
 
 button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
 select:focus-visible {
   box-shadow: 0 0 0 3px var(--focus);
+}
+
+.wizard-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.65rem;
+  background: var(--surface-raised);
+}
+
+.wizard-form label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.wizard-form input,
+.wizard-form textarea,
+.wizard-form select {
+  width: 100%;
+  padding: 0.58rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+}
+
+.wizard-form textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.wide-field,
+.dice-group,
+.catalog-choice,
+.form-help,
+.confirmation-card,
+.radio-row {
+  grid-column: 1 / -1;
+}
+
+.catalog-choice {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-soft);
+}
+
+.catalog-choice small,
+.form-help {
+  color: var(--muted);
+}
+
+.dice-group {
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+}
+
+.dice-group legend {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.dice-inputs,
+.radio-row {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dice-inputs label {
+  max-width: 6rem;
+}
+
+.dice-inputs button,
+.wizard-form button {
+  min-height: 2.45rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface-soft);
+}
+
+.check-field,
+.radio-row label {
+  display: flex !important;
+  align-items: center;
+  grid-auto-flow: column;
+  justify-content: start;
+}
+
+.check-field input,
+.radio-row input {
+  width: auto;
+}
+
+.property-grid {
+  grid-template-columns: repeat(4, minmax(5rem, 1fr));
+}
+
+.property-grid output {
+  grid-column: 1 / -1;
+  padding: 0.7rem;
+  color: var(--muted);
+  background: var(--surface-soft);
+}
+
+.form-error {
+  padding: 0.75rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.discard-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1.4rem;
+  border-bottom: 1px solid var(--warning);
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+}
+
+.discard-alert p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.discard-links {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.discard-links button {
+  max-width: 22rem;
+  padding: 0.4rem 0.6rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--surface-raised);
+}
+
+.completion-summary {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface-raised);
 }
 
 button {

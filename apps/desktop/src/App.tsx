@@ -9,14 +9,17 @@ import type {
   HeldendateiaktionDto,
   HeldendateiaktionsfehlerDto,
   HeldendateisitzungDto,
-  Heldenentwurf,
   Pruefergebnis,
   Quellenreferenz,
   WizardInitialisierungDto,
+  WizardAenderungDto,
+  WizardAenderungsantwortDto,
   WizardSnapshotDto,
 } from "@heldenprogramm/contracts";
 import sourceCatalog from "./sourceCatalog.json";
 import { type ThemeMode, useTheme } from "./theme";
+import { WizardStepForm } from "./WizardStepForm";
+import { erstelleFormularentwurf } from "./wizardDraft";
 import "./App.css";
 
 type Ladezustand =
@@ -66,6 +69,10 @@ function App() {
   const schliessenFreigegeben = useRef(false);
   const schliessschutz = useRef<() => Promise<boolean>>(async () => true);
   const istUngespeichert = useRef(false);
+  const formularSchliessschutz = useRef<() => Promise<boolean>>(
+    async () => true,
+  );
+  const formularOffen = useRef(false);
   const { mode, waehleTheme } = useTheme();
 
   const initialisieren = () => {
@@ -253,9 +260,15 @@ function App() {
     let beendet = false;
     void appWindow
       .onCloseRequested(async (event) => {
-        if (schliessenFreigegeben.current || !istUngespeichert.current) return;
-        const darfSchliessen = await schliessschutz.current();
+        if (
+          schliessenFreigegeben.current ||
+          (!istUngespeichert.current && !formularOffen.current)
+        )
+          return;
         event.preventDefault();
+        const formularErledigt = await formularSchliessschutz.current();
+        const darfSchliessen =
+          formularErledigt && (await schliessschutz.current());
         if (darfSchliessen) {
           schliessenFreigegeben.current = true;
           await appWindow.close();
@@ -310,6 +323,7 @@ function App() {
 
   return (
     <WizardShell
+      key={ladezustand.snapshot.heldenentwurf.id}
       snapshot={ladezustand.snapshot}
       datei={ladezustand.datei}
       appInfo={appInfo}
@@ -318,13 +332,20 @@ function App() {
       busy={aktionLaeuft}
       error={aktionsfehler}
       recovery={wiederherstellung}
-      onNew={() => void neuerHeld()}
-      onOpen={() => void heldOeffnen()}
-      onSave={() => void speichernAktuell()}
-      onSaveAs={() => void speichernUnter()}
+      onNew={async () => void (await neuerHeld())}
+      onOpen={async () => void (await heldOeffnen())}
+      onSave={speichernAktuell}
+      onSaveAs={speichernUnter}
       onRecover={() => void sicherungOeffnen()}
       onDismissError={() => setAktionsfehler(null)}
       onDismissRecovery={() => setWiederherstellung(null)}
+      onWizardUpdate={(snapshot, datei) =>
+        setLadezustand({ status: "ready", snapshot, datei })
+      }
+      onDraftGuard={(guard, dirty) => {
+        formularSchliessschutz.current = guard;
+        formularOffen.current = dirty;
+      }}
     />
   );
 }
@@ -338,13 +359,18 @@ interface WizardShellProps {
   busy: boolean;
   error: HeldendateiaktionsfehlerDto | null;
   recovery: Wiederherstellung | null;
-  onNew: () => void;
-  onOpen: () => void;
-  onSave: () => void;
-  onSaveAs: () => void;
+  onNew: () => Promise<void>;
+  onOpen: () => Promise<void>;
+  onSave: () => Promise<boolean>;
+  onSaveAs: () => Promise<boolean>;
   onRecover: () => void;
   onDismissError: () => void;
   onDismissRecovery: () => void;
+  onWizardUpdate: (
+    snapshot: WizardSnapshotDto,
+    datei: HeldendateisitzungDto,
+  ) => void;
+  onDraftGuard: (guard: () => Promise<boolean>, dirty: boolean) => void;
 }
 
 function WizardShell({
@@ -363,6 +389,8 @@ function WizardShell({
   onRecover,
   onDismissError,
   onDismissRecovery,
+  onWizardUpdate,
+  onDraftGuard,
 }: WizardShellProps) {
   const initial = Math.max(
     0,
@@ -370,15 +398,95 @@ function WizardShell({
   );
   const [activeIndex, setActiveIndex] = useState(initial);
   const activeStep = snapshot.schritte[activeIndex];
+  const [formularentwurf, setFormularentwurf] =
+    useState<WizardAenderungDto | null>(() =>
+      erstelleFormularentwurf(activeStep.formular),
+    );
+  const [formularGeaendert, setFormularGeaendert] = useState(false);
+  const [wizardBusy, setWizardBusy] = useState(false);
+  const [wizardFehler, setWizardFehler] = useState<string | null>(null);
   const stepResults = snapshot.pruefergebnisse.filter(
     (entry) => entry.schritt === activeStep.schritt,
   );
+
+  const aktualisiereEntwurf = (neu: WizardAenderungDto) => {
+    setFormularentwurf(neu);
+    setFormularGeaendert(true);
+    setWizardFehler(null);
+  };
+
+  const uebernehmeFormular = async (): Promise<boolean> => {
+    if (!formularentwurf || !formularGeaendert) return true;
+    setWizardBusy(true);
+    try {
+      const antwort = await invoke<WizardAenderungsantwortDto>(
+        "aktualisiere_wizard",
+        { aenderung: formularentwurf },
+      );
+      if (antwort.status === "fehler") {
+        setWizardFehler(antwort.fehler.meldung);
+        return false;
+      }
+      onWizardUpdate(antwort.snapshot, antwort.datei);
+      setFormularentwurf(
+        erstelleFormularentwurf(
+          antwort.snapshot.schritte[activeIndex].formular,
+        ),
+      );
+      setFormularGeaendert(false);
+      return true;
+    } catch (error) {
+      setWizardFehler(
+        `Änderung konnte nicht übernommen werden: ${fehlermeldung(error)}`,
+      );
+      return false;
+    } finally {
+      setWizardBusy(false);
+    }
+  };
+
+  const darfFormularVerlassen = async (): Promise<boolean> => {
+    if (!formularGeaendert) return true;
+    const antwort = await message(
+      "Die Eingaben dieses Schritts wurden noch nicht übernommen.",
+      {
+        title: "Offener Formularentwurf",
+        kind: "warning",
+        buttons: {
+          yes: "Übernehmen",
+          no: "Verwerfen",
+          cancel: "Im Schritt bleiben",
+        },
+      },
+    );
+    if (antwort === "Yes") return uebernehmeFormular();
+    if (antwort === "No") {
+      setFormularentwurf(erstelleFormularentwurf(activeStep.formular));
+      setFormularGeaendert(false);
+      return true;
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    onDraftGuard(darfFormularVerlassen, formularGeaendert);
+  });
+
+  const wechsleZu = async (index: number) => {
+    if (index === activeIndex || !(await darfFormularVerlassen())) return;
+    setFormularentwurf(
+      erstelleFormularentwurf(snapshot.schritte[index].formular),
+    );
+    setFormularGeaendert(false);
+    setWizardFehler(null);
+    setActiveIndex(index);
+  };
 
   const openResult = (schritt: Erstellungsschritt) => {
     const index = snapshot.schritte.findIndex(
       (step) => step.schritt === schritt,
     );
-    if (index >= 0) setActiveIndex(index);
+    if (index >= 0) void wechsleZu(index);
   };
 
   return (
@@ -414,16 +522,44 @@ function WizardShell({
             )}
           </span>
           <div className="file-buttons">
-            <button type="button" onClick={onNew} disabled={busy}>
+            <button
+              type="button"
+              onClick={() =>
+                void darfFormularVerlassen().then(async (ok) => {
+                  if (ok) await onNew();
+                })
+              }
+              disabled={busy || wizardBusy}
+            >
               Neu
             </button>
-            <button type="button" onClick={onOpen} disabled={busy}>
+            <button
+              type="button"
+              onClick={() =>
+                void darfFormularVerlassen().then(async (ok) => {
+                  if (ok) await onOpen();
+                })
+              }
+              disabled={busy || wizardBusy}
+            >
               Öffnen
             </button>
-            <button type="button" onClick={onSave} disabled={busy}>
+            <button
+              type="button"
+              onClick={() =>
+                void uebernehmeFormular().then((ok) => ok && onSave())
+              }
+              disabled={busy || wizardBusy}
+            >
               Speichern
             </button>
-            <button type="button" onClick={onSaveAs} disabled={busy}>
+            <button
+              type="button"
+              onClick={() =>
+                void uebernehmeFormular().then((ok) => ok && onSaveAs())
+              }
+              disabled={busy || wizardBusy}
+            >
               Speichern unter
             </button>
           </div>
@@ -473,6 +609,28 @@ function WizardShell({
           </div>
         </section>
       )}
+      {snapshot.verworfene_folgeentscheidungen.length > 0 && (
+        <section className="discard-alert" role="status">
+          <div>
+            <strong>Folgeentscheidungen wurden angepasst</strong>
+            <p>
+              {snapshot.verworfene_folgeentscheidungen.length} nicht mehr
+              gültige Eingabe(n) wurden nach der Änderung entfernt.
+            </p>
+          </div>
+          <div className="discard-links">
+            {snapshot.verworfene_folgeentscheidungen.map((eintrag, index) => (
+              <button
+                key={`${eintrag.urspruenglicher_pfad}-${index}`}
+                type="button"
+                onClick={() => openResult(eintrag.schritt)}
+              >
+                {eintrag.anzeig_name}: {eintrag.meldung}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="wizard-grid">
         <nav className="step-nav" aria-label="Erstellungsschritte">
@@ -486,7 +644,7 @@ function WizardShell({
                   data-active={index === activeIndex}
                   data-status={step.status}
                   aria-current={index === activeIndex ? "step" : undefined}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => void wechsleZu(index)}
                 >
                   <span className="step-number">{step.nummer}</span>
                   <span className="step-copy">
@@ -519,10 +677,17 @@ function WizardShell({
               {statusText(activeStep.status, activeStep.blockierende_anzahl)}
             </span>
           </div>
-          <StepContent
-            schritt={activeStep.schritt}
-            held={snapshot.heldenentwurf}
+          <WizardStepForm
+            formular={activeStep.formular}
+            entwurf={snapshot.heldenentwurf}
+            draft={formularentwurf}
+            onChange={aktualisiereEntwurf}
           />
+          {wizardFehler && (
+            <p className="form-error" role="alert">
+              {wizardFehler}
+            </p>
+          )}
           {stepResults.length > 0 && (
             <section
               className="step-messages"
@@ -541,19 +706,45 @@ function WizardShell({
           <div className="step-actions">
             <button
               type="button"
-              onClick={() => setActiveIndex((value) => Math.max(0, value - 1))}
+              onClick={() => void wechsleZu(Math.max(0, activeIndex - 1))}
               disabled={activeIndex === 0}
             >
               Zurück
             </button>
-            <button
-              type="button"
-              className="primary-button"
-              onClick={() => setActiveIndex((value) => Math.min(11, value + 1))}
-              disabled={activeIndex === 11}
-            >
-              Weiter
-            </button>
+            {activeStep.schritt !== "abschluss" && (
+              <button
+                type="button"
+                onClick={() => void uebernehmeFormular()}
+                disabled={wizardBusy || !formularGeaendert}
+              >
+                Übernehmen
+              </button>
+            )}
+            {activeStep.schritt === "abschluss" ? (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => void onSave()}
+                disabled={
+                  busy || snapshot.heldenentwurf.status !== "regelkonform"
+                }
+              >
+                Held speichern
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() =>
+                  void uebernehmeFormular().then(async (ok) => {
+                    if (ok) await wechsleZu(Math.min(11, activeIndex + 1));
+                  })
+                }
+                disabled={wizardBusy || activeIndex === 11}
+              >
+                Übernehmen und weiter
+              </button>
+            )}
           </div>
         </section>
 
@@ -633,50 +824,6 @@ function statusText(status: string, blockers: number): string {
   if (status === "abgeschlossen") return "Abgeschlossen";
   if (status === "blockiert") return `${blockers} blockierend`;
   return "Offen";
-}
-
-function StepContent({
-  schritt,
-  held,
-}: {
-  schritt: Erstellungsschritt;
-  held: Heldenentwurf;
-}) {
-  const values: Partial<Record<Erstellungsschritt, unknown>> = {
-    konzept: held.konzept,
-    rasse: held.auswahlen?.rasse,
-    kultur: held.auswahlen?.kultur,
-    profession: held.auswahlen?.profession,
-    "eigenschaften-und-sozialstatus": held.eigenschaften ?? held.sozialstatus,
-    "vor-nachteile-und-sonderfertigkeiten": held.vorteile ?? held.nachteile,
-    "start-ap-fertigkeiten-zauber-und-alter": held.ap_konto ?? held.alter,
-    "abgeleitete-werte": held.abgeleitete_werte,
-    kampfwerte: held.kampfwerte,
-    ausruestung: held.ausruestung,
-    persoenlichkeit: held.biografie,
-    abschluss:
-      held.status === "regelkonform" || held.status === "freigegeben"
-        ? held.status
-        : null,
-  };
-  const value = values[schritt];
-  if (value == null) {
-    return (
-      <div className="empty-state">
-        <span aria-hidden="true">◇</span>
-        <h3>Noch keine Auswahl</h3>
-        <p>
-          Dieser Schritt ist fachlich vorbereitet. Eingaben werden mit UI-002
-          ergänzt; hier siehst du bereits den echten ausgewerteten Zustand.
-        </p>
-      </div>
-    );
-  }
-  return (
-    <pre className="readonly-data" aria-label="Vorhandene Fachwerte">
-      {JSON.stringify(value, null, 2)}
-    </pre>
-  );
 }
 
 function ResultCard({

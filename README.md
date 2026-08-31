@@ -50,6 +50,7 @@ crates/rule-data/      typisierte Regeldatenverträge und Schemaexport
 crates/rule-engine/    reine, deterministische Regelauswertung
 crates/hero-file/      Heldendateivertrag, Serialisierung und Migrationen
 crates/hero-storage/   begrenztes Lesen und atomare lokale Speicherung
+crates/wizard/         reine Formularprojektion und schrittweise Bearbeitung
 packages/contracts/    generiertes privates TypeScript-Vertragspaket
 Cargo.toml             gemeinsamer Cargo-Workspace
 pnpm-workspace.yaml    gemeinsamer JavaScript-Workspace
@@ -180,9 +181,22 @@ Regel-Engine aus. Der Snapshot bleibt bis zum Schließen stabil. Ein Fehler kann
 nach Korrektur von Pfad oder Paket über „Erneut versuchen“ neu geprüft werden.
 
 Die Oberfläche zeigt alle zwölf Erstellungsschritte, GP-/AP-Salden und nach
-Schritt zugeordnete Prüfergebnisse. Alle Schritte sind anklickbar; Zurück und
-Weiter ändern nur die Ansicht. UI-001 ist bewusst schreibgeschützt und zeigt für
-noch nicht erreichte Fachzustände verständliche Leerzustände.
+Schritt zugeordnete Prüfergebnisse. `heldenprogramm-wizard` projiziert dafür
+ausschließlich zulässige Optionen, Eingabebereiche und Würfelanforderungen aus
+dem privaten Regelpaket. React enthält keine Regellogik und erhält auch nicht
+das vollständige Regelpaket.
+
+Jeder Schritt besitzt einen lokalen Formularentwurf. `Übernehmen` sendet den
+vollständigen Schritt transaktional an Rust, gleicht abhängige Folgeentscheidungen
+ab und wertet den Helden kanonisch neu aus. `Übernehmen und weiter` führt dieselbe
+Transaktion aus und navigiert danach. Beim Verlassen offener Eingaben kann der
+Entwurf übernommen, verworfen oder weiter bearbeitet werden. Aussehens- und
+Alterswürfe lassen sich einzeln eingeben oder lokal mit WebCrypto erzeugen; die
+Regel-Engine selbst bleibt zufallsfrei.
+
+UI-002 begrenzt die Auswahl bewusst auf den Referenzpfad Mittelländer,
+Mittelländische Städte und Handwerker/Handwerkerin. Weitere Erstellungswege,
+freie AP-Ausgaben und zusätzliche Ausrüstungskäufe folgen später.
 
 Die Darstellung bietet `System`, `Hell` und `Dunkel`. Eine manuelle Wahl wird
 lokal unter `heldenprogramm.theme` gespeichert; Systemmodus entfernt diese
@@ -278,7 +292,6 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 Der Desktop-Workspace, der typisierte Heldenentwurf, das versionierte
 Heldendateiformat, generierte TypeScript-Verträge und die reine Regel-Engine sind
-vorhanden. Die schreibgeschützte Wizard-Shell zeigt den echten, gegen das private
-Regelpaket ausgewerteten Zustand und kann Entwürfe atomar speichern, öffnen und
-aus einer geprüften Sicherung retten. Die Bearbeitung der zwölf Schritte und der
-vollständige Referenzheld folgen mit UI-002.
+vorhanden. Der bearbeitbare Wizard führt den Referenzhelden durch alle zwölf
+Schritte, zeigt Neuberechnung und entfernte Folgeentscheidungen unmittelbar und
+kann Entwürfe atomar speichern, öffnen und aus einer geprüften Sicherung retten.
