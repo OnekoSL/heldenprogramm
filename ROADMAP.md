@@ -89,6 +89,8 @@ reproduzierbare Entwicklungsbasis.
 
 ## M4 – Lokale Daten und Altimport
 
+**Status:** aktiv.
+
 **Ziel:** Sichere lokale Speicherung und ein ausschließlich lesender Import der
 historischen Helden-Software.
 
