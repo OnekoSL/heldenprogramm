@@ -1,0 +1,14 @@
+[package]
+name = "heldenprogramm-wizard"
+version.workspace = true
+edition.workspace = true
+description = "Reine Anwendungsschicht für die schrittweise Heldenerstellung"
+
+[dependencies]
+heldenprogramm-contracts.workspace = true
+heldenprogramm-domain.workspace = true
+heldenprogramm-rule-data.workspace = true
+heldenprogramm-rule-engine.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

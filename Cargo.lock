@@ -1457,6 +1457,7 @@ dependencies = [
  "heldenprogramm-hero-storage",
  "heldenprogramm-rule-data",
  "heldenprogramm-rule-engine",
+ "heldenprogramm-wizard",
  "serde",
  "serde_json",
  "serde_json_canonicalizer",
@@ -1538,6 +1539,17 @@ dependencies = [
  "serde",
  "serde_json",
  "ts-rs",
+]
+
+[[package]]
+name = "heldenprogramm-wizard"
+version = "0.1.0-alpha.0"
+dependencies = [
+ "heldenprogramm-contracts",
+ "heldenprogramm-domain",
+ "heldenprogramm-rule-data",
+ "heldenprogramm-rule-engine",
+ "serde_json",
 ]
 
 [[package]]

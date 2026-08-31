@@ -24,6 +24,7 @@ heldenprogramm-hero-file.workspace = true
 heldenprogramm-hero-storage.workspace = true
 heldenprogramm-rule-data.workspace = true
 heldenprogramm-rule-engine.workspace = true
+heldenprogramm-wizard.workspace = true
 serde.workspace = true
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"

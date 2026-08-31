@@ -30,6 +30,86 @@ pub enum WizardSchrittstatus {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub struct WizardKatalogoptionDto {
+    pub id: KatalogId,
+    pub anzeig_name: String,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardWurfanforderungDto {
+    pub id: KatalogId,
+    pub titel: String,
+    pub anzahl: u8,
+    pub seiten: u16,
+    pub bonus: i16,
+    pub aktuelle_ergebnisse: Vec<u16>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "typ", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum WizardFormularDto {
+    Konzept {
+        rolle: String,
+        notizen: Option<String>,
+        geschlecht: Option<Geschlecht>,
+    },
+    Rasse {
+        option: WizardKatalogoptionDto,
+        ausgewaehlt: bool,
+        wuerfe: Vec<WizardWurfanforderungDto>,
+    },
+    Kultur {
+        option: WizardKatalogoptionDto,
+        ausgewaehlt: bool,
+        wahlgruppen_id: KatalogId,
+        fernkampf_optionen: Vec<WizardKatalogoptionDto>,
+        gewaehlte_fertigkeit: Option<KatalogId>,
+    },
+    Profession {
+        option: WizardKatalogoptionDto,
+        ausgewaehlt: bool,
+    },
+    EigenschaftenUndSozialstatus {
+        basiswerte: BTreeMap<Eigenschaft, i32>,
+        sozialstatus: Option<i32>,
+        minimum: i32,
+        maximum: i32,
+    },
+    VorNachteileUndSonderfertigkeiten {
+        veteran: bool,
+        gebildet: Option<i32>,
+        veteran_option: WizardKatalogoptionDto,
+        gebildet_option: WizardKatalogoptionDto,
+    },
+    StartApFertigkeitenZauberUndAlter {
+        grundgruppe: WizardKatalogoptionDto,
+        minimum: i32,
+        maximum: i32,
+        wurf: WizardWurfanforderungDto,
+        alterswahl: Option<Alterswahl>,
+    },
+    AbgeleiteteWerte {
+        berechnet: bool,
+    },
+    Kampfwerte {
+        bestaetigt: bool,
+    },
+    Ausruestung {
+        bestaetigt: bool,
+    },
+    Persoenlichkeit {
+        name: String,
+        aussehen: Option<String>,
+        hintergrund: Option<String>,
+        motivation: Option<String>,
+    },
+    Abschluss,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct WizardSchrittDto {
     pub schritt: Erstellungsschritt,
     pub nummer: u8,
@@ -38,6 +118,7 @@ pub struct WizardSchrittDto {
     pub blockierende_anzahl: u16,
     pub warnungen_anzahl: u16,
     pub hinweise_anzahl: u16,
+    pub formular: WizardFormularDto,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -56,6 +137,103 @@ pub struct WizardSnapshotDto {
     pub regelversion: String,
     pub paket_version: String,
     pub schema_version: u16,
+    pub verworfene_folgeentscheidungen: Vec<VerworfeneFolgeentscheidung>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "schritt", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum WizardAenderungDto {
+    Konzept {
+        rolle: String,
+        notizen: Option<String>,
+        geschlecht: Geschlecht,
+    },
+    Rasse {
+        id: KatalogId,
+        wuerfe: BTreeMap<KatalogId, Vec<u16>>,
+    },
+    Kultur {
+        id: KatalogId,
+        fertigkeit: KatalogId,
+    },
+    Profession {
+        id: KatalogId,
+    },
+    EigenschaftenUndSozialstatus {
+        basiswerte: BTreeMap<Eigenschaft, i32>,
+        sozialstatus: i32,
+    },
+    VorNachteileUndSonderfertigkeiten {
+        veteran: bool,
+        gebildet: Option<i32>,
+    },
+    StartApFertigkeitenZauberUndAlter {
+        alterswahl: Alterswahl,
+    },
+    AbgeleiteteWerte,
+    Kampfwerte,
+    Ausruestung,
+    Persoenlichkeit {
+        name: String,
+        aussehen: Option<String>,
+        hintergrund: Option<String>,
+        motivation: Option<String>,
+    },
+}
+
+impl WizardAenderungDto {
+    pub fn erstellungsschritt(&self) -> Erstellungsschritt {
+        match self {
+            Self::Konzept { .. } => Erstellungsschritt::Konzept,
+            Self::Rasse { .. } => Erstellungsschritt::Rasse,
+            Self::Kultur { .. } => Erstellungsschritt::Kultur,
+            Self::Profession { .. } => Erstellungsschritt::Profession,
+            Self::EigenschaftenUndSozialstatus { .. } => {
+                Erstellungsschritt::EigenschaftenUndSozialstatus
+            }
+            Self::VorNachteileUndSonderfertigkeiten { .. } => {
+                Erstellungsschritt::VorNachteileUndSonderfertigkeiten
+            }
+            Self::StartApFertigkeitenZauberUndAlter { .. } => {
+                Erstellungsschritt::StartApFertigkeitenZauberUndAlter
+            }
+            Self::AbgeleiteteWerte => Erstellungsschritt::AbgeleiteteWerte,
+            Self::Kampfwerte => Erstellungsschritt::Kampfwerte,
+            Self::Ausruestung => Erstellungsschritt::Ausruestung,
+            Self::Persoenlichkeit { .. } => Erstellungsschritt::Persoenlichkeit,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum WizardAenderungsfehlercode {
+    SitzungNichtBereit,
+    ReferenzpfadNichtVerfuegbar,
+    EingabeStrukturellUngueltig,
+    KatalogeintragFehlt,
+    KatalogartFalsch,
+    Enginefehler,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardAenderungsfehlerDto {
+    pub code: WizardAenderungsfehlercode,
+    pub meldung: String,
+    pub feldpfad: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum WizardAenderungsantwortDto {
+    Bereit {
+        snapshot: Box<WizardSnapshotDto>,
+        datei: HeldendateisitzungDto,
+    },
+    Fehler {
+        fehler: WizardAenderungsfehlerDto,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -122,6 +300,7 @@ pub enum WizardInitialisierungsfehlercode {
     JsonUngueltig,
     PruefsummeAbweichend,
     RegeldatenInkonsistent,
+    ReferenzpfadNichtVerfuegbar,
     Enginefehler,
 }
 
@@ -180,6 +359,8 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     AppInfoDto::export_all(&config)?;
     WizardInitialisierungDto::export_all(&config)?;
     HeldendateiaktionDto::export_all(&config)?;
+    WizardAenderungDto::export_all(&config)?;
+    WizardAenderungsantwortDto::export_all(&config)?;
     schreibe_index(output)?;
     Ok(())
 }
