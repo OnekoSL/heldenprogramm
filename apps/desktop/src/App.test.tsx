@@ -387,7 +387,7 @@ describe("App", () => {
       if (command === "oeffne_heldendatei") {
         return Promise.resolve({
           status: "bereit",
-          snapshot: snapshot(),
+          dokument: { art: "wizard", snapshot: snapshot() },
           datei: {
             dateiname: "Alrik.held.json",
             gebunden: true,
@@ -418,7 +418,7 @@ describe("App", () => {
       if (command === "speichere_heldendatei_unter") {
         return Promise.resolve({
           status: "bereit",
-          snapshot: snapshot(),
+          dokument: { art: "wizard", snapshot: snapshot() },
           datei: {
             dateiname: "Alrik.held.json",
             gebunden: true,
@@ -461,7 +461,7 @@ describe("App", () => {
       if (command === "oeffne_heldendatei_sicherung") {
         return Promise.resolve({
           status: "bereit",
-          snapshot: snapshot(),
+          dokument: { art: "wizard", snapshot: snapshot() },
           datei: {
             dateiname: null,
             gebunden: false,
@@ -499,7 +499,7 @@ describe("App", () => {
       if (command === "erstelle_neuen_heldenentwurf") {
         return Promise.resolve({
           status: "bereit",
-          snapshot: snapshot(),
+          dokument: { art: "wizard", snapshot: snapshot() },
           datei: {
             ...dirty,
             dateiname: null,
@@ -549,7 +549,7 @@ describe("App", () => {
         }
         return Promise.resolve({
           status: "bereit",
-          snapshot: snapshot(),
+          dokument: { art: "wizard", snapshot: snapshot() },
           datei: {
             dateiname: "neu.held.json",
             gebunden: true,
@@ -887,8 +887,8 @@ describe("App", () => {
         });
       if (command === "importiere_hld_eintrag")
         return Promise.resolve({
-          status: "altbestand-bereit",
-          altbestand,
+          status: "bereit",
+          dokument: { art: "hld-altbestand", altbestand },
           datei: {
             dateiname: null,
             gebunden: false,

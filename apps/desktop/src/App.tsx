@@ -139,21 +139,25 @@ function App() {
     ursprungspfad?: string,
   ): boolean => {
     if (antwort.status === "bereit") {
-      setLadezustand({
-        status: "ready",
-        snapshot: antwort.snapshot,
-        datei: antwort.datei,
-      });
-      setAktionsfehler(null);
-      setWiederherstellung(null);
-      return true;
-    }
-    if (antwort.status === "altbestand-bereit") {
-      setLadezustand({
-        status: "legacy",
-        altbestand: antwort.altbestand,
-        datei: antwort.datei,
-      });
+      if (antwort.dokument.art === "wizard") {
+        setLadezustand({
+          status: "ready",
+          snapshot: antwort.dokument.snapshot,
+          datei: antwort.datei,
+        });
+      } else if (antwort.dokument.art === "hld-altbestand") {
+        setLadezustand({
+          status: "legacy",
+          altbestand: antwort.dokument.altbestand,
+          datei: antwort.datei,
+        });
+      } else {
+        setLadezustand({
+          status: "restricted",
+          message: antwort.dokument.grund,
+          datei: antwort.datei,
+        });
+      }
       setAktionsfehler(null);
       setWiederherstellung(null);
       return true;
@@ -207,7 +211,7 @@ function App() {
       const pfad = await save({
         title: "Held speichern unter",
         defaultPath:
-          ladezustand.status === "ready"
+          ladezustand.status === "ready" || ladezustand.status === "legacy"
             ? (ladezustand.datei.dateiname ?? "neuer-held.held.json")
             : "neuer-held.held.json",
         filters: [{ name: "Heldendatei", extensions: ["held.json"] }],
@@ -232,7 +236,8 @@ function App() {
   };
 
   const speichernAktuell = async (): Promise<boolean> => {
-    if (ladezustand.status !== "ready") return false;
+    if (ladezustand.status !== "ready" && ladezustand.status !== "legacy")
+      return false;
     if (!ladezustand.datei.gebunden) return speichernUnter();
     const ergebnis = await fuehreAktionAus("speichere_heldendatei");
     return ergebnis.erfolgreich;
@@ -243,7 +248,7 @@ function App() {
       return true;
     }
     const antwort = await message(
-      "Der aktuelle Heldenentwurf enthält ungespeicherte Änderungen.",
+      "Das aktuelle Heldendokument enthält ungespeicherte Änderungen.",
       {
         title: "Ungespeicherter Heldenentwurf",
         kind: "warning",
@@ -405,7 +410,9 @@ function App() {
           onOpen={async () => void (await heldOeffnen())}
           onSave={speichernAktuell}
           onSaveAs={speichernUnter}
-          onImport={() => setHldDialogOffen(true)}
+          onImport={() =>
+            void darfVerwerfen().then((ok) => ok && setHldDialogOffen(true))
+          }
           onDismissError={() => setAktionsfehler(null)}
           onUpdated={(antwort) => uebernehmeAntwort(antwort)}
         />
@@ -435,7 +442,9 @@ function App() {
         recovery={wiederherstellung}
         onNew={async () => void (await neuerHeld())}
         onOpen={async () => void (await heldOeffnen())}
-        onImport={() => setHldDialogOffen(true)}
+        onImport={() =>
+          void darfVerwerfen().then((ok) => ok && setHldDialogOffen(true))
+        }
         onSave={speichernAktuell}
         onSaveAs={speichernUnter}
         onRecover={() => void sicherungOeffnen()}
@@ -1239,7 +1248,11 @@ function WizardShell({
             </button>
             <button
               type="button"
-              onClick={onImport}
+              onClick={() =>
+                void darfFormularVerlassen().then((ok) => {
+                  if (ok) onImport();
+                })
+              }
               disabled={busy || wizardBusy}
             >
               HLD importieren

@@ -286,11 +286,7 @@ pub struct HeldendateiaktionsfehlerDto {
 #[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum HeldendateiaktionDto {
     Bereit {
-        snapshot: Box<WizardSnapshotDto>,
-        datei: HeldendateisitzungDto,
-    },
-    AltbestandBereit {
-        altbestand: Box<HldAltbestand>,
+        dokument: DokumentansichtDto,
         datei: HeldendateisitzungDto,
     },
     WiederherstellungVerfuegbar {

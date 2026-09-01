@@ -261,8 +261,10 @@ fn lese_hld(pfad: &Path) -> Result<Vec<u8>, (HldImportfehler, Option<String>)> {
 }
 
 fn bereit(zustand: &LegacyZustand) -> HeldendateiaktionDto {
-    HeldendateiaktionDto::AltbestandBereit {
-        altbestand: Box::new(zustand.altbestand.clone()),
+    HeldendateiaktionDto::Bereit {
+        dokument: heldenprogramm_contracts::DokumentansichtDto::HldAltbestand {
+            altbestand: Box::new(zustand.altbestand.clone()),
+        },
         datei: HeldendateisitzungDto {
             dateiname: zustand
                 .bindung

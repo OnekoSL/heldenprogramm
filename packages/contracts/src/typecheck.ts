@@ -20,8 +20,7 @@ import type {
 export function dateinameNachAktion(
   aktion: HeldendateiaktionDto,
 ): string | null {
-  if (aktion.status === "bereit" || aktion.status === "altbestand-bereit")
-    return aktion.datei.dateiname;
+  if (aktion.status === "bereit") return aktion.datei.dateiname;
   if (aktion.status === "wiederherstellung-verfuegbar") {
     return aktion.sicherungsname;
   }

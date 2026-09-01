@@ -30,6 +30,7 @@ export type { BesondererBesitz } from "./BesondererBesitz";
 export type { Biografie } from "./Biografie";
 export type { Buchung } from "./Buchung";
 export type { BuchungsId } from "./BuchungsId";
+export type { DokumentansichtDto } from "./DokumentansichtDto";
 export type { Eigenschaft } from "./Eigenschaft";
 export type { Entscheidung } from "./Entscheidung";
 export type { EntscheidungsId } from "./EntscheidungsId";

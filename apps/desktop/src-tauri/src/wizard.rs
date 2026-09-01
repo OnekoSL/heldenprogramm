@@ -490,7 +490,9 @@ fn zustand_aus_datei(
 
 fn bereit(zustand: &Sitzungszustand) -> HeldendateiaktionDto {
     HeldendateiaktionDto::Bereit {
-        snapshot: Box::new(zustand.snapshot.clone()),
+        dokument: heldenprogramm_contracts::DokumentansichtDto::Wizard {
+            snapshot: Box::new(zustand.snapshot.clone()),
+        },
         datei: dateisitzung(zustand),
     }
 }
