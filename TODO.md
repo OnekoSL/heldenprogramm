@@ -32,16 +32,14 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 | `IO-002`   | `done`        |   P0 | M4          | Code       | `IO-001`                       | Atomare Speicherung und Sicherung der letzten gültigen Datei implementieren. Erfüllt, wenn ein simulierter Schreibabbruch die vorherige Datei unverändert lässt.                                                                         |
 | `UI-001`   | `done`        |   P0 | M3          | Code       | `CORE-002`, `FND-003`          | Wizard-Shell, Schrittstatus, GP/AP-Salden und Fehlerübersicht erstellen. Erfüllt, wenn jeder Schritt erreichbar ist und Blockaden verständlich angezeigt werden.                                                                         |
 | `UI-002`   | `done`        |   P0 | M3          | beide      | `UI-001`, `DATA-004`, `IO-002` | Referenzhelden vollständig durch zwölf Schritte führen und wieder öffnen. Erfüllt, wenn der gespeicherte Held nach Neustart identisch validiert wird.                                                                                    |
-| `IO-003`   | `in-progress` |   P1 | M4          | beide      | `IO-001`                       | Lesenden HLD-Importer für ZIP/XML entwickeln. Erfüllt, wenn Originale unverändert bleiben, Herkunft und Prüfsumme protokolliert und nicht abgebildete Inhalte gemeldet werden.                                                           |
+| `IO-003`   | `done`        |   P1 | M4          | beide      | `IO-001`                       | Lesenden HLD-Importer für ZIP/XML entwickeln. Erfüllt, wenn Originale unverändert bleiben, Herkunft und Prüfsumme protokolliert und nicht abgebildete Inhalte gemeldet werden.                                                           |
 | `QA-001`   | `done`        |   P0 | M2          | beide      | `CORE-002`, `DATA-004`         | Prüffälle aus `05-beispiele-und-prueffaelle.md` als Rust-Tests übernehmen. Erfüllt, wenn jeder übernommene Fall seine ursprüngliche Test-ID behält.                                                                                      |
 | `QA-002`   | `done`        |   P0 | M5          | beide      | `QA-001`, `UI-002`             | Schema-, Referenz-, Rundungs-, Konten-, Eigenschafts- und UI-End-to-End-Tests ergänzen. Erfüllt, wenn der Gesamtcheck alle v0.1-Abnahmekriterien abdeckt.                                                                                |
-| `QA-003`   | `backlog`     |   P1 | M4          | Code       | `IO-003`                       | Anonymisierte HLD-Fixtures für gültige, beschädigte und unbekannte Inhalte erstellen. Erfüllt, wenn keine persönlichen Daten enthalten sind und alle Importfehler reproduzierbar getestet werden.                                        |
+| `QA-003`   | `ready`       |   P1 | M4          | Code       | `IO-003`                       | Anonymisierte HLD-Fixtures für gültige, beschädigte und unbekannte Inhalte erstellen. Erfüllt, wenn keine persönlichen Daten enthalten sind und alle Importfehler reproduzierbar getestet werden.                                        |
 | `REL-001`  | `backlog`     |   P1 | M5          | Code       | `QA-002`                       | Reproduzierbaren Windows-Build und private v0.1-Abnahme dokumentieren. Erfüllt, wenn ein frischer Checkout allein mit der Anleitung gebaut und geprüft werden kann.                                                                      |
 | `REL-002`  | `blocked`     |   P2 | später      | beide      | externe Rechteklärung          | Öffentliche Code-Lizenz, Fanprojekt-Kennzeichnung und Freigabe der Regeldaten klären. Erfüllt erst nach dokumentierter rechtlicher beziehungsweise ausdrücklicher Rechtefreigabe vor jeder öffentlichen Verteilung.                      |
 
 ## Nächster Eintrag
 
-`IO-003` ist in Bearbeitung. Der sichere, ausschließlich lesende HLD-Import und
-der eigenständige Altbestandseditor schließen die letzte funktionale Lücke von
-M4. Nach IO-003 wird QA-003 als nächster Eintrag bereitgestellt; M5 bleibt
-parallel aktiv.
+`QA-003` ist als nächster Eintrag bereit. Die anonymisierten HLD-Fixtures
+schließen M4 ab; M5 bleibt parallel aktiv.
