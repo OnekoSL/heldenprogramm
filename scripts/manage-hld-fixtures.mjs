@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { format as formatWithPrettier } from "prettier";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = path.join(
@@ -271,7 +272,13 @@ async function main() {
     for (const [name, bytes] of built) {
       await writeFile(insideFixtureRoot(name), bytes);
     }
-    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    await writeFile(
+      manifestPath,
+      await formatWithPrettier(JSON.stringify(manifest), {
+        parser: "json",
+        endOfLine: "lf",
+      }),
+    );
   } else {
     const temporary = await mkdtemp(
       path.join(os.tmpdir(), "heldenprogramm-hld-fixtures-"),

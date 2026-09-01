@@ -54,9 +54,7 @@
           "sha256": "fbbce496ca813ed0996374d134b4457c8ccb883afb85c693b848cfb7e6e6ec69"
         }
       ],
-      "erwartung": {
-        "archivfehler": "archiv-ungueltig"
-      }
+      "erwartung": { "archivfehler": "archiv-ungueltig" }
     },
     {
       "id": "gemischt-teilbeschaedigt",
@@ -83,10 +81,7 @@
       ],
       "erwartung": {
         "importierbar": 1,
-        "abgelehnt": [
-          "held-fehlt",
-          "xml-ungueltig"
-        ]
+        "abgelehnt": ["held-fehlt", "xml-ungueltig"]
       }
     },
     {
@@ -102,10 +97,7 @@
           "sha256": "c364cc9ff8eff1b9fb6f552a16c1317e243e3608a7ec0ae77de53d52f005fb68"
         }
       ],
-      "erwartung": {
-        "xml_version": "4.7.5",
-        "regelsystem": "DSA 4.1"
-      }
+      "erwartung": { "xml_version": "4.7.5", "regelsystem": "DSA 4.1" }
     },
     {
       "id": "gueltig-dsa553",
@@ -144,10 +136,7 @@
           "sha256": "291d59eb4963074f378fc586baa2de5ec6322b27eb0d9b1665eaa554d69ff32b"
         }
       ],
-      "erwartung": {
-        "xml_version": "5.0.8",
-        "regelsystem": "Myranor"
-      }
+      "erwartung": { "xml_version": "5.0.8", "regelsystem": "Myranor" }
     },
     {
       "id": "unbekannt-generisch",
