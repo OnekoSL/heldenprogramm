@@ -348,6 +348,10 @@ mod tests {
     use std::collections::BTreeMap;
 
     use heldenprogramm_domain::{Fachzahl, Regelprofil, RegelprofilId, Regelversion, Wertzustand};
+    use proptest::{
+        prelude::*,
+        test_runner::{Config as ProptestConfig, RngSeed},
+    };
 
     use super::*;
 
@@ -434,5 +438,55 @@ mod tests {
             ),
             Err(Ausdrucksfehler::NegativeRundung)
         );
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig {
+            cases: 256,
+            failure_persistence: None,
+            rng_seed: RngSeed::Fixed(0x4845_4c44_454e_0001),
+            ..ProptestConfig::default()
+        })]
+
+        #[test]
+        fn invariante_rundung_bleibt_fuer_endliche_nichtnegative_werte_stabil(
+            ganze in 0_u32..1_000_000,
+            tausendstel in 0_u16..1_000,
+        ) {
+            let (held, gewaehlt) = kontext();
+            let kontext = Auswertungskontext {
+                held: &held,
+                gewaehlt,
+                magiestatus: None,
+            };
+            let wert = f64::from(ganze) + f64::from(tausendstel) / 1_000.0;
+            let auswerten = |art| {
+                werte_ausdruck_aus(
+                    &Wertausdruck::Rundung {
+                        art,
+                        wert: Box::new(Wertausdruck::Dezimalzahl { wert }),
+                    },
+                    &kontext,
+                )
+            };
+
+            let Ausdruckswert::Zahl(abwaerts) = auswerten(Rundungsart::Abwaerts).unwrap() else {
+                unreachable!();
+            };
+            let Ausdruckswert::Zahl(aufwaerts) = auswerten(Rundungsart::Aufwaerts).unwrap() else {
+                unreachable!();
+            };
+            let Ausdruckswert::Zahl(mathematisch) =
+                auswerten(Rundungsart::Mathematisch).unwrap()
+            else {
+                unreachable!();
+            };
+
+            prop_assert!(abwaerts <= wert);
+            prop_assert!(wert <= aufwaerts);
+            prop_assert!(aufwaerts - abwaerts <= 1.0);
+            prop_assert!(mathematisch == abwaerts || mathematisch == aufwaerts);
+            prop_assert_eq!(mathematisch, (wert + 0.5).floor());
+        }
     }
 }

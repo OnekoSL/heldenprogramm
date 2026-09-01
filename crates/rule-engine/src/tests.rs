@@ -1,5 +1,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use proptest::{
+    prelude::*,
+    test_runner::{Config as ProptestConfig, RngSeed},
+};
+
 use super::*;
 
 fn paket() -> Regelpaket {
@@ -316,6 +321,86 @@ fn auswertung_ist_rein_kanonisch_und_bytegleich() {
             .wert(),
         0.0
     );
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig {
+        cases: 256,
+        failure_persistence: None,
+        rng_seed: RngSeed::Fixed(0x4845_4c44_454e_0002),
+        ..ProptestConfig::default()
+    })]
+
+    #[test]
+    fn invariante_konten_eigenschaften_und_kanonische_auswertung(
+        basiswerte in prop::array::uniform8(8_i32..15),
+        sozialstatus in 0_i32..=10,
+    ) {
+        let paket = paket();
+        let mut held = vollstaendiger_held(&paket);
+        let eigenschaften = [
+            Eigenschaft::Mut,
+            Eigenschaft::Klugheit,
+            Eigenschaft::Intuition,
+            Eigenschaft::Charisma,
+            Eigenschaft::Fingerfertigkeit,
+            Eigenschaft::Gewandtheit,
+            Eigenschaft::Konstitution,
+            Eigenschaft::Koerperkraft,
+        ];
+        held.eigenschaften = Some(
+            eigenschaften
+                .iter()
+                .zip(basiswerte)
+                .map(|(eigenschaft, basiswert)| (*eigenschaft, wert(f64::from(basiswert))))
+                .collect(),
+        );
+        held.sozialstatus.as_mut().unwrap().gewaehlt = sozialstatus;
+        let original = held.clone();
+
+        let erste = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        let zweite = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        let erneut = werte_heldenentwurf_aus(&erste, &paket).unwrap();
+
+        prop_assert_eq!(&held, &original);
+        prop_assert_eq!(&erste, &zweite);
+        prop_assert_eq!(&erste, &erneut);
+        prop_assert_eq!(
+            serde_json::to_vec(&erste).unwrap(),
+            serde_json::to_vec(&zweite).unwrap(),
+        );
+
+        let gp_summe: i32 = erste.gp_konto.buchungen.iter().map(|buchung| buchung.betrag).sum();
+        prop_assert_eq!(erste.gp_konto.saldo, erste.gp_konto.startwert + gp_summe);
+        if let Some(ap) = &erste.ap_konto {
+            let ap_summe: i32 = ap.buchungen.iter().map(|buchung| buchung.betrag).sum();
+            prop_assert_eq!(ap.saldo, ap.startwert + ap_summe);
+        }
+
+        for zustand in erste.eigenschaften.as_ref().unwrap().values() {
+            let erwarteter_endwert = zustand.basiswert.wert()
+                + zustand
+                    .modifikatoren
+                    .iter()
+                    .map(|beitrag| beitrag.wert.wert())
+                    .sum::<f64>();
+            prop_assert_eq!(zustand.endwert.wert(), erwarteter_endwert);
+        }
+
+        let mut umgekehrt = original;
+        umgekehrt.eigenschaften = Some(
+            eigenschaften
+                .iter()
+                .rev()
+                .zip(basiswerte.into_iter().rev())
+                .map(|(eigenschaft, basiswert)| (*eigenschaft, wert(f64::from(basiswert))))
+                .collect(),
+        );
+        prop_assert_eq!(
+            werte_heldenentwurf_aus(&umgekehrt, &paket).unwrap(),
+            erste,
+        );
+    }
 }
 
 #[test]

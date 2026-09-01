@@ -5,4 +5,6 @@ packages:
 engineStrict: true
 
 allowBuilds:
+  edgedriver: true
   esbuild: true
+  geckodriver: true

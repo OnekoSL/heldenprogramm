@@ -4,6 +4,8 @@ node_modules/
 dist/
 .vite/
 coverage/
+logs/
+.tmp-e2e-*/
 *.tsbuildinfo
 
 # Rust / Tauri

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { message, open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type {
   AppInfoDto,
@@ -17,6 +16,7 @@ import type {
   WizardSnapshotDto,
 } from "@heldenprogramm/contracts";
 import sourceCatalog from "./sourceCatalog.json";
+import { message, open, save } from "./nativeDialogs";
 import { type ThemeMode, useTheme } from "./theme";
 import { WizardStepForm } from "./WizardStepForm";
 import { erstelleFormularentwurf } from "./wizardDraft";
@@ -417,7 +417,11 @@ function WizardShell({
   };
 
   const uebernehmeFormular = async (): Promise<boolean> => {
-    if (!formularentwurf || !formularGeaendert) return true;
+    if (
+      !formularentwurf ||
+      (!formularGeaendert && activeStep.status === "abgeschlossen")
+    )
+      return true;
     setWizardBusy(true);
     try {
       const antwort = await invoke<WizardAenderungsantwortDto>(
@@ -473,8 +477,15 @@ function WizardShell({
     onDraftGuard(darfFormularVerlassen, formularGeaendert);
   });
 
-  const wechsleZu = async (index: number) => {
-    if (index === activeIndex || !(await darfFormularVerlassen())) return;
+  const wechsleZu = async (
+    index: number,
+    formularBereitsUebernommen = false,
+  ) => {
+    if (
+      index === activeIndex ||
+      (!formularBereitsUebernommen && !(await darfFormularVerlassen()))
+    )
+      return;
     setFormularentwurf(
       erstelleFormularentwurf(snapshot.schritte[index].formular),
     );
@@ -717,7 +728,10 @@ function WizardShell({
               <button
                 type="button"
                 onClick={() => void uebernehmeFormular()}
-                disabled={wizardBusy || !formularGeaendert}
+                disabled={
+                  wizardBusy ||
+                  (!formularGeaendert && activeStep.status === "abgeschlossen")
+                }
               >
                 Übernehmen
               </button>
@@ -739,7 +753,8 @@ function WizardShell({
                 className="primary-button"
                 onClick={() =>
                   void uebernehmeFormular().then(async (ok) => {
-                    if (ok) await wechsleZu(Math.min(11, activeIndex + 1));
+                    if (ok)
+                      await wechsleZu(Math.min(11, activeIndex + 1), true);
                   })
                 }
                 disabled={wizardBusy || activeIndex === 11}

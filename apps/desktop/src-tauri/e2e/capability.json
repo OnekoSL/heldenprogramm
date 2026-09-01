@@ -1,0 +1,26 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "e2e-main",
+  "description": "Test-only capability for the instrumented WebdriverIO build",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "dialog:allow-message",
+    "wdio:allow-execute",
+    "wdio:allow-get-window-states",
+    "wdio-webdriver:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://www.f-shop.de/das-schwarze-auge/rollenspiel/vierte-edition/3680/dsa4-wege-der-helden-remastered"
+        },
+        {
+          "url": "https://www.f-shop.de/das-schwarze-auge/rollenspiel/das-schwarze-auge-4.-edition/3950/dsa4-liber-cantiones-remastered"
+        }
+      ]
+    }
+  ]
+}

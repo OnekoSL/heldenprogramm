@@ -647,6 +647,35 @@ describe("App", () => {
     expect(await screen.findByText(/Ungespeichert/)).toBeVisible();
   });
 
+  it("navigiert nach dem Übernehmen ohne erneuten Entwurfsschutz weiter", async () => {
+    const ausgang = snapshot();
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info") {
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      }
+      if (command === "aktualisiere_wizard") {
+        const neu = snapshot();
+        neu.schritte[0].status = "abgeschlossen";
+        neu.schritte[1].status = "aktuell";
+        return Promise.resolve(readyResponse(neu));
+      }
+      return Promise.resolve(readyResponse(ausgang));
+    });
+    renderApp();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Rolle" }), {
+      target: { value: "Handwerker" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Übernehmen und weiter" }),
+    );
+
+    expect(await screen.findByRole("heading", { name: "Rasse" })).toBeVisible();
+    expect(messageMock).not.toHaveBeenCalled();
+    expect(
+      invokeMock.mock.calls.filter(([name]) => name === "aktualisiere_wizard"),
+    ).toHaveLength(1);
+  });
+
   it("schützt einen offenen Schrittentwurf beim Navigieren", async () => {
     configureReady();
     messageMock.mockResolvedValueOnce("Cancel");

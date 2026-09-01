@@ -22,3 +22,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0014](0014-wizard-shell-und-regelpaket-laufzeit.md)     | akzeptiert | Externes Regelpaket und schreibgeschützte Wizard-Shell                  |
 | [0015](0015-atomare-heldenspeicherung.md)                | akzeptiert | Atomare Speicherung, Einzelsicherung und bewusste Wiederherstellung     |
 | [0016](0016-bearbeitbarer-referenzwizard.md)             | akzeptiert | Reine Wizard-Anwendungsschicht für den bearbeitbaren Referenzpfad       |
+| [0017](0017-reproduzierbare-v01-abnahme.md)              | akzeptiert | Abnahmematrix, Invarianten und isolierte echte Windows-E2E-Prüfung      |

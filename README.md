@@ -8,8 +8,8 @@ plattformunabhängig.
 
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
 Regeldaten-Pipeline** sowie **M2 – Domänenkern** sind abgeschlossen. Das Projekt
-befindet sich jetzt in **M3 – Heldenerstellung** und **M4 – Lokale Daten und
-Altimport**. Die stabile Zielreihenfolge steht in [ROADMAP.md](ROADMAP.md), die
+befindet sich jetzt in **M4 – Lokale Daten und Altimport** und **M5 – Private
+v0.1**. Die stabile Zielreihenfolge steht in [ROADMAP.md](ROADMAP.md), die
 operative Arbeitsliste in [TODO.md](TODO.md).
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
@@ -117,9 +117,27 @@ Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 | `pnpm rules:schema:check` | Bytegenauer Rust→JSON-Schema-Vertrag      |
 | `pnpm schema:check`       | JSON-Schemas und ihre JSON-/YAML-Fixtures |
 | `pnpm test:web`           | React-Unit-Tests mit Vitest               |
+| `pnpm test:invariants`    | 256 deterministische Fälle je Invariante  |
 | `pnpm rust:fmt`           | Rust-Formatierung                         |
 | `pnpm rust:clippy`        | Clippy für alle Targets und Features      |
 | `pnpm test:rust`          | Rust-Unit-Tests                           |
+| `pnpm e2e:boundary:check` | Ausschluss der E2E-Instrumentierung       |
+
+Die private Windows-Abnahme wird aus dem Regel-Repository gestartet. Sie baut
+ein temporäres Regelpaket sowie eine ausschließlich für den Test
+instrumentierte Release-EXE und führt sechs serielle Desktop-Szenarien aus:
+
+```powershell
+cd ..\regelwerk
+pnpm qa:acceptance
+```
+
+Für eine gezielte Diagnose können im Code-Repository `pnpm e2e:build` und – mit
+`HELDENPROGRAMM_E2E_SPEC`, `HELDENPROGRAMM_RULEPACK` und
+`HELDENPROGRAMM_E2E_TEMP` – `pnpm e2e:run` getrennt ausgeführt werden. Die
+gelegentliche Diagnose des eingebetteten Dienstes, dass `tauri-driver` fehlt,
+ist in dieser Konfiguration erwartbar: QA-002 verwendet absichtlich den
+eingebetteten Treiber.
 
 Öffentliche Datenschemas liegen unter `schemas` und verwenden JSON Schema Draft
 2020-12. Zu jedem `name.schema.json` gehören mindestens ein gültiges und ein
