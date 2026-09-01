@@ -6,5 +6,6 @@ packages/contracts/src/generated/
 schemas/regeldaten/
 crates/rule-engine/tests/fixtures/*.rulepack.json
 crates/hero-file/tests/fixtures/beschaedigt.held.json
+crates/hld-import/tests/fixtures/*.hld
 Cargo.lock
 pnpm-lock.yaml

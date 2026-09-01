@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<held Version="5.0.8" key="neutral-myranor50" name="Neutraler Testheld">
+  <basis><settings><setting name="Myranor" /></settings></basis>
+  <talentliste><talent name="Neutrales Talent" /></talentliste>
+  <notiz>Neutraler Inhalt</notiz>
+</held>

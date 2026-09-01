@@ -22,6 +22,7 @@ private-data/
 # Persönliche Helden- und Quelldaten
 *.hld
 *.erschaffung.hld
+!crates/hld-import/tests/fixtures/*.hld
 *.held.json
 !crates/hero-file/tests/fixtures/*.held.json
 *.held.json.bak

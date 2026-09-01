@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "erlaubte_werte": [
+    "1.0",
+    "4.7.5",
+    "5.0.8",
+    "5.5.3",
+    "9.9.0",
+    "Arm",
+    "DSA 4.1",
+    "Myranor",
+    "MU",
+    "Neutral &amp; sicher &#33;",
+    "Neutraler CDATA-Wert",
+    "Neutraler Kommentar",
+    "Neutraler Fremdwert",
+    "Neutraler Hinweis",
+    "Neutraler Inhalt",
+    "Neutraler Testgegenstand",
+    "Neutraler Testheld",
+    "Neutrale Ausbildung",
+    "Neutrale Eigenschaft",
+    "Neutrale Kultur",
+    "Neutrale Profession",
+    "Neutrale Rasse",
+    "Neutrales Ereignis",
+    "Neutrales Regelsystem",
+    "Neutrales Talent",
+    "Neutrales Testmerkmal",
+    "Neutrales Testsystem",
+    "Neutrales Zaubermerkmal",
+    "UTF-8",
+    "aktiv",
+    "neutral-dsa47",
+    "neutral-dsa553",
+    "neutral-gemischt",
+    "neutral-myranor50",
+    "neutral-unbekannt",
+    "neutral-hinweis",
+    "urn:heldenprogramm:fixture"
+  ],
+  "fixtures": [
+    {
+      "id": "beschaedigt-archiv",
+      "datei": "beschaedigt-archiv.hld",
+      "klasse": "beschaedigt",
+      "mutation": "truncate-eocd",
+      "archiv_sha256": "c551c358329708c6b1f48f6a5176f8a120c6f540e1c278c0b6613800a4b8ab63",
+      "eintraege": [
+        {
+          "name": "held.xml",
+          "quelle": "sources/beschaedigt-basis.xml",
+          "sha256": "fbbce496ca813ed0996374d134b4457c8ccb883afb85c693b848cfb7e6e6ec69"
+        }
+      ],
+      "erwartung": {
+        "archivfehler": "archiv-ungueltig"
+      }
+    },
+    {
+      "id": "gemischt-teilbeschaedigt",
+      "datei": "gemischt-teilbeschaedigt.hld",
+      "klasse": "teilweise-beschaedigt",
+      "mutation": "none",
+      "archiv_sha256": "59e747da3df989c4e03a22627fafcceaf19a579d1fd5dd7d38839df54c929e23",
+      "eintraege": [
+        {
+          "name": "00-gueltig.xml",
+          "quelle": "sources/gemischt-gueltig.xml",
+          "sha256": "44281550f9a8ed6ac3476c104ee949772b5fc18a07397f1ceeb71c9c75e46c80"
+        },
+        {
+          "name": "01-kaputt.xml",
+          "quelle": "sources/gemischt-kaputt.xml",
+          "sha256": "2249d07dc368cb5e49e0ba82c350820ae0e6a73b3957d1f78fed92029efdca63"
+        },
+        {
+          "name": "02-ohne-held.xml",
+          "quelle": "sources/gemischt-ohne-held.xml",
+          "sha256": "4f9ab871876b169a3c3411d447261135cf0e912365249027f26211e4f3244764"
+        }
+      ],
+      "erwartung": {
+        "importierbar": 1,
+        "abgelehnt": [
+          "held-fehlt",
+          "xml-ungueltig"
+        ]
+      }
+    },
+    {
+      "id": "gueltig-dsa47",
+      "datei": "gueltig-dsa47.hld",
+      "klasse": "gueltig",
+      "mutation": "none",
+      "archiv_sha256": "459ed6674c3a509fff2c10e0d9dfc2571297d82fc0961d17bbf52384174b76c7",
+      "eintraege": [
+        {
+          "name": "held.xml",
+          "quelle": "sources/gueltig-dsa47.xml",
+          "sha256": "c364cc9ff8eff1b9fb6f552a16c1317e243e3608a7ec0ae77de53d52f005fb68"
+        }
+      ],
+      "erwartung": {
+        "xml_version": "4.7.5",
+        "regelsystem": "DSA 4.1"
+      }
+    },
+    {
+      "id": "gueltig-dsa553",
+      "datei": "gueltig-dsa553.hld",
+      "klasse": "gueltig",
+      "mutation": "none",
+      "archiv_sha256": "a8e80b2a5ef3b30558ca18a1d031c5b89c2ce55d49bb9ea173e754b952cd84e0",
+      "eintraege": [
+        {
+          "name": "held.xml",
+          "quelle": "sources/gueltig-dsa553.xml",
+          "sha256": "0864046d6c36b71e04d036ce4eee79bc44015444cee7ac7c7d8d5d899cb59515"
+        },
+        {
+          "name": "held.xml.tree",
+          "quelle": "sources/held-xml-tree.xml",
+          "sha256": "770d284dd19034a9bd6074d6a6b7fc849e9fef8d7eeed81471718bc0f46d5acf"
+        }
+      ],
+      "erwartung": {
+        "xml_version": "5.5.3",
+        "regelsystem": "DSA 4.1",
+        "semantische_bereiche": 11
+      }
+    },
+    {
+      "id": "gueltig-myranor50",
+      "datei": "gueltig-myranor50.hld",
+      "klasse": "gueltig",
+      "mutation": "none",
+      "archiv_sha256": "845778973d63aeb22f57ec32ff15cace48cc6a5eab457e16f7bf2a33b0b01078",
+      "eintraege": [
+        {
+          "name": "held.xml",
+          "quelle": "sources/gueltig-myranor50.xml",
+          "sha256": "291d59eb4963074f378fc586baa2de5ec6322b27eb0d9b1665eaa554d69ff32b"
+        }
+      ],
+      "erwartung": {
+        "xml_version": "5.0.8",
+        "regelsystem": "Myranor"
+      }
+    },
+    {
+      "id": "unbekannt-generisch",
+      "datei": "unbekannt-generisch.hld",
+      "klasse": "unbekannt",
+      "mutation": "none",
+      "archiv_sha256": "d1ee78b01691392a38c98f6a6a88f7055144ced0163447c149047d8ee4127e12",
+      "eintraege": [
+        {
+          "name": "held.xml",
+          "quelle": "sources/unbekannt-generisch.xml",
+          "sha256": "8db79737d3de18d7344bb9a3e416b9933a330e095667c860032e0e8ceb3bf094"
+        }
+      ],
+      "erwartung": {
+        "xml_version": "9.9.0",
+        "regelsystem": "Neutrales Testsystem",
+        "berichtcodes": [
+          "GENERISCH_ERHALTEN",
+          "SIGNATUR_NICHT_GEPRUEFT",
+          "UNBEKANNTE_XML_VERSION",
+          "UNBEKANNTES_REGELSYSTEM"
+        ]
+      }
+    }
+  ]
+}

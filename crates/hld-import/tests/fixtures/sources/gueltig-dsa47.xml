@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<held Version="4.7.5" key="neutral-dsa47" name="Neutraler Testheld">
+  <basis>
+    <settings><setting name="DSA 4.1" /></settings>
+    <rasse name="Neutrale Rasse" />
+    <kultur name="Neutrale Kultur" />
+    <profession name="Neutrale Profession" />
+  </basis>
+  <ausbildung name="Neutrale Ausbildung" />
+</held>

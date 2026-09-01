@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<helden>
+  <signature name="Neutraler Hinweis" />
+  <held Version="5.5.3" key="neutral-dsa553" name="Neutraler Testheld">
+    <basis><settings><setting name="DSA 4.1" /></settings></basis>
+    <ausbildungen><ausbildung name="Neutrale Ausbildung" /></ausbildungen>
+    <eigenschaften><eigenschaft name="MU" value="10" /></eigenschaften>
+    <vt><vorteil name="Neutrales Testmerkmal" /></vt>
+    <sf><sonderfertigkeit name="Neutrales Testmerkmal" /></sf>
+    <talentliste><talent name="Neutrales Talent" /></talentliste>
+    <zauberliste><zauber name="Neutrales Zaubermerkmal" /></zauberliste>
+    <kampf><kampfwerte name="Arm" /></kampf>
+    <ausruestung><gegenstand name="Neutraler Testgegenstand" /></ausruestung>
+    <n:notiz xmlns:n="urn:heldenprogramm:fixture">Neutral &amp; sicher &#33;<![CDATA[Neutraler CDATA-Wert]]><!--Neutraler Kommentar--><?neutral neutral-hinweis?></n:notiz>
+    <ereignisse><ereignis name="Neutrales Ereignis" /></ereignisse>
+  </held>
+</helden>

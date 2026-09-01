@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<held Version="9.9.0" key="neutral-unbekannt" name="Neutraler Testheld">
+  <basis><settings><setting name="Neutrales Testsystem" /></settings></basis>
+  <fremdbereich name="Neutraler Fremdwert">
+    <fremddetail wert="Neutraler Inhalt">Neutraler Inhalt</fremddetail>
+  </fremdbereich>
+</held>
