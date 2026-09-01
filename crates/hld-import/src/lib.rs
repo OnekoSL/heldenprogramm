@@ -250,6 +250,33 @@ impl fmt::Display for HldImportfehler {
 
 impl std::error::Error for HldImportfehler {}
 
+impl HldImportfehler {
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::ArchivZuGross => "archiv-zu-gross",
+            Self::ArchivUngueltig(_) => "archiv-ungueltig",
+            Self::ZuVieleEintraege => "zu-viele-eintraege",
+            Self::UnsichererEintragsname(_) => "unsicherer-eintragsname",
+            Self::DoppelterEintragsname(_) => "doppelter-eintragsname",
+            Self::VerzeichnisNichtErlaubt(_) => "verzeichnis-nicht-erlaubt",
+            Self::KompressionNichtUnterstuetzt(_) => "kompression-nicht-unterstuetzt",
+            Self::VerschluesselungNichtErlaubt(_) => "verschluesselung-nicht-erlaubt",
+            Self::EintragZuGross(_) => "eintrag-zu-gross",
+            Self::EntpacktesLimitUeberschritten => "entpacktes-limit-ueberschritten",
+            Self::KompressionsverhaeltnisUeberschritten(_) => {
+                "kompressionsverhaeltnis-ueberschritten"
+            }
+            Self::ArchivGeaendert => "archiv-geaendert",
+            Self::EintragGeaendert => "eintrag-geaendert",
+            Self::EintragFehlt => "eintrag-fehlt",
+            Self::XmlUngueltig(_) => "xml-ungueltig",
+            Self::XmlGrenzeUeberschritten(_) => "xml-grenze-ueberschritten",
+            Self::DoctypeNichtErlaubt => "doctype-nicht-erlaubt",
+            Self::HeldFehlt => "held-fehlt",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HldAenderungsfehler {
     WurzelUnveraenderlich,
@@ -298,7 +325,7 @@ pub fn analysiere_hld_archiv(bytes: &[u8]) -> Result<HldArchivanalyse, HldImport
                 xml_version: None,
                 legacy_key: None,
                 regelsysteme: Vec::new(),
-                fehlercode: Some(importfehlercode(&error).to_owned()),
+                fehlercode: Some(error.code().to_owned()),
                 meldung: Some(error.to_string()),
             }),
         }
@@ -467,16 +494,16 @@ fn lese_archiv(
     let mut gesamt = 0u64;
     let mut ergebnis = Vec::new();
     for index in 0..archiv.len() {
-        let mut datei = archiv
-            .by_index(index)
+        let datei = archiv
+            .by_index_raw(index)
             .map_err(|e| HldImportfehler::ArchivUngueltig(e.to_string()))?;
         let name = datei.name().to_owned();
+        if datei.is_dir() {
+            return Err(HldImportfehler::VerzeichnisNichtErlaubt(name));
+        }
         pruefe_eintragsname(&name)?;
         if !namen.insert(name.to_ascii_lowercase()) {
             return Err(HldImportfehler::DoppelterEintragsname(name));
-        }
-        if datei.is_dir() {
-            return Err(HldImportfehler::VerzeichnisNichtErlaubt(name));
         }
         if !matches!(
             datei.compression(),
@@ -500,6 +527,10 @@ fn lese_archiv(
         if datei.size() > komprimiert.saturating_mul(MAX_KOMPRESSIONSVERHAELTNIS) {
             return Err(HldImportfehler::KompressionsverhaeltnisUeberschritten(name));
         }
+        drop(datei);
+        let mut datei = archiv
+            .by_index(index)
+            .map_err(|e| HldImportfehler::ArchivUngueltig(e.to_string()))?;
         let mut xml = Vec::with_capacity(datei.size() as usize);
         datei
             .read_to_end(&mut xml)
@@ -606,6 +637,11 @@ fn parse_held(bytes: &[u8]) -> Result<ParsedHeld, HldImportfehler> {
                         fuege_kind_an(&mut stack, knoten)?;
                     }
                     node_count += 1;
+                    if node_count > MAX_XML_KNOTEN {
+                        return Err(HldImportfehler::XmlGrenzeUeberschritten(
+                            "100.000 Knoten".to_owned(),
+                        ));
+                    }
                 }
             }
             Event::Text(event) => {
@@ -1130,15 +1166,6 @@ fn sammle_ids(k: &XmlKnoten, ids: &mut BTreeSet<String>) -> Result<(), HldAender
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
-fn importfehlercode(error: &HldImportfehler) -> &'static str {
-    match error {
-        HldImportfehler::DoctypeNichtErlaubt => "doctype-nicht-erlaubt",
-        HldImportfehler::HeldFehlt => "held-fehlt",
-        HldImportfehler::XmlGrenzeUeberschritten(_) => "xml-grenze-ueberschritten",
-        _ => "xml-ungueltig",
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

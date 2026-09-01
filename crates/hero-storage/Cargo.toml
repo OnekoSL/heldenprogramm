@@ -13,4 +13,5 @@ tempfile.workspace = true
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
 
 [dev-dependencies]
+heldenprogramm-hld-import.workspace = true
 tempfile.workspace = true

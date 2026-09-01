@@ -1647,6 +1647,7 @@ name = "heldenprogramm-hero-storage"
 version = "0.1.0-alpha.0"
 dependencies = [
  "heldenprogramm-hero-file",
+ "heldenprogramm-hld-import",
  "sha2",
  "tempfile",
  "windows-sys 0.61.2",

@@ -194,7 +194,7 @@ pub fn analysiere_hld_archiv(pfad: String) -> HldArchivanalyseAntwortDto {
         Ok(analyse) => HldArchivanalyseAntwortDto::Bereit { analyse },
         Err((error, detail)) => HldArchivanalyseAntwortDto::Fehler {
             fehler: HldAktionsfehlerDto {
-                code: hld_fehlercode(&error).to_owned(),
+                code: error.code().to_owned(),
                 meldung: error.to_string(),
                 pfaddetail: detail,
             },
@@ -299,14 +299,4 @@ fn importfehler(error: HldImportfehler, pfad: Option<&Path>) -> Heldendateiaktio
         error.to_string(),
         pfad.map(|pfad| pfad.display().to_string()),
     )
-}
-
-fn hld_fehlercode(error: &HldImportfehler) -> &'static str {
-    match error {
-        HldImportfehler::ArchivZuGross => "archiv-zu-gross",
-        HldImportfehler::ArchivGeaendert => "archiv-geaendert",
-        HldImportfehler::EintragGeaendert => "eintrag-geaendert",
-        HldImportfehler::DoctypeNichtErlaubt => "doctype-nicht-erlaubt",
-        _ => "hld-ungueltig",
-    }
 }

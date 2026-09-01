@@ -120,6 +120,7 @@ Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 | `pnpm schema:check`       | JSON-Schemas und ihre JSON-/YAML-Fixtures |
 | `pnpm test:web`           | React-Unit-Tests mit Vitest               |
 | `pnpm test:invariants`    | 256 deterministische Fälle je Invariante  |
+| `pnpm hld:fixtures:check` | HLD-Korpus, Datenschutz und Fehlermatrix  |
 | `pnpm rust:fmt`           | Rust-Formatierung                         |
 | `pnpm rust:clippy`        | Clippy für alle Targets und Features      |
 | `pnpm test:rust`          | Rust-Unit-Tests                           |
@@ -127,7 +128,7 @@ Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 
 Die private Windows-Abnahme wird aus dem Regel-Repository gestartet. Sie baut
 ein temporäres Regelpaket sowie eine ausschließlich für den Test
-instrumentierte Release-EXE und führt sechs serielle Desktop-Szenarien aus:
+instrumentierte Release-EXE und führt sieben serielle Desktop-Szenarien aus:
 
 ```powershell
 cd ..\regelwerk
@@ -275,6 +276,26 @@ berechnet diesen Zweig niemals neu. Ohne Regelpaket startet die Anwendung im
 eingeschränkten Modus, in dem Import, Öffnen, Bearbeiten und atomisches
 „Speichern unter“ weiterhin verfügbar sind. Ein Rückexport nach HLD ist nicht
 vorgesehen.
+
+QA-003 versioniert unter `crates/hld-import/tests/fixtures` sechs kleine,
+vollständig synthetische HLD-Archive zusammen mit ihren lesbaren XML-Quellen
+und einem SHA-256-Manifest. Der Korpus enthält bekannte DSA-4.1- und
+Myranor-Formate, einen generisch erhaltenen unbekannten Bestand, ein teilweise
+beschädigtes Mehrheldenarchiv und ein beschädigtes ZIP. Persönliche Archive und
+die Beispiele der historischen Helden-Software sind keine Fixture-Quellen.
+
+```powershell
+pnpm hld:fixtures:check
+pnpm hld:fixtures:generate
+```
+
+`hld:fixtures:check` rekonstruiert jedes Archiv bytegleich, prüft alle
+Nutzdaten gegen die neutrale Werte-Allowlist und führt die Import- sowie
+Speicherintegrationstests aus. `hld:fixtures:generate` wird nur nach einer
+bewussten Änderung der lesbaren Quellen oder des Manifests ausgeführt. Neue
+`.hld`-Dateien sind außerhalb dieses Verzeichnisses weiterhin durch
+Repositoryschutz und `.gitignore` ausgeschlossen. Große Größen-, Mengen- und
+XML-Grenzfälle entstehen ausschließlich im Arbeitsspeicher der Tests.
 
 Migrierte Dateien und kanonisch neu berechnete Zustände werden als
 `Ungespeichert` gekennzeichnet. Die ursprüngliche Datei ändert sich erst nach
