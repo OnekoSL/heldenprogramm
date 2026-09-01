@@ -820,12 +820,19 @@ function XmlTreeEditor({
   filter,
   onChange,
   root = false,
+  parentId,
+  index = 0,
+  siblingCount = 1,
 }: {
   knoten: XmlKnoten;
   filter: Set<string> | null;
   onChange: (aenderung: HldAenderung) => Promise<void>;
   root?: boolean;
+  parentId?: string;
+  index?: number;
+  siblingCount?: number;
 }) {
+  const [neuesAttribut, setNeuesAttribut] = useState("");
   if (
     filter &&
     !filter.has(knoten.id) &&
@@ -833,6 +840,38 @@ function XmlTreeEditor({
     !knoten.inhalt.kinder.some((kind) => filter.has(kind.id))
   )
     return null;
+  const positionsaktionen = !root && parentId && (
+    <span className="xml-position-actions">
+      <button
+        type="button"
+        disabled={index === 0}
+        onClick={() =>
+          void onChange({
+            art: "knoten-verschieben",
+            knoten_id: knoten.id,
+            neues_eltern_id: parentId,
+            position: index - 1,
+          })
+        }
+      >
+        Nach oben
+      </button>
+      <button
+        type="button"
+        disabled={index >= siblingCount - 1}
+        onClick={() =>
+          void onChange({
+            art: "knoten-verschieben",
+            knoten_id: knoten.id,
+            neues_eltern_id: parentId,
+            position: index + 1,
+          })
+        }
+      >
+        Nach unten
+      </button>
+    </span>
+  );
   if (knoten.inhalt.art !== "element") {
     const inhalt = knoten.inhalt;
     return (
@@ -861,6 +900,7 @@ function XmlTreeEditor({
             Entfernen
           </button>
         )}
+        {positionsaktionen}
       </div>
     );
   }
@@ -901,14 +941,40 @@ function XmlTreeEditor({
             </button>
           </label>
         ))}
+        <label>
+          Neues Attribut
+          <input
+            value={neuesAttribut}
+            placeholder="name"
+            onChange={(event) => setNeuesAttribut(event.target.value)}
+          />
+          <button
+            type="button"
+            disabled={!neuesAttribut.trim()}
+            onClick={() => {
+              void onChange({
+                art: "attribut-aendern",
+                knoten_id: knoten.id,
+                name: { lokal: neuesAttribut.trim(), namensraum: null },
+                wert: "",
+              });
+              setNeuesAttribut("");
+            }}
+          >
+            Hinzufügen
+          </button>
+        </label>
       </div>
       <div className="xml-children">
-        {inhalt.kinder.map((kind) => (
+        {inhalt.kinder.map((kind, kindIndex) => (
           <XmlTreeEditor
             key={kind.id}
             knoten={kind}
             filter={filter}
             onChange={onChange}
+            parentId={knoten.id}
+            index={kindIndex}
+            siblingCount={inhalt.kinder.length}
           />
         ))}
       </div>
@@ -922,6 +988,7 @@ function XmlTreeEditor({
           Knoten entfernen
         </button>
       )}
+      {positionsaktionen}
       <button
         type="button"
         onClick={() =>
@@ -937,6 +1004,27 @@ function XmlTreeEditor({
         }
       >
         Textknoten hinzufügen
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          void onChange({
+            art: "knoten-einfuegen",
+            eltern_id: knoten.id,
+            position: inhalt.kinder.length,
+            knoten: {
+              id: `neu-${knoten.id}-${inhalt.kinder.length}-element`,
+              inhalt: {
+                art: "element",
+                name: { lokal: "neu", namensraum: null },
+                attribute: [],
+                kinder: [],
+              },
+            },
+          })
+        }
+      >
+        Elementknoten hinzufügen
       </button>
     </details>
   );

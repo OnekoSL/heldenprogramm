@@ -20,7 +20,8 @@ import type {
 export function dateinameNachAktion(
   aktion: HeldendateiaktionDto,
 ): string | null {
-  if (aktion.status === "bereit") return aktion.datei.dateiname;
+  if (aktion.status === "bereit" || aktion.status === "altbestand-bereit")
+    return aktion.datei.dateiname;
   if (aktion.status === "wiederherstellung-verfuegbar") {
     return aktion.sicherungsname;
   }
@@ -84,6 +85,12 @@ export function heldendateiPaketversion(datei: Heldendatei): string {
   return datei.inhalt.art === "heldenentwurf"
     ? datei.inhalt.regelpaket.paket_version
     : "hld-altbestand";
+}
+
+export function importberichtAnzahl(datei: Heldendatei): number {
+  return datei.inhalt.art === "hld-altbestand"
+    ? datei.inhalt.altbestand.importbericht.length
+    : 0;
 }
 
 export function wurdeMigriert(geladen: GeladeneHeldendatei): boolean {

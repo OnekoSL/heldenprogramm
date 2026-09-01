@@ -940,6 +940,17 @@ button:disabled {
   margin: 0.35rem 0;
 }
 
+.xml-position-actions {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin-left: 0.5rem;
+}
+
+.xml-position-actions button {
+  padding: 0.2rem 0.4rem;
+  font-size: 0.62rem;
+}
+
 .result-card pre {
   max-height: 8rem;
   overflow: auto;
