@@ -107,6 +107,8 @@ historischen Helden-Software.
 
 ## M5 – Private v0.1
 
+**Status:** aktiv.
+
 **Ziel:** Privat nutzbarer und reproduzierbarer Windows-Build.
 
 **Abhängigkeiten:** M0 bis M4.
