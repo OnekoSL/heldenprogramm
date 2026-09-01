@@ -9,6 +9,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   Erstellungsschritt,
+  HldAltbestand,
   HeldendateisitzungDto,
   WizardInitialisierungDto,
   WizardFormularDto,
@@ -822,5 +823,100 @@ describe("App", () => {
       ]),
     );
     expect(capability.permissions).not.toContain("fs:default");
+  });
+
+  it("importiert im eingeschränkten Modus einen Altbestand ohne Regelpaket", async () => {
+    const altbestand = {
+      id: "hld-neutral",
+      herkunft: {
+        archivdateiname: "neutral.hld",
+        archiv_pruefsumme: "0".repeat(64),
+        eintragsname: "held.xml",
+        eintrag_pruefsumme: "1".repeat(64),
+        xml_version: "5.5.3",
+        legacy_key: "neutral",
+        regelsysteme: ["DSA 4.1"],
+      },
+      xml_baum: {
+        id: "xml-root",
+        inhalt: {
+          art: "element",
+          name: { lokal: "held", namensraum: null },
+          attribute: [],
+          kinder: [],
+        },
+      },
+      bereiche: [{ id: "stammdaten", titel: "Stammdaten", knoten_ids: [] }],
+      importbericht: [],
+    } as HldAltbestand;
+    openMock.mockResolvedValue("J:\\Alt\\neutral.hld");
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "initialisiere_wizard")
+        return Promise.resolve({
+          status: "eingeschraenkt",
+          grund: "Regelpaket fehlt.",
+          datei: {
+            dateiname: null,
+            gebunden: false,
+            ungespeichert: false,
+            aus_sicherung: false,
+            migrationen: [],
+          },
+        });
+      if (command === "analysiere_hld_archiv")
+        return Promise.resolve({
+          status: "bereit",
+          analyse: {
+            archiv_pruefsumme: "0".repeat(64),
+            eintraege: [
+              {
+                eintragsname: "held.xml",
+                eintrag_pruefsumme: "1".repeat(64),
+                importierbar: true,
+                anzeigename: "Neutraler Held",
+                xml_version: "5.5.3",
+                legacy_key: "neutral",
+                regelsysteme: ["DSA 4.1"],
+                fehlercode: null,
+                meldung: null,
+              },
+            ],
+          },
+        });
+      if (command === "importiere_hld_eintrag")
+        return Promise.resolve({
+          status: "altbestand-bereit",
+          altbestand,
+          datei: {
+            dateiname: null,
+            gebunden: false,
+            ungespeichert: true,
+            aus_sicherung: false,
+            migrationen: [],
+          },
+        });
+      throw new Error(`unerwarteter Befehl ${command}`);
+    });
+    renderApp();
+
+    expect(
+      await screen.findByText("Altbestände bleiben verfügbar"),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "HLD importieren" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "HLD-Archiv auswählen" }),
+    );
+    expect(await screen.findByText("Neutraler Held")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Importieren" }));
+    expect(
+      await screen.findByRole("heading", { name: "HLD-Altbestand" }),
+    ).toBeVisible();
+    expect(screen.getByText(/Ungespeichert/)).toBeVisible();
+    expect(invokeMock).toHaveBeenCalledWith(
+      "importiere_hld_eintrag",
+      expect.objectContaining({ pfad: "J:\\Alt\\neutral.hld" }),
+    );
   });
 });

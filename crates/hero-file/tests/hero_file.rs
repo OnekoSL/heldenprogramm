@@ -3,6 +3,10 @@ use heldenprogramm_hero_file::{
     lade_heldendatei, serialisiere_heldendatei, Heldendatei, Heldendateifehler, Migrationsschritt,
     Regelpaketfeld, Regelpaketreferenz,
 };
+use heldenprogramm_hld_import::{
+    HldAltbestand, HldHeldenId, HldHerkunft, HldSha256Pruefsumme, XmlKnoten, XmlKnoteninhalt,
+    XmlName,
+};
 use heldenprogramm_rule_data::{
     Pruefsummenalgorithmus, Regelpaketeintragsanzahlen, Regelpaketformatversion,
     Regelpaketmanifest, Regelpaketpruefsumme, Regelpaketversion, Schemaversion, Sha256Pruefsumme,
@@ -12,7 +16,7 @@ const AKTUELL: &[u8] = include_bytes!("fixtures/aktuell-v3.held.json");
 const V2: &[u8] = include_bytes!("fixtures/aktuell-v2.held.json");
 const V1: &[u8] = include_bytes!("fixtures/aktuell-v1.held.json");
 const ALT: &[u8] = include_bytes!("fixtures/alt-v0.held.json");
-const ZUKUENFTIG: &[u8] = include_bytes!("fixtures/zukuenftig-v4.held.json");
+const ZUKUENFTIG: &[u8] = include_bytes!("fixtures/zukuenftig-v5.held.json");
 const BESCHAEDIGT: &[u8] = include_bytes!("fixtures/beschaedigt.held.json");
 
 fn manifest() -> Regelpaketmanifest {
@@ -60,28 +64,33 @@ fn neuer_held(regelversion: &str) -> Heldenentwurf {
 }
 
 #[test]
-fn laedt_und_serialisiert_v3_bytegleich() {
+fn migriert_v3_und_serialisiert_v4_deterministisch() {
     let original = AKTUELL.to_vec();
     let geladen = lade_heldendatei(&original).unwrap();
 
-    assert!(geladen.migrationen.is_empty());
-    assert_eq!(geladen.dokument.format_version.wert(), 3);
-    assert_eq!(geladen.dokument.heldenentwurf.geschlecht, None);
-    assert_eq!(geladen.dokument.heldenentwurf.konzept, None);
-    assert!(geladen.dokument.heldenentwurf.sonderfertigkeiten.is_empty());
     assert_eq!(
-        serialisiere_heldendatei(&geladen.dokument).unwrap(),
-        AKTUELL
+        geladen.migrationen,
+        vec![Migrationsschritt { von: 3, nach: 4 }]
     );
-    assert_eq!(
-        serialisiere_heldendatei(&geladen.dokument).unwrap(),
-        AKTUELL
-    );
+    assert_eq!(geladen.dokument.format_version.wert(), 4);
+    assert_eq!(geladen.dokument.heldenentwurf().unwrap().geschlecht, None);
+    assert_eq!(geladen.dokument.heldenentwurf().unwrap().konzept, None);
+    assert!(geladen
+        .dokument
+        .heldenentwurf()
+        .unwrap()
+        .sonderfertigkeiten
+        .is_empty());
+    let erste = serialisiere_heldendatei(&geladen.dokument).unwrap();
+    assert_eq!(erste, serialisiere_heldendatei(&geladen.dokument).unwrap());
+    let erneut = lade_heldendatei(&erste).unwrap();
+    assert!(erneut.migrationen.is_empty());
+    assert_eq!(erneut.dokument, geladen.dokument);
     assert_eq!(original, AKTUELL);
 }
 
 #[test]
-fn migriert_v0_bis_v2_sequenziell_auf_v3() {
+fn migriert_v0_bis_v3_sequenziell_auf_v4() {
     let original = ALT.to_vec();
     let alt = lade_heldendatei(&original).unwrap();
     let aktuell = lade_heldendatei(AKTUELL).unwrap();
@@ -94,21 +103,32 @@ fn migriert_v0_bis_v2_sequenziell_auf_v3() {
         vec![
             Migrationsschritt { von: 0, nach: 1 },
             Migrationsschritt { von: 1, nach: 2 },
-            Migrationsschritt { von: 2, nach: 3 }
+            Migrationsschritt { von: 2, nach: 3 },
+            Migrationsschritt { von: 3, nach: 4 }
         ]
     );
     assert_eq!(
         v1.migrationen,
         vec![
             Migrationsschritt { von: 1, nach: 2 },
-            Migrationsschritt { von: 2, nach: 3 }
+            Migrationsschritt { von: 2, nach: 3 },
+            Migrationsschritt { von: 3, nach: 4 }
         ]
     );
-    assert_eq!(v2.migrationen, vec![Migrationsschritt { von: 2, nach: 3 }]);
+    assert_eq!(
+        v2.migrationen,
+        vec![
+            Migrationsschritt { von: 2, nach: 3 },
+            Migrationsschritt { von: 3, nach: 4 }
+        ]
+    );
     assert_eq!(alt.dokument, aktuell.dokument);
     assert_eq!(v1.dokument, aktuell.dokument);
     assert_eq!(v2.dokument, aktuell.dokument);
-    assert_eq!(serialisiere_heldendatei(&alt.dokument).unwrap(), AKTUELL);
+    assert_eq!(
+        serialisiere_heldendatei(&alt.dokument).unwrap(),
+        serialisiere_heldendatei(&aktuell.dokument).unwrap()
+    );
     assert_eq!(original, ALT);
 }
 
@@ -134,7 +154,7 @@ fn migriert_historische_buchungen_mit_expliziter_leerer_zweckbindung() {
         .replacen("\"buchungen\": []", buchung, 1);
 
     let geladen = lade_heldendatei(alt.as_bytes()).unwrap();
-    let buchung = &geladen.dokument.heldenentwurf.gp_konto.buchungen[0];
+    let buchung = &geladen.dokument.heldenentwurf().unwrap().gp_konto.buchungen[0];
     assert_eq!(buchung.zweckbindung, None);
     assert_eq!(
         serde_json::to_value(buchung).unwrap()["zweckbindung"],
@@ -172,12 +192,18 @@ fn migriert_v2_eingaben_ohne_fachentscheidungen_zu_erfinden() {
     });
 
     let geladen = lade_heldendatei(&serde_json::to_vec(&dokument).unwrap()).unwrap();
-    let auswahlen = geladen.dokument.heldenentwurf.auswahlen.unwrap();
+    let auswahlen = geladen
+        .dokument
+        .heldenentwurf()
+        .unwrap()
+        .auswahlen
+        .clone()
+        .unwrap();
     assert!(auswahlen.weitere_professionen.is_empty());
     assert!(auswahlen.paketwahlen.is_empty());
-    assert_eq!(geladen.dokument.heldenentwurf.aussehen, None);
+    assert_eq!(geladen.dokument.heldenentwurf().unwrap().aussehen, None);
     assert!(matches!(
-        geladen.dokument.heldenentwurf.alter.unwrap().wahl,
+        geladen.dokument.heldenentwurf().unwrap().alter.clone().unwrap().wahl,
         Alterswahl::Frei { alter } if alter.wert() == 24.0
     ));
 }
@@ -201,8 +227,8 @@ fn unterscheidet_versionsfehler() {
     assert!(matches!(
         lade_heldendatei(ZUKUENFTIG),
         Err(Heldendateifehler::NichtUnterstuetzteFormatversion {
-            gefunden: 4,
-            aktuell: 3
+            gefunden: 5,
+            aktuell: 4
         })
     ));
 }
@@ -311,4 +337,48 @@ fn vergleicht_den_vollstaendigen_regelpaketfingerabdruck() {
         let error = changed.pruefe_manifest(&manifest).unwrap_err();
         assert_eq!(error.felder, vec![expected]);
     }
+}
+
+#[test]
+fn serialisiert_hld_altbestand_als_eigenstaendigen_v4_zweig() {
+    let altbestand = HldAltbestand {
+        id: serde_json::from_str::<HldHeldenId>("\"hld-neutral\"").unwrap(),
+        herkunft: HldHerkunft {
+            archivdateiname: "neutral.hld".into(),
+            archiv_pruefsumme: serde_json::from_str::<HldSha256Pruefsumme>(&format!(
+                "\"{}\"",
+                "0".repeat(64)
+            ))
+            .unwrap(),
+            eintragsname: "held.xml".into(),
+            eintrag_pruefsumme: serde_json::from_str::<HldSha256Pruefsumme>(&format!(
+                "\"{}\"",
+                "1".repeat(64)
+            ))
+            .unwrap(),
+            xml_version: Some("5.5.3".into()),
+            legacy_key: "neutral".into(),
+            regelsysteme: vec!["DSA 4.1".into()],
+        },
+        xml_baum: XmlKnoten {
+            id: "xml-root".into(),
+            inhalt: XmlKnoteninhalt::Element {
+                name: XmlName {
+                    lokal: "held".into(),
+                    namensraum: None,
+                },
+                attribute: Vec::new(),
+                kinder: Vec::new(),
+            },
+        },
+        bereiche: Vec::new(),
+        importbericht: Vec::new(),
+    };
+    let dokument = Heldendatei::aus_hld_altbestand(altbestand.clone());
+    let bytes = serialisiere_heldendatei(&dokument).unwrap();
+    let geladen = lade_heldendatei(&bytes).unwrap();
+    assert!(geladen.migrationen.is_empty());
+    assert_eq!(geladen.dokument.hld_altbestand(), Some(&altbestand));
+    assert!(geladen.dokument.regelpaket().is_none());
+    assert_eq!(bytes, serialisiere_heldendatei(&geladen.dokument).unwrap());
 }

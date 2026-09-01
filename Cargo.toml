@@ -1,5 +1,5 @@
 [workspace]
-members = ["apps/desktop/src-tauri", "crates/contracts", "crates/domain", "crates/hero-file", "crates/hero-storage", "crates/rule-data", "crates/rule-engine", "crates/wizard"]
+members = ["apps/desktop/src-tauri", "crates/contracts", "crates/domain", "crates/hero-file", "crates/hero-storage", "crates/hld-import", "crates/rule-data", "crates/rule-engine", "crates/wizard"]
 resolver = "2"
 
 [workspace.package]
@@ -11,6 +11,7 @@ heldenprogramm-contracts = { path = "crates/contracts" }
 heldenprogramm-domain = { path = "crates/domain" }
 heldenprogramm-hero-file = { path = "crates/hero-file" }
 heldenprogramm-hero-storage = { path = "crates/hero-storage" }
+heldenprogramm-hld-import = { path = "crates/hld-import" }
 heldenprogramm-rule-data = { path = "crates/rule-data" }
 heldenprogramm-rule-engine = { path = "crates/rule-engine" }
 heldenprogramm-wizard = { path = "crates/wizard" }
@@ -21,7 +22,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_json_canonicalizer = "=0.3.2"
 sha2 = "0.10.9"
+quick-xml = "=0.42.0"
 tempfile = "3"
 ts-rs = { version = "12.0.1", features = ["no-serde-warnings", "uuid-impl"] }
 uuid = { version = "1.25.0", features = ["serde", "v7"] }
 windows-sys = "0.61.2"
+zip = { version = "=8.6.0", default-features = false, features = ["deflate"] }

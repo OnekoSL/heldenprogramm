@@ -5,6 +5,11 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import type {
   AppInfoDto,
   Erstellungsschritt,
+  HldAenderung,
+  HldAltbestand,
+  HldArchivanalyse,
+  HldArchivanalyseAntwortDto,
+  HldEintragsauswahl,
   HeldendateiaktionDto,
   HeldendateiaktionsfehlerDto,
   HeldendateisitzungDto,
@@ -14,6 +19,7 @@ import type {
   WizardAenderungDto,
   WizardAenderungsantwortDto,
   WizardSnapshotDto,
+  XmlKnoten,
 } from "@heldenprogramm/contracts";
 import sourceCatalog from "./sourceCatalog.json";
 import { message, open, save } from "./nativeDialogs";
@@ -27,6 +33,16 @@ type Ladezustand =
   | {
       status: "ready";
       snapshot: WizardSnapshotDto;
+      datei: HeldendateisitzungDto;
+    }
+  | {
+      status: "legacy";
+      altbestand: HldAltbestand;
+      datei: HeldendateisitzungDto;
+    }
+  | {
+      status: "restricted";
+      message: string;
       datei: HeldendateisitzungDto;
     }
   | { status: "error"; message: string; detail: string | null };
@@ -66,6 +82,7 @@ function App() {
     useState<HeldendateiaktionsfehlerDto | null>(null);
   const [wiederherstellung, setWiederherstellung] =
     useState<Wiederherstellung | null>(null);
+  const [hldDialogOffen, setHldDialogOffen] = useState(false);
   const schliessenFreigegeben = useRef(false);
   const schliessschutz = useRef<() => Promise<boolean>>(async () => true);
   const istUngespeichert = useRef(false);
@@ -83,6 +100,12 @@ function App() {
           setLadezustand({
             status: "ready",
             snapshot: antwort.snapshot,
+            datei: antwort.datei,
+          });
+        } else if (antwort.status === "eingeschraenkt") {
+          setLadezustand({
+            status: "restricted",
+            message: antwort.grund,
             datei: antwort.datei,
           });
         } else {
@@ -119,6 +142,16 @@ function App() {
       setLadezustand({
         status: "ready",
         snapshot: antwort.snapshot,
+        datei: antwort.datei,
+      });
+      setAktionsfehler(null);
+      setWiederherstellung(null);
+      return true;
+    }
+    if (antwort.status === "altbestand-bereit") {
+      setLadezustand({
+        status: "legacy",
+        altbestand: antwort.altbestand,
         datei: antwort.datei,
       });
       setAktionsfehler(null);
@@ -227,7 +260,8 @@ function App() {
   useEffect(() => {
     schliessschutz.current = darfVerwerfen;
     istUngespeichert.current =
-      ladezustand.status === "ready" && ladezustand.datei.ungespeichert;
+      (ladezustand.status === "ready" || ladezustand.status === "legacy") &&
+      ladezustand.datei.ungespeichert;
   });
 
   const neuerHeld = async () => {
@@ -321,33 +355,590 @@ function App() {
     );
   }
 
+  if (ladezustand.status === "restricted") {
+    return (
+      <main className="setup-screen">
+        <section className="setup-card" aria-labelledby="restricted-title">
+          <p className="eyebrow">Eingeschränkter Modus</p>
+          <h1 id="restricted-title">Altbestände bleiben verfügbar</h1>
+          <p>{ladezustand.message}</p>
+          <p className="setup-help">
+            Ohne Regelpaket kannst du HLD-Archive importieren und gespeicherte
+            Altbestände öffnen und bearbeiten. Die DSA-4.1-Erstellung bleibt
+            gesperrt.
+          </p>
+          <div className="file-buttons">
+            <button type="button" onClick={() => setHldDialogOffen(true)}>
+              HLD importieren
+            </button>
+            <button type="button" onClick={() => void heldOeffnen()}>
+              Altbestand öffnen
+            </button>
+            <button type="button" onClick={initialisieren}>
+              Regelpaket erneut prüfen
+            </button>
+          </div>
+        </section>
+        {hldDialogOffen && (
+          <HldImportDialog
+            onClose={() => setHldDialogOffen(false)}
+            onImported={(antwort) => {
+              if (uebernehmeAntwort(antwort)) setHldDialogOffen(false);
+            }}
+          />
+        )}
+      </main>
+    );
+  }
+
+  if (ladezustand.status === "legacy") {
+    return (
+      <>
+        <LegacyShell
+          altbestand={ladezustand.altbestand}
+          datei={ladezustand.datei}
+          appInfo={appInfo}
+          themeMode={mode}
+          onThemeChange={waehleTheme}
+          busy={aktionLaeuft}
+          error={aktionsfehler}
+          onOpen={async () => void (await heldOeffnen())}
+          onSave={speichernAktuell}
+          onSaveAs={speichernUnter}
+          onImport={() => setHldDialogOffen(true)}
+          onDismissError={() => setAktionsfehler(null)}
+          onUpdated={(antwort) => uebernehmeAntwort(antwort)}
+        />
+        {hldDialogOffen && (
+          <HldImportDialog
+            onClose={() => setHldDialogOffen(false)}
+            onImported={(antwort) => {
+              if (uebernehmeAntwort(antwort)) setHldDialogOffen(false);
+            }}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
-    <WizardShell
-      key={ladezustand.snapshot.heldenentwurf.id}
-      snapshot={ladezustand.snapshot}
-      datei={ladezustand.datei}
-      appInfo={appInfo}
-      themeMode={mode}
-      onThemeChange={waehleTheme}
-      busy={aktionLaeuft}
-      error={aktionsfehler}
-      recovery={wiederherstellung}
-      onNew={async () => void (await neuerHeld())}
-      onOpen={async () => void (await heldOeffnen())}
-      onSave={speichernAktuell}
-      onSaveAs={speichernUnter}
-      onRecover={() => void sicherungOeffnen()}
-      onDismissError={() => setAktionsfehler(null)}
-      onDismissRecovery={() => setWiederherstellung(null)}
-      onWizardUpdate={(snapshot, datei) => {
-        istUngespeichert.current = datei.ungespeichert;
-        setLadezustand({ status: "ready", snapshot, datei });
-      }}
-      onDraftGuard={(guard, dirty) => {
-        formularSchliessschutz.current = guard;
-        formularOffen.current = dirty;
-      }}
-    />
+    <>
+      <WizardShell
+        key={ladezustand.snapshot.heldenentwurf.id}
+        snapshot={ladezustand.snapshot}
+        datei={ladezustand.datei}
+        appInfo={appInfo}
+        themeMode={mode}
+        onThemeChange={waehleTheme}
+        busy={aktionLaeuft}
+        error={aktionsfehler}
+        recovery={wiederherstellung}
+        onNew={async () => void (await neuerHeld())}
+        onOpen={async () => void (await heldOeffnen())}
+        onImport={() => setHldDialogOffen(true)}
+        onSave={speichernAktuell}
+        onSaveAs={speichernUnter}
+        onRecover={() => void sicherungOeffnen()}
+        onDismissError={() => setAktionsfehler(null)}
+        onDismissRecovery={() => setWiederherstellung(null)}
+        onWizardUpdate={(snapshot, datei) => {
+          istUngespeichert.current = datei.ungespeichert;
+          setLadezustand({ status: "ready", snapshot, datei });
+        }}
+        onDraftGuard={(guard, dirty) => {
+          formularSchliessschutz.current = guard;
+          formularOffen.current = dirty;
+        }}
+      />
+      {hldDialogOffen && (
+        <HldImportDialog
+          onClose={() => setHldDialogOffen(false)}
+          onImported={(antwort) => {
+            if (uebernehmeAntwort(antwort)) setHldDialogOffen(false);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+interface HldImportDialogProps {
+  onClose: () => void;
+  onImported: (antwort: HeldendateiaktionDto) => void;
+}
+
+function HldImportDialog({ onClose, onImported }: HldImportDialogProps) {
+  const [pfad, setPfad] = useState<string | null>(null);
+  const [analyse, setAnalyse] = useState<HldArchivanalyse | null>(null);
+  const [suche, setSuche] = useState("");
+  const [fehler, setFehler] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const waehleArchiv = async () => {
+    const gewaehlt = await open({
+      title: "HLD-Archiv auswählen",
+      multiple: false,
+      directory: false,
+      filters: [{ name: "Helden-Software-Archiv", extensions: ["hld"] }],
+    });
+    if (typeof gewaehlt !== "string") return;
+    setBusy(true);
+    setFehler(null);
+    try {
+      const antwort = await invoke<HldArchivanalyseAntwortDto>(
+        "analysiere_hld_archiv",
+        { pfad: gewaehlt },
+      );
+      if (antwort.status === "fehler") {
+        setFehler(antwort.fehler.meldung);
+      } else {
+        setPfad(gewaehlt);
+        setAnalyse(antwort.analyse);
+      }
+    } catch (error) {
+      setFehler(fehlermeldung(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const importiere = async (eintragsname: string) => {
+    if (!pfad || !analyse) return;
+    const eintrag = analyse.eintraege.find(
+      (wert) => wert.eintragsname === eintragsname,
+    );
+    if (!eintrag) return;
+    const auswahl: HldEintragsauswahl = {
+      archivdateiname: pfad.split(/[\\/]/).pop() ?? "helden.zip.hld",
+      archiv_pruefsumme: analyse.archiv_pruefsumme,
+      eintragsname,
+      eintrag_pruefsumme: eintrag.eintrag_pruefsumme,
+    };
+    setBusy(true);
+    try {
+      const antwort = await invoke<HeldendateiaktionDto>(
+        "importiere_hld_eintrag",
+        { pfad, auswahl },
+      );
+      if (antwort.status === "fehler") setFehler(antwort.fehler.meldung);
+      else onImported(antwort);
+    } catch (error) {
+      setFehler(fehlermeldung(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const eintraege =
+    analyse?.eintraege.filter((eintrag) =>
+      `${eintrag.anzeigename ?? ""} ${eintrag.eintragsname} ${eintrag.regelsysteme.join(" ")}`
+        .toLocaleLowerCase("de-DE")
+        .includes(suche.toLocaleLowerCase("de-DE")),
+    ) ?? [];
+
+  return (
+    <div className="modal-backdrop" role="presentation">
+      <section
+        className="hld-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="hld-import-title"
+      >
+        <div className="step-header">
+          <div>
+            <p className="eyebrow">Nur lesender Quellzugriff</p>
+            <h2 id="hld-import-title">HLD-Altbestand importieren</h2>
+          </div>
+          <button type="button" onClick={onClose}>
+            Schließen
+          </button>
+        </div>
+        <p>
+          Das Archiv wird ausschließlich im Speicher analysiert und niemals
+          verändert.
+        </p>
+        <button
+          type="button"
+          onClick={() => void waehleArchiv()}
+          disabled={busy}
+        >
+          HLD-Archiv auswählen
+        </button>
+        {analyse && (
+          <>
+            <label className="hld-search">
+              Held suchen
+              <input
+                value={suche}
+                onChange={(event) => setSuche(event.target.value)}
+              />
+            </label>
+            <div className="hld-entry-list">
+              {eintraege.map((eintrag) => (
+                <article key={eintrag.eintragsname} className="hld-entry">
+                  <div>
+                    <strong>
+                      {eintrag.anzeigename ?? eintrag.eintragsname}
+                    </strong>
+                    <small>
+                      {eintrag.regelsysteme.join(", ") ||
+                        "Regelsystem unbekannt"}{" "}
+                      · XML {eintrag.xml_version ?? "unbekannt"}
+                    </small>
+                    {eintrag.meldung && <p>{eintrag.meldung}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!eintrag.importierbar || busy}
+                    onClick={() => void importiere(eintrag.eintragsname)}
+                  >
+                    Importieren
+                  </button>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+        {fehler && (
+          <p className="form-error" role="alert">
+            {fehler}
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+interface LegacyShellProps {
+  altbestand: HldAltbestand;
+  datei: HeldendateisitzungDto;
+  appInfo: AppInfoDto | null;
+  themeMode: ThemeMode;
+  onThemeChange: (mode: ThemeMode) => void;
+  busy: boolean;
+  error: HeldendateiaktionsfehlerDto | null;
+  onOpen: () => Promise<void>;
+  onSave: () => Promise<boolean>;
+  onSaveAs: () => Promise<boolean>;
+  onImport: () => void;
+  onDismissError: () => void;
+  onUpdated: (antwort: HeldendateiaktionDto) => boolean;
+}
+
+function LegacyShell({
+  altbestand,
+  datei,
+  appInfo,
+  themeMode,
+  onThemeChange,
+  busy,
+  error,
+  onOpen,
+  onSave,
+  onSaveAs,
+  onImport,
+  onDismissError,
+  onUpdated,
+}: LegacyShellProps) {
+  const [bereich, setBereich] = useState(
+    altbestand.bereiche[0]?.id ?? "technik",
+  );
+  const [editorFehler, setEditorFehler] = useState<string | null>(null);
+  const aktualisieren = async (aenderung: HldAenderung) => {
+    try {
+      const antwort = await invoke<HeldendateiaktionDto>(
+        "aktualisiere_hld_altbestand",
+        { aenderung },
+      );
+      if (antwort.status === "fehler") setEditorFehler(antwort.fehler.meldung);
+      else {
+        setEditorFehler(null);
+        onUpdated(antwort);
+      }
+    } catch (error) {
+      setEditorFehler(fehlermeldung(error));
+    }
+  };
+  const aktiveIds = new Set(
+    altbestand.bereiche.find((wert) => wert.id === bereich)?.knoten_ids ?? [],
+  );
+  return (
+    <main className="wizard-app legacy-app">
+      <header className="topbar">
+        <div className="brand-block">
+          <span className="brand-mark" aria-hidden="true">
+            H
+          </span>
+          <div>
+            <p className="eyebrow">{appInfo?.name ?? "Heldenprogramm"}</p>
+            <h1>HLD-Altbestand</h1>
+          </div>
+        </div>
+        <dl className="runtime-meta">
+          <div>
+            <dt>Modus</dt>
+            <dd>Ohne Regelprüfung</dd>
+          </div>
+          <div>
+            <dt>Quelle</dt>
+            <dd>{altbestand.herkunft.archivdateiname}</dd>
+          </div>
+        </dl>
+        <div className="file-controls">
+          <span className="file-name">
+            {datei.dateiname ?? "Importierter Altbestand"}
+            {datei.ungespeichert && <strong> · Ungespeichert</strong>}
+          </span>
+          <div className="file-buttons">
+            <button type="button" onClick={onImport}>
+              HLD importieren
+            </button>
+            <button type="button" onClick={() => void onOpen()}>
+              Öffnen
+            </button>
+            <button type="button" disabled={busy} onClick={() => void onSave()}>
+              Speichern
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void onSaveAs()}
+            >
+              Speichern unter
+            </button>
+          </div>
+        </div>
+        <label className="theme-control">
+          <span>Darstellung</span>
+          <select
+            value={themeMode}
+            onChange={(event) => onThemeChange(event.target.value as ThemeMode)}
+          >
+            <option value="system">System</option>
+            <option value="light">Hell</option>
+            <option value="dark">Dunkel</option>
+          </select>
+        </label>
+      </header>
+      {(error || editorFehler) && (
+        <section className="file-alert" role="alert">
+          <p>{error?.meldung ?? editorFehler}</p>
+          <button
+            type="button"
+            onClick={() => {
+              onDismissError();
+              setEditorFehler(null);
+            }}
+          >
+            Schließen
+          </button>
+        </section>
+      )}
+      <div className="legacy-grid">
+        <nav className="step-nav" aria-label="Altbestandsbereiche">
+          <p className="nav-heading">Bereiche</p>
+          {altbestand.bereiche.map((wert) => (
+            <button
+              key={wert.id}
+              className="step-button"
+              data-active={bereich === wert.id}
+              type="button"
+              onClick={() => setBereich(wert.id)}
+            >
+              <span className="step-copy">
+                <strong>{wert.titel}</strong>
+                <small>{wert.knoten_ids.length} XML-Bereiche</small>
+              </span>
+            </button>
+          ))}
+          <button
+            className="step-button"
+            data-active={bereich === "technik"}
+            type="button"
+            onClick={() => setBereich("technik")}
+          >
+            <span className="step-copy">
+              <strong>Technischer Baum</strong>
+              <small>Vollständiger Inhalt</small>
+            </span>
+          </button>
+        </nav>
+        <section className="step-workspace">
+          <p className="eyebrow">Editierbarer Altbestand</p>
+          <h2>
+            {bereich === "technik"
+              ? "Technischer XML-Baum"
+              : altbestand.bereiche.find((wert) => wert.id === bereich)?.titel}
+          </h2>
+          <p>
+            Änderungen werden nur in der neuen Heldendatei gespeichert. Herkunft
+            und Importbericht bleiben unveränderlich.
+          </p>
+          <XmlTreeEditor
+            knoten={altbestand.xml_baum}
+            filter={bereich === "technik" ? null : aktiveIds}
+            onChange={aktualisieren}
+            root
+          />
+        </section>
+        <aside className="status-sidebar">
+          <section className="results-panel">
+            <div className="panel-heading">
+              <div>
+                <p className="eyebrow">Import</p>
+                <h2>Bericht</h2>
+              </div>
+              <span className="result-total">
+                {altbestand.importbericht.length}
+              </span>
+            </div>
+            <div className="result-list">
+              {altbestand.importbericht.map((eintrag, index) => (
+                <article
+                  className={`result-card severity-${eintrag.schweregrad}`}
+                  key={`${eintrag.code}-${index}`}
+                >
+                  <div className="result-heading">
+                    <span>{eintrag.schweregrad}</span>
+                    <code>{eintrag.code}</code>
+                  </div>
+                  <p>{eintrag.meldung}</p>
+                  <code>{eintrag.xml_pfad}</code>
+                  {eintrag.quellwert && <pre>{eintrag.quellwert}</pre>}
+                </article>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+function XmlTreeEditor({
+  knoten,
+  filter,
+  onChange,
+  root = false,
+}: {
+  knoten: XmlKnoten;
+  filter: Set<string> | null;
+  onChange: (aenderung: HldAenderung) => Promise<void>;
+  root?: boolean;
+}) {
+  if (
+    filter &&
+    !filter.has(knoten.id) &&
+    knoten.inhalt.art === "element" &&
+    !knoten.inhalt.kinder.some((kind) => filter.has(kind.id))
+  )
+    return null;
+  if (knoten.inhalt.art !== "element") {
+    const inhalt = knoten.inhalt;
+    return (
+      <div className="xml-leaf">
+        <span>{inhalt.art}</span>
+        {"wert" in inhalt && (
+          <textarea
+            defaultValue={inhalt.wert}
+            onBlur={(event) => {
+              if (event.target.value !== inhalt.wert)
+                void onChange({
+                  art: "text-aendern",
+                  knoten_id: knoten.id,
+                  wert: event.target.value,
+                });
+            }}
+          />
+        )}
+        {!root && (
+          <button
+            type="button"
+            onClick={() =>
+              void onChange({ art: "knoten-entfernen", knoten_id: knoten.id })
+            }
+          >
+            Entfernen
+          </button>
+        )}
+      </div>
+    );
+  }
+  const inhalt = knoten.inhalt;
+  return (
+    <details className="xml-node" open={root || !!filter}>
+      <summary>&lt;{inhalt.name.lokal}&gt;</summary>
+      <div className="xml-attributes">
+        {inhalt.attribute.map((attribut) => (
+          <label
+            key={`${attribut.name.namensraum ?? ""}:${attribut.name.lokal}`}
+          >
+            {attribut.name.lokal}
+            <input
+              defaultValue={attribut.wert}
+              onBlur={(event) => {
+                if (event.target.value !== attribut.wert)
+                  void onChange({
+                    art: "attribut-aendern",
+                    knoten_id: knoten.id,
+                    name: attribut.name,
+                    wert: event.target.value,
+                  });
+              }}
+            />
+            <button
+              type="button"
+              aria-label={`${attribut.name.lokal} entfernen`}
+              onClick={() =>
+                void onChange({
+                  art: "attribut-entfernen",
+                  knoten_id: knoten.id,
+                  name: attribut.name,
+                })
+              }
+            >
+              ×
+            </button>
+          </label>
+        ))}
+      </div>
+      <div className="xml-children">
+        {inhalt.kinder.map((kind) => (
+          <XmlTreeEditor
+            key={kind.id}
+            knoten={kind}
+            filter={filter}
+            onChange={onChange}
+          />
+        ))}
+      </div>
+      {!root && (
+        <button
+          type="button"
+          onClick={() =>
+            void onChange({ art: "knoten-entfernen", knoten_id: knoten.id })
+          }
+        >
+          Knoten entfernen
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() =>
+          void onChange({
+            art: "knoten-einfuegen",
+            eltern_id: knoten.id,
+            position: inhalt.kinder.length,
+            knoten: {
+              id: `neu-${knoten.id}-${inhalt.kinder.length}-text`,
+              inhalt: { art: "text", wert: "" },
+            },
+          })
+        }
+      >
+        Textknoten hinzufügen
+      </button>
+    </details>
   );
 }
 
@@ -362,6 +953,7 @@ interface WizardShellProps {
   recovery: Wiederherstellung | null;
   onNew: () => Promise<void>;
   onOpen: () => Promise<void>;
+  onImport: () => void;
   onSave: () => Promise<boolean>;
   onSaveAs: () => Promise<boolean>;
   onRecover: () => void;
@@ -385,6 +977,7 @@ function WizardShell({
   recovery,
   onNew,
   onOpen,
+  onImport,
   onSave,
   onSaveAs,
   onRecover,
@@ -555,6 +1148,13 @@ function WizardShell({
               disabled={busy || wizardBusy}
             >
               Öffnen
+            </button>
+            <button
+              type="button"
+              onClick={onImport}
+              disabled={busy || wizardBusy}
+            >
+              HLD importieren
             </button>
             <button
               type="button"

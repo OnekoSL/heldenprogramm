@@ -1,6 +1,7 @@
 use std::{collections::BTreeMap, fmt, str};
 
 use heldenprogramm_domain::*;
+use heldenprogramm_hld_import::HldAltbestand;
 use heldenprogramm_rule_data::{Regelpaketmanifest, Regelpaketpruefsumme, Regelpaketversion};
 use serde::{de::IgnoredAny, Deserialize, Serialize};
 use ts_rs::TS;
@@ -10,7 +11,7 @@ use ts_rs::TS;
 pub struct Heldendateiformatversion(u16);
 
 impl Heldendateiformatversion {
-    pub const V3: Self = Self(3);
+    pub const V4: Self = Self(4);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -23,8 +24,8 @@ impl<'de> Deserialize<'de> for Heldendateiformatversion {
         D: serde::Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            3 => Ok(Self::V3),
-            _ => Err(serde::de::Error::custom("format_version muss 3 sein")),
+            4 => Ok(Self::V4),
+            _ => Err(serde::de::Error::custom("format_version muss 4 sein")),
         }
     }
 }
@@ -98,8 +99,19 @@ pub struct Regelpaketabweichung {
 #[serde(deny_unknown_fields)]
 pub struct Heldendatei {
     pub format_version: Heldendateiformatversion,
-    pub regelpaket: Regelpaketreferenz,
-    pub heldenentwurf: Heldenentwurf,
+    pub inhalt: Heldendateiinhalt,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Heldendateiinhalt {
+    Heldenentwurf {
+        regelpaket: Regelpaketreferenz,
+        heldenentwurf: Box<Heldenentwurf>,
+    },
+    HldAltbestand {
+        altbestand: Box<HldAltbestand>,
+    },
 }
 
 impl Heldendatei {
@@ -108,9 +120,11 @@ impl Heldendatei {
         manifest: &Regelpaketmanifest,
     ) -> Result<Self, Heldendateifehler> {
         let datei = Self {
-            format_version: Heldendateiformatversion::V3,
-            regelpaket: Regelpaketreferenz::aus_manifest(manifest),
-            heldenentwurf,
+            format_version: Heldendateiformatversion::V4,
+            inhalt: Heldendateiinhalt::Heldenentwurf {
+                regelpaket: Regelpaketreferenz::aus_manifest(manifest),
+                heldenentwurf: Box::new(heldenentwurf),
+            },
         };
         datei.pruefe_konsistenz()?;
         Ok(datei)
@@ -120,19 +134,65 @@ impl Heldendatei {
         &self,
         manifest: &Regelpaketmanifest,
     ) -> Result<(), Heldendateifehler> {
-        self.regelpaket
-            .pruefe_manifest(manifest)
-            .map_err(Heldendateifehler::Regelpaketabweichung)
+        match &self.inhalt {
+            Heldendateiinhalt::Heldenentwurf { regelpaket, .. } => regelpaket
+                .pruefe_manifest(manifest)
+                .map_err(Heldendateifehler::Regelpaketabweichung),
+            Heldendateiinhalt::HldAltbestand { .. } => {
+                Err(Heldendateifehler::AltbestandOhneRegelpaket)
+            }
+        }
+    }
+
+    pub fn aus_hld_altbestand(altbestand: HldAltbestand) -> Self {
+        Self {
+            format_version: Heldendateiformatversion::V4,
+            inhalt: Heldendateiinhalt::HldAltbestand {
+                altbestand: Box::new(altbestand),
+            },
+        }
+    }
+
+    pub fn heldenentwurf(&self) -> Option<&Heldenentwurf> {
+        match &self.inhalt {
+            Heldendateiinhalt::Heldenentwurf { heldenentwurf, .. } => Some(heldenentwurf),
+            Heldendateiinhalt::HldAltbestand { .. } => None,
+        }
+    }
+
+    pub fn heldenentwurf_mut(&mut self) -> Option<&mut Heldenentwurf> {
+        match &mut self.inhalt {
+            Heldendateiinhalt::Heldenentwurf { heldenentwurf, .. } => Some(heldenentwurf),
+            Heldendateiinhalt::HldAltbestand { .. } => None,
+        }
+    }
+
+    pub fn regelpaket(&self) -> Option<&Regelpaketreferenz> {
+        match &self.inhalt {
+            Heldendateiinhalt::Heldenentwurf { regelpaket, .. } => Some(regelpaket),
+            Heldendateiinhalt::HldAltbestand { .. } => None,
+        }
+    }
+
+    pub fn hld_altbestand(&self) -> Option<&HldAltbestand> {
+        match &self.inhalt {
+            Heldendateiinhalt::HldAltbestand { altbestand } => Some(altbestand),
+            Heldendateiinhalt::Heldenentwurf { .. } => None,
+        }
     }
 
     fn pruefe_konsistenz(&self) -> Result<(), Heldendateifehler> {
-        if self.regelpaket.regelversion == self.heldenentwurf.regelversion {
-            Ok(())
-        } else {
-            Err(Heldendateifehler::WiderspruechlicheRegelversion {
-                held: self.heldenentwurf.regelversion.clone(),
-                regelpaket: self.regelpaket.regelversion.clone(),
-            })
+        match &self.inhalt {
+            Heldendateiinhalt::Heldenentwurf {
+                regelpaket,
+                heldenentwurf,
+            } if regelpaket.regelversion != heldenentwurf.regelversion => {
+                Err(Heldendateifehler::WiderspruechlicheRegelversion {
+                    held: heldenentwurf.regelversion.clone(),
+                    regelpaket: regelpaket.regelversion.clone(),
+                })
+            }
+            _ => Ok(()),
         }
     }
 }
@@ -183,6 +243,14 @@ struct HeldendateiV2 {
     format_version: Zweiversion,
     regelpaket: Regelpaketreferenz,
     heldenentwurf: HeldenentwurfV2,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HeldendateiV3 {
+    format_version: Dreiversion,
+    regelpaket: Regelpaketreferenz,
+    heldenentwurf: Heldenentwurf,
 }
 
 #[derive(Deserialize)]
@@ -479,6 +547,10 @@ struct Einsversion(u16);
 #[serde(transparent)]
 struct Zweiversion(u16);
 
+#[derive(Deserialize)]
+#[serde(transparent)]
+struct Dreiversion(u16);
+
 impl Nullversion {
     fn pruefe(self) -> Result<(), Heldendateifehler> {
         if self.0 == 0 {
@@ -518,6 +590,19 @@ impl Zweiversion {
     }
 }
 
+impl Dreiversion {
+    fn pruefe(self) -> Result<(), Heldendateifehler> {
+        if self.0 == 3 {
+            Ok(())
+        } else {
+            Err(Heldendateifehler::UngueltigeVersionsstruktur {
+                format_version: 3,
+                detail: "v3-Dokument muss format_version 3 enthalten".to_owned(),
+            })
+        }
+    }
+}
+
 pub fn lade_heldendatei(bytes: &[u8]) -> Result<GeladeneHeldendatei, Heldendateifehler> {
     let source = str::from_utf8(bytes).map_err(|_| Heldendateifehler::UngueltigesUtf8)?;
     serde_json::from_str::<IgnoredAny>(source)
@@ -532,14 +617,15 @@ pub fn lade_heldendatei(bytes: &[u8]) -> Result<GeladeneHeldendatei, Heldendatei
         0 => migriere_v0(parse_version::<HeldendateiV0>(source, 0)?)?,
         1 => migriere_v1(parse_version::<HeldendateiV1>(source, 1)?)?,
         2 => migriere_v2(parse_version::<HeldendateiV2>(source, 2)?)?,
-        3 => GeladeneHeldendatei {
-            dokument: parse_version::<Heldendatei>(source, 3)?,
+        3 => migriere_v3(parse_version::<HeldendateiV3>(source, 3)?)?,
+        4 => GeladeneHeldendatei {
+            dokument: parse_version::<Heldendatei>(source, 4)?,
             migrationen: Vec::new(),
         },
         gefunden => {
             return Err(Heldendateifehler::NichtUnterstuetzteFormatversion {
                 gefunden,
-                aktuell: Heldendateiformatversion::V3.wert(),
+                aktuell: Heldendateiformatversion::V4.wert(),
             });
         }
     };
@@ -575,6 +661,7 @@ fn migriere_v0(alt: HeldendateiV0) -> Result<GeladeneHeldendatei, Heldendateifeh
             Migrationsschritt { von: 0, nach: 1 },
             Migrationsschritt { von: 1, nach: 2 },
             Migrationsschritt { von: 2, nach: 3 },
+            Migrationsschritt { von: 3, nach: 4 },
         ],
     })
 }
@@ -586,6 +673,7 @@ fn migriere_v1(alt: HeldendateiV1) -> Result<GeladeneHeldendatei, Heldendateifeh
         migrationen: vec![
             Migrationsschritt { von: 1, nach: 2 },
             Migrationsschritt { von: 2, nach: 3 },
+            Migrationsschritt { von: 3, nach: 4 },
         ],
     })
 }
@@ -593,12 +681,19 @@ fn migriere_v1(alt: HeldendateiV1) -> Result<GeladeneHeldendatei, Heldendateifeh
 fn migriere_v2(alt: HeldendateiV2) -> Result<GeladeneHeldendatei, Heldendateifehler> {
     alt.format_version.pruefe()?;
     Ok(GeladeneHeldendatei {
-        dokument: Heldendatei {
-            format_version: Heldendateiformatversion::V3,
-            regelpaket: alt.regelpaket,
-            heldenentwurf: alt.heldenentwurf.into(),
-        },
-        migrationen: vec![Migrationsschritt { von: 2, nach: 3 }],
+        dokument: heldenentwurf_dokument(alt.regelpaket, alt.heldenentwurf.into()),
+        migrationen: vec![
+            Migrationsschritt { von: 2, nach: 3 },
+            Migrationsschritt { von: 3, nach: 4 },
+        ],
+    })
+}
+
+fn migriere_v3(alt: HeldendateiV3) -> Result<GeladeneHeldendatei, Heldendateifehler> {
+    alt.format_version.pruefe()?;
+    Ok(GeladeneHeldendatei {
+        dokument: heldenentwurf_dokument(alt.regelpaket, alt.heldenentwurf),
+        migrationen: vec![Migrationsschritt { von: 3, nach: 4 }],
     })
 }
 
@@ -606,10 +701,19 @@ fn migriere_v1_dokument(
     regelpaket: Regelpaketreferenz,
     heldenentwurf: HeldenentwurfV1,
 ) -> Heldendatei {
+    heldenentwurf_dokument(regelpaket, heldenentwurf.into())
+}
+
+fn heldenentwurf_dokument(
+    regelpaket: Regelpaketreferenz,
+    heldenentwurf: Heldenentwurf,
+) -> Heldendatei {
     Heldendatei {
-        format_version: Heldendateiformatversion::V3,
-        regelpaket,
-        heldenentwurf: heldenentwurf.into(),
+        format_version: Heldendateiformatversion::V4,
+        inhalt: Heldendateiinhalt::Heldenentwurf {
+            regelpaket,
+            heldenentwurf: Box::new(heldenentwurf),
+        },
     }
 }
 
@@ -640,6 +744,7 @@ pub enum Heldendateifehler {
         regelpaket: Regelversion,
     },
     Regelpaketabweichung(Regelpaketabweichung),
+    AltbestandOhneRegelpaket,
     Serialisierung(String),
 }
 
@@ -678,6 +783,9 @@ impl fmt::Display for Heldendateifehler {
                 "Regelpaket weicht in folgenden Feldern ab: {:?}",
                 abweichung.felder
             ),
+            Self::AltbestandOhneRegelpaket => {
+                formatter.write_str("HLD-Altbestand besitzt bewusst keine Regelpaketbindung")
+            }
             Self::Serialisierung(detail) => write!(
                 formatter,
                 "Heldendatei kann nicht serialisiert werden: {detail}"

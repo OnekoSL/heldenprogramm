@@ -355,13 +355,13 @@ mod tests {
         fs::write(&path, V3).unwrap();
         let original = fs::read(&path).unwrap();
         let mut changed = dokument();
-        changed.heldenentwurf.gp_konto.saldo = 109;
+        changed.heldenentwurf_mut().unwrap().gp_konto.saldo = 109;
         let first = speichere_heldendatei_atomar(&path, &changed, None).unwrap();
         assert!(first.sicherung_angelegt);
         assert_eq!(fs::read(sicherungspfad(&path)).unwrap(), original);
 
         let previous = fs::read(&path).unwrap();
-        changed.heldenentwurf.gp_konto.saldo = 108;
+        changed.heldenentwurf_mut().unwrap().gp_konto.saldo = 108;
         speichere_heldendatei_atomar(&path, &changed, None).unwrap();
         assert_eq!(fs::read(sicherungspfad(&path)).unwrap(), previous);
     }
@@ -384,7 +384,7 @@ mod tests {
         fs::write(&path, V3).unwrap();
         let loaded = lade_heldendatei_von_pfad(&path).unwrap();
         let mut changed = dokument();
-        changed.heldenentwurf.gp_konto.saldo = 107;
+        changed.heldenentwurf_mut().unwrap().gp_konto.saldo = 107;
         let external = serialisiere_heldendatei(&changed).unwrap();
         fs::write(&path, &external).unwrap();
 

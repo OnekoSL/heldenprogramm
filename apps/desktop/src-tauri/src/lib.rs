@@ -1,5 +1,6 @@
 use heldenprogramm_contracts::AppInfoDto;
 
+mod legacy;
 mod wizard;
 
 const APP_NAME: &str = "Heldenprogramm";
@@ -21,6 +22,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(wizard::WizardSitzung::default())
+        .manage(legacy::LegacySitzung::default())
         .invoke_handler(tauri::generate_handler![
             get_app_info,
             wizard::initialisiere_wizard,
@@ -29,7 +31,10 @@ pub fn run() {
             wizard::oeffne_heldendatei_sicherung,
             wizard::speichere_heldendatei,
             wizard::speichere_heldendatei_unter,
-            wizard::aktualisiere_wizard
+            wizard::aktualisiere_wizard,
+            legacy::analysiere_hld_archiv,
+            legacy::importiere_hld_eintrag,
+            legacy::aktualisiere_hld_altbestand
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

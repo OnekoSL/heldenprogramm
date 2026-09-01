@@ -253,43 +253,88 @@ impl WizardSitzung {
 
 #[tauri::command]
 pub fn initialisiere_wizard(sitzung: tauri::State<'_, WizardSitzung>) -> WizardInitialisierungDto {
-    sitzung.initialisiere(env::var_os(RULEPACK_ENV).map(PathBuf::from))
+    match sitzung.initialisiere(env::var_os(RULEPACK_ENV).map(PathBuf::from)) {
+        WizardInitialisierungDto::Fehler { fehler } => WizardInitialisierungDto::Eingeschraenkt {
+            grund: fehler.meldung,
+            datei: HeldendateisitzungDto {
+                dateiname: None,
+                gebunden: false,
+                ungespeichert: false,
+                aus_sicherung: false,
+                migrationen: Vec::new(),
+            },
+        },
+        antwort => antwort,
+    }
 }
 
 #[tauri::command]
 pub fn erstelle_neuen_heldenentwurf(
     sitzung: tauri::State<'_, WizardSitzung>,
+    legacy: tauri::State<'_, crate::legacy::LegacySitzung>,
 ) -> HeldendateiaktionDto {
-    sitzung.neuer_held()
+    let antwort = sitzung.neuer_held();
+    if matches!(antwort, HeldendateiaktionDto::Bereit { .. }) {
+        legacy.leeren();
+    }
+    antwort
 }
 
 #[tauri::command]
 pub fn oeffne_heldendatei(
     sitzung: tauri::State<'_, WizardSitzung>,
+    legacy: tauri::State<'_, crate::legacy::LegacySitzung>,
     pfad: String,
 ) -> HeldendateiaktionDto {
-    sitzung.oeffnen(PathBuf::from(pfad))
+    let pfad = PathBuf::from(pfad);
+    if let Some(antwort) = legacy.oeffnen(&pfad) {
+        return antwort;
+    }
+    if let Some(antwort) = legacy.wiederherstellung_anbieten(&pfad) {
+        return antwort;
+    }
+    let antwort = sitzung.oeffnen(pfad);
+    if matches!(antwort, HeldendateiaktionDto::Bereit { .. }) {
+        legacy.leeren();
+    }
+    antwort
 }
 
 #[tauri::command]
 pub fn oeffne_heldendatei_sicherung(
     sitzung: tauri::State<'_, WizardSitzung>,
+    legacy: tauri::State<'_, crate::legacy::LegacySitzung>,
     ursprungspfad: String,
 ) -> HeldendateiaktionDto {
-    sitzung.sicherung_oeffnen(PathBuf::from(ursprungspfad))
+    let ursprungspfad = PathBuf::from(ursprungspfad);
+    if let Some(antwort) = legacy.sicherung_oeffnen(&ursprungspfad) {
+        return antwort;
+    }
+    sitzung.sicherung_oeffnen(ursprungspfad)
 }
 
 #[tauri::command]
-pub fn speichere_heldendatei(sitzung: tauri::State<'_, WizardSitzung>) -> HeldendateiaktionDto {
+pub fn speichere_heldendatei(
+    sitzung: tauri::State<'_, WizardSitzung>,
+    legacy: tauri::State<'_, crate::legacy::LegacySitzung>,
+) -> HeldendateiaktionDto {
+    if let Some(antwort) = legacy.speichern(None) {
+        return antwort;
+    }
     sitzung.speichern(None)
 }
 
 #[tauri::command]
 pub fn speichere_heldendatei_unter(
     sitzung: tauri::State<'_, WizardSitzung>,
+    legacy: tauri::State<'_, crate::legacy::LegacySitzung>,
     pfad: String,
 ) -> HeldendateiaktionDto {
-    sitzung.speichern(Some(PathBuf::from(pfad)))
+    let pfad = PathBuf::from(pfad);
+    if let Some(antwort) = legacy.speichern(Some(pfad.clone())) {
+        return antwort;
+    }
+    sitzung.speichern(Some(pfad))
 }
 
 #[tauri::command]
@@ -408,7 +453,18 @@ fn zustand_aus_datei(
         .dokument
         .pruefe_regelpaket(&paket.manifest)
         .map_err(|error| dateiaktionsfehler_von_heldendatei(error, pfad.as_deref()))?;
-    let gespeichert = gelesen.geladen.dokument.heldenentwurf;
+    let gespeichert = gelesen
+        .geladen
+        .dokument
+        .heldenentwurf()
+        .cloned()
+        .ok_or_else(|| {
+            dateiaktionsfehler(
+                Heldendateiaktionsfehlercode::DateiUngueltig,
+                "Die Datei enthält einen HLD-Altbestand und kann nicht im Wizard geöffnet werden.",
+                pfad.as_deref(),
+            )
+        })?;
     let ausgewertet = werte_heldenentwurf_aus(&gespeichert, paket).map_err(|error| {
         dateiaktionsfehler(
             Heldendateiaktionsfehlercode::Enginefehler,
@@ -861,7 +917,7 @@ mod tests {
 
         let bytes = fs::read(&pfad).unwrap();
         let mut dokument = lade_heldendatei(&bytes).unwrap().dokument;
-        dokument.heldenentwurf.gp_konto.saldo -= 1;
+        dokument.heldenentwurf_mut().unwrap().gp_konto.saldo -= 1;
         fs::write(&pfad, serialisiere_heldendatei(&dokument).unwrap()).unwrap();
         match sitzung.speichern(None) {
             HeldendateiaktionDto::Fehler { fehler } => {
@@ -905,7 +961,10 @@ mod tests {
                 assert!(datei.ungespeichert);
                 assert_eq!(
                     datei.migrationen,
-                    vec![Migrationsschritt { von: 2, nach: 3 }]
+                    vec![
+                        Migrationsschritt { von: 2, nach: 3 },
+                        Migrationsschritt { von: 3, nach: 4 }
+                    ]
                 );
             }
             andere => panic!("unerwartete Antwort: {andere:?}"),

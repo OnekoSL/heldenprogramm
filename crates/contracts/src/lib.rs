@@ -6,6 +6,7 @@ use std::{
 
 pub use heldenprogramm_domain::*;
 pub use heldenprogramm_hero_file::*;
+pub use heldenprogramm_hld_import::*;
 pub use heldenprogramm_rule_data::*;
 pub use heldenprogramm_rule_engine::*;
 use serde::{Deserialize, Serialize};
@@ -246,6 +247,14 @@ pub struct HeldendateisitzungDto {
     pub migrationen: Vec<Migrationsschritt>,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum DokumentansichtDto {
+    Wizard { snapshot: Box<WizardSnapshotDto> },
+    HldAltbestand { altbestand: Box<HldAltbestand> },
+    Eingeschraenkt { grund: String },
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 pub enum Heldendateiaktionsfehlercode {
@@ -278,6 +287,10 @@ pub struct HeldendateiaktionsfehlerDto {
 pub enum HeldendateiaktionDto {
     Bereit {
         snapshot: Box<WizardSnapshotDto>,
+        datei: HeldendateisitzungDto,
+    },
+    AltbestandBereit {
+        altbestand: Box<HldAltbestand>,
         datei: HeldendateisitzungDto,
     },
     WiederherstellungVerfuegbar {
@@ -319,9 +332,28 @@ pub enum WizardInitialisierungDto {
         snapshot: Box<WizardSnapshotDto>,
         datei: HeldendateisitzungDto,
     },
+    Eingeschraenkt {
+        grund: String,
+        datei: HeldendateisitzungDto,
+    },
     Fehler {
         fehler: WizardInitialisierungsfehlerDto,
     },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct HldAktionsfehlerDto {
+    pub code: String,
+    pub meldung: String,
+    pub pfaddetail: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum HldArchivanalyseAntwortDto {
+    Bereit { analyse: HldArchivanalyse },
+    Fehler { fehler: HldAktionsfehlerDto },
 }
 
 impl AppInfoDto {
@@ -355,9 +387,13 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     Regelpaket::export_all(&config)?;
     Heldendatei::export_all(&config)?;
     GeladeneHeldendatei::export_all(&config)?;
+    HldArchivanalyse::export_all(&config)?;
+    HldEintragsauswahl::export_all(&config)?;
+    HldAenderung::export_all(&config)?;
     Entwurfsabgleich::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
     WizardInitialisierungDto::export_all(&config)?;
+    HldArchivanalyseAntwortDto::export_all(&config)?;
     HeldendateiaktionDto::export_all(&config)?;
     WizardAenderungDto::export_all(&config)?;
     WizardAenderungsantwortDto::export_all(&config)?;

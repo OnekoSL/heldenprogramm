@@ -3,4 +3,4 @@ import type { HeldendateisitzungDto } from "./HeldendateisitzungDto";
 import type { WizardInitialisierungsfehlerDto } from "./WizardInitialisierungsfehlerDto";
 import type { WizardSnapshotDto } from "./WizardSnapshotDto";
 
-export type WizardInitialisierungDto = { "status": "bereit", snapshot: WizardSnapshotDto, datei: HeldendateisitzungDto, } | { "status": "fehler", fehler: WizardInitialisierungsfehlerDto, };
+export type WizardInitialisierungDto = { "status": "bereit", snapshot: WizardSnapshotDto, datei: HeldendateisitzungDto, } | { "status": "eingeschraenkt", grund: string, datei: HeldendateisitzungDto, } | { "status": "fehler", fehler: WizardInitialisierungsfehlerDto, };

@@ -847,6 +847,105 @@ button:disabled {
   text-align: center;
 }
 
+.modal-backdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: rgb(8 12 18 / 72%);
+}
+
+.hld-dialog {
+  width: min(52rem, 100%);
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.hld-search {
+  display: grid;
+  gap: 0.4rem;
+  margin: 1rem 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.hld-entry-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hld-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface-subtle);
+}
+
+.hld-entry small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+}
+
+.legacy-grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 15rem minmax(30rem, 1fr) 20rem;
+}
+
+.xml-node,
+.xml-leaf {
+  margin: 0.45rem 0 0.45rem 0.7rem;
+  padding: 0.55rem;
+  border-left: 2px solid var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.xml-node summary {
+  color: var(--accent-strong);
+  font-family: ui-monospace, Consolas, monospace;
+  cursor: pointer;
+}
+
+.xml-attributes {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.55rem 0;
+}
+
+.xml-attributes label {
+  display: grid;
+  grid-template-columns: 10rem minmax(8rem, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.xml-leaf textarea {
+  width: 100%;
+  min-height: 3rem;
+  margin: 0.35rem 0;
+}
+
+.result-card pre {
+  max-height: 8rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

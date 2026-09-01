@@ -81,7 +81,9 @@ export function paketversion(paket: Regelpaket): string {
 }
 
 export function heldendateiPaketversion(datei: Heldendatei): string {
-  return datei.regelpaket.paket_version;
+  return datei.inhalt.art === "heldenentwurf"
+    ? datei.inhalt.regelpaket.paket_version
+    : "hld-altbestand";
 }
 
 export function wurdeMigriert(geladen: GeladeneHeldendatei): boolean {
