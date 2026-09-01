@@ -50,6 +50,7 @@ crates/rule-data/      typisierte Regeldatenverträge und Schemaexport
 crates/rule-engine/    reine, deterministische Regelauswertung
 crates/hero-file/      Heldendateivertrag, Serialisierung und Migrationen
 crates/hero-storage/   begrenztes Lesen und atomare lokale Speicherung
+crates/hld-import/     sicherer ZIP/XML-Import und reiner Altbestandseditor
 crates/wizard/         reine Formularprojektion und schrittweise Bearbeitung
 packages/contracts/    generiertes privates TypeScript-Vertragspaket
 Cargo.toml             gemeinsamer Cargo-Workspace
@@ -91,7 +92,8 @@ Signierung und Veröffentlichung folgen erst mit `REL-001`.
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
 aktuelle Paket im benachbarten Regelwerk-Repository. Fehlt die EXE oder das
-Paket, nennt sie den passenden Buildbefehl. Die Anwendung selbst lehnt relative
+Paket, startet sie den eingeschränkten Altbestandsmodus und nennt den passenden
+Buildbefehl. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
 
@@ -226,10 +228,12 @@ Flufftexte oder Webinhalte innerhalb der Anwendung geladen.
 ## Heldendateien
 
 `heldenprogramm-hero-file` definiert das eigene Format `*.held.json`. Das
-aktuelle Format v3 bindet jeden Heldenentwurf an Regel-, Paket-, Schema- und
-Paketformatversion sowie die SHA-256-Prüfsumme des verwendeten Regelpakets.
+aktuelle Format v4 unterscheidet zwei geschlossene Inhaltsarten: normale
+Heldenentwürfe binden sich an Regel-, Paket-, Schema- und Paketformatversion
+sowie die SHA-256-Prüfsumme des verwendeten Regelpakets; importierte
+HLD-Altbestände besitzen bewusst keine fachlich falsche Regelpaketbindung.
 `lade_heldendatei` liest ausschließlich UTF-8-JSON, prüft alle Felder strikt und
-migriert v0 bis v2 sequenziell nach v3. Neben Geschlecht und AP-Zweckbindungen
+migriert v0 bis v3 sequenziell nach v4. Neben Geschlecht und AP-Zweckbindungen
 ergänzt die v3-Migration leere Mehrfachprofessionen und Paketwahlen sowie
 `aussehen: null`; ein historischer Alterswert wird verlustfrei als freie
 Alterswahl übernommen. Das Ergebnis
@@ -246,6 +250,31 @@ Sicherung `<name>.held.json.bak`. Beschädigte oder fremde Ziele werden nie
 überschrieben. Ist eine Hauptdatei beschädigt, kann eine gültige Sicherung
 bewusst als ungebundener Rettungsstand geöffnet und anschließend nur unter einem
 neuen Namen gespeichert werden.
+
+## HLD-Import und Altbestände
+
+„HLD importieren“ analysiert ein lokales `*.hld`-Archiv ausschließlich lesend
+und vollständig im Speicher. Nach einer Suche wird genau ein Held ausgewählt
+und als neuer, ungebundener Altbestand übernommen. Das Quellarchiv wird weder
+extrahiert noch umbenannt oder überschrieben. Archivname, XML-Eintrag,
+Legacy-Key, erkannte Regelsysteme sowie SHA-256-Prüfsummen von Archiv und Eintrag
+bleiben als unveränderliche Herkunft im v4-Dokument erhalten.
+
+Der Import begrenzt Archiv- und Eintragsgrößen, Anzahl und Namen der ZIP-Einträge,
+Kompressionsverhältnis, XML-Tiefe, Knoten, Attribute und Textwerte. Verzeichnisse,
+Pfadtraversal, Verschlüsselung, unbekannte Kompressionsarten, DTDs und unbekannte
+Entitäten werden abgelehnt. XML-Signaturen werden weder geprüft noch ausgeführt;
+der Signaturblock und `held.xml.tree` werden nicht übernommen. Ein beschädigter
+XML-Held verdeckt andere gültige Einträge im Archiv nicht.
+
+DSA-4.1-, Myranor- und unbekannte Bestände bleiben im eigenständigen
+Altbestandseditor vollständig editierbar. Verständliche Bereiche ergänzen den
+vollständigen technischen XML-Baum; unbekannte Werte bleiben typisiert erhalten
+und erscheinen mit Pfad und Quellwert im Importbericht. Die DSA-4.1-Regel-Engine
+berechnet diesen Zweig niemals neu. Ohne Regelpaket startet die Anwendung im
+eingeschränkten Modus, in dem Import, Öffnen, Bearbeiten und atomisches
+„Speichern unter“ weiterhin verfügbar sind. Ein Rückexport nach HLD ist nicht
+vorgesehen.
 
 Migrierte Dateien und kanonisch neu berechnete Zustände werden als
 `Ungespeichert` gekennzeichnet. Die ursprüngliche Datei ändert sich erst nach

@@ -7,7 +7,7 @@ if not defined HELDENPROGRAMM_RULEPACK (
 )
 
 if not exist "%APP_EXE%" goto :missing_app
-if not exist "%HELDENPROGRAMM_RULEPACK%" goto :missing_rulepack
+if not exist "%HELDENPROGRAMM_RULEPACK%" goto :restricted_mode
 
 start "" "%APP_EXE%"
 exit /b 0
@@ -21,14 +21,13 @@ echo.
 pause
 exit /b 1
 
-:missing_rulepack
+:restricted_mode
 echo Das private Regelpaket wurde nicht gefunden:
 echo   %HELDENPROGRAMM_RULEPACK%
 echo.
-echo Fuehre im Regelwerk-Repository zuerst diesen Befehl aus:
+echo Das Programm startet im eingeschraenkten Altbestandsmodus.
+echo Fuer die Heldenerstellung fuehre im Regelwerk-Repository diesen Befehl aus:
 echo   pnpm rules:package:build
 echo.
-echo Alternativ kannst du HELDENPROGRAMM_RULEPACK auf ein vorhandenes Paket setzen.
-echo.
-pause
-exit /b 1
+start "" "%APP_EXE%"
+exit /b 0
