@@ -17,6 +17,6 @@
     "weihen.schema.json": "79025adc6b1a54027317f527b80132fe70aa5f794776e4f49e3c6ce4f6df8eba",
     "zauber.schema.json": "4dcba55451fc47700842e4890abb851acecb36c36a14e8433253c724080d4b3a"
   },
-  "generator_version": "0.1.0-alpha.0",
+  "generator_version": "0.1.0",
   "schema_version": 2
 }
