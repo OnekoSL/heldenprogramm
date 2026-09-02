@@ -584,10 +584,10 @@ mod tests {
 
     #[test]
     fn app_info_enthaelt_transportwerte() {
-        let info = AppInfoDto::neu("Heldenprogramm", "0.1.0-alpha.0");
+        let info = AppInfoDto::neu("Heldenprogramm", "0.1.0");
 
         assert_eq!(info.name, "Heldenprogramm");
-        assert_eq!(info.version, "0.1.0-alpha.0");
+        assert_eq!(info.version, "0.1.0");
     }
 
     #[test]

@@ -23,8 +23,12 @@ use heldenprogramm_rule_engine::{
 use heldenprogramm_wizard::{
     projiziere_wizard, pruefe_unterstuetzungsprofil, wende_wizardaenderung_an,
 };
+#[cfg(feature = "private-release")]
+use tauri::{path::BaseDirectory, Manager};
 
 const RULEPACK_ENV: &str = "HELDENPROGRAMM_RULEPACK";
+#[cfg(feature = "private-release")]
+const PRIVATE_RULEPACK_RESOURCE: &str = "regeldaten/dsa-4.1-wdh3-0.1.0-alpha.1.rulepack.json";
 const MAX_RULEPACK_BYTES: u64 = 64 * 1024 * 1024;
 
 pub struct WizardSitzung {
@@ -252,8 +256,14 @@ impl WizardSitzung {
 }
 
 #[tauri::command]
-pub fn initialisiere_wizard(sitzung: tauri::State<'_, WizardSitzung>) -> WizardInitialisierungDto {
-    match sitzung.initialisiere(env::var_os(RULEPACK_ENV).map(PathBuf::from)) {
+pub fn initialisiere_wizard(
+    app: tauri::AppHandle,
+    sitzung: tauri::State<'_, WizardSitzung>,
+) -> WizardInitialisierungDto {
+    let umgebungsvariable = env::var_os(RULEPACK_ENV).map(PathBuf::from);
+    let eingebettete_ressource = private_rulepack_resource(&app);
+    let pfad = waehle_regelpaketpfad(umgebungsvariable, eingebettete_ressource);
+    match sitzung.initialisiere(pfad) {
         WizardInitialisierungDto::Fehler { fehler } => WizardInitialisierungDto::Eingeschraenkt {
             grund: fehler.meldung,
             datei: HeldendateisitzungDto {
@@ -266,6 +276,25 @@ pub fn initialisiere_wizard(sitzung: tauri::State<'_, WizardSitzung>) -> WizardI
         },
         antwort => antwort,
     }
+}
+
+fn waehle_regelpaketpfad(
+    umgebungsvariable: Option<PathBuf>,
+    eingebettete_ressource: Option<PathBuf>,
+) -> Option<PathBuf> {
+    umgebungsvariable.or(eingebettete_ressource)
+}
+
+#[cfg(feature = "private-release")]
+fn private_rulepack_resource(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path()
+        .resolve(PRIVATE_RULEPACK_RESOURCE, BaseDirectory::Resource)
+        .ok()
+}
+
+#[cfg(not(feature = "private-release"))]
+fn private_rulepack_resource(_app: &tauri::AppHandle) -> Option<PathBuf> {
+    None
 }
 
 #[tauri::command]
@@ -714,6 +743,28 @@ mod tests {
         let kanonisch = serde_json_canonicalizer::to_vec(&ohne_pruefsumme).unwrap();
         let digest = format!("{:x}", Sha256::digest(kanonisch));
         wert["manifest"]["pruefsumme"]["wert"] = serde_json::json!(digest);
+    }
+
+    #[test]
+    fn umgebungsvariable_hat_vorrang_vor_privater_ressource() {
+        let konfiguriert = PathBuf::from(r"C:\Regeln\override.rulepack.json");
+        let eingebettet = PathBuf::from(r"C:\App\regeldaten\paket.rulepack.json");
+
+        assert_eq!(
+            waehle_regelpaketpfad(Some(konfiguriert.clone()), Some(eingebettet)),
+            Some(konfiguriert)
+        );
+    }
+
+    #[test]
+    fn private_ressource_wird_nur_ohne_umgebungsvariable_gewaehlt() {
+        let eingebettet = PathBuf::from(r"C:\App\regeldaten\paket.rulepack.json");
+
+        assert_eq!(
+            waehle_regelpaketpfad(None, Some(eingebettet.clone())),
+            Some(eingebettet)
+        );
+        assert_eq!(waehle_regelpaketpfad(None, None), None);
     }
 
     #[test]

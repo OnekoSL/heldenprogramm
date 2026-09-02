@@ -24,3 +24,5 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0016](0016-bearbeitbarer-referenzwizard.md)             | akzeptiert | Reine Wizard-Anwendungsschicht für den bearbeitbaren Referenzpfad       |
 | [0017](0017-reproduzierbare-v01-abnahme.md)              | akzeptiert | Abnahmematrix, Invarianten und isolierte echte Windows-E2E-Prüfung      |
 | [0018](0018-sicherer-hld-import.md)                      | akzeptiert | Sicherer HLD-Import und eigenständiger editierbarer Altbestand          |
+| [0019](0019-synthetischer-hld-fixture-korpus.md)         | akzeptiert | Synthetischer, reproduzierbarer und datenschutzsicherer HLD-Testbestand |
+| [0020](0020-private-windows-auslieferung.md)             | akzeptiert | Private Komplettpaketierung als Offline-NSIS und portables ZIP          |

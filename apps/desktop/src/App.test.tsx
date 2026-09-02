@@ -224,7 +224,7 @@ function configureReady(wizardSnapshot = snapshot()) {
     if (command === "get_app_info") {
       return Promise.resolve({
         name: "Heldenprogramm",
-        version: "0.1.0-alpha.0",
+        version: "0.1.0",
       });
     }
     return Promise.resolve(readyResponse(wizardSnapshot));
@@ -274,7 +274,7 @@ describe("App", () => {
   it("zeigt den Ladezustand und initialisiert unter StrictMode genau einmal", () => {
     invokeMock.mockImplementation((command: string) =>
       command === "get_app_info"
-        ? Promise.resolve({ name: "Heldenprogramm", version: "0.1.0-alpha.0" })
+        ? Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" })
         : new Promise(() => undefined),
     );
 
@@ -326,7 +326,7 @@ describe("App", () => {
   it("zeigt Einrichtungsfehler und versucht die Initialisierung erneut", async () => {
     invokeMock.mockImplementation((command: string) =>
       command === "get_app_info"
-        ? Promise.resolve({ name: "Heldenprogramm", version: "0.1.0-alpha.0" })
+        ? Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" })
         : Promise.resolve({
             status: "fehler",
             fehler: {

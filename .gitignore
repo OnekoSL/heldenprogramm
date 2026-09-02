@@ -16,6 +16,8 @@ src-tauri/target/
 rule-packs/
 generated-rules/
 private-data/
+apps/desktop/src-tauri/private-resources/
+release-staging/
 *.rulepack.json
 !crates/rule-engine/tests/fixtures/*.rulepack.json
 

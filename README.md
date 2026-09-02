@@ -7,10 +7,11 @@ plattformunabhängig.
 ## Projektstatus
 
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
-Regeldaten-Pipeline** sowie **M2 – Domänenkern** sind abgeschlossen. Das Projekt
-befindet sich jetzt in **M4 – Lokale Daten und Altimport** und **M5 – Private
-v0.1**. Die stabile Zielreihenfolge steht in [ROADMAP.md](ROADMAP.md), die
-operative Arbeitsliste in [TODO.md](TODO.md).
+Regeldaten-Pipeline**, **M2 – Domänenkern**, **M3 – Heldenerstellung** und
+**M4 – Lokale Daten und Altimport** sind abgeschlossen. Mit **M5 – Private
+v0.1** wird jetzt die private Windows-Auslieferung vorbereitet. Die stabile
+Zielreihenfolge steht in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in
+[TODO.md](TODO.md).
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
 Erstellungsschritte führen, validieren und als versionierte JSON-Datei speichern.
@@ -86,8 +87,9 @@ pnpm cargo:check
 pnpm build:desktop
 ```
 
-Die Release-EXE entsteht unter `target/release/heldenprogramm.exe`. Installer,
-Signierung und Veröffentlichung folgen erst mit `REL-001`.
+Die datenfreie Release-EXE entsteht unter `target/release/heldenprogramm.exe`.
+Sie enthält kein privates Regelpaket und startet ohne konfigurierte
+Umgebungsvariable im eingeschränkten Altbestandsmodus.
 
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
@@ -110,21 +112,44 @@ Der Befehl bricht beim ersten Fehler ab und prüft nacheinander Formatierung,
 ESLint, TypeScript, Schemas, React- und Rust-Tests, Rustfmt, Clippy sowie Web- und
 Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 
-| Befehl                    | Prüfung                                   |
-| ------------------------- | ----------------------------------------- |
-| `pnpm format:check`       | Prettier ohne Dateiänderungen             |
-| `pnpm lint`               | ESLint; Warnungen gelten als Fehler       |
-| `pnpm typecheck`          | TypeScript ohne Ausgabe von Builddateien  |
-| `pnpm contracts:check`    | Bytegenauer Rust→TypeScript-Vertrag       |
-| `pnpm rules:schema:check` | Bytegenauer Rust→JSON-Schema-Vertrag      |
-| `pnpm schema:check`       | JSON-Schemas und ihre JSON-/YAML-Fixtures |
-| `pnpm test:web`           | React-Unit-Tests mit Vitest               |
-| `pnpm test:invariants`    | 256 deterministische Fälle je Invariante  |
-| `pnpm hld:fixtures:check` | HLD-Korpus, Datenschutz und Fehlermatrix  |
-| `pnpm rust:fmt`           | Rust-Formatierung                         |
-| `pnpm rust:clippy`        | Clippy für alle Targets und Features      |
-| `pnpm test:rust`          | Rust-Unit-Tests                           |
-| `pnpm e2e:boundary:check` | Ausschluss der E2E-Instrumentierung       |
+| Befehl                        | Prüfung                                   |
+| ----------------------------- | ----------------------------------------- |
+| `pnpm format:check`           | Prettier ohne Dateiänderungen             |
+| `pnpm lint`                   | ESLint; Warnungen gelten als Fehler       |
+| `pnpm typecheck`              | TypeScript ohne Ausgabe von Builddateien  |
+| `pnpm contracts:check`        | Bytegenauer Rust→TypeScript-Vertrag       |
+| `pnpm rules:schema:check`     | Bytegenauer Rust→JSON-Schema-Vertrag      |
+| `pnpm schema:check`           | JSON-Schemas und ihre JSON-/YAML-Fixtures |
+| `pnpm test:web`               | React-Unit-Tests mit Vitest               |
+| `pnpm test:invariants`        | 256 deterministische Fälle je Invariante  |
+| `pnpm hld:fixtures:check`     | HLD-Korpus, Datenschutz und Fehlermatrix  |
+| `pnpm rust:fmt`               | Rust-Formatierung                         |
+| `pnpm rust:clippy`            | Clippy für alle Targets und Features      |
+| `pnpm test:rust`              | Rust-Unit-Tests                           |
+| `pnpm e2e:boundary:check`     | Ausschluss der E2E-Instrumentierung       |
+| `pnpm release:versions:check` | Einheitliche App-Version `0.1.0`          |
+| `pnpm release:boundary:check` | Datenfreier normaler Produktionsbuild     |
+
+## Private Windows-Auslieferung
+
+Die vollständige private Ausgabe wird ausschließlich aus dem privaten
+Regelwerk-Repository gebaut. Dessen `pnpm release:check` erzeugt temporär ein
+zweimal bytegleich geprüftes Regelpaket, baut die Anwendung mit dem isolierten
+Cargo-Feature `private-release` und verifiziert NSIS-Installer sowie portable
+ZIP-Datei. Der normale Befehl `pnpm build:desktop` aktiviert dieses Feature
+niemals.
+
+Nur der private Build darf ohne `HELDENPROGRAMM_RULEPACK` auf die eingebettete
+Ressource zurückfallen. Ist die Variable gesetzt, besitzt ihr Wert immer
+Vorrang; ein fehlerhafter Override wird sichtbar abgelehnt und nicht durch das
+eingebettete Paket verdeckt. Das Code-Repository enthält weder das private
+Staging noch erzeugte Release-Dateien.
+
+Der Installer verwendet NSIS, installiert ohne Administratorrechte nur für den
+aktuellen Benutzer und bringt die vollständige WebView2-Offline-Laufzeit mit.
+MSI, Updater und Codesignatur gehören nicht zu v0.1. Das private
+Release-Handbuch und die Prüfsummen liegen zusammen mit den Binärdateien im
+weiterhin privaten Regelwerk-Release.
 
 Die private Windows-Abnahme wird aus dem Regel-Repository gestartet. Sie baut
 ein temporäres Regelpaket sowie eine ausschließlich für den Test
