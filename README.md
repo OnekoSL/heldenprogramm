@@ -8,10 +8,10 @@ plattformunabhängig.
 
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
 Regeldaten-Pipeline**, **M2 – Domänenkern**, **M3 – Heldenerstellung** und
-**M4 – Lokale Daten und Altimport** sind abgeschlossen. Mit **M5 – Private
-v0.1** wird jetzt die private Windows-Auslieferung vorbereitet. Die stabile
-Zielreihenfolge steht in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in
-[TODO.md](TODO.md).
+**M4 – Lokale Daten und Altimport** sowie **M5 – Private v0.1** sind
+abgeschlossen. Die private Windows-Ausgabe `v0.1.0` wird ausschließlich im
+privaten Regelwerk-Repository bereitgestellt. Die stabile Zielreihenfolge steht
+in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
 Erstellungsschritte führen, validieren und als versionierte JSON-Datei speichern.
