@@ -181,8 +181,9 @@ fn pruefe_fertigkeit(
     }
 
     let aktivierung_passt = match gruppe {
-        Talentgruppe::Sprache => *aktivierung == Talentaktivierung::Sprachabhaengig,
-        Talentgruppe::Schrift => *aktivierung == Talentaktivierung::Spezial,
+        Talentgruppe::Sprache | Talentgruppe::Schrift => {
+            *aktivierung == Talentaktivierung::Sprachabhaengig
+        }
         _ => *aktivierung != Talentaktivierung::Sprachabhaengig,
     };
     if !aktivierung_passt {

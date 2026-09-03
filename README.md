@@ -70,7 +70,7 @@ Die Desktop-Anwendung benötigt das separat gebaute private Regelpaket. Für die
 Entwicklung wird ausschließlich ein absoluter Pfad akzeptiert:
 
 ```powershell
-$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.1.0-alpha.1.rulepack.json").Path
+$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.0.rulepack.json").Path
 ```
 
 ```powershell
