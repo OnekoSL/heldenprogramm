@@ -55,15 +55,36 @@
     },
     "fertigkeit": {
       "neutrales-talent": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "basis",
         "anzeig_name": "Neutrales Talent",
         "art": "talent",
-        "basis_talent": true,
-        "eigenschaftsprobe": [
-          "mu",
-          "kl",
-          "in"
-        ],
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "wissen",
         "id": "neutrales-talent",
+        "maximum": {
+          "art": "eigenschaft-plus",
+          "begabung": 5,
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ],
+          "normal": 3
+        },
+        "probe": {
+          "art": "eigenschaftsprobe",
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ]
+        },
         "quelle": {
           "buchseiten": [
             {
@@ -79,7 +100,11 @@
           ],
           "quelle_id": "wdh3"
         },
-        "steigerungsspalte": "b"
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "b",
+        "voraussetzungen": []
       }
     },
     "kultur": {
@@ -95,6 +120,7 @@
           "wert": 0
         },
         "id": "neutrale-kultur",
+        "kontextregeln": [],
         "modifikationen": [],
         "professionzugaenge": [
           {
@@ -132,7 +158,6 @@
           "neutrale-kulturvariante"
         ],
         "variantenwahlgruppen": [],
-        "kontextregeln": [],
         "verbilligte_sonderfertigkeiten": []
       }
     },
@@ -238,6 +263,7 @@
           "wert": 0
         },
         "id": "neutrale-profession",
+        "kontextregeln": [],
         "kostenart": "gesamt",
         "operationen": [],
         "paketrolle": "eigenstaendig",
@@ -256,10 +282,9 @@
           ],
           "quelle_id": "wdh3"
         },
+        "variantenwahlgruppen": [],
         "voraussetzungen": [],
         "wahlgruppen": [],
-        "variantenwahlgruppen": [],
-        "kontextregeln": [],
         "zeitaufwandsgrund": [],
         "zeitaufwendig": false
       }
@@ -280,6 +305,7 @@
           "wert": 0
         },
         "id": "neutrale-professionsvariante",
+        "kontextregeln": [],
         "kostenart": "aufschlag",
         "operationen": [],
         "paketrolle": "variante",
@@ -298,6 +324,7 @@
           ],
           "quelle_id": "wdh3"
         },
+        "variantenwahlgruppen": [],
         "voraussetzungen": [
           {
             "art": "sonstige",
@@ -326,8 +353,6 @@
           }
         ],
         "wahlgruppen": [],
-        "variantenwahlgruppen": [],
-        "kontextregeln": [],
         "zeitaufwandsgrund": [],
         "zeitaufwendig": false
       }
@@ -692,19 +717,19 @@
       "zauber": 1
     },
     "format_version": 2,
-    "paket_version": "0.1.0-alpha.1",
+    "paket_version": "0.2.0-alpha.0",
     "pruefsumme": {
       "algorithmus": "sha256",
-      "wert": "0f0cb80460465da08cd0426a29f55d354202243e1e1c44af99447ca0bacd6133"
+      "wert": "3f52beceac1976e3be7cfed2c766be62c83f57c164aea41f1b6be818f82d2a4f"
     },
     "regelversion": "dsa-4.1-wdh3",
-    "schema_version": 2
+    "schema_version": 3
   },
   "referenzindex": {
     "altersgrundgruppe": {
       "neutrale-altersgrundgruppe": {
         "anzeig_name": "Neutrale Altersgrundgruppe",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -725,7 +750,7 @@
     "ausruestung": {
       "neutrales-werkzeug": {
         "anzeig_name": "Neutrales Werkzeug",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -746,7 +771,7 @@
     "fertigkeit": {
       "neutrales-talent": {
         "anzeig_name": "Neutrales Talent",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -767,7 +792,7 @@
     "kultur": {
       "neutrale-kultur": {
         "anzeig_name": "Neutrale Kultur",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -788,7 +813,7 @@
     "kulturvariante": {
       "neutrale-kulturvariante": {
         "anzeig_name": "Neutrale Kulturvariante",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -809,7 +834,7 @@
     "liturgie": {
       "neutrale-liturgie": {
         "anzeig_name": "Neutrale Liturgie",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -830,7 +855,7 @@
     "merkmal": {
       "neutrales-merkmal": {
         "anzeig_name": "Neutrales Merkmal",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -851,7 +876,7 @@
     "profession": {
       "neutrale-profession": {
         "anzeig_name": "Neutrale Profession",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -872,7 +897,7 @@
     "professionsvariante": {
       "neutrale-professionsvariante": {
         "anzeig_name": "Neutrale Professionsvariante",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -893,7 +918,7 @@
     "rasse": {
       "neutrale-rasse": {
         "anzeig_name": "Neutrale Rasse",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -914,7 +939,7 @@
     "rassenvariante": {
       "neutrale-rassenvariante": {
         "anzeig_name": "Neutrale Rassenvariante",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -935,7 +960,7 @@
     "repraesentation": {
       "neutrale-repraesentation": {
         "anzeig_name": "Neutrale Repräsentation",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -956,7 +981,7 @@
     "ritual": {
       "neutrales-ritual": {
         "anzeig_name": "Neutrales Ritual",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -977,7 +1002,7 @@
     "sonderfertigkeit": {
       "neutrale-sonderfertigkeit": {
         "anzeig_name": "Neutrale Sonderfertigkeit",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -998,7 +1023,7 @@
     "tradition": {
       "neutrale-tradition": {
         "anzeig_name": "Neutrale Tradition",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -1019,7 +1044,7 @@
     "weihe": {
       "neutrale-weihe": {
         "anzeig_name": "Neutrale Weihe",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {
@@ -1040,7 +1065,7 @@
     "zauber": {
       "neutraler-zauber": {
         "anzeig_name": "Neutraler Zauber",
-        "katalogversion": "0.1.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.0",
         "quelle": {
           "buchseiten": [
             {

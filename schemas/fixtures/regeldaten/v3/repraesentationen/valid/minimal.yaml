@@ -1,0 +1,9 @@
+schema_version: 3
+katalogart: repraesentation
+eintrag:
+  id: neutrale-repraesentation
+  anzeig_name: Neutrale Repräsentation
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

@@ -775,7 +775,7 @@ mod tests {
         assert_eq!(snapshot.schritte.len(), 12);
         assert_eq!(snapshot.schritte[0].status, WizardSchrittstatus::Aktuell);
         assert_eq!(snapshot.regelversion, "dsa-4.1-wdh3");
-        assert_eq!(snapshot.schema_version, 2);
+        assert_eq!(snapshot.schema_version, 3);
     }
 
     #[test]

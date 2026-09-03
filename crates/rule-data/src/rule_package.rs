@@ -272,8 +272,8 @@ mod tests {
             "manifest": {
                 "format_version": 2,
                 "regelversion": "dsa-4.1-wdh3",
-                "paket_version": "0.1.0-alpha.1",
-                "schema_version": 2,
+                "paket_version": "0.2.0-alpha.0",
+                "schema_version": 3,
                 "eintragsanzahlen": {
                     "altersgrundgruppe": 0,
                     "ausruestung": 0,

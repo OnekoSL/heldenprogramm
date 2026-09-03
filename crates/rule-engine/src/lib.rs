@@ -1093,15 +1093,15 @@ impl Auswertung {
             .entry(id.clone())
             .or_insert_with(|| Fertigkeitszustand {
                 katalog: referenz,
-                art: definition.art,
-                basis_talent: definition.basis_talent,
+                art: definition.art(),
+                basis_talent: definition.basis_talent(),
                 aktiviert: true,
                 startwert_aus_paketen: Some(0),
                 steigerungen: Vec::new(),
                 endwert: 0,
-                steigerungsspalte: definition.steigerungsspalte,
+                steigerungsspalte: definition.steigerungsspalte(),
                 eigenschaftsprobe: definition
-                    .eigenschaftsprobe
+                    .eigenschaftsprobe()
                     .iter()
                     .map(|wert| regel_eigenschaft(*wert))
                     .collect(),
@@ -3624,7 +3624,7 @@ fn pruefe_paket(paket: &Regelpaket) -> Result<(), Regelenginefehler> {
         &paket.kataloge.fertigkeit,
         &paket.referenzindex.fertigkeit,
         &paket.manifest.paket_version,
-        |wert| (&wert.anzeig_name, &wert.quelle),
+        |wert| (wert.anzeig_name(), wert.quelle()),
         "fertigkeit",
     )?;
     pruefe_katalogindex(

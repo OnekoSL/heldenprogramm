@@ -38,10 +38,10 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 2, max = 2))] u16);
+pub struct Schemaversion(#[schemars(range(min = 3, max = 3))] u16);
 
 impl Schemaversion {
-    pub const V2: Self = Self(2);
+    pub const V3: Self = Self(3);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -54,8 +54,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
         D: Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            2 => Ok(Self::V2),
-            _ => Err(D::Error::custom("schema_version muss 2 sein")),
+            3 => Ok(Self::V3),
+            _ => Err(D::Error::custom("schema_version muss 3 sein")),
         }
     }
 }
@@ -736,17 +736,256 @@ pub enum Sonderfertigkeitsdokument {
     },
 }
 
-datenstruktur! { pub struct Fertigkeitseintrag {
-    pub id: KatalogId,
-    #[schemars(length(min = 1))]
-    pub anzeig_name: String,
-    pub art: Fertigkeitsart,
-    pub steigerungsspalte: Steigerungsspalte,
-    #[schemars(length(min = 1))]
-    pub eigenschaftsprobe: Vec<RegelEigenschaft>,
-    pub basis_talent: bool,
-    pub quelle: Quellenreferenz,
+aufzaehlung! { pub enum Talentgruppe {
+    Kampf, Koerperlich, Gesellschaftlich, Natur, Wissen, Sprache, Schrift, Handwerk,
 } }
+
+aufzaehlung! { pub enum Talentaktivierung { Basis, Spezial, Sprachabhaengig } }
+
+aufzaehlung! { pub enum Kampftalentart {
+    BewaffneterNahkampf, ReineAttacketechnik, Fernkampf, WaffenloserKampf,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Talentprobe {
+    Eigenschaftsprobe {
+        eigenschaften: [RegelEigenschaft; 3],
+    },
+    Kampftechnik {
+        kampfart: Kampftalentart,
+    },
+    Sprache {
+        eigenschaften: [RegelEigenschaft; 3],
+        #[schemars(range(min = 1))]
+        komplexitaet: u16,
+        sprachfamilie: KatalogId,
+    },
+    Schrift {
+        eigenschaften: [RegelEigenschaft; 3],
+        #[schemars(range(min = 1))]
+        komplexitaet: u16,
+        sprachfamilien: BTreeSet<KatalogId>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum EffektiveBehinderung {
+    Keine,
+    Linear {
+        #[schemars(range(min = 1))]
+        faktor: u8,
+        freibetrag: u8,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Talentmaximum {
+    EigenschaftPlus {
+        eigenschaften: BTreeSet<RegelEigenschaft>,
+        normal: u8,
+        begabung: u8,
+    },
+    Komplexitaet {
+        #[schemars(range(min = 1))]
+        faktor: u8,
+    },
+}
+
+datenstruktur! { pub struct Talentwertvoraussetzung {
+    pub ab_talentwert: i16,
+    pub bedingung: Bedingung,
+} }
+
+datenstruktur! { pub struct Ersatzfertigkeit {
+    pub fertigkeit: RegeldatenKatalogreferenz,
+    #[schemars(range(min = 0))]
+    pub erschwernis: u8,
+} }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Spezialisierungsregel {
+    NichtErlaubt,
+    Frei {
+        vorschlaege: BTreeSet<String>,
+    },
+    Auswahlliste {
+        #[schemars(length(min = 1))]
+        optionen: BTreeSet<String>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Talenteinsatzregel {
+    AlternativeProbe {
+        id: KatalogId,
+        eigenschaften: [RegelEigenschaft; 3],
+    },
+    Regelreferenz {
+        regel: Regelreferenz,
+    },
+    Abhaengigkeit {
+        referenz: RegeldatenKatalogreferenz,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Fertigkeitseintrag {
+    Talent {
+        id: KatalogId,
+        #[schemars(length(min = 1))]
+        anzeig_name: String,
+        gruppe: Talentgruppe,
+        aktivierung: Talentaktivierung,
+        steigerungsspalte: Steigerungsspalte,
+        probe: Talentprobe,
+        effektive_behinderung: EffektiveBehinderung,
+        maximum: Talentmaximum,
+        voraussetzungen: Vec<Talentwertvoraussetzung>,
+        ersatzfertigkeiten: Vec<Ersatzfertigkeit>,
+        spezialisierung: Spezialisierungsregel,
+        einsatzregeln: Vec<Talenteinsatzregel>,
+        abhaengige_referenzen: Vec<RegeldatenKatalogreferenz>,
+        quelle: Quellenreferenz,
+        errata: Vec<Quellenreferenz>,
+    },
+    Gabe {
+        id: KatalogId,
+        #[schemars(length(min = 1))]
+        anzeig_name: String,
+        steigerungsspalte: Steigerungsspalte,
+        eigenschaftsprobe: Vec<RegelEigenschaft>,
+        basis_talent: bool,
+        quelle: Quellenreferenz,
+    },
+    UebernatuerlicheBegabung {
+        id: KatalogId,
+        #[schemars(length(min = 1))]
+        anzeig_name: String,
+        steigerungsspalte: Steigerungsspalte,
+        eigenschaftsprobe: Vec<RegelEigenschaft>,
+        basis_talent: bool,
+        quelle: Quellenreferenz,
+    },
+    Liturgiekenntnis {
+        id: KatalogId,
+        #[schemars(length(min = 1))]
+        anzeig_name: String,
+        steigerungsspalte: Steigerungsspalte,
+        eigenschaftsprobe: Vec<RegelEigenschaft>,
+        basis_talent: bool,
+        quelle: Quellenreferenz,
+    },
+    Ritualkenntnis {
+        id: KatalogId,
+        #[schemars(length(min = 1))]
+        anzeig_name: String,
+        steigerungsspalte: Steigerungsspalte,
+        eigenschaftsprobe: Vec<RegelEigenschaft>,
+        basis_talent: bool,
+        quelle: Quellenreferenz,
+    },
+}
+
+impl Fertigkeitseintrag {
+    pub fn id(&self) -> &KatalogId {
+        match self {
+            Self::Talent { id, .. }
+            | Self::Gabe { id, .. }
+            | Self::UebernatuerlicheBegabung { id, .. }
+            | Self::Liturgiekenntnis { id, .. }
+            | Self::Ritualkenntnis { id, .. } => id,
+        }
+    }
+
+    pub fn anzeig_name(&self) -> &String {
+        match self {
+            Self::Talent { anzeig_name, .. }
+            | Self::Gabe { anzeig_name, .. }
+            | Self::UebernatuerlicheBegabung { anzeig_name, .. }
+            | Self::Liturgiekenntnis { anzeig_name, .. }
+            | Self::Ritualkenntnis { anzeig_name, .. } => anzeig_name,
+        }
+    }
+
+    pub fn quelle(&self) -> &Quellenreferenz {
+        match self {
+            Self::Talent { quelle, .. }
+            | Self::Gabe { quelle, .. }
+            | Self::UebernatuerlicheBegabung { quelle, .. }
+            | Self::Liturgiekenntnis { quelle, .. }
+            | Self::Ritualkenntnis { quelle, .. } => quelle,
+        }
+    }
+
+    pub fn art(&self) -> Fertigkeitsart {
+        match self {
+            Self::Talent { .. } => Fertigkeitsart::Talent,
+            Self::Gabe { .. } => Fertigkeitsart::Gabe,
+            Self::UebernatuerlicheBegabung { .. } => Fertigkeitsart::UebernatuerlicheBegabung,
+            Self::Liturgiekenntnis { .. } => Fertigkeitsart::Liturgiekenntnis,
+            Self::Ritualkenntnis { .. } => Fertigkeitsart::Ritualkenntnis,
+        }
+    }
+
+    pub fn steigerungsspalte(&self) -> Steigerungsspalte {
+        match self {
+            Self::Talent {
+                steigerungsspalte, ..
+            }
+            | Self::Gabe {
+                steigerungsspalte, ..
+            }
+            | Self::UebernatuerlicheBegabung {
+                steigerungsspalte, ..
+            }
+            | Self::Liturgiekenntnis {
+                steigerungsspalte, ..
+            }
+            | Self::Ritualkenntnis {
+                steigerungsspalte, ..
+            } => *steigerungsspalte,
+        }
+    }
+
+    pub fn basis_talent(&self) -> bool {
+        match self {
+            Self::Talent { aktivierung, .. } => *aktivierung == Talentaktivierung::Basis,
+            Self::Gabe { basis_talent, .. }
+            | Self::UebernatuerlicheBegabung { basis_talent, .. }
+            | Self::Liturgiekenntnis { basis_talent, .. }
+            | Self::Ritualkenntnis { basis_talent, .. } => *basis_talent,
+        }
+    }
+
+    pub fn eigenschaftsprobe(&self) -> Vec<RegelEigenschaft> {
+        match self {
+            Self::Talent { probe, .. } => match probe {
+                Talentprobe::Eigenschaftsprobe { eigenschaften }
+                | Talentprobe::Sprache { eigenschaften, .. }
+                | Talentprobe::Schrift { eigenschaften, .. } => eigenschaften.to_vec(),
+                Talentprobe::Kampftechnik { .. } => Vec::new(),
+            },
+            Self::Gabe {
+                eigenschaftsprobe, ..
+            }
+            | Self::UebernatuerlicheBegabung {
+                eigenschaftsprobe, ..
+            }
+            | Self::Liturgiekenntnis {
+                eigenschaftsprobe, ..
+            }
+            | Self::Ritualkenntnis {
+                eigenschaftsprobe, ..
+            } => eigenschaftsprobe.clone(),
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
@@ -924,7 +1163,17 @@ dokument_impl!(Kulturdokument, Kultur => Katalogart::Kultur, Kulturvariante => K
 dokument_impl!(Professionsdokument, Profession => Katalogart::Profession, Professionsvariante => Katalogart::Professionsvariante);
 dokument_impl!(Merkmalsdokument, Merkmal => Katalogart::Merkmal);
 dokument_impl!(Sonderfertigkeitsdokument, Sonderfertigkeit => Katalogart::Sonderfertigkeit);
-dokument_impl!(Fertigkeitsdokument, Fertigkeit => Katalogart::Fertigkeit);
+impl Katalogdokument for Fertigkeitsdokument {
+    fn katalogart(&self) -> Katalogart {
+        Katalogart::Fertigkeit
+    }
+
+    fn id(&self) -> &KatalogId {
+        match self {
+            Self::Fertigkeit { eintrag, .. } => eintrag.id(),
+        }
+    }
+}
 dokument_impl!(Zauberdokument, Zauber => Katalogart::Zauber);
 dokument_impl!(Repraesentationsdokument, Repraesentation => Katalogart::Repraesentation);
 dokument_impl!(Liturgiedokument, Liturgie => Katalogart::Liturgie);
@@ -936,15 +1185,17 @@ dokument_impl!(Ausruestungsdokument, Ausruestung => Katalogart::Ausruestung);
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     #[test]
-    fn schema_version_ist_ausschliesslich_zwei() {
+    fn schema_version_ist_ausschliesslich_drei() {
         assert_eq!(
-            serde_json::from_str::<Schemaversion>("2").unwrap(),
-            Schemaversion::V2
+            serde_json::from_str::<Schemaversion>("3").unwrap(),
+            Schemaversion::V3
         );
-        assert!(serde_json::from_str::<Schemaversion>("1").is_err());
+        assert!(serde_json::from_str::<Schemaversion>("2").is_err());
     }
 
     #[test]
@@ -1005,5 +1256,56 @@ mod tests {
         assert_eq!(json["operation"], "aussehenswert-festsetzen");
         assert_eq!(json["id"], "haarfarbe");
         assert!(json.get("feldpfad").is_none());
+    }
+
+    #[test]
+    fn talentvertrag_unterscheidet_eigenschaft_kampf_sprache_und_schrift() {
+        let faelle = [
+            json!({ "art": "eigenschaftsprobe", "eigenschaften": ["mu", "kl", "in"] }),
+            json!({ "art": "kampftechnik", "kampfart": "fernkampf" }),
+            json!({
+                "art": "sprache",
+                "eigenschaften": ["kl", "in", "ch"],
+                "komplexitaet": 18,
+                "sprachfamilie": "garethi-familie"
+            }),
+            json!({
+                "art": "schrift",
+                "eigenschaften": ["kl", "kl", "ff"],
+                "komplexitaet": 12,
+                "sprachfamilien": ["garethi-familie"]
+            }),
+        ];
+        for fall in faelle {
+            let probe: Talentprobe = serde_json::from_value(fall.clone()).unwrap();
+            assert_eq!(serde_json::to_value(probe).unwrap(), fall);
+        }
+    }
+
+    #[test]
+    fn talentvertrag_lehnt_alte_und_unbekannte_felder_ab() {
+        let alt = json!({
+            "schema_version": 3,
+            "katalogart": "fertigkeit",
+            "eintrag": {
+                "id": "altes-talent",
+                "anzeig_name": "Altes Talent",
+                "art": "talent",
+                "steigerungsspalte": "b",
+                "eigenschaftsprobe": ["mu", "kl", "in"],
+                "basis_talent": true,
+                "quelle": {
+                    "quelle_id": "wdh3",
+                    "buchseiten": [],
+                    "pdf_seiten": [],
+                    "hinweis": null
+                }
+            }
+        });
+        assert!(serde_json::from_value::<Fertigkeitsdokument>(alt).is_err());
+
+        let mut probe = json!({ "art": "kampftechnik", "kampfart": "fernkampf" });
+        probe["eigenschaften"] = json!(["ff", "ge", "kk"]);
+        assert!(serde_json::from_value::<Talentprobe>(probe).is_err());
     }
 }

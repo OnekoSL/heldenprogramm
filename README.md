@@ -190,7 +190,7 @@ werden nicht manuell bearbeitet.
 ## Regeldatenschemas
 
 `heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge der
-17 formalisierten Katalogarten und ihrer Referenzen. Schema v2 umfasst neben
+17 formalisierten Katalogarten und ihrer Referenzen. Das aktuelle Schema v3 umfasst neben
 Rassen, Kulturen, Professionen, Merkmalen und Sonderfertigkeiten auch
 Fertigkeiten, Zauber, Repräsentationen, Liturgien, Rituale, Traditionen, Weihen,
 Altersgrundgruppen und Ausrüstung. Die 16 Draft-2020-12-Schemas und ihr
@@ -200,15 +200,18 @@ Prüfsummenmanifest werden erzeugt mit:
 pnpm rules:schema:generate
 ```
 
-Jede YAML-Datei enthält genau einen Eintrag mit `schema_version: 2`,
+Jede aktuelle YAML-Datei enthält genau einen Eintrag mit `schema_version: 3`,
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
-`ausstehend`. Das private Regel-Repository bewahrt Schema v1 als historischen
-Snapshot und übernimmt Schema v2 bytegleich und checksum-gesichert. Für den
-fallbezogenen DATA-004-Ausschnitt ergänzt v2 typisierte Varianten- und
+`ausstehend`. Die historischen Schema-Snapshots v1 und v2 bleiben unverändert;
+das private Regel-Repository übernimmt den aktuellen v3-Snapshot bytegleich und
+checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
-Aussehen, Größe, Gewicht und Katalogsammlungen. Echte Regeldaten verbleiben im
+Aussehen, Größe, Gewicht und Katalogsammlungen. Schema v3 modelliert weltliche
+Talente als geschlossene Union mit Gruppe, Aktivierung, Probe, Behinderung,
+Maximalwert, Voraussetzungen, Ersatzfertigkeiten, Spezialisierung und
+Abhängigkeiten. Echte Regeldaten verbleiben im
 privaten Schwester-Repository; der deterministische JSON-Paketbau gehört zu
 `DATA-003`.
 
@@ -246,7 +249,7 @@ freie AP-Ausgaben und zusätzliche Ausrüstungskäufe folgen später.
 
 Die Darstellung bietet `System`, `Hell` und `Dunkel`. Eine manuelle Wahl wird
 lokal unter `heldenprogramm.theme` gespeichert; Systemmodus entfernt diese
-Überschreibung. Quellen aus WdH3 und LC2 können über zwei URL-genau freigegebene
+Überschreibung. Quellen aus WdH3, WdS2 und LC2 können über URL-genau freigegebene
 F-Shop-Verweise im Standardbrowser geöffnet werden. Unbekannte Quellen bleiben
 ohne erfundenen Link sichtbar. Es werden keine externen Schriften, Bilder,
 Flufftexte oder Webinhalte innerhalb der Anwendung geladen.

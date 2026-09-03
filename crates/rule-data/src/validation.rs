@@ -1,9 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use heldenprogramm_domain::{Pruefcode, Pruefpfad, Quellenreferenz};
+use heldenprogramm_domain::{Katalogart, Pruefcode, Pruefpfad, Quellenreferenz};
 
 use crate::{
-    Kostenart, Paketoperation, RegelEigenschaft, Regelpaket, Wertziel, Wertzielart, Wuerfeltabelle,
+    Fertigkeitseintrag, Kostenart, Paketoperation, RegelEigenschaft, RegeldatenKatalogreferenz,
+    Regelpaket, Talentaktivierung, Talentgruppe, Talentmaximum, Talentprobe, Wertziel, Wertzielart,
+    Wuerfeltabelle,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,6 +22,10 @@ pub struct Regeldatenproblem {
 /// bedeutet, dass keine der implementierten Strukturprüfungen verletzt ist.
 pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     let mut probleme = Vec::new();
+
+    for (id, fertigkeit) in &paket.kataloge.fertigkeit {
+        pruefe_fertigkeit(id.as_str(), fertigkeit, paket, &mut probleme);
+    }
 
     for (id, rasse) in &paket.kataloge.rasse {
         for (ordinal, tabelle) in rasse.aussehen.wuerfeltabellen.iter().enumerate() {
@@ -117,6 +123,152 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     });
     probleme.dedup();
     probleme
+}
+
+fn pruefe_fertigkeit(
+    id: &str,
+    fertigkeit: &Fertigkeitseintrag,
+    paket: &Regelpaket,
+    probleme: &mut Vec<Regeldatenproblem>,
+) {
+    let pfad = format!("/kataloge/fertigkeit/{id}");
+    if fertigkeit.id().as_str() != id {
+        problem(
+            probleme,
+            "TALENT_ID_ABWEICHEND",
+            &pfad,
+            fertigkeit.quelle(),
+            "Katalogschlüssel und Eintrags-ID stimmen nicht überein.",
+        );
+    }
+
+    let Fertigkeitseintrag::Talent {
+        gruppe,
+        aktivierung,
+        probe,
+        maximum,
+        ersatzfertigkeiten,
+        abhaengige_referenzen,
+        quelle,
+        ..
+    } = fertigkeit
+    else {
+        return;
+    };
+
+    let probe_passt = matches!(
+        (gruppe, probe),
+        (Talentgruppe::Kampf, Talentprobe::Kampftechnik { .. })
+            | (Talentgruppe::Sprache, Talentprobe::Sprache { .. })
+            | (Talentgruppe::Schrift, Talentprobe::Schrift { .. })
+            | (
+                Talentgruppe::Koerperlich
+                    | Talentgruppe::Gesellschaftlich
+                    | Talentgruppe::Natur
+                    | Talentgruppe::Wissen
+                    | Talentgruppe::Handwerk,
+                Talentprobe::Eigenschaftsprobe { .. }
+            )
+    );
+    if !probe_passt {
+        problem(
+            probleme,
+            "TALENT_PROBE_UNGUELTIG",
+            &format!("{pfad}/probe"),
+            quelle,
+            "Talentgruppe und Probeart passen nicht zusammen.",
+        );
+    }
+
+    let aktivierung_passt = match gruppe {
+        Talentgruppe::Sprache => *aktivierung == Talentaktivierung::Sprachabhaengig,
+        Talentgruppe::Schrift => *aktivierung == Talentaktivierung::Spezial,
+        _ => *aktivierung != Talentaktivierung::Sprachabhaengig,
+    };
+    if !aktivierung_passt {
+        problem(
+            probleme,
+            "TALENT_AKTIVIERUNG_UNGUELTIG",
+            &format!("{pfad}/aktivierung"),
+            quelle,
+            "Die Aktivierungsart ist für diese Talentgruppe nicht zulässig.",
+        );
+    }
+
+    match maximum {
+        Talentmaximum::EigenschaftPlus {
+            eigenschaften,
+            normal,
+            begabung,
+        } => {
+            if eigenschaften.is_empty() || normal >= begabung {
+                problem(
+                    probleme,
+                    "TALENT_MAXIMUM_UNGUELTIG",
+                    &format!("{pfad}/maximum"),
+                    quelle,
+                    "Das eigenschaftsabhängige Maximum benötigt Eigenschaften und ein höheres Begabungsmaximum.",
+                );
+            }
+        }
+        Talentmaximum::Komplexitaet { .. }
+            if !matches!(gruppe, Talentgruppe::Sprache | Talentgruppe::Schrift) =>
+        {
+            problem(
+                probleme,
+                "TALENT_MAXIMUM_UNGUELTIG",
+                &format!("{pfad}/maximum"),
+                quelle,
+                "Ein komplexitätsabhängiges Maximum ist nur für Sprachen und Schriften zulässig.",
+            );
+        }
+        Talentmaximum::Komplexitaet { .. } => {}
+    }
+
+    for (ordinal, ersatz) in ersatzfertigkeiten.iter().enumerate() {
+        let RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart,
+            id: ziel,
+        } = &ersatz.fertigkeit
+        else {
+            problem(
+                probleme,
+                "TALENT_ERSATZREFERENZ_UNGUELTIG",
+                &format!("{pfad}/ersatzfertigkeiten/{ordinal}/fertigkeit"),
+                quelle,
+                "Ersatzfertigkeiten müssen innerhalb des vollständigen Talentkatalogs aufgelöst sein.",
+            );
+            continue;
+        };
+        if *katalogart != Katalogart::Fertigkeit
+            || ziel.as_str() == id
+            || !paket.kataloge.fertigkeit.contains_key(ziel)
+        {
+            problem(
+                probleme,
+                "TALENT_ERSATZREFERENZ_UNGUELTIG",
+                &format!("{pfad}/ersatzfertigkeiten/{ordinal}/fertigkeit"),
+                quelle,
+                "Die Ersatzfertigkeit ist selbstreferenziell, falsch typisiert oder nicht vorhanden.",
+            );
+        }
+    }
+
+    for (ordinal, referenz) in abhaengige_referenzen.iter().enumerate() {
+        let art = match referenz {
+            RegeldatenKatalogreferenz::Aufgeloest { katalogart, .. }
+            | RegeldatenKatalogreferenz::Ausstehend { katalogart, .. } => katalogart,
+        };
+        if !matches!(art, Katalogart::Ausruestung | Katalogart::Sonderfertigkeit) {
+            problem(
+                probleme,
+                "TALENT_ABHAENGIGKEIT_UNGUELTIG",
+                &format!("{pfad}/abhaengige_referenzen/{ordinal}"),
+                quelle,
+                "Talentabhängigkeiten dürfen nur auf Ausrüstung oder Sonderfertigkeiten verweisen.",
+            );
+        }
+    }
 }
 
 fn pruefe_wuerfeltabelle(
