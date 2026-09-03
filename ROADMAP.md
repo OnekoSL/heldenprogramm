@@ -123,10 +123,27 @@ historischen Helden-Software.
 - Keine persönlichen Daten oder nicht freigegebenen Regeldaten sind in Git oder
   einem veröffentlichbaren Build enthalten.
 
+## M6 – Vollständige Katalogbasis
+
+**Status:** aktiv.
+
+**Ziel:** Die privaten Regeldaten über den v0.1-Referenzausschnitt hinaus zu
+vollständigen, quellenbelegten Katalogen ausbauen.
+
+**Abhängigkeiten:** M1 und die abgeschlossene private v0.1.
+
+**Abschlusskriterien:**
+
+- Der weltliche Talentkatalog aus WdS/WdH ist vollständig formalisiert.
+- Zauber, Liturgien und Rituale besitzen jeweils ein verbindliches
+  Quelleninventar und vollständige private Regeldaten.
+- Jeder Katalog besitzt eigene Vollständigkeits-, Referenz- und
+  Determinismusprüfungen.
+- Abhängigkeiten zu noch nicht vollständigen Katalogen bleiben typisiert und
+  quellenbelegt sichtbar.
+
 ## Spätere Meilensteine
 
-- Vollständige Talentkataloge
-- Zauber-, Liturgie- und Ritualkataloge
 - Weitere Rassen-, Kultur- und Professionspfade
 - Steigerung nach der Heldenerstellung
 - Community-Distribution nach abgeschlossener Rechte- und Lizenzklärung

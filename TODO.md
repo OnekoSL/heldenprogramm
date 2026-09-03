@@ -24,7 +24,10 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 | `DATA-002` | `done`    |   P0 | M1          | beide      | `CORE-001`                     | YAML-Schema für Rassen, Kulturen, Professionen, Merkmale, Sonderfertigkeiten und Regelreferenzen definieren. Erfüllt, wenn gültige Beispiele akzeptiert und fehlende Pflichtfelder, unbekannte Typen und ungültige IDs abgelehnt werden. |
 | `DATA-003` | `done`    |   P0 | M1          | beide      | `DATA-002`                     | Deterministischen YAML→JSON-Regelpaket-Build erstellen. Erfüllt, wenn Manifest, Paketversion, Schemaversion und Prüfsumme erzeugt werden und zwei Builds bytegleich sind.                                                                |
 | `DATA-004` | `done`    |   P0 | M3          | Regeln     | `DATA-002`, `DATA-003`         | Referenzpfad und QA-001-Regeldatenausschnitt formal übersetzen. Erfüllt, wenn der Referenzpfad sowie alle von den 172 Fachfällen benötigten Katalogwerte und transitiven Ziele validieren.                                               |
-| `DATA-005` | `backlog` |   P1 | später      | Regeln     | `DATA-003`                     | Fehlende Talentkataloge ergänzen; Zauber, Liturgien und Rituale anschließend als getrennte Pakete erfassen. Erfüllt, wenn jedes Paket eigene Vollständigkeits- und Referenztests besitzt.                                                |
+| `DATA-005A` | `in-progress` | P1 | M6       | beide      | `DATA-004`, `REL-001`          | Vollständigen weltlichen Talentkatalog aus WdS/WdH samt intrinsischer Regelmechanik formal übersetzen. Erfüllt, wenn Schema v3, Quelleninventar, Vollständigkeitsgate und das deterministische Paket `0.2.0-alpha.0` geprüft sind.          |
+| `DATA-005B` | `backlog`     | P1 | M6       | beide      | `DATA-005A`                    | Vollständigen Zauberkatalog als eigenes Arbeitspaket erfassen. Erfüllt, wenn Quelleninventar, Regeldaten, Referenzen und deterministischer Paketbau vollständig geprüft sind.                                                            |
+| `DATA-005C` | `backlog`     | P1 | M6       | beide      | `DATA-005B`                    | Vollständigen Liturgiekatalog als eigenes Arbeitspaket erfassen. Erfüllt, wenn Quelleninventar, Regeldaten, Referenzen und deterministischer Paketbau vollständig geprüft sind.                                                         |
+| `DATA-005D` | `backlog`     | P1 | M6       | beide      | `DATA-005C`                    | Vollständigen Ritualkatalog als eigenes Arbeitspaket erfassen. Erfüllt, wenn Quelleninventar, Regeldaten, Referenzen und deterministischer Paketbau vollständig geprüft sind.                                                           |
 | `CORE-001` | `done`    |   P0 | M1          | Code       | `FND-003`                      | Rust-Domänenmodell aus der Fachspezifikation implementieren und TypeScript-Verträge daraus erzeugen. Erfüllt, wenn ein Vertragscheck Abweichungen zwischen beiden Seiten erkennt.                                                        |
 | `CORE-002` | `done`    |   P0 | M2          | Code       | `CORE-001`, `DATA-003`         | Reine Regel-Engine für Paketauflösung, GP/AP-Buchungen, Berechnungen und Prüfergebnisse bauen. Erfüllt, wenn dieselben Eingaben deterministisch dasselbe Ergebnis liefern.                                                               |
 | `CORE-003` | `done`    |   P0 | M2          | Code       | `CORE-002`                     | Abhängige Entscheidungen bei Rücksprüngen neu berechnen. Erfüllt, wenn ungültige Folgeentscheidungen sichtbar entfernt und im Prüfergebnis erklärt werden.                                                                               |
@@ -41,6 +44,6 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 
 ## Nächster Eintrag
 
-Die private v0.1-Arbeitsliste ist abgeschlossen. `DATA-005` bleibt für spätere
-Katalogergänzungen im Backlog; `REL-002` bleibt bis zur ausdrücklichen Rechte-
-und Veröffentlichungsfreigabe blockiert.
+`DATA-005A` erweitert als aktiver nächster Eintrag die private Datenbasis um den
+vollständigen weltlichen Talentkatalog. `REL-002` bleibt bis zur ausdrücklichen
+Rechte- und Veröffentlichungsfreigabe blockiert.
