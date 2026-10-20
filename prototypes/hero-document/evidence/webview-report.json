@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "first": {
+    "sha256": "cc50551127162d316df696796ced66ca1926635c40f5bd8a673c086546dcc83e",
+    "pages": [
+      {
+        "page": 1,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "c949b707b9abd25824087819051100d9bc2abc18782aab6f8f873a021e540c6d",
+        "pixels_sha256": "172f52315d9a4f3e2c82503d88f0cfabf21c2702fd15a0d05ad4e825b6da889c",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 2,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "4fa945dd4a575440efc89b28a55e2b585650f40e7b9b432db3ed2d70897dc45c",
+        "pixels_sha256": "9fff4ad9d7983f6ada9cefb133597584fbcbcbe11cce7fddb235b83012c0144a",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 3,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "302a4c759a29e3dfc8557ace76c2f20ca687a102386f19c623bc12c3cd75773d",
+        "pixels_sha256": "dadf477a8195db4d06d9ac3dfc411c045806471682226fb5d87d4fc85fcea730",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 4,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "9f580bffce6d05638a61a94fb4e08df3c9b0f39f8f0bf8a0ba857d4ceba9e3b5",
+        "pixels_sha256": "f2af16221f23a86758d9a38ed95678ade6449e2c6eb0cef9e2d08259a2ad30d1",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 5,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "9be7ac77f18cd9b6fd47fad47790ecb99ada34d49d7475aafce83abd2d359fdf",
+        "pixels_sha256": "daa6ad819b56ade4396a69ffad246a130bbd75fcd9d36b1b469856a83080fcee",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 6,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "4388765f5e7a91f0b8e144a0b6efd3fe69ecf252a1668f67fb27f444c52305bd",
+        "pixels_sha256": "10d7a8592a7bda1add867a11b3a99d309e5a16cd748417690dfb9421ec1f7ce8",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 7,
+        "width_pt": 841.92,
+        "height_pt": 594.96,
+        "orientation": "landscape",
+        "text_sha256": "b1b2084130b059af153674e461f574c51b8a4513eb36d9c005da3ae427d9e446",
+        "pixels_sha256": "d3ea74573fe3fe3db9ca8fd229871b2cc345d442185efa3cdb41991530c84aab",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 8,
+        "width_pt": 841.92,
+        "height_pt": 594.96,
+        "orientation": "landscape",
+        "text_sha256": "317c79f0db4735ef098bf149b10dd8106ef7cbd3ba49c2ea256054c220218d79",
+        "pixels_sha256": "7c375fbfd569e43b2bbeb02aa4d0a7c45705c2db75aab3038d449dac4e995045",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 9,
+        "width_pt": 841.92,
+        "height_pt": 594.96,
+        "orientation": "landscape",
+        "text_sha256": "6567ee67db948d58912c81b05503c31788ae0ef082c9009d66785f6f5666654e",
+        "pixels_sha256": "46893f28a67f18c21221a1ef44197c414df2eafddfa77a643df81f9bb05db22a",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 10,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "d465edf96d397b135957d7c1402d2c2edc0d74a78c8d339506285f9825a51791",
+        "pixels_sha256": "211f03b5349b6ee863b59523b4d36aa6f11553c051c25be4e7119732ba7e4898",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 11,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "599c59fb08ebc1b744906bb748262e06a8003f92fd7749b5d7c8c03b738995f7",
+        "pixels_sha256": "746bdb2885b5b36e2a53fa7378f445c824b93b59a7f177020ba33737c948583a",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 12,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "7b57493536c037f23675bac5addd952bf4716436360bb9f1b7e7440ac7191635",
+        "pixels_sha256": "04c50f1dfb39ed9257407750493e8e174e8621ae31d5144f455bb14578efb7d3",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 13,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "c4d33af7f53261b5c89d6058ecbaa5dfec9669f87ec54a457be41cd956abeddf",
+        "pixels_sha256": "bb7789590785789723639c760bc48dcdc03febeffed1d80d5a4edca56a1a1146",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 14,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "66c760b17fc3965fe0adb078bb248195b03b552298fb493ab79ea6db3cf19a12",
+        "pixels_sha256": "00907d5bd1436487a28c9f8ecdf8bdffd8b5bf277f73cfd48c305efc5afda399",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 15,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "7a318ada46789a16981652667d3e98988f1c86f3b2afbf330b717a54313e506e",
+        "pixels_sha256": "6e71a84600efdb3c9b63c1bd983c6c58bb3b34f4a67b97618b85e7bbbb9a9740",
+        "minimum_font_pt": 8.995746612548828
+      }
+    ],
+    "errors": []
+  },
+  "second": {
+    "sha256": "4f22b6f121d4cbe4e0a6341c5178c5bbe95029fd3326e633b625072d2ef49ce1",
+    "pages": [
+      {
+        "page": 1,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "c949b707b9abd25824087819051100d9bc2abc18782aab6f8f873a021e540c6d",
+        "pixels_sha256": "172f52315d9a4f3e2c82503d88f0cfabf21c2702fd15a0d05ad4e825b6da889c",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 2,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "4fa945dd4a575440efc89b28a55e2b585650f40e7b9b432db3ed2d70897dc45c",
+        "pixels_sha256": "9fff4ad9d7983f6ada9cefb133597584fbcbcbe11cce7fddb235b83012c0144a",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 3,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "302a4c759a29e3dfc8557ace76c2f20ca687a102386f19c623bc12c3cd75773d",
+        "pixels_sha256": "dadf477a8195db4d06d9ac3dfc411c045806471682226fb5d87d4fc85fcea730",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 4,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "9f580bffce6d05638a61a94fb4e08df3c9b0f39f8f0bf8a0ba857d4ceba9e3b5",
+        "pixels_sha256": "f2af16221f23a86758d9a38ed95678ade6449e2c6eb0cef9e2d08259a2ad30d1",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 5,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "9be7ac77f18cd9b6fd47fad47790ecb99ada34d49d7475aafce83abd2d359fdf",
+        "pixels_sha256": "daa6ad819b56ade4396a69ffad246a130bbd75fcd9d36b1b469856a83080fcee",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 6,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "4388765f5e7a91f0b8e144a0b6efd3fe69ecf252a1668f67fb27f444c52305bd",
+        "pixels_sha256": "10d7a8592a7bda1add867a11b3a99d309e5a16cd748417690dfb9421ec1f7ce8",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 7,
+        "width_pt": 841.92,
+        "height_pt": 594.96,
+        "orientation": "landscape",
+        "text_sha256": "b1b2084130b059af153674e461f574c51b8a4513eb36d9c005da3ae427d9e446",
+        "pixels_sha256": "d3ea74573fe3fe3db9ca8fd229871b2cc345d442185efa3cdb41991530c84aab",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 8,
+        "width_pt": 841.92,
+        "height_pt": 594.96,
+        "orientation": "landscape",
+        "text_sha256": "317c79f0db4735ef098bf149b10dd8106ef7cbd3ba49c2ea256054c220218d79",
+        "pixels_sha256": "7c375fbfd569e43b2bbeb02aa4d0a7c45705c2db75aab3038d449dac4e995045",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 9,
+        "width_pt": 841.92,
+        "height_pt": 594.96,
+        "orientation": "landscape",
+        "text_sha256": "6567ee67db948d58912c81b05503c31788ae0ef082c9009d66785f6f5666654e",
+        "pixels_sha256": "46893f28a67f18c21221a1ef44197c414df2eafddfa77a643df81f9bb05db22a",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 10,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "d465edf96d397b135957d7c1402d2c2edc0d74a78c8d339506285f9825a51791",
+        "pixels_sha256": "211f03b5349b6ee863b59523b4d36aa6f11553c051c25be4e7119732ba7e4898",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 11,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "599c59fb08ebc1b744906bb748262e06a8003f92fd7749b5d7c8c03b738995f7",
+        "pixels_sha256": "746bdb2885b5b36e2a53fa7378f445c824b93b59a7f177020ba33737c948583a",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 12,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "7b57493536c037f23675bac5addd952bf4716436360bb9f1b7e7440ac7191635",
+        "pixels_sha256": "04c50f1dfb39ed9257407750493e8e174e8621ae31d5144f455bb14578efb7d3",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 13,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "c4d33af7f53261b5c89d6058ecbaa5dfec9669f87ec54a457be41cd956abeddf",
+        "pixels_sha256": "bb7789590785789723639c760bc48dcdc03febeffed1d80d5a4edca56a1a1146",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 14,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "66c760b17fc3965fe0adb078bb248195b03b552298fb493ab79ea6db3cf19a12",
+        "pixels_sha256": "00907d5bd1436487a28c9f8ecdf8bdffd8b5bf277f73cfd48c305efc5afda399",
+        "minimum_font_pt": 8.995746612548828
+      },
+      {
+        "page": 15,
+        "width_pt": 594.96,
+        "height_pt": 841.92,
+        "orientation": "portrait",
+        "text_sha256": "7a318ada46789a16981652667d3e98988f1c86f3b2afbf330b717a54313e506e",
+        "pixels_sha256": "6e71a84600efdb3c9b63c1bd983c6c58bb3b34f4a67b97618b85e7bbbb9a9740",
+        "minimum_font_pt": 8.995746612548828
+      }
+    ],
+    "errors": []
+  },
+  "repeated_page_content": true,
+  "byte_equal": false,
+  "passed": true
+}

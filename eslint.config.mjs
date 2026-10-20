@@ -42,7 +42,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["*.config.mjs", "scripts/**/*.mjs"],
+    files: ["*.config.mjs", "scripts/**/*.mjs", "prototypes/**/*.mjs"],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,

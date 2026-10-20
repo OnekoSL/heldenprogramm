@@ -32,7 +32,8 @@
     "release:boundary:check": "node ./scripts/check-release-boundary.mjs boundary",
     "hld:fixtures:generate": "node ./scripts/manage-hld-fixtures.mjs generate",
     "hld:fixtures:check": "node ./scripts/manage-hld-fixtures.mjs check && cargo test --locked -p heldenprogramm-hld-import --test hld_fixtures && cargo test --locked -p heldenprogramm-hero-storage --test hld_fixture",
-    "check": "pnpm format:check && pnpm lint && pnpm rules:schema:check && pnpm contracts:check && pnpm typecheck && pnpm schema:check && pnpm test:web && pnpm hld:fixtures:check && pnpm rust:fmt && pnpm rust:clippy && pnpm test:rust && pnpm build:web && pnpm e2e:boundary:check && pnpm release:versions:check && pnpm release:boundary:check && pnpm build:desktop"
+    "check": "pnpm format:check && pnpm lint && pnpm docs:renderer:check && pnpm rules:schema:check && pnpm contracts:check && pnpm typecheck && pnpm schema:check && pnpm test:web && pnpm hld:fixtures:check && pnpm rust:fmt && pnpm rust:clippy && pnpm test:rust && pnpm build:web && pnpm e2e:boundary:check && pnpm release:versions:check && pnpm release:boundary:check && pnpm build:desktop",
+    "docs:renderer:check": "node ./prototypes/hero-document/check-input.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

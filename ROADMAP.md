@@ -11,6 +11,10 @@ nachvollziehbar und reproduzierbar erschafft. Rust enthält die gesamte Fachlogi
 die Oberfläche übermittelt Entscheidungen und stellt den resultierenden Zustand
 sowie Prüfergebnisse dar.
 
+Der fertige Held soll außerdem als klassisches, gut lesbares und
+tintensparendes Heldendokument vorgeschaut, als PDF gespeichert und gedruckt
+werden können.
+
 Der erste nutzbare Schnitt bildet einen nichtmagischen Helden über den Pfad
 `mittellaender` → `mittellaendische-staedte` → `handwerker-handwerkerin` ab.
 
@@ -132,7 +136,8 @@ WdZ2-/WdA2-Ritualkatalog sind innerhalb ihrer festgelegten Quellen vollständig
 erfasst und abgenommen. DATA-005D umfasst 312 Rituale und Zeichen mit
 122 Varianten, Schema v6 und Paket `0.2.0-alpha.3`. Beide Gesamtchecks,
 172 Fachfälle, neue Ritualprüfungen und sieben Windows-Szenarien sind bestanden.
-Als Nächstes folgt DOC-001 für das druckbare Heldendokument.
+DOC-001 hat anschließend Vorlagenabgleich und Rendererprobe abgeschlossen;
+als Nächstes folgt DOC-002 für die Rust-Druckprojektion.
 
 **Ziel:** Die privaten Regeldaten über den v0.1-Referenzausschnitt hinaus zu
 vollständigen, quellenbelegten Katalogen ausbauen.
@@ -149,10 +154,48 @@ vollständigen, quellenbelegten Katalogen ausbauen.
 - Abhängigkeiten zu noch nicht vollständigen Katalogen bleiben typisiert und
   quellenbelegt sichtbar.
 
+## M7 – Druckbares Heldendokument
+
+**Status:** in Arbeit; DOC-001 abgeschlossen.
+
+Acht offizielle Blätter und 42 Seiten aus sechs isolierten JAR-Profilen sind
+geprüft. Die private Feldmatrix ordnet 930 Vorlagenfelder 328 fachlichen
+Identitäten zu und weist Datenlücken Folgeaufgaben zu. Typst 0.15.1 ist nach
+erfolgreichem Vergleich mit WebView2 gewählt; Muster-PDFs und Desktop-Aufrufe
+sind geprüft. Beide Gesamtchecks, 172 Fachfälle und sieben Windows-Szenarien
+bleiben erfolgreich.
+
+**Ziel:** Ein am Spieltisch nutzbarer A4-Heldenbogen mit Vorschau, PDF-Ausgabe
+und Windows-Druck. Grundlage sind offizielle DSA-4.1-Dokumente und tatsächliche
+Ausgaben der alten Helden-Software. Die gewählte Gestaltung ist klassisch,
+vertraut, klar und tintensparend.
+
+**Abhängigkeiten:** M3/M4 für das Grunddokument; vollständige Kampf- und
+Ausrüstungsdaten für den Grundbogen sowie die jeweiligen M6-Kataloge und
+individuellen Heldenzustände für Magie, Rituale und Liturgien.
+
+**Abschlusskriterien:**
+
+- Ein geprüftes Vorlageninventar und eine Feldmatrix weisen Inhalt und
+  begründete Abgrenzungen nach.
+- Alle vorgesehenen Abschnitte besitzen vollständige Werte oder ausdrücklich
+  vorgesehene Schreibfelder; unbekannte Werte werden nicht als 0 ausgegeben.
+- Vorschau, PDF und Druck zeigen denselben Dokumentstand; lange Inhalte
+  setzen sich lesbar fort.
+- Bekannte DSA-4.1-Altbestände werden über einen eigenen lesenden Adapter mit
+  sichtbarer Herkunft ausgegeben.
+- Feld-, PDF-, Layout- und Windows-Prüfungen sowie ein tatsächlicher
+  A4-/Duplex-Probedruck sind bestanden.
+
+Der [Druckplan](docs/plans/heldendokument.md) beschreibt die vertikalen Schritte
+vom ersten Grunddokument bis zur vollständigen Abnahme. Nach DOC-001 ist
+DOC-002 das nächste Arbeitspaket.
+
 ## Spätere Meilensteine
 
 - Weitere Rassen-, Kultur- und Professionspfade
 - Steigerung nach der Heldenerstellung
+- Kompakt-, Begleiter- und gruppenbezogene Spielleiterbögen
 - Community-Distribution nach abgeschlossener Rechte- und Lizenzklärung
 
 ## Nicht Bestandteil von v0.1

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "date": "2026-10-20",
+  "selected_renderer": "typst",
+  "method": "Every page rendered from the final PDF and visually inspected; text, geometry, fonts and repeated contents checked separately.",
+  "findings": [
+    "All four core sections and three landscape magic sections remain legible at 9 pt or larger.",
+    "No clipping or overlap; the 80 table rows and all 50 paragraphs of one long cell remain present.",
+    "Typst has 12 pages; WebView2 has 15 pages because of larger table spacing and repeated table context.",
+    "WebView2 line breaks inside a long cell preserve complete text; metadata differs between repeated PDFs.",
+    "No physical paper print is claimed; QA-004 remains responsible for it."
+  ],
+  "tauri": {
+    "same_pdf": true,
+    "exit_code": 0,
+    "pdf_sha256": "424077b16b4b5bb441608f03ba6073da9f9c2ef831808ea33c48a8b195fcf49d"
+  },
+  "sources": [
+    {
+      "path": "prototypes/hero-document/fixture.json",
+      "sha256": "ca9cd434a48b07f2cffd4e30b5320e188834c45333061f048558ee40b3b379f8"
+    },
+    {
+      "path": "prototypes/hero-document/fixture.schema.json",
+      "sha256": "22582d6905888ab4382800f375b4345cc9ada8e4601ea6c33780b618112e6c62"
+    },
+    {
+      "path": "prototypes/hero-document/template.typ",
+      "sha256": "a1587654cf9d86b67e284d87418d839e50b7960fab852024fc22b727e3c774c4"
+    },
+    {
+      "path": "prototypes/hero-document/render-html.mjs",
+      "sha256": "fb7f97b61d3c39aba95cfc7eb9f2f4319f38745026682e1c748dddb31537bc7f"
+    },
+    {
+      "path": "prototypes/hero-document/WebViewProbe.cs",
+      "sha256": "369e5de9f37dcab5616aff89c517bf0fddcc270ee297b6da49625017636655bc"
+    },
+    {
+      "path": "prototypes/hero-document/run-probe.ps1",
+      "sha256": "77d82cab47e5effc4270894a531e38c0dbb3fb9980f6430e1c79146d2a60cdc3"
+    },
+    {
+      "path": "prototypes/hero-document/check-pdfs.py",
+      "sha256": "69e8b9c3141311d35501cbdb05f83eb7b06e476bfa845b2b9fea48518941d761"
+    },
+    {
+      "path": "prototypes/hero-document/render-preview.py",
+      "sha256": "ba97273cf83a64cd2c9f8a50d804671724874ad044f6ea20225627cf19ba0946"
+    },
+    {
+      "path": "prototypes/hero-document/tools.json",
+      "sha256": "d2ab5222e26b81f1c363c71f25009a38e06a69c33f38a0439c7a2675b8e9eb5f"
+    },
+    {
+      "path": "prototypes/hero-document/fonts/manifest.json",
+      "sha256": "9513bd435efdeec48eeb0018ae0c07153935ad7c6c5da3d20fddd9a88fc623ba"
+    },
+    {
+      "path": "apps/desktop/src-tauri/examples/document_renderer_probe.rs",
+      "sha256": "5cea240d13305f18620a5307caa02ce714f754d787629aa9166ba3af5075885d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/build.rs",
+      "sha256": "33f685898f609638b3ebc1da6007bbff61a05cbb66321fe86b019ddfc1864c17"
+    }
+  ],
+  "typst": {
+    "pdf_sha256": "424077b16b4b5bb441608f03ba6073da9f9c2ef831808ea33c48a8b195fcf49d",
+    "reviewed_pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  "webview": {
+    "pdf_sha256": "cc50551127162d316df696796ced66ca1926635c40f5bd8a673c086546dcc83e",
+    "reviewed_pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  }
+}

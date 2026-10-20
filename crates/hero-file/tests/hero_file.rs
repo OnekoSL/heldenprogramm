@@ -64,6 +64,23 @@ fn neuer_held(regelversion: &str) -> Heldenentwurf {
 }
 
 #[test]
+fn doc001_unvollstaendiger_entwurf_bewahrt_unbekannte_druckwerte() {
+    let held = neuer_held("neutral-document-probe");
+    assert_eq!(held.status, heldenprogramm_domain::Heldenstatus::Entwurf);
+    assert!(held.biografie.is_none());
+    assert!(held.eigenschaften.is_none());
+    assert!(held.talente.is_none());
+    assert!(held.abgeleitete_werte.is_none());
+    assert!(held.ausruestung.is_none());
+    assert!(held.zauber.is_none());
+    // An absent result is not a zero-valued result. DOC-002 must preserve this
+    // distinction when projecting an unfinished draft for a document.
+    let bytes = serde_json::to_vec(&held).unwrap();
+    let restored: Heldenentwurf = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(held, restored);
+}
+
+#[test]
 fn migriert_v3_und_serialisiert_v4_deterministisch() {
     let original = AKTUELL.to_vec();
     let geladen = lade_heldendatei(&original).unwrap();

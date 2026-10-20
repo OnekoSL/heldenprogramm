@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "typst": {
+    "version": "0.15.1",
+    "revision": "9dfd3a08",
+    "sha256": "081217a463adb006f8894b44227fe4b9c9e91fc85f5463d5948e8370db9bb31e",
+    "url": "https://github.com/typst/typst/releases/tag/v0.15.1",
+    "rust_minimum": "1.92"
+  },
+  "webview": {
+    "sdk": "1.0.3537.50",
+    "runtime": "155.0.4283.62",
+    "core_sha256": "e6c517412c245c0f0d65fc494d4f7bf883eba3cfd7023c3f66cc1fe774ec0a22",
+    "forms_sha256": "362ede7adc427ff631cd313418d6d331c01eb1f7874a5ca54911130739792145",
+    "loader_sha256": "2f965e10aed3b356a408978a0e6d74eb86e3e722dd008fa9ad39f68884479e85"
+  },
+  "environment": {
+    "node": "24.19.0",
+    "pnpm": "11.19.0",
+    "rust": "1.93.1",
+    "platform": "Windows x64"
+  }
+}

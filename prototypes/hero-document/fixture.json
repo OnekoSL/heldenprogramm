@@ -1,0 +1,2525 @@
+{
+  "version": 1,
+  "title": "Heldendokument - DOC-001 Rendererprobe",
+  "hero": "Mira Ährenfels",
+  "sections": [
+    {
+      "id": "identity",
+      "title": "Stammdaten und Werte",
+      "subtitle": "Klassisch und tintensparend. Alle Werte dieser Probe sind frei erfunden.",
+      "orientation": "portrait",
+      "blocks": [
+        {
+          "title": "Person",
+          "headers": ["Feld", "Eintrag"],
+          "widths": [43, 140],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Name"
+              },
+              {
+                "state": "known",
+                "text": "Mira Ährenfels - neutrale Musterperson"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Herkunft / Ausbildung"
+              },
+              {
+                "state": "known",
+                "text": "Beispielregion / Beispielberuf"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Alter / Aussehen"
+              },
+              {
+                "state": "known",
+                "text": "28 Jahre · graue Augen · dunkles Haar"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Hintergrund"
+              },
+              {
+                "state": "known",
+                "text": "Eine lange Reise mit Raum für eigene Ergänzungen."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Titel"
+              },
+              {
+                "state": "unknown"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Porträt / Wappen"
+              },
+              {
+                "state": "writing"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Eigenschaften und Basiswerte",
+          "headers": ["Wert", "Basis", "Modifikation", "Ergebnis"],
+          "widths": [93, 30, 30, 30],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Attribut A"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Attribut B"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Attribut C"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Attribut D"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Attribut E"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Attribut F"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Attribut G"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Attribut H"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              },
+              {
+                "state": "known",
+                "text": "12"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Ressource A - Maximum"
+              },
+              {
+                "state": "known",
+                "text": "25"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "28"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Ressource A - aktuell"
+              },
+              {
+                "state": "unknown"
+              },
+              {
+                "state": "known",
+                "text": ""
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Ressource B"
+              },
+              {
+                "state": "not-applicable"
+              },
+              {
+                "state": "known",
+                "text": ""
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Vorteile, Nachteile und Notizen",
+          "headers": ["Bezeichnung", "Ergänzung"],
+          "widths": [70, 113],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Beispieleigenschaft"
+              },
+              {
+                "state": "known",
+                "text": "Frei erfundener Eintrag"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Weitere Einträge"
+              },
+              {
+                "state": "writing"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Punkte",
+          "headers": ["Gesamt", "Eingesetzt", "Verfügbar"],
+          "widths": [61, 61, 61],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "100"
+              },
+              {
+                "state": "known",
+                "text": "70"
+              },
+              {
+                "state": "known",
+                "text": "30"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talents",
+      "title": "Talente und Sonderfertigkeiten",
+      "subtitle": "Basistalente einschließlich 0; zusätzlich aktivierte Spezialtalente.",
+      "orientation": "portrait",
+      "blocks": [
+        {
+          "title": "Körper und Handwerk",
+          "headers": ["Talent / Gruppe", "Probe", "BE", "Wert"],
+          "widths": [103, 40, 20, 20],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 01"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "1"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 02"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 03"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 04"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 05"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "5"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 06"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "6"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 07"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "7"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 08"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 09"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 10"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "1"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 11"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 12"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 13"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "4"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 14"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "5"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 15"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "6"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 16"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 17"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "8"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Basistalent 18"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "-"
+              },
+              {
+                "state": "known",
+                "text": "0"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Aktiviertes Spezialtalent"
+              },
+              {
+                "state": "known",
+                "text": "D/E/F"
+              },
+              {
+                "state": "known",
+                "text": "variabel"
+              },
+              {
+                "state": "known",
+                "text": "4"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Sprachen, Schriften und Spezialisierungen",
+          "headers": ["Name", "Wert / Angabe"],
+          "widths": [103, 80],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Beispielsprache"
+              },
+              {
+                "state": "known",
+                "text": "10"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielschrift"
+              },
+              {
+                "state": "known",
+                "text": "5"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Spezialisierung"
+              },
+              {
+                "state": "known",
+                "text": "Frei erfundene Ausprägung"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Sonderfertigkeiten und Ergänzungen",
+          "headers": ["Eintrag", "Notiz"],
+          "widths": [103, 80],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Beispielfertigkeit"
+              },
+              {
+                "state": "known",
+                "text": "erworben"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Ergänzung"
+              },
+              {
+                "state": "writing"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combat",
+      "title": "Kampf und Ressourcen",
+      "subtitle": "Talentwerte und Waffenwerte bleiben getrennt. Keine Regelberechnung in der Vorlage.",
+      "orientation": "portrait",
+      "blocks": [
+        {
+          "title": "Basis und Talentverteilung",
+          "headers": ["Wert / Talent", "AT", "PA", "FK"],
+          "widths": [93, 30, 30, 30],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Basis"
+              },
+              {
+                "state": "known",
+                "text": "7"
+              },
+              {
+                "state": "known",
+                "text": "7"
+              },
+              {
+                "state": "known",
+                "text": "7"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispieltalent"
+              },
+              {
+                "state": "known",
+                "text": "10"
+              },
+              {
+                "state": "known",
+                "text": "9"
+              },
+              {
+                "state": "not-applicable"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Waffen",
+          "headers": ["Name / Art", "TP", "Mod.", "AT / PA", "Notiz"],
+          "widths": [68, 25, 25, 30, 35],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Neutrale Übungswaffe"
+              },
+              {
+                "state": "known",
+                "text": "1W6"
+              },
+              {
+                "state": "known",
+                "text": "0 / 0"
+              },
+              {
+                "state": "known",
+                "text": "10 / 9"
+              },
+              {
+                "state": "known",
+                "text": "Muster"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Weitere Waffe"
+              },
+              {
+                "state": "writing"
+              },
+              {
+                "state": "known",
+                "text": ""
+              },
+              {
+                "state": "known",
+                "text": ""
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Rüstung und Schutz",
+          "headers": ["Ausrüstung / Zone", "Schutz", "Behinderung"],
+          "widths": [103, 40, 40],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Beispielrüstung"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              },
+              {
+                "state": "known",
+                "text": "1"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Kopf"
+              },
+              {
+                "state": "writing"
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Rumpf"
+              },
+              {
+                "state": "writing"
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Linker Arm"
+              },
+              {
+                "state": "writing"
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Rechter Arm"
+              },
+              {
+                "state": "writing"
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Linkes Bein"
+              },
+              {
+                "state": "writing"
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Rechtes Bein"
+              },
+              {
+                "state": "writing"
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Ressourcen und Wunden",
+          "headers": ["Ressource", "Maximum", "Aktuell"],
+          "widths": [103, 40, 40],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Ressource A"
+              },
+              {
+                "state": "known",
+                "text": "28"
+              },
+              {
+                "state": "writing"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Ressource B"
+              },
+              {
+                "state": "not-applicable"
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Wunden / Initiative"
+              },
+              {
+                "state": "writing"
+              },
+              {
+                "state": "known",
+                "text": ""
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "possessions",
+      "title": "Ausrüstung und Besitz",
+      "subtitle": "Startbudget und laufendes Vermögen besitzen unterschiedliche Felder.",
+      "orientation": "portrait",
+      "blocks": [
+        {
+          "title": "Gegenstände",
+          "headers": ["Bezeichnung", "Anzahl", "Gewicht", "Trageort"],
+          "widths": [93, 25, 30, 35],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 01"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              },
+              {
+                "state": "known",
+                "text": "0.1 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 02"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "0.2 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 03"
+              },
+              {
+                "state": "known",
+                "text": "1"
+              },
+              {
+                "state": "known",
+                "text": "0.3 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 04"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              },
+              {
+                "state": "known",
+                "text": "0.4 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 05"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "0.5 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 06"
+              },
+              {
+                "state": "known",
+                "text": "1"
+              },
+              {
+                "state": "known",
+                "text": "0.6 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 07"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              },
+              {
+                "state": "known",
+                "text": "0.7 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 08"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "0.8 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 09"
+              },
+              {
+                "state": "known",
+                "text": "1"
+              },
+              {
+                "state": "known",
+                "text": "0.9 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 10"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              },
+              {
+                "state": "known",
+                "text": "1.0 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 11"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "1.1 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 12"
+              },
+              {
+                "state": "known",
+                "text": "1"
+              },
+              {
+                "state": "known",
+                "text": "1.2 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 13"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              },
+              {
+                "state": "known",
+                "text": "1.3 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Beispielgegenstand 14"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "1.4 kg"
+              },
+              {
+                "state": "known",
+                "text": "Tasche"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Verbrauch und Geld",
+          "headers": ["Feld", "Eintrag"],
+          "widths": [73, 110],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Vorrat A"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Startbudget"
+              },
+              {
+                "state": "known",
+                "text": "20"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Laufendes Vermögen"
+              },
+              {
+                "state": "unknown"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Verbindungen"
+              },
+              {
+                "state": "writing"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Notizen"
+              },
+              {
+                "state": "writing"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spells",
+      "title": "Zauber - Tabellenmuster",
+      "subtitle": "Repräsentation und individueller Wert gehören zur jeweiligen Zeile.",
+      "orientation": "landscape",
+      "blocks": [
+        {
+          "title": "Bekannte Formeln",
+          "headers": [
+            "Name / Repräsentation",
+            "Probe / Wert",
+            "Dauer",
+            "Kosten",
+            "Reichweite",
+            "Wirkungsdauer"
+          ],
+          "widths": [70, 40, 40, 40, 40, 40],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Musterformel / Form A"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C · 7"
+              },
+              {
+                "state": "known",
+                "text": "2 Aktionen"
+              },
+              {
+                "state": "known",
+                "text": "3 Punkte"
+              },
+              {
+                "state": "known",
+                "text": "5 m"
+              },
+              {
+                "state": "known",
+                "text": "1 Minute"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Musterformel / Form B"
+              },
+              {
+                "state": "known",
+                "text": "A/C/D · 4"
+              },
+              {
+                "state": "known",
+                "text": "variabel"
+              },
+              {
+                "state": "known",
+                "text": "nicht fest"
+              },
+              {
+                "state": "known",
+                "text": "Berührung"
+              },
+              {
+                "state": "known",
+                "text": "bedingt"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Äußerst ausführlicher neutraler Name für eine Formel mit Umlauten und Sonderzeichen ä ö ü ß €"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C · 0"
+              },
+              {
+                "state": "known",
+                "text": "1 Aktion"
+              },
+              {
+                "state": "known",
+                "text": "0 Punkte"
+              },
+              {
+                "state": "known",
+                "text": "selbst"
+              },
+              {
+                "state": "known",
+                "text": "augenblicklich"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Merkmale, Varianten und Kurzregeln",
+          "headers": ["Bezug", "Beschreibung"],
+          "widths": [70, 200],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Form A"
+              },
+              {
+                "state": "known",
+                "text": "Keine ausführbare Regel. Vollständiger neutraler Beispieltext."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Variante"
+              },
+              {
+                "state": "known",
+                "text": "Separat benannte Änderung; Erwerbszustand wird erst später projiziert."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rituals",
+      "title": "Rituale - Tabellenmuster",
+      "subtitle": "Kenntnisse, Ausführender und getrennte Phasen bleiben sichtbar.",
+      "orientation": "landscape",
+      "blocks": [
+        {
+          "title": "Kenntnisse",
+          "headers": ["Kenntnis", "Probe", "Wert"],
+          "widths": [150, 80, 40],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Kenntnis 1"
+              },
+              {
+                "state": "known",
+                "text": "ritualabhängig"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Kenntnis 2"
+              },
+              {
+                "state": "known",
+                "text": "ritualabhängig"
+              },
+              {
+                "state": "known",
+                "text": "4"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Kenntnis 3"
+              },
+              {
+                "state": "known",
+                "text": "ritualabhängig"
+              },
+              {
+                "state": "known",
+                "text": "5"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Kenntnis 4"
+              },
+              {
+                "state": "known",
+                "text": "ritualabhängig"
+              },
+              {
+                "state": "known",
+                "text": "6"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Erlernte Rituale / Phasen",
+          "headers": [
+            "Name / Phase",
+            "Probe",
+            "Zeit",
+            "Kosten / permanent",
+            "Wirkung"
+          ],
+          "widths": [70, 40, 40, 50, 70],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Musterritual - Binden"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "1 Stunde"
+              },
+              {
+                "state": "known",
+                "text": "5 / darin 1"
+              },
+              {
+                "state": "known",
+                "text": "dauerhaft"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Musterritual - Aktivieren"
+              },
+              {
+                "state": "not-applicable"
+              },
+              {
+                "state": "known",
+                "text": "1 Aktion"
+              },
+              {
+                "state": "known",
+                "text": "2 / darin 0"
+              },
+              {
+                "state": "known",
+                "text": "bedingt"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Musterritual - Reaktivieren"
+              },
+              {
+                "state": "known",
+                "text": "Kenntnis 1"
+              },
+              {
+                "state": "known",
+                "text": "variabel"
+              },
+              {
+                "state": "known",
+                "text": "Formel"
+              },
+              {
+                "state": "known",
+                "text": "siehe Kurzregel"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liturgies",
+      "title": "Liturgien - Tabellenmuster",
+      "subtitle": "Katalog und individuell erlernte Liturgie sind unterschiedliche Daten.",
+      "orientation": "landscape",
+      "blocks": [
+        {
+          "title": "Kult und Kenntnisse",
+          "headers": ["Kult / Zugang", "Probe", "Wert"],
+          "widths": [150, 80, 40],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Beispielkult / allgemeiner Zugang"
+              },
+              {
+                "state": "known",
+                "text": "A/B/C"
+              },
+              {
+                "state": "known",
+                "text": "8"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Erlernte Liturgien und Varianten",
+          "headers": [
+            "Name / Variante",
+            "Grundgrad",
+            "Effektiver Grad",
+            "Zeit",
+            "Kosten / permanent",
+            "Wirkung"
+          ],
+          "widths": [70, 30, 35, 35, 45, 55],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "Musterliturgie"
+              },
+              {
+                "state": "known",
+                "text": "2"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "1 Minute"
+              },
+              {
+                "state": "known",
+                "text": "6 / darin 0"
+              },
+              {
+                "state": "known",
+                "text": "bedingt"
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "Separat erlernte Variante"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "3"
+              },
+              {
+                "state": "known",
+                "text": "1 Stunde"
+              },
+              {
+                "state": "known",
+                "text": "9 / darin 1"
+              },
+              {
+                "state": "known",
+                "text": "dauerhaft"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Leerer Abschnitt",
+          "headers": ["Eintrag", "Ergänzung"],
+          "widths": [70, 200],
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "overflow",
+      "title": "Fortsetzungen und lange Einträge",
+      "subtitle": "Die Mindestschrift bleibt 9 pt; keine stillen Kürzungen.",
+      "orientation": "portrait",
+      "blocks": [
+        {
+          "title": "Mehrseitige Tabelle",
+          "headers": ["Eindeutige Zeile", "Inhalt"],
+          "widths": [53, 130],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-001"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 001: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-002"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 002: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-003"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 003: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-004"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 004: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-005"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 005: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-006"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 006: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-007"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 007: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-008"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 008: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-009"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 009: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-010"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 010: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-011"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 011: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-012"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 012: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-013"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 013: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-014"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 014: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-015"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 015: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-016"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 016: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-017"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 017: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-018"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 018: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-019"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 019: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-020"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 020: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-021"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 021: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-022"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 022: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-023"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 023: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-024"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 024: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-025"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 025: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-026"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 026: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-027"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 027: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-028"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 028: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-029"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 029: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-030"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 030: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-031"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 031: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-032"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 032: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-033"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 033: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-034"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 034: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-035"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 035: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-036"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 036: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-037"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 037: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-038"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 038: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-039"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 039: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-040"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 040: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-041"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 041: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-042"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 042: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-043"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 043: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-044"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 044: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-045"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 045: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-046"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 046: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-047"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 047: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-048"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 048: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-049"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 049: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-050"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 050: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-051"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 051: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-052"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 052: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-053"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 053: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-054"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 054: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-055"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 055: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-056"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 056: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-057"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 057: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-058"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 058: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-059"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 059: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-060"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 060: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-061"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 061: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-062"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 062: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-063"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 063: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-064"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 064: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-065"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 065: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-066"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 066: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-067"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 067: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-068"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 068: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-069"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 069: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-070"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 070: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-071"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 071: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-072"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 072: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-073"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 073: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-074"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 074: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-075"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 075: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-076"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 076: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-077"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 077: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-078"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 078: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-079"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 079: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ],
+            [
+              {
+                "state": "known",
+                "text": "ZEILE-080"
+              },
+              {
+                "state": "known",
+                "text": "Vollständiger Prüftext 080: ÄÖÜ äöü ß € - 0 bleibt 0."
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Ein einzelner Eintrag über mehrere Seiten",
+          "headers": ["Identität", "Vollständige Beschreibung"],
+          "widths": [53, 130],
+          "rows": [
+            [
+              {
+                "state": "known",
+                "text": "LANGER-EINTRAG"
+              },
+              {
+                "state": "known",
+                "text": "ABSATZ-001: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-002: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-003: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-004: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-005: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-006: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-007: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-008: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-009: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-010: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-011: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-012: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-013: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-014: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-015: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-016: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-017: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-018: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-019: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-020: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-021: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-022: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-023: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-024: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-025: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-026: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-027: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-028: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-029: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-030: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-031: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-032: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-033: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-034: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-035: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-036: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-037: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-038: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-039: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-040: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-041: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-042: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-043: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-044: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-045: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-046: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-047: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-048: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-049: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern.\n\nABSATZ-050: Dieser neutrale Abschnitt bleibt vollständig erhalten. Er prüft den Umbruch innerhalb eines einzigen Eintrags, ohne die Schrift zu verkleinern."
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

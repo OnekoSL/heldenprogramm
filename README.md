@@ -13,6 +13,15 @@ abgeschlossen. Die private Windows-Ausgabe `v0.1.0` wird ausschließlich im
 privaten Regelwerk-Repository bereitgestellt. Die stabile Zielreihenfolge steht
 in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
+Das druckbare Heldendokument ist als M7 geplant. Der
+[Druckplan](docs/plans/heldendokument.md) beschreibt Vorlagenabgleich,
+tintensparende A4-Bögen, Datenbedarf, PDF/Vorschau/Druck und Abnahme.
+DOC-001 liefert den geprüften Vorlagenabgleich, die private Feldmatrix und
+[neutrale Muster-PDF-Renderer](prototypes/hero-document/README.md).
+[ADR 0025](docs/adr/0025-heldendokument-rendererprobe.md) wählt Typst 0.15.1.
+Die produktive Rust-Druckprojektion folgt in DOC-002; der Wizard besitzt noch
+keine Druckfunktion.
+
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
 Erstellungsschritte führen, validieren und als versionierte JSON-Datei speichern.
 Der festgelegte Referenzpfad lautet:
