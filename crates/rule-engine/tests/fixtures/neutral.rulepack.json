@@ -54,6 +54,33 @@
       }
     },
     "fertigkeit": {
+      "neutrale-liturgiekenntnis": {
+        "anzeig_name": "Neutrale Liturgiekenntnis",
+        "art": "liturgiekenntnis",
+        "basis_talent": false,
+        "eigenschaftsprobe": [
+          "mu",
+          "in",
+          "ch"
+        ],
+        "id": "neutrale-liturgiekenntnis",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "steigerungsspalte": "f"
+      },
       "neutrales-talent": {
         "abhaengige_referenzen": [],
         "aktivierung": "basis",
@@ -190,9 +217,194 @@
     },
     "liturgie": {
       "neutrale-liturgie": {
+        "aliasnamen": [],
         "anzeig_name": "Neutrale Liturgie",
+        "art": "liturgie",
+        "aufstufung": {
+          "ausnahmen": [],
+          "erlaubt": true,
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Die ausdrücklich beschriebenen Änderungen erhöhen den effektiven Grad."
+          }
+        },
+        "ergaenzende_regeln": [],
+        "errata": [],
+        "erwerb": {
+          "ap_kosten": {
+            "art": "fest",
+            "einheit": "ap",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "wert": 10
+          },
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Startvergaben werden vom späteren Erwerb getrennt behandelt."
+          },
+          "voraussetzungen": [
+            {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Erfordert einen belegten Kenntnisstand."
+            }
+          ]
+        },
         "grad": 1,
+        "grad_bereich": null,
+        "herkunft": [
+          {
+            "einschraenkungen": [],
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "ziel": {
+              "art": "weihe",
+              "referenz": {
+                "id": "neutrale-weihe",
+                "katalogart": "weihe",
+                "status": "aufgeloest"
+              }
+            }
+          }
+        ],
         "id": "neutrale-liturgie",
+        "kosten": {
+          "davon_permanent": {
+            "art": "fest",
+            "einheit": "kap",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "wert": 0
+          },
+          "gesamt": {
+            "art": "fest",
+            "einheit": "kap",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "wert": 5
+          },
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Der permanente Anteil ist in den gesamten Kosten enthalten."
+          }
+        },
+        "kultnamen": [],
+        "offene_angaben": [],
+        "probe": {
+          "eigenschaften": [
+            "mu",
+            "in",
+            "ch"
+          ],
+          "zuschlaege": []
+        },
         "quelle": {
           "buchseiten": [
             {
@@ -208,10 +420,354 @@
           ],
           "quelle_id": "wdh3"
         },
-        "weihe": {
-          "id": "neutrale-weihe",
-          "katalogart": "weihe",
-          "status": "aufgeloest"
+        "referenzen": [],
+        "reichweite": {
+          "art": "fest",
+          "einheit": "schritt",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 1
+        },
+        "ritualdauer": {
+          "art": "fest",
+          "einheit": "aktionen",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 1
+        },
+        "ritus": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Ein neutraler Ritus."
+        },
+        "varianten": [
+          {
+            "aenderungen": [
+              {
+                "feld": "grad",
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  },
+                  "text": "Die Variante hat Grad zwei."
+                }
+              },
+              {
+                "feld": "wirkung",
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  },
+                  "text": "Die neutrale Variante verändert die Wirkung des Grundritus."
+                }
+              }
+            ],
+            "aliasnamen": [],
+            "anzeig_name": "Neutrale Variante",
+            "ap_kosten": {
+              "art": "fest",
+              "einheit": "ap",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "wert": 20
+            },
+            "erschwernis": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "wert": 2
+            },
+            "erwerbsart": "separat",
+            "grad": 2,
+            "grad_bereich": null,
+            "id": "neutrale-variante",
+            "kombination": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Mit der Grundform nicht gleichzeitig kombinierbar."
+            },
+            "kulte": [
+              {
+                "einschraenkungen": [],
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "wdh3"
+                },
+                "ziel": {
+                  "art": "weihe",
+                  "referenz": {
+                    "id": "neutrale-weihe",
+                    "katalogart": "weihe",
+                    "status": "aufgeloest"
+                  }
+                }
+              }
+            ],
+            "kultnamen": [],
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "voraussetzungen": [
+              {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "wdh3"
+                },
+                "text": "Erfordert die Kenntnis des Grundritus."
+              }
+            ]
+          }
+        ],
+        "variantenreferenzen": [],
+        "wirkung": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Die neutrale Beispielwirkung verändert keine Heldenwerte automatisch."
+        },
+        "wirkungsdauer": {
+          "art": "formel",
+          "ausdruck": "LkP*",
+          "einheit": "spielrunden",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Die Dauer entspricht dem erzielten Ergebnis in Spielrunden."
+          }
+        },
+        "ziel": {
+          "kategorien": [
+            "p"
+          ],
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Ein freiwilliges Wesen."
+          }
+        },
+        "zugang": {
+          "art": "allgemein",
+          "kulte": [
+            {
+              "einschraenkungen": [],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "ziel": {
+                "art": "weihe",
+                "referenz": {
+                  "id": "neutrale-weihe",
+                  "katalogart": "weihe",
+                  "status": "aufgeloest"
+                }
+              }
+            }
+          ],
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Allen Kulten grundsätzlich zugänglich."
+          }
         }
       }
     },
@@ -642,8 +1198,110 @@
     },
     "weihe": {
       "neutrale-weihe": {
+        "aliasnamen": [],
         "anzeig_name": "Neutrale Weihe",
+        "ergaenzende_regeln": [],
+        "gruppen": [
+          "zwoelfgoetter"
+        ],
         "id": "neutrale-weihe",
+        "liturgiekenntnis": {
+          "id": "neutrale-liturgiekenntnis",
+          "katalogart": "fertigkeit",
+          "status": "aufgeloest"
+        },
+        "mirakel_minus": [
+          {
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Neutraler erschwerter Grundwert."
+            },
+            "ziel": {
+              "art": "grundwert",
+              "id": "neutraler-grundwert"
+            }
+          }
+        ],
+        "mirakel_plus": [
+          {
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Neutrale Begünstigung."
+            },
+            "ziel": {
+              "art": "eigenschaft",
+              "eigenschaft": "mu"
+            }
+          },
+          {
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Eine Möglichkeit aus der belegten Auswahl wählen."
+            },
+            "ziel": {
+              "anzahl": 1,
+              "art": "auswahl",
+              "moeglichkeiten": [
+                {
+                  "art": "fertigkeit",
+                  "referenz": {
+                    "id": "neutrales-talent",
+                    "katalogart": "fertigkeit",
+                    "status": "aufgeloest"
+                  }
+                },
+                {
+                  "art": "gruppe",
+                  "bezeichnung": "Neutrale Talentgruppe"
+                }
+              ]
+            }
+          }
+        ],
+        "offene_angaben": [],
+        "primaere_segnung": null,
         "quelle": {
           "buchseiten": [
             {
@@ -1061,7 +1719,7 @@
     "eintragsanzahlen": {
       "altersgrundgruppe": 1,
       "ausruestung": 1,
-      "fertigkeit": 1,
+      "fertigkeit": 2,
       "kultur": 1,
       "kulturvariante": 1,
       "liturgie": 1,
@@ -1078,19 +1736,19 @@
       "zauber": 1
     },
     "format_version": 2,
-    "paket_version": "0.2.0-alpha.1",
+    "paket_version": "0.2.0-alpha.2",
     "pruefsumme": {
       "algorithmus": "sha256",
-      "wert": "bb433a48c7ba3a09e88750948ae862360b068a9708daf001aa17c076d5bb9ae3"
+      "wert": "8c22781aabaaf417d65f393ee1636935abcbc91bcf0f461953e4acf8a9b99368"
     },
     "regelversion": "dsa-4.1-wdh3",
-    "schema_version": 4
+    "schema_version": 5
   },
   "referenzindex": {
     "altersgrundgruppe": {
       "neutrale-altersgrundgruppe": {
         "anzeig_name": "Neutrale Altersgrundgruppe",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1111,7 +1769,7 @@
     "ausruestung": {
       "neutrales-werkzeug": {
         "anzeig_name": "Neutrales Werkzeug",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1130,9 +1788,28 @@
       }
     },
     "fertigkeit": {
+      "neutrale-liturgiekenntnis": {
+        "anzeig_name": "Neutrale Liturgiekenntnis",
+        "katalogversion": "0.2.0-alpha.2",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
       "neutrales-talent": {
         "anzeig_name": "Neutrales Talent",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1153,7 +1830,7 @@
     "kultur": {
       "neutrale-kultur": {
         "anzeig_name": "Neutrale Kultur",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1174,7 +1851,7 @@
     "kulturvariante": {
       "neutrale-kulturvariante": {
         "anzeig_name": "Neutrale Kulturvariante",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1195,7 +1872,7 @@
     "liturgie": {
       "neutrale-liturgie": {
         "anzeig_name": "Neutrale Liturgie",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1216,7 +1893,7 @@
     "merkmal": {
       "neutrales-merkmal": {
         "anzeig_name": "Neutrales Merkmal",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1237,7 +1914,7 @@
     "profession": {
       "neutrale-profession": {
         "anzeig_name": "Neutrale Profession",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1258,7 +1935,7 @@
     "professionsvariante": {
       "neutrale-professionsvariante": {
         "anzeig_name": "Neutrale Professionsvariante",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1279,7 +1956,7 @@
     "rasse": {
       "neutrale-rasse": {
         "anzeig_name": "Neutrale Rasse",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1300,7 +1977,7 @@
     "rassenvariante": {
       "neutrale-rassenvariante": {
         "anzeig_name": "Neutrale Rassenvariante",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1321,7 +1998,7 @@
     "repraesentation": {
       "neutrale-repraesentation": {
         "anzeig_name": "Neutrale Repräsentation",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1342,7 +2019,7 @@
     "ritual": {
       "neutrales-ritual": {
         "anzeig_name": "Neutrales Ritual",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1363,7 +2040,7 @@
     "sonderfertigkeit": {
       "neutrale-sonderfertigkeit": {
         "anzeig_name": "Neutrale Sonderfertigkeit",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1384,7 +2061,7 @@
     "tradition": {
       "neutrale-tradition": {
         "anzeig_name": "Neutrale Tradition",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1405,7 +2082,7 @@
     "weihe": {
       "neutrale-weihe": {
         "anzeig_name": "Neutrale Weihe",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {
@@ -1426,7 +2103,7 @@
     "zauber": {
       "neutraler-zauber": {
         "anzeig_name": "Neutraler Zauber",
-        "katalogversion": "0.2.0-alpha.1",
+        "katalogversion": "0.2.0-alpha.2",
         "quelle": {
           "buchseiten": [
             {

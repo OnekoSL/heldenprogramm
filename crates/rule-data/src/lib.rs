@@ -9,6 +9,8 @@ use schemars::JsonSchema;
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
+mod liturgies;
+mod liturgy_validation;
 mod package_verification;
 mod rule_package;
 pub mod schema_export;
@@ -16,6 +18,7 @@ mod spell_validation;
 mod spells;
 mod validation;
 
+pub use liturgies::*;
 pub use package_verification::*;
 pub use rule_package::*;
 pub use spells::*;
@@ -41,10 +44,10 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 4, max = 4))] u16);
+pub struct Schemaversion(#[schemars(range(min = 5, max = 5))] u16);
 
 impl Schemaversion {
-    pub const V4: Self = Self(4);
+    pub const V5: Self = Self(5);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -57,8 +60,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
         D: Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            4 => Ok(Self::V4),
-            _ => Err(D::Error::custom("schema_version muss 4 sein")),
+            5 => Ok(Self::V5),
+            _ => Err(D::Error::custom("schema_version muss 5 sein")),
         }
     }
 }
@@ -1063,16 +1066,6 @@ pub enum Repraesentationsdokument {
     },
 }
 
-datenstruktur! { pub struct Liturgieeintrag {
-    pub id: KatalogId,
-    #[schemars(length(min = 1))]
-    pub anzeig_name: String,
-    #[schemars(range(min = 0))]
-    pub grad: u8,
-    pub weihe: RegeldatenKatalogreferenz,
-    pub quelle: Quellenreferenz,
-} }
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Liturgiedokument {
@@ -1114,13 +1107,6 @@ pub enum Traditionsdokument {
         eintrag: Traditionseintrag,
     },
 }
-
-datenstruktur! { pub struct Weiheeintrag {
-    pub id: KatalogId,
-    #[schemars(length(min = 1))]
-    pub anzeig_name: String,
-    pub quelle: Quellenreferenz,
-} }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
@@ -1221,12 +1207,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_ist_ausschliesslich_vier() {
+    fn schema_version_ist_ausschliesslich_fuenf() {
         assert_eq!(
-            serde_json::from_str::<Schemaversion>("4").unwrap(),
-            Schemaversion::V4
+            serde_json::from_str::<Schemaversion>("5").unwrap(),
+            Schemaversion::V5
         );
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
+        assert!(serde_json::from_str::<Schemaversion>("4").is_err());
     }
 
     #[test]
@@ -1316,7 +1303,7 @@ mod tests {
     #[test]
     fn talentvertrag_lehnt_alte_und_unbekannte_felder_ab() {
         let alt = json!({
-            "schema_version": 4,
+            "schema_version": 5,
             "katalogart": "fertigkeit",
             "eintrag": {
                 "id": "altes-talent",

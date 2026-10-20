@@ -273,7 +273,7 @@ mod tests {
                 "format_version": 2,
                 "regelversion": "dsa-4.1-wdh3",
                 "paket_version": "0.2.0-alpha.0",
-                "schema_version": 4,
+                "schema_version": 5,
                 "eintragsanzahlen": {
                     "altersgrundgruppe": 0,
                     "ausruestung": 0,

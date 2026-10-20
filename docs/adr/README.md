@@ -28,3 +28,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0020](0020-private-windows-auslieferung.md)             | akzeptiert | Private Komplettpaketierung als Offline-NSIS und portables ZIP           |
 | [0021](0021-vollstaendiger-talentkatalog.md)             | akzeptiert | Vollständiger weltlicher Talentkatalog mit eigenständigem Inventar       |
 | [0022](0022-vollstaendiger-zauberkatalog.md)             | akzeptiert | Vollständiger LC2-Katalog mit typisierten Werten und belegten Kurzregeln |
+| [0023](0023-vollstaendiger-liturgiekatalog.md)           | akzeptiert | LL2-Liturgiekatalog, Kultprofile und Schema v5                           |

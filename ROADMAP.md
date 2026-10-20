@@ -127,9 +127,10 @@ historischen Helden-Software.
 
 **Status:** aktiv.
 
-Die weltlichen Talente und der LC2-Zauberkatalog sind vollständig erfasst und
-abgenommen. Als Nächstes folgt der Liturgiekatalog (DATA-005C), anschließend
-der Ritualkatalog (DATA-005D).
+Die weltlichen Talente, der LC2-Zauberkatalog und der LL2-Liturgiekatalog sind
+vollständig erfasst und abgenommen. DATA-005C umfasst 267 Liturgien/Segnungen,
+80 Varianten und 26 Kultprofile mit Schema v5 und Paket `0.2.0-alpha.2`.
+Als Nächstes folgt der Ritualkatalog (DATA-005D).
 
 **Ziel:** Die privaten Regeldaten über den v0.1-Referenzausschnitt hinaus zu
 vollständigen, quellenbelegten Katalogen ausbauen.

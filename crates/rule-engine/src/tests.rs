@@ -11,6 +11,185 @@ fn paket() -> Regelpaket {
     serde_json::from_slice(include_bytes!("../tests/fixtures/neutral.rulepack.json")).unwrap()
 }
 
+fn neutrales_liturgiepaket() -> Liturgiepaket {
+    let referenz = |katalogart, id| RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart,
+        id: KatalogId::neu(id).unwrap(),
+    };
+    Liturgiepaket {
+        weihe: referenz(Katalogart::Weihe, "neutrale-weihe"),
+        moralkodex: referenz(Katalogart::Merkmal, "neutrales-merkmal"),
+        kap_modifikation: None,
+        liturgiekenntnis: Wertvergabe {
+            referenz: referenz(Katalogart::Fertigkeit, "neutrale-liturgiekenntnis"),
+            wert: Wertausdruck::Ganzzahl { wert: 1 },
+        },
+        mirakel: Vec::new(),
+        liturgien: vec![ReferenzOderWahlgruppe::Referenz {
+            referenz: referenz(Katalogart::Liturgie, "neutrale-liturgie"),
+        }],
+        verbilligte_liturgien: Vec::new(),
+    }
+}
+
+#[test]
+fn liturgiepaket_verwendet_zugang_statt_herkunft_und_ignoriert_spaetere_lernminima() {
+    let mut paket = paket();
+    let id = KatalogId::neu("neutrale-liturgie").unwrap();
+    let liturgie = paket.kataloge.liturgie.get_mut(&id).unwrap();
+    liturgie.herkunft = vec![Liturgiekultzuordnung {
+        ziel: Liturgiekultziel::Gruppe {
+            gruppe: Kultgruppe::Hranga,
+        },
+        einschraenkungen: Vec::new(),
+        quelle: liturgie.quelle.clone(),
+    }];
+    liturgie.erwerb.voraussetzungen = vec![Liturgiekurzregel {
+        text: "Beim späteren Erwerb mindestens Kenntniswert zwanzig.".to_owned(),
+        quelle: liturgie.quelle.clone(),
+    }];
+    let mut auswertung = Auswertung::neu(vollstaendiger_held(&paket));
+    auswertung.uebernehme_liturgiepaket(&id, &neutrales_liturgiepaket(), &paket);
+    assert!(!auswertung
+        .held
+        .pruefergebnisse
+        .iter()
+        .any(|ergebnis| { ergebnis.code.as_str() == "PROFESSIONSDATEN_UNVOLLSTAENDIG" }));
+}
+
+#[test]
+fn spezielles_liturgiepaket_prueft_explizite_kulte_und_kultgruppen() {
+    for (gruppe, erlaubt) in [
+        (Kultgruppe::Zwoelfgoetter, true),
+        (Kultgruppe::Hranga, false),
+    ] {
+        let mut paket = paket();
+        let id = KatalogId::neu("neutrale-liturgie").unwrap();
+        let liturgie = paket.kataloge.liturgie.get_mut(&id).unwrap();
+        liturgie.zugang.art = Liturgiezugangsart::Speziell;
+        liturgie.zugang.kulte = vec![Liturgiekultzuordnung {
+            ziel: Liturgiekultziel::Gruppe { gruppe },
+            einschraenkungen: Vec::new(),
+            quelle: liturgie.quelle.clone(),
+        }];
+        let mut auswertung = Auswertung::neu(vollstaendiger_held(&paket));
+        auswertung.uebernehme_liturgiepaket(&id, &neutrales_liturgiepaket(), &paket);
+        let abgelehnt = auswertung
+            .held
+            .pruefergebnisse
+            .iter()
+            .any(|ergebnis| ergebnis.code.as_str() == "PROFESSIONSDATEN_UNVOLLSTAENDIG");
+        assert_eq!(abgelehnt, !erlaubt);
+    }
+}
+
+#[test]
+fn liturgiepaket_prueft_auch_fehlende_verbilligte_und_gewaehlte_liturgien() {
+    for (wahl, vorhanden, erlaubt) in [
+        (false, false, false),
+        (false, true, false),
+        (true, true, false),
+        (true, true, true),
+    ] {
+        let mut paket = paket();
+        let id = KatalogId::neu("neutrale-liturgie").unwrap();
+        let ursprung = KatalogId::neu("neutrale-profession").unwrap();
+        let mut held = vollstaendiger_held(&paket);
+        let mut vergabe = neutrales_liturgiepaket();
+        let liturgie = paket.kataloge.liturgie.get_mut(&id).unwrap();
+        liturgie.zugang.art = Liturgiezugangsart::Speziell;
+        liturgie.zugang.kulte[0].ziel = Liturgiekultziel::Gruppe {
+            gruppe: if erlaubt {
+                Kultgruppe::Zwoelfgoetter
+            } else {
+                Kultgruppe::Hranga
+            },
+        };
+        if wahl {
+            let gruppe = Wahlgruppe {
+                id: KatalogId::neu("neutrale-liturgiewahl").unwrap(),
+                minimum: 1,
+                maximum: 1,
+                verschieden: true,
+                optionen: vec![RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Liturgie,
+                    id: id.clone(),
+                }],
+                wert_je_wahl: Wertausdruck::Ganzzahl { wert: 0 },
+                punktebudget: None,
+                maximum_pro_option: None,
+                ziel_muss_aktiv_sein: false,
+            };
+            held.auswahlen
+                .as_mut()
+                .unwrap()
+                .paketwahlen
+                .push(Paketwahl {
+                    ursprung: referenz(&paket, Katalogart::Profession, ursprung.as_str()),
+                    wahlgruppen_id: gruppe.id.clone(),
+                    gewaehlt: vec![referenz(&paket, Katalogart::Liturgie, id.as_str())],
+                    punkteverteilung: None,
+                });
+            vergabe.liturgien = vec![ReferenzOderWahlgruppe::Wahl { gruppe }];
+        } else {
+            vergabe.verbilligte_liturgien = std::mem::take(&mut vergabe.liturgien);
+        }
+        if !vorhanden {
+            paket.kataloge.liturgie.remove(&id);
+        }
+        let mut auswertung = Auswertung::neu(held);
+        auswertung.uebernehme_liturgiepaket(&ursprung, &vergabe, &paket);
+        let abgelehnt = auswertung
+            .held
+            .pruefergebnisse
+            .iter()
+            .any(|ergebnis| ergebnis.code.as_str() == "PROFESSIONSDATEN_UNVOLLSTAENDIG");
+        assert_eq!(abgelehnt, !erlaubt);
+    }
+}
+
+#[test]
+fn liturgiepaket_meldet_fehlende_pflichtwahl_und_falsche_kenntnis() {
+    let paket = paket();
+    let mut vergabe = neutrales_liturgiepaket();
+    vergabe.liturgiekenntnis.referenz = RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Fertigkeit,
+        id: KatalogId::neu("neutrales-talent").unwrap(),
+    };
+    vergabe.liturgien = vec![ReferenzOderWahlgruppe::Wahl {
+        gruppe: Wahlgruppe {
+            id: KatalogId::neu("neutrale-liturgiewahl").unwrap(),
+            minimum: 1,
+            maximum: 1,
+            verschieden: true,
+            optionen: vec![RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Liturgie,
+                id: KatalogId::neu("neutrale-liturgie").unwrap(),
+            }],
+            wert_je_wahl: Wertausdruck::Ganzzahl { wert: 0 },
+            punktebudget: None,
+            maximum_pro_option: None,
+            ziel_muss_aktiv_sein: false,
+        },
+    }];
+    let mut auswertung = Auswertung::neu(vollstaendiger_held(&paket));
+    auswertung.uebernehme_liturgiepaket(
+        &KatalogId::neu("neutrale-profession").unwrap(),
+        &vergabe,
+        &paket,
+    );
+    assert!(auswertung
+        .held
+        .pruefergebnisse
+        .iter()
+        .any(|e| e.code.as_str() == "PROFESSION_WAHL_UNVOLLSTAENDIG"));
+    assert!(auswertung
+        .held
+        .pruefergebnisse
+        .iter()
+        .any(|e| e.pfad.as_str() == "/auswahlen/profession/liturgiepaket/liturgiekenntnis"));
+}
+
 fn paket_mit_alternativen() -> Regelpaket {
     let mut paket = paket();
     let alternative_rasse = KatalogId::neu("alternative-rasse").unwrap();

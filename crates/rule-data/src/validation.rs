@@ -26,6 +26,12 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     for (id, zauber) in &paket.kataloge.zauber {
         crate::spell_validation::pruefe_zauber(id.as_str(), zauber, paket, &mut probleme);
     }
+    for (id, liturgie) in &paket.kataloge.liturgie {
+        crate::liturgy_validation::pruefe_liturgie(id.as_str(), liturgie, paket, &mut probleme);
+    }
+    for (id, weihe) in &paket.kataloge.weihe {
+        crate::liturgy_validation::pruefe_weihe(id.as_str(), weihe, paket, &mut probleme);
+    }
 
     for (id, fertigkeit) in &paket.kataloge.fertigkeit {
         pruefe_fertigkeit(id.as_str(), fertigkeit, paket, &mut probleme);

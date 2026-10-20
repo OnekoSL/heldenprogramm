@@ -1397,7 +1397,7 @@ impl Auswertung {
 
     fn uebernehme_liturgiepaket(
         &mut self,
-        _ursprung: &KatalogId,
+        ursprung: &KatalogId,
         liturgie: &Liturgiepaket,
         paket: &Regelpaket,
     ) {
@@ -1415,22 +1415,92 @@ impl Auswertung {
                 self.fuege_fertigkeitswert_hinzu(id, echt_runden(wert) as i32, false, paket);
             }
         }
-        for wert in &liturgie.liturgien {
-            if let ReferenzOderWahlgruppe::Referenz { referenz } = wert {
-                if let Some(id) = regeldatenreferenz_id(referenz) {
-                    if let Some(liturgieeintrag) = paket.kataloge.liturgie.get(id) {
-                        if regeldatenreferenz_id(&liturgieeintrag.weihe)
-                            != regeldatenreferenz_id(&liturgie.weihe)
-                        {
-                            self.fehler(
-                                PROFESSION_REGEL,
-                                "PROFESSIONSDATEN_UNVOLLSTAENDIG",
-                                "/auswahlen/profession/liturgiepaket",
-                                "Eine Liturgie passt nicht zur Weihe des Pakets.",
-                            );
-                        }
+        let weihe =
+            regeldatenreferenz_id(&liturgie.weihe).and_then(|id| paket.kataloge.weihe.get(id));
+        if !weihe.is_some_and(|weihe| {
+            regeldatenreferenz_id(&liturgie.liturgiekenntnis.referenz).is_some()
+                && regeldatenreferenz_id(&weihe.liturgiekenntnis)
+                    == regeldatenreferenz_id(&liturgie.liturgiekenntnis.referenz)
+        }) {
+            self.fehler(
+                PROFESSION_REGEL,
+                "PROFESSIONSDATEN_UNVOLLSTAENDIG",
+                "/auswahlen/profession/liturgiepaket/liturgiekenntnis",
+                "Die vergebene Kenntnis passt nicht zur Weihe des Pakets.",
+            );
+        }
+        let mut liturgie_ids = Vec::new();
+        for wert in liturgie
+            .liturgien
+            .iter()
+            .chain(&liturgie.verbilligte_liturgien)
+        {
+            match wert {
+                ReferenzOderWahlgruppe::Referenz {
+                    referenz:
+                        RegeldatenKatalogreferenz::Aufgeloest {
+                            katalogart: Katalogart::Liturgie,
+                            id,
+                        },
+                } => liturgie_ids.push(id.clone()),
+                ReferenzOderWahlgruppe::Referenz { .. } => self.fehler(
+                    PROFESSION_REGEL,
+                    "PROFESSIONSDATEN_UNVOLLSTAENDIG",
+                    "/auswahlen/profession/liturgiepaket",
+                    "Eine Liturgievergabe benötigt eine aufgelöste Liturgiereferenz.",
+                ),
+                ReferenzOderWahlgruppe::Wahl { gruppe } => {
+                    let wahl = self.finde_paketwahl(ursprung, &gruppe.id);
+                    let gewaehlt = wahl
+                        .as_ref()
+                        .map_or(&[][..], |wahl| wahl.gewaehlt.as_slice());
+                    let ids = gewaehlt
+                        .iter()
+                        .filter_map(|referenz| match referenz {
+                            Katalogreferenz::Aufgeloest {
+                                katalogart: Katalogart::Liturgie,
+                                id,
+                                ..
+                            } => Some(id.clone()),
+                            _ => None,
+                        })
+                        .collect::<Vec<_>>();
+                    let gueltig = ids.len() == gewaehlt.len()
+                        && ids.len() >= usize::from(gruppe.minimum)
+                        && ids.len() <= usize::from(gruppe.maximum)
+                        && (!gruppe.verschieden
+                            || ids.iter().collect::<std::collections::BTreeSet<_>>().len()
+                                == ids.len())
+                        && ids.iter().all(|id| {
+                            gruppe.optionen.iter().any(|option| {
+                                matches!(option, RegeldatenKatalogreferenz::Aufgeloest {
+                                katalogart: Katalogart::Liturgie, id: option_id
+                            } if option_id == id)
+                            })
+                        });
+                    if gueltig {
+                        liturgie_ids.extend(ids);
+                    } else {
+                        self.fehler(
+                            PROFESSION_REGEL,
+                            "PROFESSION_WAHL_UNVOLLSTAENDIG",
+                            "/auswahlen/paketwahlen",
+                            "Eine Liturgiewahl fehlt oder enthält nicht erlaubte Optionen.",
+                        );
                     }
                 }
+            }
+        }
+        for id in liturgie_ids {
+            if !paket.kataloge.liturgie.get(&id).is_some_and(|eintrag| {
+                weihe.is_some_and(|weihe| eintrag.zugang.erlaubt_fuer(weihe))
+            }) {
+                self.fehler(
+                    PROFESSION_REGEL,
+                    "PROFESSIONSDATEN_UNVOLLSTAENDIG",
+                    "/auswahlen/profession/liturgiepaket",
+                    "Eine Liturgie fehlt im Katalog oder passt nicht zur Weihe des Pakets.",
+                );
             }
         }
     }

@@ -1,0 +1,28 @@
+schema_version: 5
+katalogart: fertigkeit
+eintrag:
+  id: neutrales-talent
+  anzeig_name: Neutrales Talent
+  art: talent
+  gruppe: wissen
+  aktivierung: basis
+  steigerungsspalte: b
+  probe:
+    art: eigenschaftsprobe
+    eigenschaften: [mu, kl, in]
+  effektive_behinderung: { art: keine }
+  maximum:
+    art: eigenschaft-plus
+    eigenschaften: [mu, kl, in]
+    normal: 3
+    begabung: 5
+  voraussetzungen: []
+  ersatzfertigkeiten: []
+  spezialisierung: { art: nicht-erlaubt }
+  einsatzregeln: []
+  abhaengige_referenzen: []
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]
+  errata: []
