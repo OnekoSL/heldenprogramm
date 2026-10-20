@@ -137,7 +137,8 @@ erfasst und abgenommen. DATA-005D umfasst 312 Rituale und Zeichen mit
 122 Varianten, Schema v6 und Paket `0.2.0-alpha.3`. Beide Gesamtchecks,
 172 Fachfälle, neue Ritualprüfungen und sieben Windows-Szenarien sind bestanden.
 DOC-001 hat anschließend Vorlagenabgleich und Rendererprobe abgeschlossen;
-als Nächstes folgt DOC-002 für die Rust-Druckprojektion.
+DOC-002 hat die reine Rust-Druckprojektion und generierten Verträge abgenommen.
+Als Nächstes folgt DOC-003 für das A4-Grunddokument als PDF.
 
 **Ziel:** Die privaten Regeldaten über den v0.1-Referenzausschnitt hinaus zu
 vollständigen, quellenbelegten Katalogen ausbauen.
@@ -156,7 +157,7 @@ vollständigen, quellenbelegten Katalogen ausbauen.
 
 ## M7 – Druckbares Heldendokument
 
-**Status:** in Arbeit; DOC-001 abgeschlossen.
+**Status:** in Arbeit; DOC-001 und DOC-002 abgeschlossen.
 
 Acht offizielle Blätter und 42 Seiten aus sechs isolierten JAR-Profilen sind
 geprüft. Die private Feldmatrix ordnet 930 Vorlagenfelder 328 fachlichen
@@ -188,8 +189,11 @@ individuellen Heldenzustände für Magie, Rituale und Liturgien.
   A4-/Duplex-Probedruck sind bestanden.
 
 Der [Druckplan](docs/plans/heldendokument.md) beschreibt die vertikalen Schritte
-vom ersten Grunddokument bis zur vollständigen Abnahme. Nach DOC-001 ist
-DOC-002 das nächste Arbeitspaket.
+vom ersten Grunddokument bis zur vollständigen Abnahme. DOC-002 liefert den
+versionierten Druckvertrag, vollständige Feldzuordnung und einen unabhängigen
+Auswertungsnachweis. 15 neutrale und drei private Projektionsprüfungen, beide
+Gesamtchecks, 172 Fachfälle und sieben Windows-Szenarien bestehen.
+DOC-003 ist das nächste Arbeitspaket.
 
 ## Spätere Meilensteine
 

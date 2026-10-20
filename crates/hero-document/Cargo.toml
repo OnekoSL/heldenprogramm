@@ -1,0 +1,12 @@
+[package]
+name = "heldenprogramm-hero-document"
+version.workspace = true
+edition.workspace = true
+description = "Reine, versionierte Druckprojektion mit Herkunft und Berechnungsnachweis"
+
+[dependencies]
+heldenprogramm-contracts.workspace = true
+heldenprogramm-rule-engine.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

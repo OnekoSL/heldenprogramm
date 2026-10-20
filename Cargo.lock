@@ -1631,6 +1631,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "heldenprogramm-hero-document"
+version = "0.1.0"
+dependencies = [
+ "heldenprogramm-contracts",
+ "heldenprogramm-rule-engine",
+ "serde_json",
+]
+
+[[package]]
 name = "heldenprogramm-hero-file"
 version = "0.1.0"
 dependencies = [

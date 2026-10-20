@@ -1,6 +1,8 @@
 mod ausdruck;
+mod output;
 mod reconciliation;
 mod talentkosten;
+pub use output::{werte_heldenentwurf_mit_nachweis_aus, Ausgabenachweis, Nachweisstatus};
 
 pub use reconciliation::{
     gleiche_heldenentwurf_nach_aenderung_ab, Entwurfsabgleich, Erstellungsschritt,
@@ -70,6 +72,14 @@ pub fn werte_heldenentwurf_aus(
     entwurf: &Heldenentwurf,
     regelpaket: &Regelpaket,
 ) -> Result<Heldenentwurf, Regelenginefehler> {
+    Ok(werte_intern(entwurf, regelpaket, false)?.held)
+}
+
+fn werte_intern(
+    entwurf: &Heldenentwurf,
+    regelpaket: &Regelpaket,
+    fuer_ausgabe: bool,
+) -> Result<Auswertung, Regelenginefehler> {
     if entwurf.regelversion != regelpaket.manifest.regelversion {
         return Err(Regelenginefehler::RegelversionWiderspruch {
             held: entwurf.regelversion.clone(),
@@ -90,6 +100,18 @@ pub fn werte_heldenentwurf_aus(
 
     let mut auswertung = Auswertung::neu(entwurf.clone());
     auswertung.kanonisiere_berechnete_felder();
+    if fuer_ausgabe {
+        // Nur die Auswertungskopie ergänzen; vorhandene Spielstände bleiben unverändert.
+        if let Some(werte) = &mut auswertung.held.abgeleitete_werte {
+            werte.karmaenergie = None;
+        }
+        for (id, definition) in &regelpaket.kataloge.fertigkeit {
+            if matches!(definition, Fertigkeitseintrag::Talent { .. }) && definition.basis_talent()
+            {
+                auswertung.fuege_fertigkeitswert_hinzu(id, 0, false, regelpaket);
+            }
+        }
+    }
     auswertung.werte_pakete_aus(regelpaket)?;
     auswertung.werte_kataloginhalte_aus(regelpaket);
     auswertung.werte_aussehen_aus(regelpaket);
@@ -103,10 +125,11 @@ pub fn werte_heldenentwurf_aus(
     auswertung.pruefe_alle_heldenreferenzen(regelpaket);
     auswertung.leite_status_ab();
     auswertung.sortiere_pruefergebnisse();
-    Ok(auswertung.held)
+    Ok(auswertung)
 }
 
 struct Auswertung {
+    berechnet: std::collections::BTreeSet<&'static str>,
     held: Heldenentwurf,
     gp_buchungen: Vec<Buchung>,
     ap_buchungen: Vec<Buchung>,
@@ -128,6 +151,7 @@ impl Auswertung {
         let eingaben_vollstaendig = vollstaendige_eingaben(&held);
         let gp_eingaben_vollstaendig = vollstaendige_gp_eingaben(&held);
         Self {
+            berechnet: Default::default(),
             held,
             gp_buchungen: Vec::new(),
             ap_buchungen: Vec::new(),
@@ -2522,6 +2546,11 @@ impl Auswertung {
     }
 
     fn werte_ap_und_fertigkeiten_aus(&mut self) {
+        if self.eigenschaftswert(Eigenschaft::Klugheit).is_some()
+            && self.eigenschaftswert(Eigenschaft::Intuition).is_some()
+        {
+            self.berechnet.insert("ap_konto");
+        }
         let start = self
             .eigenschaftswert(Eigenschaft::Klugheit)
             .zip(self.eigenschaftswert(Eigenschaft::Intuition))
@@ -2802,6 +2831,7 @@ impl Auswertung {
                 "geschwindigkeit",
             ),
         });
+        self.berechnet.insert("abgeleitete_werte");
     }
 
     fn werte_kampf_aus(&mut self) {
@@ -2947,6 +2977,7 @@ impl Auswertung {
                 ALTER_REGEL,
             );
             self.held.alter = Some(alter);
+            self.berechnet.insert("alter");
         }
         let besonderer_besitz_als_geld =
             self.held.ausruestung.as_ref().is_some_and(|ausruestung| {
@@ -2956,6 +2987,9 @@ impl Auswertung {
                     .any(|wert| matches!(wert, BesondererBesitz::Bargeld { .. }))
             });
         if let Some(ausruestung) = &mut self.held.ausruestung {
+            if self.held.sozialstatus.is_some() {
+                self.berechnet.insert("ausruestung");
+            }
             let so = self
                 .held
                 .sozialstatus

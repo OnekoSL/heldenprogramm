@@ -1,3 +1,6 @@
+mod document;
+pub use document::*;
+
 use std::{
     collections::BTreeMap,
     fs, io,
@@ -388,6 +391,8 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     HldAenderung::export_all(&config)?;
     Entwurfsabgleich::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
+    HeldendokumentDto::export_all(&config)?;
+    DruckprojektionsfehlerDto::export_all(&config)?;
     WizardInitialisierungDto::export_all(&config)?;
     HldArchivanalyseAntwortDto::export_all(&config)?;
     HeldendateiaktionDto::export_all(&config)?;

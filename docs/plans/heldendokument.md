@@ -115,11 +115,20 @@ ebenfalls erst nach dem befüllten Dokument betrachtet.
 
 ### Druckprojektion
 
-Vorgesehen ist ein eigenes Rust-Modul, beispielsweise `crates/hero-document`.
+Die Rust-Projektion liegt in `crates/hero-document`; ihre öffentlichen DTOs
+stehen in `contracts` ([ADR 0026](../adr/0026-rust-druckprojektion.md)).
 Es projiziert den Helden und das zugehörige Regelpaket in einen unveränderlichen,
 versionierten Druckdatensatz. Berechnung und Regelauflösung bleiben in den
 bestehenden Fachmodulen. React erhält den benötigten Druckvertrag über die
 generierten TypeScript-Typen und implementiert keine zweite Regelberechnung.
+
+Der Druckvertrag v1 unterscheidet bekannte, vorläufige, unbekannte und nicht
+anwendbare Werte. Ein nicht persistierter Engine-Nachweis verhindert, dass
+Initialisierungswerte oder veraltete Zwischenergebnisse als bestätigt erscheinen.
+Entwürfe mit Regelverstößen bleiben mit Kennzeichnung und Hinweisen ausgabefähig.
+Der Hintergrundanhang ist standardmäßig aus. Ein Ausgabedatum muss ausdrücklich
+übergeben werden. Vollständige Paketabweichungen blockieren die Projektion;
+Altbestände bleiben bis DOC-007 ausgeschlossen.
 
 Der Druckdatensatz trennt Werte, Beschriftungen, Tabellen, Quellenstatus und
 optionale Abschnitte von der Seitengeometrie. Profil, Vorlagenversion, Sprache
@@ -145,7 +154,9 @@ keinen Druckbefehl. Die Vorschau entsteht aus dem erzeugten PDF.
 Der aktuelle Entwurf besitzt Eigenschaften, abgeleitete Basiswerte,
 Talent-Kampfwerte, Biografie und ein Erstellungsbudget. Er besitzt noch kein
 vollständiges Modell für ausgerüstete Waffen, Rüstung nach Trefferzonen,
-Trageorte, laufendes Vermögen, aktuelle Ressourcen oder Begleiter.
+Trageorte, laufendes Vermögen, aktuelle Ressourcen oder Begleiter. DOC-002
+weist außerdem Titel, Stand, Geburtsdatum, laufende AP und die offene
+SO-Basis-/Modifikationsdarstellung ausdrücklich DOC-005 zu.
 
 DOC-001 führt deshalb eine Feldmatrix mit den Zuständen **vorhanden**,
 **ableitbar**, **handschriftliches Feld**, **Datenmodell fehlt** und
@@ -193,7 +204,8 @@ Referenz-PDFs werden nicht in den normalen Code-Build übernommen.
 | QA-004  | Vollständige Druckabnahme                          | DOC-004/005/006/007; Feld-, Layout-, PDF- und Windows-Prüfungen sowie protokollierter Papierprobedruck bestanden                                                                                  |
 
 DATA-005B/C/D und M6 sind abgeschlossen; das Regelpaket bleibt
-`0.2.0-alpha.3`. Der nächste vertikale Schnitt implementiert DOC-002 bis DOC-004.
+`0.2.0-alpha.3`. DOC-001 und DOC-002 sind abgenommen. Der nächste vertikale
+Schnitt implementiert DOC-003 und DOC-004.
 DOC-005 schließt die fachlichen Lücken des Grundbogens. DOC-006 verwendet die
 vollständigen Kataloge und ergänzt die noch fehlenden individuellen Zustände.
 

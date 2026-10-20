@@ -1,4 +1,6 @@
 import type {
+  DruckwertDto,
+  DruckprojektionsfehlerDto,
   ApAusgabenkategorie,
   ApZweckbindung,
   Bedingung,
@@ -16,6 +18,38 @@ import type {
   Wertausdruck,
   Verwerfungsgrund,
 } from "./generated";
+
+export function druckwert<T>(feld: DruckwertDto<T>): T | string {
+  switch (feld.status) {
+    case "bekannt":
+      return feld.wert;
+    case "vorlaeufig":
+      return feld.hinweise.join("; ");
+    case "unbekannt":
+      return feld.grund;
+    case "nicht-anwendbar":
+      return feld.grund;
+    default: {
+      const unerreichbar: never = feld;
+      return unerreichbar;
+    }
+  }
+}
+
+export function druckfehler(fehler: DruckprojektionsfehlerDto): string {
+  switch (fehler.art) {
+    case "altbestand-nicht-unterstuetzt":
+      return "DOC-007";
+    case "paketabweichung":
+      return fehler.felder.join(", ");
+    case "auswertung-fehlgeschlagen":
+      return fehler.detail;
+    default: {
+      const unerreichbar: never = fehler;
+      return unerreichbar;
+    }
+  }
+}
 
 export function dateinameNachAktion(
   aktion: HeldendateiaktionDto,

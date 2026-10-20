@@ -13,14 +13,16 @@ abgeschlossen. Die private Windows-Ausgabe `v0.1.0` wird ausschließlich im
 privaten Regelwerk-Repository bereitgestellt. Die stabile Zielreihenfolge steht
 in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
-Das druckbare Heldendokument ist als M7 geplant. Der
+Das druckbare Heldendokument entsteht in M7. Der
 [Druckplan](docs/plans/heldendokument.md) beschreibt Vorlagenabgleich,
 tintensparende A4-Bögen, Datenbedarf, PDF/Vorschau/Druck und Abnahme.
 DOC-001 liefert den geprüften Vorlagenabgleich, die private Feldmatrix und
 [neutrale Muster-PDF-Renderer](prototypes/hero-document/README.md).
 [ADR 0025](docs/adr/0025-heldendokument-rendererprobe.md) wählt Typst 0.15.1.
-Die produktive Rust-Druckprojektion folgt in DOC-002; der Wizard besitzt noch
-keine Druckfunktion.
+DOC-002 liefert die abgenommene reine Rust-Druckprojektion und generierte Verträge;
+[ADR 0026](docs/adr/0026-rust-druckprojektion.md) beschreibt Werte und Datenlücken.
+DOC-003 erzeugt als Nächstes das A4-Grunddokument als PDF. Der Wizard besitzt
+weiterhin keine Druckfunktion.
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
 Erstellungsschritte führen, validieren und als versionierte JSON-Datei speichern.
@@ -58,6 +60,7 @@ crates/domain/         plattformunabhängiges Rust-Domänenmodell
 crates/contracts/      öffentliche DTOs und TypeScript-Export
 crates/rule-data/      typisierte Regeldatenverträge und Schemaexport
 crates/rule-engine/    reine, deterministische Regelauswertung
+crates/hero-document/  rendererunabhängige Druckprojektion und Auswertungsnachweis
 crates/hero-file/      Heldendateivertrag, Serialisierung und Migrationen
 crates/hero-storage/   begrenztes Lesen und atomare lokale Speicherung
 crates/hld-import/     sicherer ZIP/XML-Import und reiner Altbestandseditor
