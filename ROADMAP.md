@@ -127,6 +127,10 @@ historischen Helden-Software.
 
 **Status:** aktiv.
 
+Die weltlichen Talente und der LC2-Zauberkatalog sind vollständig erfasst und
+abgenommen. Als Nächstes folgt der Liturgiekatalog (DATA-005C), anschließend
+der Ritualkatalog (DATA-005D).
+
 **Ziel:** Die privaten Regeldaten über den v0.1-Referenzausschnitt hinaus zu
 vollständigen, quellenbelegten Katalogen ausbauen.
 

@@ -3,7 +3,7 @@ setlocal
 
 set "APP_EXE=%~dp0target\release\heldenprogramm.exe"
 if not defined HELDENPROGRAMM_RULEPACK (
-  for %%I in ("%~dp0..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.0.rulepack.json") do set "HELDENPROGRAMM_RULEPACK=%%~fI"
+  for %%I in ("%~dp0..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.1.rulepack.json") do set "HELDENPROGRAMM_RULEPACK=%%~fI"
 )
 
 if not exist "%APP_EXE%" goto :missing_app

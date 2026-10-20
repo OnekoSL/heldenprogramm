@@ -25,8 +25,8 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 | `DATA-003`  | `done`    |   P0 | M1          | beide      | `DATA-002`                     | Deterministischen YAML→JSON-Regelpaket-Build erstellen. Erfüllt, wenn Manifest, Paketversion, Schemaversion und Prüfsumme erzeugt werden und zwei Builds bytegleich sind.                                                                |
 | `DATA-004`  | `done`    |   P0 | M3          | Regeln     | `DATA-002`, `DATA-003`         | Referenzpfad und QA-001-Regeldatenausschnitt formal übersetzen. Erfüllt, wenn der Referenzpfad sowie alle von den 172 Fachfällen benötigten Katalogwerte und transitiven Ziele validieren.                                               |
 | `DATA-005A` | `done`    |   P1 | M6          | beide      | `DATA-004`, `REL-001`          | Vollständigen weltlichen Talentkatalog aus WdS/WdH samt intrinsischer Regelmechanik formal übersetzen. Erfüllt, wenn Schema v3, Quelleninventar, Vollständigkeitsgate und das deterministische Paket `0.2.0-alpha.0` geprüft sind.       |
-| `DATA-005B` | `ready`   |   P1 | M6          | beide      | `DATA-005A`                    | Vollständigen Zauberkatalog als eigenes Arbeitspaket erfassen. Erfüllt, wenn Quelleninventar, Regeldaten, Referenzen und deterministischer Paketbau vollständig geprüft sind.                                                            |
-| `DATA-005C` | `backlog` |   P1 | M6          | beide      | `DATA-005B`                    | Vollständigen Liturgiekatalog als eigenes Arbeitspaket erfassen. Erfüllt, wenn Quelleninventar, Regeldaten, Referenzen und deterministischer Paketbau vollständig geprüft sind.                                                          |
+| `DATA-005B` | `done`    |   P1 | M6          | beide      | `DATA-005A`                    | Vollständigen LC2-Zauberkatalog mit 290 Zaubern und 439 Varianten erfassen. Erfüllt: Schema v4, Quelleninventar, Referenzen, Paket `0.2.0-alpha.1`, beide Gesamtchecks, 172 Fachfälle und sieben Windows-Abnahmeszenarien geprüft.       |
+| `DATA-005C` | `ready`   |   P1 | M6          | beide      | `DATA-005B`                    | Vollständigen Liturgiekatalog als eigenes Arbeitspaket erfassen. Erfüllt, wenn Quelleninventar, Regeldaten, Referenzen und deterministischer Paketbau vollständig geprüft sind.                                                          |
 | `DATA-005D` | `backlog` |   P1 | M6          | beide      | `DATA-005C`                    | Vollständigen Ritualkatalog als eigenes Arbeitspaket erfassen. Erfüllt, wenn Quelleninventar, Regeldaten, Referenzen und deterministischer Paketbau vollständig geprüft sind.                                                            |
 | `CORE-001`  | `done`    |   P0 | M1          | Code       | `FND-003`                      | Rust-Domänenmodell aus der Fachspezifikation implementieren und TypeScript-Verträge daraus erzeugen. Erfüllt, wenn ein Vertragscheck Abweichungen zwischen beiden Seiten erkennt.                                                        |
 | `CORE-002`  | `done`    |   P0 | M2          | Code       | `CORE-001`, `DATA-003`         | Reine Regel-Engine für Paketauflösung, GP/AP-Buchungen, Berechnungen und Prüfergebnisse bauen. Erfüllt, wenn dieselben Eingaben deterministisch dasselbe Ergebnis liefern.                                                               |
@@ -44,6 +44,6 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 
 ## Nächster Eintrag
 
-`DATA-005B` erweitert als nächster Eintrag die private Datenbasis um den
-vollständigen Zauberkatalog. `REL-002` bleibt bis zur ausdrücklichen Rechte- und
+`DATA-005C` erweitert als nächster Eintrag die private Datenbasis um den
+vollständigen Liturgiekatalog. `REL-002` bleibt bis zur ausdrücklichen Rechte- und
 Veröffentlichungsfreigabe blockiert.

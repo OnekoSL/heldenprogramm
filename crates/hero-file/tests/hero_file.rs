@@ -24,7 +24,7 @@ fn manifest() -> Regelpaketmanifest {
         format_version: Regelpaketformatversion::V2,
         regelversion: Regelversion::neu("dsa-4.1-wdh3").unwrap(),
         paket_version: Regelpaketversion::neu("0.1.0-alpha.1").unwrap(),
-        schema_version: Schemaversion::V3,
+        schema_version: Schemaversion::V4,
         eintragsanzahlen: Regelpaketeintragsanzahlen {
             altersgrundgruppe: 0,
             ausruestung: 0,

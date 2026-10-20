@@ -103,7 +103,7 @@ mod tests {
         let paket = pruefe_regelpaket_bytes(NEUTRALES_PAKET).unwrap();
 
         assert_eq!(paket.manifest.format_version.wert(), 2);
-        assert_eq!(paket.manifest.schema_version.wert(), 3);
+        assert_eq!(paket.manifest.schema_version.wert(), 4);
     }
 
     #[test]

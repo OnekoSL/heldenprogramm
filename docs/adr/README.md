@@ -4,25 +4,27 @@ Architekturentscheidungen werden als fortlaufend nummerierte ADRs dokumentiert.
 Ein akzeptiertes ADR wird nicht nachträglich umgedeutet; eine Änderung erhält ein
 neues ADR, das die vorherige Entscheidung ersetzt.
 
-| ADR                                                      | Status     | Entscheidung                                                            |
-| -------------------------------------------------------- | ---------- | ----------------------------------------------------------------------- |
-| [0001](0001-desktop-stack.md)                            | akzeptiert | Tauri, React/Vite, TypeScript und Rust                                  |
-| [0002](0002-repository-grenzen.md)                       | akzeptiert | Getrennte Repositories für Code und private Regeldaten                  |
-| [0003](0003-rechte-und-veroeffentlichung.md)             | akzeptiert | Private Entwicklung und Veröffentlichungssperre für Regeldaten          |
-| [0004](0004-workspace-und-runtime-versionen.md)          | akzeptiert | Strukturierter Workspace, feste Laufzeiten und EXE-Build ohne Installer |
-| [0005](0005-qualitaetsgates-und-ci.md)                   | akzeptiert | Verbindlicher Gesamtcheck und private Windows-CI                        |
-| [0006](0006-rust-domain-und-typescript-vertraege.md)     | akzeptiert | Rust-Domänenkern und generierte TypeScript-Verträge                     |
-| [0007](0007-regeldatenvertraege-und-schema-snapshot.md)  | akzeptiert | Rust-generierte Regeldatenschemas und privater Snapshot                 |
-| [0008](0008-regelpaketvertrag-und-determinismus.md)      | akzeptiert | Versionierter Regelpaketvertrag und deterministischer privater Build    |
-| [0009](0009-heldendateiformat-und-migrationen.md)        | akzeptiert | Strikte Heldendateihülle mit Paketbindung und expliziten Migrationen    |
-| [0010](0010-deterministische-regel-engine.md)            | akzeptiert | Reine kanonische Regelauswertung und abgeleiteter Heldenstatus          |
-| [0011](0011-konformitaetsvertraege.md)                   | akzeptiert | Schema- und Paketformat v2 für die vollständige Fachkonformität         |
-| [0012](0012-private-fachkonformitaet.md)                 | akzeptiert | Private ausführbare Suite für alle 172 Fachfälle                        |
-| [0013](0013-abgleich-abhaengiger-folgeentscheidungen.md) | akzeptiert | Sichtbarer Abgleich strukturell ungültiger Folgeentscheidungen          |
-| [0014](0014-wizard-shell-und-regelpaket-laufzeit.md)     | akzeptiert | Externes Regelpaket und schreibgeschützte Wizard-Shell                  |
-| [0015](0015-atomare-heldenspeicherung.md)                | akzeptiert | Atomare Speicherung, Einzelsicherung und bewusste Wiederherstellung     |
-| [0016](0016-bearbeitbarer-referenzwizard.md)             | akzeptiert | Reine Wizard-Anwendungsschicht für den bearbeitbaren Referenzpfad       |
-| [0017](0017-reproduzierbare-v01-abnahme.md)              | akzeptiert | Abnahmematrix, Invarianten und isolierte echte Windows-E2E-Prüfung      |
-| [0018](0018-sicherer-hld-import.md)                      | akzeptiert | Sicherer HLD-Import und eigenständiger editierbarer Altbestand          |
-| [0019](0019-synthetischer-hld-fixture-korpus.md)         | akzeptiert | Synthetischer, reproduzierbarer und datenschutzsicherer HLD-Testbestand |
-| [0020](0020-private-windows-auslieferung.md)             | akzeptiert | Private Komplettpaketierung als Offline-NSIS und portables ZIP          |
+| ADR                                                      | Status     | Entscheidung                                                             |
+| -------------------------------------------------------- | ---------- | ------------------------------------------------------------------------ |
+| [0001](0001-desktop-stack.md)                            | akzeptiert | Tauri, React/Vite, TypeScript und Rust                                   |
+| [0002](0002-repository-grenzen.md)                       | akzeptiert | Getrennte Repositories für Code und private Regeldaten                   |
+| [0003](0003-rechte-und-veroeffentlichung.md)             | akzeptiert | Private Entwicklung und Veröffentlichungssperre für Regeldaten           |
+| [0004](0004-workspace-und-runtime-versionen.md)          | akzeptiert | Strukturierter Workspace, feste Laufzeiten und EXE-Build ohne Installer  |
+| [0005](0005-qualitaetsgates-und-ci.md)                   | akzeptiert | Verbindlicher Gesamtcheck und private Windows-CI                         |
+| [0006](0006-rust-domain-und-typescript-vertraege.md)     | akzeptiert | Rust-Domänenkern und generierte TypeScript-Verträge                      |
+| [0007](0007-regeldatenvertraege-und-schema-snapshot.md)  | akzeptiert | Rust-generierte Regeldatenschemas und privater Snapshot                  |
+| [0008](0008-regelpaketvertrag-und-determinismus.md)      | akzeptiert | Versionierter Regelpaketvertrag und deterministischer privater Build     |
+| [0009](0009-heldendateiformat-und-migrationen.md)        | akzeptiert | Strikte Heldendateihülle mit Paketbindung und expliziten Migrationen     |
+| [0010](0010-deterministische-regel-engine.md)            | akzeptiert | Reine kanonische Regelauswertung und abgeleiteter Heldenstatus           |
+| [0011](0011-konformitaetsvertraege.md)                   | akzeptiert | Schema- und Paketformat v2 für die vollständige Fachkonformität          |
+| [0012](0012-private-fachkonformitaet.md)                 | akzeptiert | Private ausführbare Suite für alle 172 Fachfälle                         |
+| [0013](0013-abgleich-abhaengiger-folgeentscheidungen.md) | akzeptiert | Sichtbarer Abgleich strukturell ungültiger Folgeentscheidungen           |
+| [0014](0014-wizard-shell-und-regelpaket-laufzeit.md)     | akzeptiert | Externes Regelpaket und schreibgeschützte Wizard-Shell                   |
+| [0015](0015-atomare-heldenspeicherung.md)                | akzeptiert | Atomare Speicherung, Einzelsicherung und bewusste Wiederherstellung      |
+| [0016](0016-bearbeitbarer-referenzwizard.md)             | akzeptiert | Reine Wizard-Anwendungsschicht für den bearbeitbaren Referenzpfad        |
+| [0017](0017-reproduzierbare-v01-abnahme.md)              | akzeptiert | Abnahmematrix, Invarianten und isolierte echte Windows-E2E-Prüfung       |
+| [0018](0018-sicherer-hld-import.md)                      | akzeptiert | Sicherer HLD-Import und eigenständiger editierbarer Altbestand           |
+| [0019](0019-synthetischer-hld-fixture-korpus.md)         | akzeptiert | Synthetischer, reproduzierbarer und datenschutzsicherer HLD-Testbestand  |
+| [0020](0020-private-windows-auslieferung.md)             | akzeptiert | Private Komplettpaketierung als Offline-NSIS und portables ZIP           |
+| [0021](0021-vollstaendiger-talentkatalog.md)             | akzeptiert | Vollständiger weltlicher Talentkatalog mit eigenständigem Inventar       |
+| [0022](0022-vollstaendiger-zauberkatalog.md)             | akzeptiert | Vollständiger LC2-Katalog mit typisierten Werten und belegten Kurzregeln |

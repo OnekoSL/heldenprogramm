@@ -663,14 +663,71 @@
     },
     "zauber": {
       "neutraler-zauber": {
+        "abhaengige_referenzen": [],
+        "aliasnamen": [
+          "Neutrale Formel"
+        ],
+        "antimagie": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Die synthetische Anzeige kann beendet werden."
+        },
         "anzeig_name": "Neutraler Zauber",
         "eigenschaftsprobe": [
           "mu",
           "kl",
           "in"
         ],
+        "ergaenzende_regeln": [],
+        "errata": [],
         "id": "neutraler-zauber",
         "komplexitaet": "c",
+        "kosten": {
+          "art": "formel",
+          "einheit": "asp",
+          "formel": "2 + ZfP*",
+          "hinweis": "Synthetische Formel für den Vertragsfall.",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        },
+        "magieresistenz": {
+          "art": "keine"
+        },
+        "merkmale": [
+          {
+            "aspekt": null,
+            "merkmal": "hellsicht"
+          }
+        ],
+        "merkmalsvarianten": [],
+        "offene_angaben": [],
+        "probenzuschlaege": [],
         "quelle": {
           "buchseiten": [
             {
@@ -686,13 +743,317 @@
           ],
           "quelle_id": "wdh3"
         },
+        "reichweite": {
+          "art": "fest",
+          "einheit": "schritt",
+          "hinweis": null,
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 5
+        },
         "repraesentationen": [
           {
             "id": "neutrale-repraesentation",
             "katalogart": "repraesentation",
             "status": "aufgeloest"
           }
-        ]
+        ],
+        "reversalis": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Die synthetische Anzeige wird umgekehrt."
+        },
+        "spontane_modifikationen": [
+          {
+            "id": "zauberdauer",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Die Dauer kann gemäß dem synthetischen Prüfverfahren verändert werden."
+            }
+          }
+        ],
+        "varianten": [
+          {
+            "aenderungen": [
+              {
+                "feld": "wirkungsdauer",
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  },
+                  "text": "Die synthetische Wirkungsdauer beträgt sechs Kampfrunden."
+                }
+              }
+            ],
+            "anzeig_name": "Neutrale Variante",
+            "erschwernis": {
+              "art": "fest",
+              "einheit": "anzahl",
+              "hinweis": null,
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "wert": 3
+            },
+            "id": "neutrale-variante",
+            "kombination": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Mit weiteren Varianten nicht kombinierbar."
+            },
+            "minimum_zfw": 7,
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "repraesentationen": [
+              {
+                "id": "neutrale-repraesentation",
+                "katalogart": "repraesentation",
+                "status": "aufgeloest"
+              }
+            ],
+            "voraussetzungen": []
+          }
+        ],
+        "verbreitung": [
+          {
+            "einschraenkungen": [],
+            "grad": 3,
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "repraesentation": {
+              "id": "neutrale-repraesentation",
+              "katalogart": "repraesentation",
+              "status": "aufgeloest"
+            },
+            "tradition": {
+              "id": "neutrale-tradition",
+              "katalogart": "tradition",
+              "status": "aufgeloest"
+            }
+          }
+        ],
+        "verbreitungsdetails": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Der synthetische Zauber ist in der angegebenen Tradition in der getrennt bezeichneten Repräsentation verfügbar."
+        },
+        "wirkung": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Ein synthetischer Prüfwert wird sichtbar; dies ist keine reale Spielregel."
+        },
+        "wirkungsdauer": {
+          "art": "fest",
+          "einheit": "kampfrunde",
+          "hinweis": null,
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 3
+        },
+        "zauberdauer": {
+          "art": "fest",
+          "einheit": "aktion",
+          "hinweis": null,
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 2
+        },
+        "zaubertechnik": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Eine neutrale Geste begleitet die Probe."
+        },
+        "zielobjekte": {
+          "arten": [
+            "einzelobjekt"
+          ],
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Ein synthetisches Zielobjekt."
+          }
+        }
       }
     }
   },
@@ -717,19 +1078,19 @@
       "zauber": 1
     },
     "format_version": 2,
-    "paket_version": "0.2.0-alpha.0",
+    "paket_version": "0.2.0-alpha.1",
     "pruefsumme": {
       "algorithmus": "sha256",
-      "wert": "3f52beceac1976e3be7cfed2c766be62c83f57c164aea41f1b6be818f82d2a4f"
+      "wert": "bb433a48c7ba3a09e88750948ae862360b068a9708daf001aa17c076d5bb9ae3"
     },
     "regelversion": "dsa-4.1-wdh3",
-    "schema_version": 3
+    "schema_version": 4
   },
   "referenzindex": {
     "altersgrundgruppe": {
       "neutrale-altersgrundgruppe": {
         "anzeig_name": "Neutrale Altersgrundgruppe",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -750,7 +1111,7 @@
     "ausruestung": {
       "neutrales-werkzeug": {
         "anzeig_name": "Neutrales Werkzeug",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -771,7 +1132,7 @@
     "fertigkeit": {
       "neutrales-talent": {
         "anzeig_name": "Neutrales Talent",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -792,7 +1153,7 @@
     "kultur": {
       "neutrale-kultur": {
         "anzeig_name": "Neutrale Kultur",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -813,7 +1174,7 @@
     "kulturvariante": {
       "neutrale-kulturvariante": {
         "anzeig_name": "Neutrale Kulturvariante",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -834,7 +1195,7 @@
     "liturgie": {
       "neutrale-liturgie": {
         "anzeig_name": "Neutrale Liturgie",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -855,7 +1216,7 @@
     "merkmal": {
       "neutrales-merkmal": {
         "anzeig_name": "Neutrales Merkmal",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -876,7 +1237,7 @@
     "profession": {
       "neutrale-profession": {
         "anzeig_name": "Neutrale Profession",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -897,7 +1258,7 @@
     "professionsvariante": {
       "neutrale-professionsvariante": {
         "anzeig_name": "Neutrale Professionsvariante",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -918,7 +1279,7 @@
     "rasse": {
       "neutrale-rasse": {
         "anzeig_name": "Neutrale Rasse",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -939,7 +1300,7 @@
     "rassenvariante": {
       "neutrale-rassenvariante": {
         "anzeig_name": "Neutrale Rassenvariante",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -960,7 +1321,7 @@
     "repraesentation": {
       "neutrale-repraesentation": {
         "anzeig_name": "Neutrale Repräsentation",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -981,7 +1342,7 @@
     "ritual": {
       "neutrales-ritual": {
         "anzeig_name": "Neutrales Ritual",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -1002,7 +1363,7 @@
     "sonderfertigkeit": {
       "neutrale-sonderfertigkeit": {
         "anzeig_name": "Neutrale Sonderfertigkeit",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -1023,7 +1384,7 @@
     "tradition": {
       "neutrale-tradition": {
         "anzeig_name": "Neutrale Tradition",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -1044,7 +1405,7 @@
     "weihe": {
       "neutrale-weihe": {
         "anzeig_name": "Neutrale Weihe",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {
@@ -1065,7 +1426,7 @@
     "zauber": {
       "neutraler-zauber": {
         "anzeig_name": "Neutraler Zauber",
-        "katalogversion": "0.2.0-alpha.0",
+        "katalogversion": "0.2.0-alpha.1",
         "quelle": {
           "buchseiten": [
             {

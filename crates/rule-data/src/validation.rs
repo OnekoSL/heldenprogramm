@@ -23,6 +23,10 @@ pub struct Regeldatenproblem {
 pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     let mut probleme = Vec::new();
 
+    for (id, zauber) in &paket.kataloge.zauber {
+        crate::spell_validation::pruefe_zauber(id.as_str(), zauber, paket, &mut probleme);
+    }
+
     for (id, fertigkeit) in &paket.kataloge.fertigkeit {
         pruefe_fertigkeit(id.as_str(), fertigkeit, paket, &mut probleme);
     }
@@ -375,7 +379,7 @@ fn wertziel(ziel: &Wertziel) -> String {
     )
 }
 
-fn problem(
+pub(crate) fn problem(
     probleme: &mut Vec<Regeldatenproblem>,
     code: &str,
     pfad: &str,

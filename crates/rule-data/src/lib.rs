@@ -12,10 +12,13 @@ use ts_rs::TS;
 mod package_verification;
 mod rule_package;
 pub mod schema_export;
+mod spell_validation;
+mod spells;
 mod validation;
 
 pub use package_verification::*;
 pub use rule_package::*;
+pub use spells::*;
 pub use validation::*;
 
 macro_rules! datenstruktur {
@@ -38,10 +41,10 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 3, max = 3))] u16);
+pub struct Schemaversion(#[schemars(range(min = 4, max = 4))] u16);
 
 impl Schemaversion {
-    pub const V3: Self = Self(3);
+    pub const V4: Self = Self(4);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -54,8 +57,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
         D: Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            3 => Ok(Self::V3),
-            _ => Err(D::Error::custom("schema_version muss 3 sein")),
+            4 => Ok(Self::V4),
+            _ => Err(D::Error::custom("schema_version muss 4 sein")),
         }
     }
 }
@@ -1000,11 +1003,39 @@ datenstruktur! { pub struct Zaubereintrag {
     pub id: KatalogId,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
-    pub komplexitaet: Zauberkomplexitaet,
+    pub aliasnamen: Vec<String>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    #[schemars(with = "crate::spells::PflichtoptionSchema<Zauberkomplexitaet>")]
+    pub komplexitaet: Option<Zauberkomplexitaet>,
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    #[schemars(with = "crate::spells::PflichtoptionSchema<[Zauberprobeneigenschaft; 3]>")]
+    pub eigenschaftsprobe: Option<[Zauberprobeneigenschaft; 3]>,
+    pub offene_angaben: Vec<Zauberquellenluecke>,
+    pub probenzuschlaege: Vec<Zauberkurzregel>,
+    pub magieresistenz: Zaubermagieresistenz,
+    pub zaubertechnik: Zauberkurzregel,
     #[schemars(length(min = 1))]
-    pub eigenschaftsprobe: Vec<RegelEigenschaft>,
+    pub merkmale: Vec<Zaubermerkmal>,
+    // Replaces the base traits for the explicitly listed representations.
+    pub merkmalsvarianten: Vec<Zaubermerkmalsvariante>,
+    pub verbreitung: Vec<Zauberverbreitung>,
+    pub verbreitungsdetails: Zauberkurzregel,
+    // Abgeleitete, eindeutige Liste der Repräsentationen aus der Verbreitung.
     pub repraesentationen: Vec<RegeldatenKatalogreferenz>,
+    pub zauberdauer: Zauberregelwert,
+    pub kosten: Zauberregelwert,
+    pub zielobjekte: Zauberzielobjekte,
+    pub reichweite: Zauberregelwert,
+    pub wirkungsdauer: Zauberregelwert,
+    pub wirkung: Zauberkurzregel,
+    pub ergaenzende_regeln: Vec<Zauberkurzregel>,
+    pub spontane_modifikationen: Vec<SpontaneZaubermodifikation>,
+    pub varianten: Vec<Zaubervariante>,
+    pub reversalis: Zauberkurzregel,
+    pub antimagie: Zauberkurzregel,
+    pub abhaengige_referenzen: Vec<RegeldatenKatalogreferenz>,
     pub quelle: Quellenreferenz,
+    pub errata: Vec<Quellenreferenz>,
 } }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
@@ -1190,10 +1221,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_ist_ausschliesslich_drei() {
+    fn schema_version_ist_ausschliesslich_vier() {
         assert_eq!(
-            serde_json::from_str::<Schemaversion>("3").unwrap(),
-            Schemaversion::V3
+            serde_json::from_str::<Schemaversion>("4").unwrap(),
+            Schemaversion::V4
         );
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
     }
@@ -1285,7 +1316,7 @@ mod tests {
     #[test]
     fn talentvertrag_lehnt_alte_und_unbekannte_felder_ab() {
         let alt = json!({
-            "schema_version": 3,
+            "schema_version": 4,
             "katalogart": "fertigkeit",
             "eintrag": {
                 "id": "altes-talent",

@@ -150,7 +150,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
             .expect("Wurzelschema ist ein Objekt")
             .insert(
                 "$id".to_owned(),
-                Value::String(format!("urn:heldenprogramm:regeldaten:v3:{id}")),
+                Value::String(format!("urn:heldenprogramm:regeldaten:v4:{id}")),
             );
         let bytes = serialisiere(&kanonisch(schema))?;
         pruefsummen.insert(datei.to_owned(), format!("{:x}", Sha256::digest(&bytes)));
@@ -158,7 +158,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
     }
 
     let manifest = Schemamanifest {
-        schema_version: 3,
+        schema_version: 4,
         generator_version: env!("CARGO_PKG_VERSION"),
         dateien: pruefsummen,
     };
@@ -203,7 +203,7 @@ fn pruefe_ziel(ziel: &Path) -> Result<(), Schemafehler> {
         .take(3)
         .map(|teil| teil.as_os_str().to_string_lossy().into_owned())
         .collect::<Vec<_>>();
-    if teile == ["v3", "regeldaten", "schemas"] {
+    if teile == ["v4", "regeldaten", "schemas"] {
         Ok(())
     } else {
         Err(Schemafehler::UnsicheresZiel(ziel.into()))

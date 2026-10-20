@@ -28,7 +28,7 @@ use tauri::{path::BaseDirectory, Manager};
 
 const RULEPACK_ENV: &str = "HELDENPROGRAMM_RULEPACK";
 #[cfg(feature = "private-release")]
-const PRIVATE_RULEPACK_RESOURCE: &str = "regeldaten/dsa-4.1-wdh3-0.1.0-alpha.1.rulepack.json";
+const PRIVATE_RULEPACK_RESOURCE: &str = "regeldaten/dsa-4.1-wdh3-0.2.0-alpha.1.rulepack.json";
 const MAX_RULEPACK_BYTES: u64 = 64 * 1024 * 1024;
 
 pub struct WizardSitzung {
@@ -775,7 +775,7 @@ mod tests {
         assert_eq!(snapshot.schritte.len(), 12);
         assert_eq!(snapshot.schritte[0].status, WizardSchrittstatus::Aktuell);
         assert_eq!(snapshot.regelversion, "dsa-4.1-wdh3");
-        assert_eq!(snapshot.schema_version, 3);
+        assert_eq!(snapshot.schema_version, 4);
     }
 
     #[test]

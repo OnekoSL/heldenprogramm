@@ -70,7 +70,7 @@ Die Desktop-Anwendung benötigt das separat gebaute private Regelpaket. Für die
 Entwicklung wird ausschließlich ein absoluter Pfad akzeptiert:
 
 ```powershell
-$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.0.rulepack.json").Path
+$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.1.rulepack.json").Path
 ```
 
 ```powershell
@@ -190,7 +190,7 @@ werden nicht manuell bearbeitet.
 ## Regeldatenschemas
 
 `heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge der
-17 formalisierten Katalogarten und ihrer Referenzen. Das aktuelle Schema v3 umfasst neben
+17 formalisierten Katalogarten und ihrer Referenzen. Das aktuelle Schema v4 umfasst neben
 Rassen, Kulturen, Professionen, Merkmalen und Sonderfertigkeiten auch
 Fertigkeiten, Zauber, Repräsentationen, Liturgien, Rituale, Traditionen, Weihen,
 Altersgrundgruppen und Ausrüstung. Die 16 Draft-2020-12-Schemas und ihr
@@ -200,18 +200,25 @@ Prüfsummenmanifest werden erzeugt mit:
 pnpm rules:schema:generate
 ```
 
-Jede aktuelle YAML-Datei enthält genau einen Eintrag mit `schema_version: 3`,
+Jede aktuelle YAML-Datei enthält genau einen Eintrag mit `schema_version: 4`,
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
-`ausstehend`. Die historischen Schema-Snapshots v1 und v2 bleiben unverändert;
-das private Regel-Repository übernimmt den aktuellen v3-Snapshot bytegleich und
+`ausstehend`. Die historischen Schema-Snapshots v1 bis v3 bleiben unverändert;
+das private Regel-Repository übernimmt den aktuellen v4-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
 Aussehen, Größe, Gewicht und Katalogsammlungen. Schema v3 modelliert weltliche
 Talente als geschlossene Union mit Gruppe, Aktivierung, Probe, Behinderung,
 Maximalwert, Voraussetzungen, Ersatzfertigkeiten, Spezialisierung und
-Abhängigkeiten. Echte Regeldaten verbleiben im
+Abhängigkeiten. Schema v4 ergänzt den vollständigen Zaubervertrag: Probe,
+Technik, eigene Zaubermerkmale, Verbreitung nach Tradition und tatsächlicher
+Repräsentation, Anwendungswerte, Wirkung, Varianten und Gegenzauber. Formeln
+sind ausdrücklich nicht ausführbare Kurzregeln mit Quellenbeleg. Einzelne
+quellenbedingt fehlende Angaben bleiben nachvollziehbar dokumentiert und werden
+im privaten Inventar einzeln freigegeben; sie erhalten keine erfundenen Werte.
+Details stehen in [ADR 0022](docs/adr/0022-vollstaendiger-zauberkatalog.md).
+Echte Regeldaten verbleiben im
 privaten Schwester-Repository; der deterministische JSON-Paketbau gehört zu
 `DATA-003`.
 
