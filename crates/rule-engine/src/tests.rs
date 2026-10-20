@@ -11,6 +11,295 @@ fn paket() -> Regelpaket {
     serde_json::from_slice(include_bytes!("../tests/fixtures/neutral.rulepack.json")).unwrap()
 }
 
+fn neutrales_ritualpaket() -> Ritualpaket {
+    let referenz = |katalogart, id| RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart,
+        id: KatalogId::neu(id).unwrap(),
+    };
+    Ritualpaket {
+        tradition: referenz(Katalogart::Tradition, "neutrale-tradition"),
+        ritualkenntnisse: vec![Wertvergabe {
+            referenz: referenz(Katalogart::Fertigkeit, "neutrale-kenntnis"),
+            wert: Wertausdruck::Ganzzahl { wert: 3 },
+        }],
+        rituale: vec![ReferenzOderWahlgruppe::Referenz {
+            referenz: referenz(Katalogart::Ritual, "neutrales-ritual"),
+        }],
+        verbilligte_rituale: Vec::new(),
+        bedingte_rituale: Vec::new(),
+        ritualgegenstaende: Vec::new(),
+        bedingungen: Vec::new(),
+    }
+}
+
+#[test]
+fn ritualpaket_verwendet_vier_getrennte_kenntnisse_ohne_erfundene_feste_proben() {
+    let mut paket = paket();
+    let mut vergabe = neutrales_ritualpaket();
+    let kenntnis = paket.kataloge.fertigkeit[&KatalogId::neu("neutrale-kenntnis").unwrap()].clone();
+    let index =
+        paket.referenzindex.fertigkeit[&KatalogId::neu("neutrale-kenntnis").unwrap()].clone();
+    vergabe.ritualkenntnisse.clear();
+    for nummer in 1..=4 {
+        let id = KatalogId::neu(format!("kenntnis-{nummer}")).unwrap();
+        let mut k = kenntnis.clone();
+        if let Fertigkeitseintrag::Ritualkenntnis {
+            id: kenntnis_id,
+            probe,
+            ..
+        } = &mut k
+        {
+            *kenntnis_id = id.clone();
+            if nummer == 4 {
+                *probe = Ritualkenntnisprobe::Fest {
+                    eigenschaften: [
+                        RegelEigenschaft::Mu,
+                        RegelEigenschaft::In,
+                        RegelEigenschaft::Ko,
+                    ],
+                };
+            }
+        }
+        paket.kataloge.fertigkeit.insert(id.clone(), k);
+        paket
+            .referenzindex
+            .fertigkeit
+            .insert(id.clone(), index.clone());
+        vergabe.ritualkenntnisse.push(Wertvergabe {
+            referenz: RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Fertigkeit,
+                id,
+            },
+            wert: Wertausdruck::Ganzzahl { wert: 3 + nummer },
+        });
+    }
+    let mut auswertung = Auswertung::neu(vollstaendiger_held(&paket));
+    auswertung.uebernehme_ritualpaket(
+        &KatalogId::neu("neutrale-profession").unwrap(),
+        &vergabe,
+        &paket,
+    );
+    for nummer in 1..=4 {
+        let id = KatalogId::neu(format!("kenntnis-{nummer}")).unwrap();
+        let wert = &auswertung.held.talente.as_ref().unwrap()[&id];
+        assert_eq!(wert.startwert_aus_paketen, Some(3 + nummer));
+        assert_eq!(wert.eigenschaftsprobe.is_empty(), nummer != 4);
+    }
+}
+
+#[test]
+fn ritualstartvergabe_prueft_zugang_aber_keine_spaeteren_erwerbsschwellen() {
+    for allgemein in [false, true] {
+        let mut paket = paket();
+        let ritual = paket.kataloge.ritual.values_mut().next().unwrap();
+        ritual.erwerb.voraussetzungen = vec![Ritualvoraussetzung {
+            bedingung: Some(Bedingung::Vergleich {
+                links: Wertausdruck::Eigenschaft {
+                    eigenschaft: RegelEigenschaft::Mu,
+                },
+                operator: Vergleichsoperator::Mindestens,
+                rechts: Wertausdruck::Ganzzahl { wert: 30 },
+            }),
+            regel: Ritualkurzregel {
+                text: "Eine spätere Erwerbsschwelle.".to_owned(),
+                quelle: ritual.quelle.clone(),
+            },
+        }];
+        ritual.zugang.art = if allgemein {
+            Ritualzugangsart::Allgemein
+        } else {
+            Ritualzugangsart::Traditionsgebunden
+        };
+        ritual.zugang.traditionen = vec![RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Tradition,
+            id: KatalogId::neu("andere-tradition").unwrap(),
+        }];
+        let mut auswertung = Auswertung::neu(vollstaendiger_held(&paket));
+        let mut vergabe = neutrales_ritualpaket();
+        vergabe.verbilligte_rituale = std::mem::take(&mut vergabe.rituale);
+        auswertung.uebernehme_ritualpaket(
+            &KatalogId::neu("neutrale-profession").unwrap(),
+            &vergabe,
+            &paket,
+        );
+        assert_eq!(
+            auswertung
+                .held
+                .pruefergebnisse
+                .iter()
+                .any(|e| e.code.as_str() == "PROFESSIONSDATEN_UNVOLLSTAENDIG"),
+            !allgemein
+        );
+    }
+}
+
+#[test]
+fn ritualwahl_wird_nur_bei_erfuellter_bedingung_verlangt() {
+    let paket = paket();
+    for aktiv in [false, true] {
+        let mut vergabe = neutrales_ritualpaket();
+        vergabe.bedingte_rituale.push(BedingteRitualvergabe {
+            bedingungen: vec![Bedingung::Vergleich {
+                links: Wertausdruck::Wahrheitswert { wert: aktiv },
+                operator: Vergleichsoperator::Gleich,
+                rechts: Wertausdruck::Wahrheitswert { wert: true },
+            }],
+            rituale: vec![ReferenzOderWahlgruppe::Wahl {
+                gruppe: Wahlgruppe {
+                    id: KatalogId::neu("ritualwahl").unwrap(),
+                    minimum: 1,
+                    maximum: 1,
+                    verschieden: true,
+                    optionen: vec![RegeldatenKatalogreferenz::Aufgeloest {
+                        katalogart: Katalogart::Ritual,
+                        id: KatalogId::neu("neutrales-ritual").unwrap(),
+                    }],
+                    wert_je_wahl: Wertausdruck::Ganzzahl { wert: 0 },
+                    punktebudget: None,
+                    maximum_pro_option: None,
+                    ziel_muss_aktiv_sein: false,
+                },
+            }],
+            verbilligte_rituale: Vec::new(),
+            quelle: paket
+                .kataloge
+                .ritual
+                .values()
+                .next()
+                .unwrap()
+                .quelle
+                .clone(),
+        });
+        let mut auswertung = Auswertung::neu(vollstaendiger_held(&paket));
+        auswertung.uebernehme_ritualpaket(
+            &KatalogId::neu("neutrale-profession").unwrap(),
+            &vergabe,
+            &paket,
+        );
+        assert_eq!(
+            auswertung
+                .held
+                .pruefergebnisse
+                .iter()
+                .any(|e| e.code.as_str() == "PROFESSION_WAHL_UNVOLLSTAENDIG"),
+            aktiv
+        );
+    }
+}
+
+#[test]
+fn ritualpaket_vergibt_bei_fehlender_grundvoraussetzung_keine_kenntnis() {
+    let paket = paket();
+    let mut vergabe = neutrales_ritualpaket();
+    vergabe.bedingungen.push(Bedingung::Vergleich {
+        links: Wertausdruck::Ganzzahl { wert: 1 },
+        operator: Vergleichsoperator::Gleich,
+        rechts: Wertausdruck::Ganzzahl { wert: 2 },
+    });
+    let mut auswertung = Auswertung::neu(vollstaendiger_held(&paket));
+    auswertung.uebernehme_ritualpaket(
+        &KatalogId::neu("neutrale-profession").unwrap(),
+        &vergabe,
+        &paket,
+    );
+    assert!(!auswertung
+        .held
+        .talente
+        .as_ref()
+        .unwrap()
+        .contains_key(&KatalogId::neu("neutrale-kenntnis").unwrap()));
+    assert!(auswertung
+        .held
+        .pruefergebnisse
+        .iter()
+        .any(|e| e.code.as_str() == "PROFESSION_VORAUSSETZUNG_NICHT_ERFUELLT"));
+}
+
+#[test]
+fn abgleich_entfernt_nur_nicht_mehr_aktive_bedingte_ritualwahlen() {
+    for aktiv in [false, true] {
+        let mut paket = paket();
+        let mut held = vollstaendiger_held(&paket);
+        let ursprung = KatalogId::neu("neutrale-profession").unwrap();
+        let wahl_id = KatalogId::neu("bedingte-ritualwahl").unwrap();
+        let mut vergabe = neutrales_ritualpaket();
+        vergabe.bedingte_rituale = vec![BedingteRitualvergabe {
+            bedingungen: vec![Bedingung::Vergleich {
+                links: Wertausdruck::Wahrheitswert { wert: aktiv },
+                operator: Vergleichsoperator::Gleich,
+                rechts: Wertausdruck::Wahrheitswert { wert: true },
+            }],
+            rituale: vec![ReferenzOderWahlgruppe::Wahl {
+                gruppe: Wahlgruppe {
+                    id: wahl_id.clone(),
+                    minimum: 1,
+                    maximum: 1,
+                    verschieden: true,
+                    optionen: vec![RegeldatenKatalogreferenz::Aufgeloest {
+                        katalogart: Katalogart::Ritual,
+                        id: KatalogId::neu("neutrales-ritual").unwrap(),
+                    }],
+                    wert_je_wahl: Wertausdruck::Ganzzahl { wert: 0 },
+                    punktebudget: None,
+                    maximum_pro_option: None,
+                    ziel_muss_aktiv_sein: false,
+                },
+            }],
+            verbilligte_rituale: Vec::new(),
+            quelle: paket
+                .kataloge
+                .ritual
+                .values()
+                .next()
+                .unwrap()
+                .quelle
+                .clone(),
+        }];
+        paket
+            .kataloge
+            .profession
+            .get_mut(&ursprung)
+            .unwrap()
+            .ritualpaket = Some(vergabe);
+        held.auswahlen
+            .as_mut()
+            .unwrap()
+            .paketwahlen
+            .push(Paketwahl {
+                ursprung: referenz(&paket, Katalogart::Profession, ursprung.as_str()),
+                wahlgruppen_id: wahl_id,
+                gewaehlt: vec![referenz(&paket, Katalogart::Ritual, "neutrales-ritual")],
+                punkteverteilung: None,
+            });
+        let ergebnis =
+            gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Profession)
+                .unwrap();
+        assert_eq!(
+            ergebnis.heldenentwurf.auswahlen.unwrap().paketwahlen.len(),
+            usize::from(aktiv)
+        );
+    }
+}
+
+#[test]
+fn beschreibende_sf_verbreitung_veraendert_keinen_unbeteiligten_helden() {
+    let mut paket = paket();
+    let sf = paket.kataloge.sonderfertigkeit.values_mut().next().unwrap();
+    sf.verbreitung = Regelverbreitung::Speziell {
+        regel: Ritualkurzregel {
+            text: "Nur in einer benannten Gemeinschaft.".to_owned(),
+            quelle: sf.quelle.clone(),
+        },
+    };
+    assert!(verbreitung(&sf.verbreitung).is_none());
+    let held = vollstaendiger_held(&paket);
+    let ergebnis = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert!(!ergebnis
+        .pruefergebnisse
+        .iter()
+        .any(|e| e.code.as_str() == "SF_VERBREITUNG_NICHT_NUMERISCH"));
+}
+
 fn neutrales_liturgiepaket() -> Liturgiepaket {
     let referenz = |katalogart, id| RegeldatenKatalogreferenz::Aufgeloest {
         katalogart,

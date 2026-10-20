@@ -54,6 +54,51 @@
       }
     },
     "fertigkeit": {
+      "neutrale-kenntnis": {
+        "anzeig_name": "Neutrale Kenntnis",
+        "art": "ritualkenntnis",
+        "basis_talent": false,
+        "id": "neutrale-kenntnis",
+        "probe": {
+          "art": "ritualabhaengig",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Die Eigenschaftsprobe wird beim jeweiligen Ritual festgelegt."
+          }
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "steigerungsspalte": "e"
+      },
       "neutrale-liturgiekenntnis": {
         "anzeig_name": "Neutrale Liturgiekenntnis",
         "art": "liturgiekenntnis",
@@ -1097,8 +1142,340 @@
     },
     "ritual": {
       "neutrales-ritual": {
+        "aliasnamen": [],
         "anzeig_name": "Neutrales Ritual",
+        "art": "objekt",
+        "aufstufung": null,
+        "ergaenzende_regeln": [],
+        "errata": [],
+        "erwerb": {
+          "ap_kosten": {
+            "art": "fest",
+            "einheit": "ap",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 20
+          },
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Separat erwerben."
+          },
+          "voraussetzungen": [
+            {
+              "bedingung": null,
+              "regel": {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Belegte Voraussetzung."
+              }
+            }
+          ]
+        },
+        "grad": null,
         "id": "neutrales-ritual",
+        "merkmale": [
+          {
+            "aspekt": null,
+            "merkmal": "objekt"
+          }
+        ],
+        "objekt": {
+          "ausschluesse": [],
+          "belegung": {
+            "art": "fest",
+            "einheit": "volumenpunkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 1
+          },
+          "gegenstaende": [],
+          "kapazitaet": {
+            "art": "fest",
+            "einheit": "volumenpunkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 5
+          },
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Belegte Objektbeschraenkung."
+          },
+          "vorausgehende_rituale": []
+        },
+        "offene_angaben": [],
+        "phasen": [
+          {
+            "art": "binden",
+            "dauer": {
+              "art": "fest",
+              "einheit": "stunden",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 1
+            },
+            "id": "binden",
+            "kosten": [
+              {
+                "davon_permanent": {
+                  "art": "fest",
+                  "einheit": "asp",
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "wert": 1
+                },
+                "gesamt": {
+                  "art": "fest",
+                  "einheit": "asp",
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "wert": 4
+                },
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "text": "Permanenter Anteil ist enthalten."
+                },
+                "ressource": "asp",
+                "wiederkehrend": false
+              }
+            ],
+            "probe": {
+              "art": "fertigkeit",
+              "eigenschaften": [
+                "mu",
+                "kl",
+                "in"
+              ],
+              "fertigkeiten": [
+                {
+                  "id": "neutrale-kenntnis",
+                  "katalogart": "fertigkeit",
+                  "status": "aufgeloest"
+                }
+              ],
+              "modifikator": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 0
+              },
+              "regel": {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Probe bei Bindung."
+              }
+            },
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Einmalige Bindung."
+            },
+            "ritus": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Bindungsritus."
+            }
+          }
+        ],
         "quelle": {
           "buchseiten": [
             {
@@ -1106,18 +1483,184 @@
               "von": 1
             }
           ],
+          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
               "von": 2
             }
           ],
-          "quelle_id": "wdh3"
+          "quelle_id": "neutrale-quelle"
         },
-        "tradition": {
-          "id": "neutrale-tradition",
-          "katalogart": "tradition",
-          "status": "aufgeloest"
+        "referenzen": [],
+        "reichweite": {
+          "art": "speziell",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Beruehrung."
+          }
+        },
+        "varianten": [],
+        "variantenreferenzen": [],
+        "verbreitung": [
+          {
+            "grad": {
+              "art": "speziell",
+              "regel": {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Belegte Verbreitung."
+              }
+            },
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Belegte Verbreitung."
+            },
+            "tradition": null
+          }
+        ],
+        "wirkung": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "hinweis": null,
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "neutrale-quelle"
+          },
+          "text": "Der Gegenstand erhaelt die beschriebene Eigenschaft."
+        },
+        "wirkungsdauer": {
+          "art": "dauerhaft",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Bis die Bindung aufgehoben wird."
+          }
+        },
+        "zeichen": null,
+        "ziel": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "hinweis": null,
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "neutrale-quelle"
+          },
+          "text": "Ein geeigneter Gegenstand."
+        },
+        "zugang": {
+          "art": "traditionsgebunden",
+          "ausfuehrender": "zaubernder",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Belegte Zugangsbeschraenkung."
+          },
+          "repraesentationen": [],
+          "ritualkenntnisse": [
+            {
+              "id": "neutrale-kenntnis",
+              "katalogart": "fertigkeit",
+              "status": "aufgeloest"
+            }
+          ],
+          "traditionen": [
+            {
+              "id": "neutrale-tradition",
+              "katalogart": "tradition",
+              "status": "aufgeloest"
+            }
+          ]
         }
       }
     },
@@ -1719,7 +2262,7 @@
     "eintragsanzahlen": {
       "altersgrundgruppe": 1,
       "ausruestung": 1,
-      "fertigkeit": 2,
+      "fertigkeit": 3,
       "kultur": 1,
       "kulturvariante": 1,
       "liturgie": 1,
@@ -1736,19 +2279,19 @@
       "zauber": 1
     },
     "format_version": 2,
-    "paket_version": "0.2.0-alpha.2",
+    "paket_version": "0.2.0-alpha.3",
     "pruefsumme": {
       "algorithmus": "sha256",
-      "wert": "8c22781aabaaf417d65f393ee1636935abcbc91bcf0f461953e4acf8a9b99368"
+      "wert": "ad2af42cfe18fdcebecdaa175db488a9717ffdc26ea15f51750b23bb75378d5c"
     },
     "regelversion": "dsa-4.1-wdh3",
-    "schema_version": 5
+    "schema_version": 6
   },
   "referenzindex": {
     "altersgrundgruppe": {
       "neutrale-altersgrundgruppe": {
         "anzeig_name": "Neutrale Altersgrundgruppe",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1769,7 +2312,7 @@
     "ausruestung": {
       "neutrales-werkzeug": {
         "anzeig_name": "Neutrales Werkzeug",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1788,9 +2331,29 @@
       }
     },
     "fertigkeit": {
+      "neutrale-kenntnis": {
+        "anzeig_name": "Neutrale Kenntnis",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        }
+      },
       "neutrale-liturgiekenntnis": {
         "anzeig_name": "Neutrale Liturgiekenntnis",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1809,7 +2372,7 @@
       },
       "neutrales-talent": {
         "anzeig_name": "Neutrales Talent",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1830,7 +2393,7 @@
     "kultur": {
       "neutrale-kultur": {
         "anzeig_name": "Neutrale Kultur",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1851,7 +2414,7 @@
     "kulturvariante": {
       "neutrale-kulturvariante": {
         "anzeig_name": "Neutrale Kulturvariante",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1872,7 +2435,7 @@
     "liturgie": {
       "neutrale-liturgie": {
         "anzeig_name": "Neutrale Liturgie",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1893,7 +2456,7 @@
     "merkmal": {
       "neutrales-merkmal": {
         "anzeig_name": "Neutrales Merkmal",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1914,7 +2477,7 @@
     "profession": {
       "neutrale-profession": {
         "anzeig_name": "Neutrale Profession",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1935,7 +2498,7 @@
     "professionsvariante": {
       "neutrale-professionsvariante": {
         "anzeig_name": "Neutrale Professionsvariante",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1956,7 +2519,7 @@
     "rasse": {
       "neutrale-rasse": {
         "anzeig_name": "Neutrale Rasse",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1977,7 +2540,7 @@
     "rassenvariante": {
       "neutrale-rassenvariante": {
         "anzeig_name": "Neutrale Rassenvariante",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -1998,7 +2561,7 @@
     "repraesentation": {
       "neutrale-repraesentation": {
         "anzeig_name": "Neutrale Repräsentation",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -2019,7 +2582,7 @@
     "ritual": {
       "neutrales-ritual": {
         "anzeig_name": "Neutrales Ritual",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -2027,20 +2590,21 @@
               "von": 1
             }
           ],
+          "hinweis": null,
           "pdf_seiten": [
             {
               "bis": 2,
               "von": 2
             }
           ],
-          "quelle_id": "wdh3"
+          "quelle_id": "neutrale-quelle"
         }
       }
     },
     "sonderfertigkeit": {
       "neutrale-sonderfertigkeit": {
         "anzeig_name": "Neutrale Sonderfertigkeit",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -2061,7 +2625,7 @@
     "tradition": {
       "neutrale-tradition": {
         "anzeig_name": "Neutrale Tradition",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -2082,7 +2646,7 @@
     "weihe": {
       "neutrale-weihe": {
         "anzeig_name": "Neutrale Weihe",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {
@@ -2103,7 +2667,7 @@
     "zauber": {
       "neutraler-zauber": {
         "anzeig_name": "Neutraler Zauber",
-        "katalogversion": "0.2.0-alpha.2",
+        "katalogversion": "0.2.0-alpha.3",
         "quelle": {
           "buchseiten": [
             {

@@ -1507,7 +1507,7 @@ impl Auswertung {
 
     fn uebernehme_ritualpaket(
         &mut self,
-        _ursprung: &KatalogId,
+        ursprung: &KatalogId,
         ritual: &Ritualpaket,
         paket: &Regelpaket,
     ) {
@@ -1517,27 +1517,127 @@ impl Auswertung {
             gewaehlt: ausgewaehlte_ids(&kontext_held),
             magiestatus: magiestatus(paket, &kontext_held),
         };
-        let erfuellt = ritual
+        if !ritual
             .bedingungen
             .iter()
-            .all(|bedingung| matches!(pruefe_bedingung(bedingung, &kontext), Ok(true)));
-        if !erfuellt {
+            .all(|b| matches!(pruefe_bedingung(b, &kontext), Ok(true)))
+        {
             self.fehler(
                 PROFESSION_REGEL,
                 "PROFESSION_VORAUSSETZUNG_NICHT_ERFUELLT",
                 "/auswahlen/profession/ritualpaket",
                 "Eine Voraussetzung des Ritualpakets ist nicht erfüllt.",
             );
+            return;
         }
-        if let Some(id) = regeldatenreferenz_id(&ritual.ritualkenntnis.referenz) {
-            if let Ok(Ausdruckswert::Zahl(wert)) =
-                werte_ausdruck_aus(&ritual.ritualkenntnis.wert, &kontext)
-            {
-                self.fuege_fertigkeitswert_hinzu(id, echt_runden(wert) as i32, false, paket);
+        for kenntnis in &ritual.ritualkenntnisse {
+            if let Some(id) = regeldatenreferenz_id(&kenntnis.referenz) {
+                if paket
+                    .kataloge
+                    .fertigkeit
+                    .get(id)
+                    .is_some_and(|f| f.art() == Fertigkeitsart::Ritualkenntnis)
+                {
+                    if let Ok(Ausdruckswert::Zahl(wert)) =
+                        werte_ausdruck_aus(&kenntnis.wert, &kontext)
+                    {
+                        self.fuege_fertigkeitswert_hinzu(
+                            id,
+                            echt_runden(wert) as i32,
+                            false,
+                            paket,
+                        );
+                    }
+                } else {
+                    self.fehler(PROFESSION_REGEL, "PROFESSIONSDATEN_UNVOLLSTAENDIG",
+                        "/auswahlen/profession/ritualpaket/ritualkenntnisse", "Eine vergebene Ritualkenntnis fehlt oder besitzt die falsche Fertigkeitsart.");
+                }
+            }
+        }
+        let mut vergaben = ritual
+            .rituale
+            .iter()
+            .chain(&ritual.verbilligte_rituale)
+            .collect::<Vec<_>>();
+        for bedingt in &ritual.bedingte_rituale {
+            match bedingt.bedingungen.iter().try_fold(true, |erfuellt, b| {
+                pruefe_bedingung(b, &kontext).map(|wert| erfuellt && wert)
+            }) {
+                Ok(true) => {
+                    vergaben.extend(bedingt.rituale.iter().chain(&bedingt.verbilligte_rituale))
+                }
+                Ok(false) => {}
+                Err(_) => self.fehler(
+                    PROFESSION_REGEL,
+                    "PROFESSIONSDATEN_UNVOLLSTAENDIG",
+                    "/auswahlen/profession/ritualpaket/bedingte_rituale",
+                    "Eine bedingte Ritualvergabe kann nicht ausgewertet werden.",
+                ),
+            }
+        }
+        for vergabe in vergaben {
+            let ids = match vergabe {
+                ReferenzOderWahlgruppe::Referenz {
+                    referenz:
+                        RegeldatenKatalogreferenz::Aufgeloest {
+                            katalogart: Katalogart::Ritual,
+                            id,
+                        },
+                } => vec![id.clone()],
+                ReferenzOderWahlgruppe::Referenz { .. } => {
+                    self.fehler(
+                        PROFESSION_REGEL,
+                        "PROFESSIONSDATEN_UNVOLLSTAENDIG",
+                        "/auswahlen/profession/ritualpaket",
+                        "Eine Ritualvergabe benötigt eine aufgelöste Ritualreferenz.",
+                    );
+                    Vec::new()
+                }
+                ReferenzOderWahlgruppe::Wahl { gruppe } => {
+                    let wahl = self.finde_paketwahl(ursprung, &gruppe.id);
+                    let gewaehlt = wahl.as_ref().map_or(&[][..], |w| w.gewaehlt.as_slice());
+                    let ids = gewaehlt
+                        .iter()
+                        .filter_map(|referenz| match referenz {
+                            Katalogreferenz::Aufgeloest {
+                                katalogart: Katalogart::Ritual,
+                                id,
+                                ..
+                            } => Some(id.clone()),
+                            _ => None,
+                        })
+                        .collect::<Vec<_>>();
+                    let gueltig = ids.len() == gewaehlt.len()
+                        && ids.len() >= usize::from(gruppe.minimum)
+                        && ids.len() <= usize::from(gruppe.maximum)
+                        && (!gruppe.verschieden || ids.iter().collect::<std::collections::BTreeSet<_>>().len() == ids.len())
+                        && ids.iter().all(|id| gruppe.optionen.iter().any(|option| matches!(option,
+                            RegeldatenKatalogreferenz::Aufgeloest { katalogart: Katalogart::Ritual, id: option_id } if option_id == id)));
+                    if gueltig {
+                        ids
+                    } else {
+                        self.fehler(
+                            PROFESSION_REGEL,
+                            "PROFESSION_WAHL_UNVOLLSTAENDIG",
+                            "/auswahlen/paketwahlen",
+                            "Eine Ritualwahl fehlt oder enthält nicht erlaubte Optionen.",
+                        );
+                        Vec::new()
+                    }
+                }
+            };
+            for id in ids {
+                if !paket.kataloge.ritual.get(&id).is_some_and(|eintrag| {
+                    regeldatenreferenz_id(&ritual.tradition)
+                        .is_some_and(|t| eintrag.zugang.erlaubt_fuer(t))
+                }) {
+                    self.fehler(PROFESSION_REGEL, "PROFESSIONSDATEN_UNVOLLSTAENDIG",
+                        "/auswahlen/profession/ritualpaket", "Eine Ritualvergabe fehlt im Katalog oder passt nicht zur Tradition des Pakets.");
+                }
             }
         }
         self.uebernehme_referenzwaehler(
-            &KatalogId::neu("ritualpaket").unwrap(),
+            ursprung,
             &ritual.ritualgegenstaende,
             paket,
             false,
@@ -2344,11 +2444,18 @@ impl Auswertung {
                 };
             sf.voraussetzungen_erfuellt = voraussetzungen;
             sf.einsetzbar = sf.erworben && voraussetzungen;
-            sf.verbreitung = verbreitung(&definition.verbreitung);
+            if let Some(wert) = verbreitung(&definition.verbreitung) {
+                sf.verbreitung = wert;
+            } else {
+                sf.einsetzbar = false;
+                self.fehler(SF_REGEL, "SF_VERBREITUNG_NICHT_NUMERISCH",
+                    &format!("/sonderfertigkeiten/{ordinal}"),
+                    "Die rein beschreibende Verbreitung dieser Sonderfertigkeit kann nicht in den bisherigen Heldenzustand übernommen werden.");
+            }
             let verbreitung_genuegt = match definition.verbreitung {
                 Regelverbreitung::Fest { wert } => wert >= 4,
                 Regelverbreitung::Bereich { maximum, .. } => maximum >= 4,
-                Regelverbreitung::Variantenabhaengig => false,
+                Regelverbreitung::Variantenabhaengig | Regelverbreitung::Speziell { .. } => false,
             };
             let paketverbilligt =
                 sf.herkunft != Sonderfertigkeitsherkunft::Gekauft || !sf.rabattquellen.is_empty();
@@ -3498,7 +3605,8 @@ impl Auswertung {
         }
         if let Some(ritual) = &eintrag.ritualpaket {
             self.pruefe_regeldatenreferenzen(
-                std::iter::once(&ritual.tradition),
+                std::iter::once(&ritual.tradition)
+                    .chain(ritual.ritualkenntnisse.iter().map(|k| &k.referenz)),
                 paket,
                 PROFESSION_REGEL,
                 "/auswahlen/profession/ritualpaket",
@@ -4094,13 +4202,14 @@ fn merkmalsmarker(
     }
     ergebnis
 }
-fn verbreitung(wert: &Regelverbreitung) -> Verbreitung {
+fn verbreitung(wert: &Regelverbreitung) -> Option<Verbreitung> {
     match wert {
-        Regelverbreitung::Fest { wert } => Verbreitung::Fest(i32::from(*wert)),
-        Regelverbreitung::Bereich { minimum, maximum } => Verbreitung::Bereich(
+        Regelverbreitung::Fest { wert } => Some(Verbreitung::Fest(i32::from(*wert))),
+        Regelverbreitung::Bereich { minimum, maximum } => Some(Verbreitung::Bereich(
             Bereichsbeleg::neu(format!("{minimum}-{maximum}")).expect("nicht leer"),
-        ),
-        Regelverbreitung::Variantenabhaengig => Verbreitung::Variantenabhaengig,
+        )),
+        Regelverbreitung::Variantenabhaengig => Some(Verbreitung::Variantenabhaengig),
+        Regelverbreitung::Speziell { .. } => None,
     }
 }
 fn echt_runden(wert: f64) -> f64 {

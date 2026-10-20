@@ -4,7 +4,7 @@
     "active": true,
     "targets": ["nsis"],
     "resources": {
-      "private-resources/dsa-4.1-wdh3-0.2.0-alpha.2.rulepack.json": "regeldaten/dsa-4.1-wdh3-0.2.0-alpha.2.rulepack.json"
+      "private-resources/dsa-4.1-wdh3-0.2.0-alpha.3.rulepack.json": "regeldaten/dsa-4.1-wdh3-0.2.0-alpha.3.rulepack.json"
     },
     "windows": {
       "webviewInstallMode": {

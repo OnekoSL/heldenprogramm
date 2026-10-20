@@ -1,0 +1,22 @@
+{
+  "dateien": {
+    "altersgrundgruppen.schema.json": "992cefb3dff987039d9b45f2b57b0b006d3f085799b51173a5c8001c1b212468",
+    "ausruestung.schema.json": "64b5326282c12a410c4b3da0f69cfe8a454802005c737b7169989b0091b21629",
+    "fertigkeiten.schema.json": "ef82b8820985d0b8bc0a564e2280797a286a80538dd7952836d88df2eee265b2",
+    "kulturen.schema.json": "3ac102ae4d42af27514e5ee53a14c0939e6b232c8cb5810e74aafe00dc4e57fb",
+    "liturgien.schema.json": "c99446dab0fca9e8783f15b3af6dc1b42f931af762ec112622d6a67ea3adec65",
+    "merkmale.schema.json": "8c762c688596b032e9fd9d13c41660622141864362cf6fddcc6e98b0e86f2f83",
+    "professionen.schema.json": "6e492bc46b82a82b2dd5a912b2cf1996e605480f0a77e8d861473a26b3791db1",
+    "rassen.schema.json": "d8126c53495cee1b58ccde1413762e0b398fa70faf02ba9f25d953e7a3856401",
+    "referenzen.schema.json": "d06759cdfe47f5d304e8bb8f7ba69b5c026deaf45a4e640273e50ba22ed990d9",
+    "regelpaket.schema.json": "3c20e6deea3853750b5d07d910ca4a8ea5ae2d4e1cd1fde6c2a197654a399aaa",
+    "repraesentationen.schema.json": "9a84c812597f26d5985779a9bf3ce5c680cb0444c9ef3aba123bc06961339941",
+    "rituale.schema.json": "034ef90c9b907ae0dc03e1f2a66b65e3f03d64575b0df2d3e8732cef2ce5ede4",
+    "sonderfertigkeiten.schema.json": "ee5a902b54a66777c75b61ad34ea91bd855161c7ea205d358ae731a6967ac243",
+    "traditionen.schema.json": "ab59bc3d58ececbbbc67dfdea36b15afdf380fdcbd3f2d3d631e0fb679447a7d",
+    "weihen.schema.json": "5770f4301d10bbd3a9ba7cca6934dc34eab1179a8021576606d20c881203324e",
+    "zauber.schema.json": "c09be57964ee347147fb4b1260897fd9a2af12dbd0096344414033fed6c0952d"
+  },
+  "generator_version": "0.1.0",
+  "schema_version": 6
+}

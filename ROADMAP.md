@@ -125,12 +125,14 @@ historischen Helden-Software.
 
 ## M6 – Vollständige Katalogbasis
 
-**Status:** aktiv.
+**Status:** abgeschlossen.
 
-Die weltlichen Talente, der LC2-Zauberkatalog und der LL2-Liturgiekatalog sind
-vollständig erfasst und abgenommen. DATA-005C umfasst 267 Liturgien/Segnungen,
-80 Varianten und 26 Kultprofile mit Schema v5 und Paket `0.2.0-alpha.2`.
-Als Nächstes folgt der Ritualkatalog (DATA-005D).
+Die weltlichen Talente, der LC2-Zauberkatalog, der LL2-Liturgiekatalog und der
+WdZ2-/WdA2-Ritualkatalog sind innerhalb ihrer festgelegten Quellen vollständig
+erfasst und abgenommen. DATA-005D umfasst 312 Rituale und Zeichen mit
+122 Varianten, Schema v6 und Paket `0.2.0-alpha.3`. Beide Gesamtchecks,
+172 Fachfälle, neue Ritualprüfungen und sieben Windows-Szenarien sind bestanden.
+Als Nächstes folgt DOC-001 für das druckbare Heldendokument.
 
 **Ziel:** Die privaten Regeldaten über den v0.1-Referenzausschnitt hinaus zu
 vollständigen, quellenbelegten Katalogen ausbauen.

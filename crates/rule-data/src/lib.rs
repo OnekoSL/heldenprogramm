@@ -12,6 +12,8 @@ use ts_rs::TS;
 mod liturgies;
 mod liturgy_validation;
 mod package_verification;
+mod ritual_validation;
+mod rituals;
 mod rule_package;
 pub mod schema_export;
 mod spell_validation;
@@ -20,6 +22,7 @@ mod validation;
 
 pub use liturgies::*;
 pub use package_verification::*;
+pub use rituals::*;
 pub use rule_package::*;
 pub use spells::*;
 pub use validation::*;
@@ -44,10 +47,10 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 5, max = 5))] u16);
+pub struct Schemaversion(#[schemars(range(min = 6, max = 6))] u16);
 
 impl Schemaversion {
-    pub const V5: Self = Self(5);
+    pub const V6: Self = Self(6);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -60,8 +63,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
         D: Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            5 => Ok(Self::V5),
-            _ => Err(D::Error::custom("schema_version muss 5 sein")),
+            6 => Ok(Self::V6),
+            _ => Err(D::Error::custom("schema_version muss 6 sein")),
         }
     }
 }
@@ -566,10 +569,19 @@ datenstruktur! { pub struct Liturgiepaket {
     pub liturgien: Vec<ReferenzOderWahlgruppe>,
     pub verbilligte_liturgien: Vec<ReferenzOderWahlgruppe>,
 } }
+datenstruktur! { pub struct BedingteRitualvergabe {
+    pub bedingungen: Vec<Bedingung>,
+    pub rituale: Vec<ReferenzOderWahlgruppe>,
+    pub verbilligte_rituale: Vec<ReferenzOderWahlgruppe>,
+    pub quelle: Quellenreferenz,
+} }
+
 datenstruktur! { pub struct Ritualpaket {
     pub tradition: RegeldatenKatalogreferenz,
-    pub ritualkenntnis: Wertvergabe,
+    pub ritualkenntnisse: Vec<Wertvergabe>,
     pub rituale: Vec<ReferenzOderWahlgruppe>,
+    pub verbilligte_rituale: Vec<ReferenzOderWahlgruppe>,
+    pub bedingte_rituale: Vec<BedingteRitualvergabe>,
     pub ritualgegenstaende: Vec<ReferenzOderWahlgruppe>,
     pub bedingungen: Vec<Bedingung>,
 } }
@@ -699,6 +711,7 @@ pub enum Regelverbreitung {
     Fest { wert: u8 },
     Bereich { minimum: u8, maximum: u8 },
     Variantenabhaengig,
+    Speziell { regel: Ritualkurzregel },
 }
 datenstruktur! { pub struct Rabattregel {
     pub wenn: Bedingung,
@@ -892,7 +905,7 @@ pub enum Fertigkeitseintrag {
         #[schemars(length(min = 1))]
         anzeig_name: String,
         steigerungsspalte: Steigerungsspalte,
-        eigenschaftsprobe: Vec<RegelEigenschaft>,
+        probe: Ritualkenntnisprobe,
         basis_talent: bool,
         quelle: Quellenreferenz,
     },
@@ -985,10 +998,11 @@ impl Fertigkeitseintrag {
             }
             | Self::Liturgiekenntnis {
                 eigenschaftsprobe, ..
-            }
-            | Self::Ritualkenntnis {
-                eigenschaftsprobe, ..
             } => eigenschaftsprobe.clone(),
+            Self::Ritualkenntnis { probe, .. } => match probe {
+                Ritualkenntnisprobe::Fest { eigenschaften } => eigenschaften.to_vec(),
+                Ritualkenntnisprobe::Ritualabhaengig { .. } => Vec::new(),
+            },
         }
     }
 }
@@ -1075,14 +1089,6 @@ pub enum Liturgiedokument {
     },
 }
 
-datenstruktur! { pub struct Ritualeintrag {
-    pub id: KatalogId,
-    #[schemars(length(min = 1))]
-    pub anzeig_name: String,
-    pub tradition: RegeldatenKatalogreferenz,
-    pub quelle: Quellenreferenz,
-} }
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "katalogart", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Ritualdokument {
@@ -1143,7 +1149,10 @@ datenstruktur! { pub struct Ausruestungseintrag {
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
     pub art: Ausruestungsart,
-    pub preis_silbertaler: f64,
+    #[schemars(description = "`null` für quellenbelegte Gegenstandstypen ohne allgemeinen Kaufpreis.")]
+    #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
+    #[schemars(with = "crate::spells::PflichtoptionSchema<f64>")]
+    pub preis_silbertaler: Option<f64>,
     pub als_besonderer_besitz_zulaessig: bool,
     pub quelle: Quellenreferenz,
 } }
@@ -1207,13 +1216,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_ist_ausschliesslich_fuenf() {
+    fn schema_version_ist_ausschliesslich_sechs() {
         assert_eq!(
-            serde_json::from_str::<Schemaversion>("5").unwrap(),
-            Schemaversion::V5
+            serde_json::from_str::<Schemaversion>("6").unwrap(),
+            Schemaversion::V6
         );
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
+        assert!(serde_json::from_str::<Schemaversion>("5").is_err());
     }
 
     #[test]
@@ -1303,7 +1313,7 @@ mod tests {
     #[test]
     fn talentvertrag_lehnt_alte_und_unbekannte_felder_ab() {
         let alt = json!({
-            "schema_version": 5,
+            "schema_version": 6,
             "katalogart": "fertigkeit",
             "eintrag": {
                 "id": "altes-talent",

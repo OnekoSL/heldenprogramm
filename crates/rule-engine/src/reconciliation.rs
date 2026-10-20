@@ -278,7 +278,9 @@ fn bereinige_auswahlen(
     }
     auswahlen.weitere_professionen = weitere;
 
-    let gruppen = sammle_aktive_wahlgruppen(&auswahlen, paket);
+    let mut kontext_held = held.clone();
+    kontext_held.auswahlen = Some(auswahlen.clone());
+    let gruppen = sammle_aktive_wahlgruppen(&kontext_held, &auswahlen, paket);
     bereinige_paketwahlen(&mut auswahlen.paketwahlen, &gruppen, verworfen);
     held.auswahlen = Some(auswahlen);
 }
@@ -415,10 +417,16 @@ struct AktiveWahlgruppe {
 }
 
 fn sammle_aktive_wahlgruppen(
+    held: &Heldenentwurf,
     auswahlen: &Auswahlen,
     paket: &Regelpaket,
 ) -> BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe> {
     let mut gruppen = BTreeMap::new();
+    let kontext = Auswertungskontext {
+        held,
+        gewaehlt: ausgewaehlte_ids(held),
+        magiestatus: magiestatus(paket, held),
+    };
     if let Some(id) = auswahlen.kultur.as_ref().and_then(heldenreferenz_id) {
         if let Some(kultur) = paket.kataloge.kultur.get(id) {
             sammle_kulturwahlgruppen(id, kultur, &mut gruppen);
@@ -438,7 +446,7 @@ fn sammle_aktive_wahlgruppen(
             .get(id)
             .or_else(|| paket.kataloge.professionsvariante.get(id));
         if let Some(eintrag) = eintrag {
-            sammle_professionswahlgruppen(id, eintrag, &mut gruppen);
+            sammle_professionswahlgruppen(id, eintrag, &kontext, &mut gruppen);
         }
     }
     for weitere in &auswahlen.weitere_professionen {
@@ -452,7 +460,7 @@ fn sammle_aktive_wahlgruppen(
                 .get(id)
                 .or_else(|| paket.kataloge.professionsvariante.get(id));
             if let Some(eintrag) = eintrag {
-                sammle_professionswahlgruppen(id, eintrag, &mut gruppen);
+                sammle_professionswahlgruppen(id, eintrag, &kontext, &mut gruppen);
             }
         }
     }
@@ -488,6 +496,7 @@ fn sammle_kulturwahlgruppen(
 fn sammle_professionswahlgruppen(
     id: &KatalogId,
     profession: &Professionseintrag,
+    kontext: &Auswertungskontext<'_>,
     gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
 ) {
     for gruppe in &profession.wahlgruppen {
@@ -511,6 +520,18 @@ fn sammle_professionswahlgruppen(
     }
     if let Some(ritual) = &profession.ritualpaket {
         sammle_referenzwahlgruppen(id, &ritual.rituale, gruppen);
+        sammle_referenzwahlgruppen(id, &ritual.verbilligte_rituale, gruppen);
+        for bedingt in &ritual.bedingte_rituale {
+            if !bedingt
+                .bedingungen
+                .iter()
+                .all(|b| matches!(pruefe_bedingung(b, kontext), Ok(true)))
+            {
+                continue;
+            }
+            sammle_referenzwahlgruppen(id, &bedingt.rituale, gruppen);
+            sammle_referenzwahlgruppen(id, &bedingt.verbilligte_rituale, gruppen);
+        }
         sammle_referenzwahlgruppen(id, &ritual.ritualgegenstaende, gruppen);
     }
 }

@@ -29,14 +29,42 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     for (id, liturgie) in &paket.kataloge.liturgie {
         crate::liturgy_validation::pruefe_liturgie(id.as_str(), liturgie, paket, &mut probleme);
     }
+    for (id, ritual) in &paket.kataloge.ritual {
+        crate::ritual_validation::pruefe_ritual(id.as_str(), ritual, paket, &mut probleme);
+    }
     for (id, weihe) in &paket.kataloge.weihe {
         crate::liturgy_validation::pruefe_weihe(id.as_str(), weihe, paket, &mut probleme);
     }
 
+    for (id, sf) in &paket.kataloge.sonderfertigkeit {
+        if let crate::Regelverbreitung::Speziell { regel } = &sf.verbreitung {
+            crate::ritual_validation::pruefe_belege(
+                regel,
+                &format!("/kataloge/sonderfertigkeit/{}/verbreitung", id.as_str()),
+                &sf.quelle,
+                paket,
+                &mut probleme,
+            );
+        }
+    }
     for (id, fertigkeit) in &paket.kataloge.fertigkeit {
         pruefe_fertigkeit(id.as_str(), fertigkeit, paket, &mut probleme);
     }
 
+    for (id, gegenstand) in &paket.kataloge.ausruestung {
+        if gegenstand
+            .preis_silbertaler
+            .is_some_and(|p| !p.is_finite() || p < 0.0)
+        {
+            problem(
+                &mut probleme,
+                "AUSRUESTUNG_PREIS_UNGUELTIG",
+                &format!("/kataloge/ausruestung/{}/preis_silbertaler", id.as_str()),
+                &gegenstand.quelle,
+                "Ein angegebener Kaufpreis muss endlich und nichtnegativ sein.",
+            );
+        }
+    }
     for (id, rasse) in &paket.kataloge.rasse {
         for (ordinal, tabelle) in rasse.aussehen.wuerfeltabellen.iter().enumerate() {
             pruefe_wuerfeltabelle(
@@ -114,6 +142,7 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
         .iter()
         .chain(paket.kataloge.professionsvariante.iter())
     {
+        crate::ritual_validation::pruefe_profession(profession, paket, &mut probleme);
         pruefe_operationen(
             &profession.operationen,
             &format!("/kataloge/profession/{}/operationen", id.as_str()),
@@ -152,6 +181,15 @@ fn pruefe_fertigkeit(
         );
     }
 
+    if let Fertigkeitseintrag::Ritualkenntnis { probe, .. } = fertigkeit {
+        crate::ritual_validation::pruefe_kenntnis(
+            probe,
+            &pfad,
+            fertigkeit.quelle(),
+            paket,
+            probleme,
+        );
+    }
     let Fertigkeitseintrag::Talent {
         gruppe,
         aktivierung,

@@ -150,7 +150,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
             .expect("Wurzelschema ist ein Objekt")
             .insert(
                 "$id".to_owned(),
-                Value::String(format!("urn:heldenprogramm:regeldaten:v5:{id}")),
+                Value::String(format!("urn:heldenprogramm:regeldaten:v6:{id}")),
             );
         let bytes = serialisiere(&kanonisch(schema))?;
         pruefsummen.insert(datei.to_owned(), format!("{:x}", Sha256::digest(&bytes)));
@@ -158,7 +158,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
     }
 
     let manifest = Schemamanifest {
-        schema_version: 5,
+        schema_version: 6,
         generator_version: env!("CARGO_PKG_VERSION"),
         dateien: pruefsummen,
     };
@@ -203,7 +203,7 @@ fn pruefe_ziel(ziel: &Path) -> Result<(), Schemafehler> {
         .take(3)
         .map(|teil| teil.as_os_str().to_string_lossy().into_owned())
         .collect::<Vec<_>>();
-    if teile == ["v5", "regeldaten", "schemas"] {
+    if teile == ["v6", "regeldaten", "schemas"] {
         Ok(())
     } else {
         Err(Schemafehler::UnsicheresZiel(ziel.into()))
@@ -297,10 +297,10 @@ mod tests {
 
     #[test]
     fn historische_schemas_duerfen_nicht_ueberschrieben_werden() {
-        for version in ["v1", "v2", "v3", "v4"] {
+        for version in ["v1", "v2", "v3", "v4", "v5"] {
             assert!(pruefe_ziel(Path::new(&format!("schemas/regeldaten/{version}"))).is_err());
         }
-        assert!(pruefe_ziel(Path::new("schemas/regeldaten/v5")).is_ok());
+        assert!(pruefe_ziel(Path::new("schemas/regeldaten/v6")).is_ok());
     }
 
     #[test]

@@ -1,0 +1,49 @@
+{
+  "schema_version": 6,
+  "katalogart": "fertigkeit",
+  "eintrag": {
+    "anzeig_name": "Neutrale Kenntnis",
+    "art": "ritualkenntnis",
+    "basis_talent": false,
+    "id": "neutrale-kenntnis",
+    "probe": {
+      "art": "ritualabhaengig",
+      "regel": {
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "text": "Die Eigenschaftsprobe wird beim jeweiligen Ritual festgelegt."
+      }
+    },
+    "quelle": {
+      "buchseiten": [
+        {
+          "bis": 1,
+          "von": 1
+        }
+      ],
+      "hinweis": null,
+      "pdf_seiten": [
+        {
+          "bis": 2,
+          "von": 2
+        }
+      ],
+      "quelle_id": "neutrale-quelle"
+    },
+    "steigerungsspalte": "e"
+  }
+}

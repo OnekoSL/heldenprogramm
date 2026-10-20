@@ -942,6 +942,14 @@ mod tests {
             let paket = paket(|p| {
                 p["kataloge"]["fertigkeit"]["neutrale-liturgiekenntnis"]["art"] =
                     json!("ritualkenntnis");
+                let kenntnis = p["kataloge"]["fertigkeit"]["neutrale-liturgiekenntnis"]
+                    .as_object_mut()
+                    .unwrap();
+                let eigenschaften = kenntnis.remove("eigenschaftsprobe").unwrap();
+                kenntnis.insert(
+                    "probe".to_owned(),
+                    json!({"art":"fest","eigenschaften":eigenschaften}),
+                );
                 if hochschamane {
                     p["kataloge"]["weihe"]["neutrale-weihe"]["gruppen"] = json!(["hochschamanen"]);
                 }
@@ -985,7 +993,7 @@ mod tests {
 
     #[test]
     fn neue_pflichtfelder_und_alte_schemaversionen_werden_strikt_geprueft() {
-        let aktuell = json!({"schema_version":5,"katalogart":"liturgie",
+        let aktuell = json!({"schema_version":6,"katalogart":"liturgie",
             "eintrag":paketwert()["kataloge"]["liturgie"]["neutrale-liturgie"].clone()});
         assert!(serde_json::from_value::<Liturgiedokument>(aktuell.clone()).is_ok());
         let mut alt = aktuell.clone();

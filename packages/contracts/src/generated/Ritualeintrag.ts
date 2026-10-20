@@ -2,5 +2,19 @@
 import type { KatalogId } from "./KatalogId";
 import type { Quellenreferenz } from "./Quellenreferenz";
 import type { RegeldatenKatalogreferenz } from "./RegeldatenKatalogreferenz";
+import type { Ritualart } from "./Ritualart";
+import type { Ritualaufstufung } from "./Ritualaufstufung";
+import type { Ritualerwerb } from "./Ritualerwerb";
+import type { Ritualkurzregel } from "./Ritualkurzregel";
+import type { Ritualobjekt } from "./Ritualobjekt";
+import type { Ritualphase } from "./Ritualphase";
+import type { Ritualquellenluecke } from "./Ritualquellenluecke";
+import type { Ritualregelwert } from "./Ritualregelwert";
+import type { Ritualvariante } from "./Ritualvariante";
+import type { Ritualvariantenreferenz } from "./Ritualvariantenreferenz";
+import type { Ritualverbreitung } from "./Ritualverbreitung";
+import type { Ritualzeichen } from "./Ritualzeichen";
+import type { Ritualzugang } from "./Ritualzugang";
+import type { Zaubermerkmal } from "./Zaubermerkmal";
 
-export type Ritualeintrag = { id: KatalogId, anzeig_name: string, tradition: RegeldatenKatalogreferenz, quelle: Quellenreferenz, };
+export type Ritualeintrag = { id: KatalogId, anzeig_name: string, aliasnamen: Array<string>, art: Ritualart, grad: number | null, aufstufung: Ritualaufstufung | null, zugang: Ritualzugang, verbreitung: Array<Ritualverbreitung>, erwerb: Ritualerwerb, phasen: Array<Ritualphase>, ziel: Ritualkurzregel, reichweite: Ritualregelwert, wirkungsdauer: Ritualregelwert, wirkung: Ritualkurzregel, merkmale: Array<Zaubermerkmal>, objekt: Ritualobjekt | null, zeichen: Ritualzeichen | null, varianten: Array<Ritualvariante>, referenzen: Array<RegeldatenKatalogreferenz>, variantenreferenzen: Array<Ritualvariantenreferenz>, ergaenzende_regeln: Array<Ritualkurzregel>, offene_angaben: Array<Ritualquellenluecke>, quelle: Quellenreferenz, errata: Array<Ritualkurzregel>, };

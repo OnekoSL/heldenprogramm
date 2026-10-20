@@ -771,7 +771,7 @@ mod tests {
     #[test]
     fn unvollstaendige_und_alte_zaubervertraege_werden_abgelehnt() {
         let zauber = paketwert()["kataloge"]["zauber"]["neutraler-zauber"].clone();
-        let aktuell = json!({"schema_version":5,"katalogart":"zauber","eintrag":zauber});
+        let aktuell = json!({"schema_version":6,"katalogart":"zauber","eintrag":zauber});
         assert!(serde_json::from_value::<Zauberdokument>(aktuell.clone()).is_ok());
         let mut ohne_mindestwert = aktuell.clone();
         ohne_mindestwert["eintrag"]["varianten"][0]["minimum_zfw"] = Value::Null;
