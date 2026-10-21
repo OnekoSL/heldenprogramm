@@ -40,12 +40,12 @@
     {
       "path": "template.typ",
       "source": "crates/hero-pdf/resources/template.typ",
-      "sha256": "07505cf82f880cba0114c97655ba7c5f093cc44425b299f332a06af9eef5b6db"
+      "sha256": "b702cb2b270cb992ac59966a93b7ec88ffc8710484107ac85bb7ede4d4ee6f8a"
     },
     {
       "path": "glyphs.json",
       "source": "crates/hero-pdf/resources/glyphs.json",
-      "sha256": "074ec9889a559da9895b8234e91c24fb6faee2b6df4f6985315bf52d5f851542"
+      "sha256": "98a1cb88ee56d9946b7f914752499d3b704013b900fbffba6f80dd726f4d11cd"
     }
   ]
 }
