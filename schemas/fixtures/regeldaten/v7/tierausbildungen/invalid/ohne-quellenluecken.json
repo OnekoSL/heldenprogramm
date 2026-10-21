@@ -1,0 +1,258 @@
+{
+  "schema_version": 7,
+  "katalogart": "tierausbildung",
+  "eintrag": {
+    "id": "neutrale-tierausbildung",
+    "anzeig_name": "Neutrale Tierausbildung",
+    "aliasnamen": [],
+    "referenzen": [],
+    "quelle": {
+      "quelle_id": "neutrale-quelle",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ],
+      "hinweis": null
+    },
+    "errata": [],
+    "art": "ausbildungsaufsatz",
+    "regelstufe": "experte",
+    "zugang": {
+      "tiere": [
+        {
+          "status": "aufgeloest",
+          "katalogart": "tier",
+          "id": "neutrales-tier"
+        }
+      ],
+      "traditionen": [],
+      "voraussetzungen": [],
+      "beschraenkungen": [
+        {
+          "text": "Neutrale Beispielregel, keine Spielregel.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      ]
+    },
+    "vorausbildungen": [],
+    "ersetzt": [],
+    "voraussetzungen": [
+      {
+        "text": "Neutrale Beispielregel, keine Spielregel.",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    ],
+    "proben": [
+      {
+        "fertigkeit": {
+          "status": "aufgeloest",
+          "katalogart": "fertigkeit",
+          "id": "neutrales-talent"
+        },
+        "zuschlag": {
+          "art": "fest",
+          "wert": 0,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "fortschritt": {
+          "art": "fest",
+          "wert": 10,
+          "einheit": "tap-stern",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "zeitaufwand": {
+          "art": "fest",
+          "wert": 2,
+          "einheit": "wochen",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "regel": {
+          "text": "Neutrale Beispielregel, keine Spielregel.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      }
+    ],
+    "kosten": [],
+    "aenderungen": [
+      {
+        "ziel": {
+          "art": "wert",
+          "wert": "loyalitaet",
+          "kontext": "Ausbildungsabschluss"
+        },
+        "operation": "addieren",
+        "wert": {
+          "art": "fest",
+          "wert": 2,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "bezug": "ausbildung",
+        "bereits_enthalten": false,
+        "regel": {
+          "text": "Neutrale Beispielregel, keine Spielregel.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      }
+    ],
+    "faehigkeiten": [
+      {
+        "status": "aufgeloest",
+        "katalogart": "tierfaehigkeit",
+        "id": "neutrale-tierfaehigkeit"
+      }
+    ],
+    "varianten": [],
+    "regeln": [
+      {
+        "text": "Neutrale Beispielregel, keine Spielregel.",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    ],
+    "wahlaenderungen": []
+  }
+}

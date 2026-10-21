@@ -5,7 +5,8 @@
 - `contracts` bündelt öffentliche Transporttypen und erzeugt daraus die
   versionierten TypeScript-Verträge.
 - `rule-data` definiert Regeldaten- und Regelpaketverträge sowie die daraus
-  erzeugten JSON-Schemas.
+  erzeugten JSON-Schemas. Schema v7 umfasst auch Tier-, Ausbildungs-, Fähigkeits-,
+  Vertrauten- und gemeinsame Tierregelverträge; individuelle Begleiter folgen CORE-004.
 - `rule-engine` wertet einen Heldenentwurf rein und deterministisch gegen ein
   unveränderliches Regelpaket aus. Es erzeugt kanonische Berechnungen,
   Buchungen, Prüfergebnisse und den abgeleiteten Heldenstatus. Ein separater

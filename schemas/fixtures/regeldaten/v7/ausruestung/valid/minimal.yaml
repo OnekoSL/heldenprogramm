@@ -1,0 +1,12 @@
+schema_version: 7
+katalogart: ausruestung
+eintrag:
+  id: neutrales-werkzeug
+  anzeig_name: Neutrales Werkzeug
+  art: gegenstand
+  preis_silbertaler: 1
+  als_besonderer_besitz_zulaessig: true
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

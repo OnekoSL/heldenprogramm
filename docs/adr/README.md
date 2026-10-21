@@ -30,3 +30,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0022](0022-vollstaendiger-zauberkatalog.md)             | akzeptiert | Vollständiger LC2-Katalog mit typisierten Werten und belegten Kurzregeln |
 | [0023](0023-vollstaendiger-liturgiekatalog.md)           | akzeptiert | LL2-Liturgiekatalog, Kultprofile und Schema v5                           |
 | [0024](0024-vollstaendiger-ritualkatalog.md)             | akzeptiert | WdZ2-/WdA2-Ritualkatalog, Anwendungsphasen und Schema v6                 |
+| [0029](0029-tierkatalog-und-schema-v7.md)                | akzeptiert | Tier-, Ausbildungs- und Vertrautenkatalog, Einheiten und Schema v7       |

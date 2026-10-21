@@ -1,0 +1,552 @@
+{
+  "schema_version": 7,
+  "katalogart": "liturgie",
+  "eintrag": {
+    "id": "neutrale-liturgie",
+    "anzeig_name": "Neutrale Liturgie",
+    "aliasnamen": [],
+    "kultnamen": [],
+    "art": "liturgie",
+    "grad": 1,
+    "grad_bereich": null,
+    "herkunft": [
+      {
+        "ziel": {
+          "art": "weihe",
+          "referenz": {
+            "status": "aufgeloest",
+            "katalogart": "weihe",
+            "id": "neutrale-weihe"
+          }
+        },
+        "einschraenkungen": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    ],
+    "zugang": {
+      "art": "allgemein",
+      "kulte": [
+        {
+          "ziel": {
+            "art": "weihe",
+            "referenz": {
+              "status": "aufgeloest",
+              "katalogart": "weihe",
+              "id": "neutrale-weihe"
+            }
+          },
+          "einschraenkungen": [],
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        }
+      ],
+      "regel": {
+        "text": "Allen Kulten grundsätzlich zugänglich.",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "erwerb": {
+      "ap_kosten": {
+        "art": "fest",
+        "wert": 10,
+        "einheit": "ap",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "voraussetzungen": [
+        {
+          "text": "Erfordert einen belegten Kenntnisstand.",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        }
+      ],
+      "regel": {
+        "text": "Startvergaben werden vom späteren Erwerb getrennt behandelt.",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "probe": {
+      "eigenschaften": ["mu", "in", "ch"],
+      "zuschlaege": []
+    },
+    "ritualdauer": {
+      "art": "fest",
+      "wert": 1,
+      "einheit": "aktionen",
+      "quelle": {
+        "buchseiten": [
+          {
+            "bis": 1,
+            "von": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "bis": 2,
+            "von": 2
+          }
+        ],
+        "quelle_id": "wdh3"
+      }
+    },
+    "kosten": {
+      "gesamt": {
+        "art": "fest",
+        "wert": 5,
+        "einheit": "kap",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "davon_permanent": {
+        "art": "fest",
+        "wert": 0,
+        "einheit": "kap",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "regel": {
+        "text": "Der permanente Anteil ist in den gesamten Kosten enthalten.",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "ziel": {
+      "kategorien": ["p"],
+      "regel": {
+        "text": "Ein freiwilliges Wesen.",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "reichweite": {
+      "art": "fest",
+      "wert": 1,
+      "einheit": "schritt",
+      "quelle": {
+        "buchseiten": [
+          {
+            "bis": 1,
+            "von": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "bis": 2,
+            "von": 2
+          }
+        ],
+        "quelle_id": "wdh3"
+      }
+    },
+    "wirkungsdauer": {
+      "art": "formel",
+      "ausdruck": "LkP*",
+      "einheit": "spielrunden",
+      "regel": {
+        "text": "Die Dauer entspricht dem erzielten Ergebnis in Spielrunden.",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "ritus": {
+      "text": "Ein neutraler Ritus.",
+      "quelle": {
+        "buchseiten": [
+          {
+            "bis": 1,
+            "von": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "bis": 2,
+            "von": 2
+          }
+        ],
+        "quelle_id": "wdh3"
+      }
+    },
+    "wirkung": {
+      "text": "Die neutrale Beispielwirkung verändert keine Heldenwerte automatisch.",
+      "quelle": {
+        "buchseiten": [
+          {
+            "bis": 1,
+            "von": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "bis": 2,
+            "von": 2
+          }
+        ],
+        "quelle_id": "wdh3"
+      }
+    },
+    "aufstufung": {
+      "erlaubt": true,
+      "regel": {
+        "text": "Die ausdrücklich beschriebenen Änderungen erhöhen den effektiven Grad.",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "ausnahmen": []
+    },
+    "varianten": [
+      {
+        "id": "neutrale-variante",
+        "anzeig_name": "Neutrale Variante",
+        "aliasnamen": [],
+        "kultnamen": [],
+        "grad": 2,
+        "grad_bereich": null,
+        "erwerbsart": "automatisch",
+        "ap_kosten": {
+          "art": "fest",
+          "wert": 20,
+          "einheit": "ap",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        },
+        "voraussetzungen": [
+          {
+            "text": "Erfordert die Kenntnis des Grundritus.",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            }
+          }
+        ],
+        "kulte": [
+          {
+            "ziel": {
+              "art": "weihe",
+              "referenz": {
+                "status": "aufgeloest",
+                "katalogart": "weihe",
+                "id": "neutrale-weihe"
+              }
+            },
+            "einschraenkungen": [],
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            }
+          }
+        ],
+        "erschwernis": {
+          "art": "fest",
+          "wert": 2,
+          "einheit": "punkte",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        },
+        "kombination": {
+          "text": "Mit der Grundform nicht gleichzeitig kombinierbar.",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        },
+        "aenderungen": [
+          {
+            "feld": "grad",
+            "regel": {
+              "text": "Die Variante hat Grad zwei.",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            }
+          },
+          {
+            "feld": "wirkung",
+            "regel": {
+              "text": "Die neutrale Variante verändert die Wirkung des Grundritus.",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            }
+          }
+        ],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    ],
+    "ergaenzende_regeln": [],
+    "referenzen": [],
+    "variantenreferenzen": [],
+    "offene_angaben": [],
+    "quelle": {
+      "buchseiten": [
+        {
+          "bis": 1,
+          "von": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "bis": 2,
+          "von": 2
+        }
+      ],
+      "quelle_id": "wdh3"
+    },
+    "errata": []
+  }
+}

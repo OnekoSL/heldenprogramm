@@ -72,6 +72,11 @@ pub enum Katalogart {
     Weihe,
     Altersgrundgruppe,
     Ausruestung,
+    Tier,
+    Tierausbildung,
+    Tierfaehigkeit,
+    Vertrautenprofil,
+    Tierregel,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]

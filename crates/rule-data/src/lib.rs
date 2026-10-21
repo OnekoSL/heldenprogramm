@@ -9,6 +9,8 @@ use schemars::JsonSchema;
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
+mod animal_validation;
+mod animals;
 mod liturgies;
 mod liturgy_validation;
 mod package_verification;
@@ -20,6 +22,7 @@ mod spell_validation;
 mod spells;
 mod validation;
 
+pub use animals::*;
 pub use liturgies::*;
 pub use package_verification::*;
 pub use rituals::*;
@@ -47,10 +50,10 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 6, max = 6))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 7))] u16);
 
 impl Schemaversion {
-    pub const V6: Self = Self(6);
+    pub const V7: Self = Self(7);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -63,8 +66,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
         D: Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            6 => Ok(Self::V6),
-            _ => Err(D::Error::custom("schema_version muss 6 sein")),
+            7 => Ok(Self::V7),
+            _ => Err(D::Error::custom("schema_version muss 7 sein")),
         }
     }
 }
@@ -1216,10 +1219,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_ist_ausschliesslich_sechs() {
+    fn schema_version_ist_ausschliesslich_sieben() {
         assert_eq!(
-            serde_json::from_str::<Schemaversion>("6").unwrap(),
-            Schemaversion::V6
+            serde_json::from_str::<Schemaversion>("7").unwrap(),
+            Schemaversion::V7
         );
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
@@ -1313,7 +1316,7 @@ mod tests {
     #[test]
     fn talentvertrag_lehnt_alte_und_unbekannte_felder_ab() {
         let alt = json!({
-            "schema_version": 6,
+            "schema_version": 7,
             "katalogart": "fertigkeit",
             "eintrag": {
                 "id": "altes-talent",

@@ -9,7 +9,8 @@ use crate::{
     Altersgrundgruppeneintrag, Ausruestungseintrag, Fertigkeitseintrag, Kultureintrag,
     Kulturvariante, Liturgieeintrag, Merkmalseintrag, Professionseintrag, Rasseneintrag,
     Rassenvariante, Repraesentationseintrag, Ritualeintrag, Schemaversion,
-    Sonderfertigkeitseintrag, Traditionseintrag, Weiheeintrag, Zaubereintrag,
+    Sonderfertigkeitseintrag, Tierausbildungseintrag, Tiereintrag, Tierfaehigkeitseintrag,
+    Tierregeleintrag, Traditionseintrag, Vertrautenprofileintrag, Weiheeintrag, Zaubereintrag,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
@@ -142,6 +143,11 @@ pub struct Regelpaketeintragsanzahlen {
     pub tradition: u32,
     pub weihe: u32,
     pub zauber: u32,
+    pub tier: u32,
+    pub tierausbildung: u32,
+    pub tierfaehigkeit: u32,
+    pub vertrautenprofil: u32,
+    pub tierregel: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
@@ -175,6 +181,11 @@ pub struct Regelpaketkataloge {
     pub tradition: BTreeMap<KatalogId, Traditionseintrag>,
     pub weihe: BTreeMap<KatalogId, Weiheeintrag>,
     pub zauber: BTreeMap<KatalogId, Zaubereintrag>,
+    pub tier: BTreeMap<KatalogId, Tiereintrag>,
+    pub tierausbildung: BTreeMap<KatalogId, Tierausbildungseintrag>,
+    pub tierfaehigkeit: BTreeMap<KatalogId, Tierfaehigkeitseintrag>,
+    pub vertrautenprofil: BTreeMap<KatalogId, Vertrautenprofileintrag>,
+    pub tierregel: BTreeMap<KatalogId, Tierregeleintrag>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
@@ -206,6 +217,11 @@ pub struct Regelpaketreferenzindex {
     pub tradition: BTreeMap<KatalogId, Katalogindexeintrag>,
     pub weihe: BTreeMap<KatalogId, Katalogindexeintrag>,
     pub zauber: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub tier: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub tierausbildung: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub tierfaehigkeit: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub vertrautenprofil: BTreeMap<KatalogId, Katalogindexeintrag>,
+    pub tierregel: BTreeMap<KatalogId, Katalogindexeintrag>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
@@ -250,6 +266,11 @@ mod tests {
     #[test]
     fn deserialisiert_ein_geschlossenes_leeres_regelpaket() {
         let leere_kataloge = json!({
+            "tier": {},
+            "tierausbildung": {},
+            "tierfaehigkeit": {},
+            "vertrautenprofil": {},
+            "tierregel": {},
             "altersgrundgruppe": {},
             "ausruestung": {},
             "fertigkeit": {},
@@ -273,8 +294,13 @@ mod tests {
                 "format_version": 2,
                 "regelversion": "dsa-4.1-wdh3",
                 "paket_version": "0.2.0-alpha.0",
-                "schema_version": 6,
+                "schema_version": 7,
                 "eintragsanzahlen": {
+                    "tier": 0,
+                    "tierausbildung": 0,
+                    "tierfaehigkeit": 0,
+                    "vertrautenprofil": 0,
+                    "tierregel": 0,
                     "altersgrundgruppe": 0,
                     "ausruestung": 0,
                     "fertigkeit": 0,

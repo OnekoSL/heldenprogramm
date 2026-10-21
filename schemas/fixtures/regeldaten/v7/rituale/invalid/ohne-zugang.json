@@ -1,0 +1,484 @@
+{
+  "schema_version": 7,
+  "katalogart": "ritual",
+  "eintrag": {
+    "id": "neutrales-ritual",
+    "anzeig_name": "Neutrales Ritual",
+    "aliasnamen": [],
+    "art": "objekt",
+    "verbreitung": [
+      {
+        "tradition": null,
+        "grad": {
+          "art": "speziell",
+          "regel": {
+            "text": "Belegte Verbreitung.",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        },
+        "regel": {
+          "text": "Belegte Verbreitung.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      }
+    ],
+    "erwerb": {
+      "ap_kosten": {
+        "art": "fest",
+        "wert": 20,
+        "einheit": "ap",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      },
+      "voraussetzungen": [
+        {
+          "bedingung": null,
+          "regel": {
+            "text": "Belegte Voraussetzung.",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        }
+      ],
+      "regel": {
+        "text": "Separat erwerben.",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    },
+    "phasen": [
+      {
+        "id": "binden",
+        "art": "binden",
+        "probe": {
+          "art": "fertigkeit",
+          "fertigkeiten": [
+            {
+              "status": "aufgeloest",
+              "katalogart": "fertigkeit",
+              "id": "neutrale-kenntnis"
+            }
+          ],
+          "eigenschaften": ["mu", "kl", "in"],
+          "regel": {
+            "text": "Probe bei Bindung.",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          },
+          "modifikator": {
+            "art": "fest",
+            "wert": 0,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        },
+        "dauer": {
+          "art": "fest",
+          "wert": 1,
+          "einheit": "stunden",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "kosten": [
+          {
+            "ressource": "asp",
+            "gesamt": {
+              "art": "fest",
+              "wert": 4,
+              "einheit": "asp",
+              "quelle": {
+                "quelle_id": "neutrale-quelle",
+                "buchseiten": [
+                  {
+                    "von": 1,
+                    "bis": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "von": 2,
+                    "bis": 2
+                  }
+                ],
+                "hinweis": null
+              }
+            },
+            "davon_permanent": {
+              "art": "fest",
+              "wert": 1,
+              "einheit": "asp",
+              "quelle": {
+                "quelle_id": "neutrale-quelle",
+                "buchseiten": [
+                  {
+                    "von": 1,
+                    "bis": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "von": 2,
+                    "bis": 2
+                  }
+                ],
+                "hinweis": null
+              }
+            },
+            "wiederkehrend": false,
+            "regel": {
+              "text": "Permanenter Anteil ist enthalten.",
+              "quelle": {
+                "quelle_id": "neutrale-quelle",
+                "buchseiten": [
+                  {
+                    "von": 1,
+                    "bis": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "von": 2,
+                    "bis": 2
+                  }
+                ],
+                "hinweis": null
+              }
+            }
+          }
+        ],
+        "ritus": {
+          "text": "Bindungsritus.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "regel": {
+          "text": "Einmalige Bindung.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      }
+    ],
+    "ziel": {
+      "text": "Ein geeigneter Gegenstand.",
+      "quelle": {
+        "quelle_id": "neutrale-quelle",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ],
+        "hinweis": null
+      }
+    },
+    "reichweite": {
+      "art": "speziell",
+      "regel": {
+        "text": "Beruehrung.",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    },
+    "wirkungsdauer": {
+      "art": "dauerhaft",
+      "regel": {
+        "text": "Bis die Bindung aufgehoben wird.",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    },
+    "wirkung": {
+      "text": "Der Gegenstand erhaelt die beschriebene Eigenschaft.",
+      "quelle": {
+        "quelle_id": "neutrale-quelle",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ],
+        "hinweis": null
+      }
+    },
+    "merkmale": [
+      {
+        "merkmal": "objekt",
+        "aspekt": null
+      }
+    ],
+    "objekt": {
+      "gegenstaende": [],
+      "kapazitaet": {
+        "art": "fest",
+        "wert": 5,
+        "einheit": "volumenpunkte",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      },
+      "belegung": {
+        "art": "fest",
+        "wert": 1,
+        "einheit": "volumenpunkte",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      },
+      "vorausgehende_rituale": [],
+      "ausschluesse": [],
+      "regel": {
+        "text": "Belegte Objektbeschraenkung.",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    },
+    "zeichen": null,
+    "varianten": [],
+    "referenzen": [],
+    "variantenreferenzen": [],
+    "ergaenzende_regeln": [],
+    "offene_angaben": [],
+    "quelle": {
+      "quelle_id": "neutrale-quelle",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ],
+      "hinweis": null
+    },
+    "errata": [],
+    "grad": null,
+    "aufstufung": null
+  }
+}

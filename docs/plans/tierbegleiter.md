@@ -1,14 +1,15 @@
 # M7-Erweiterung: Tierbegleiter und Vertraute
 
 Verbindlicher Folgeumfang zum angenommenen DOC-004-Plan vom 2026-10-21.
-Die Umsetzung beginnt nach der eigenständigen Ausgabeabnahme von DOC-004.
+Der Nutzer hat DATA-006 am 2026-10-21 unabhängig von der technisch blockierten
+nativen DOC-004-Druckabnahme freigegeben. Diese Abnahme bleibt offen.
 M7 bleibt bis zur Begleiterverwaltung, den Begleiterdokumenten und QA-004 offen.
 
 ## Reihenfolge und Grenzen
 
 | Aufgabe           | Ergebnis                                                   | Voraussetzungen                                                 |
 | ----------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
-| DATA-006          | Quelleninventar, Tier-, Ausbildungs- und Vertrautenkatalog | DOC-004                                                         |
+| DATA-006          | Quelleninventar, Tier-, Ausbildungs- und Vertrautenkatalog | DOC-004; unabhängige Abnahme ausdrücklich freigegeben           |
 | DOC-005 / DOC-006 | Gemeinsame Inventar-, Konten- und Fähigkeitszustände       | Bestehende Druckplanung; Begleiteranforderungen berücksichtigen |
 | CORE-004          | Individuelle Begleiter und Rust-Auswertung                 | DATA-006, DOC-005/006                                           |
 | UI-003            | Begleiter anlegen, bearbeiten und verwalten                | CORE-004                                                        |
@@ -32,7 +33,7 @@ Andere Bindungsarten, insbesondere elfische Tierbegleiter, bleiben eigenständig
 
 Die inoffizielle Spielhilfe „Reitkunst und Rassepferde“, Regionalbände und
 Abenteuer erweitern den verbindlichen Bestand nicht. Private Quellpfade und
-Prüfsummen stehen im künftigen privaten Inventar; Regeltexte und Originale
+Prüfsummen stehen im privaten Inventar; Regeltexte und Originale
 gelangen nicht in das Code-Repository.
 
 Das Inventar erfasst stabile IDs, Rassen, Varianten, Ausbildungsprofile,
@@ -53,6 +54,13 @@ optionale und Expertenregeln bleiben ausdrücklich markiert.
 `pnpm rules:animals:coverage` prüft Inventar, Katalog, Varianten, Quellen,
 Ausbildungszugänge, Referenzen und zugelassene Lücken. DATA-006 führt Schema v7
 und Regelpaket `0.2.0-alpha.4` ein; historische Schemas bleiben eingefroren.
+
+DATA-006 ist abgenommen: 413 Einträge und 45 Varianten, beide Gesamtchecks,
+172 bestehende Fachfälle, zusätzliche Katalog-/Quellenprüfungen und neun
+Windows-Szenarien sind bestanden. Einzeln zugelassene Quellenlücken bleiben
+sichtbar. Die Abnahmenachweise stehen im privaten Regelwerk unter
+`qa/data-006-acceptance.json`; Details zum Vertrag in
+[ADR 0029](../adr/0029-tierkatalog-und-schema-v7.md).
 
 ## CORE-004: Individueller Zustand
 

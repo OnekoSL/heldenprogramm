@@ -1,0 +1,907 @@
+{
+  "schema_version": 7,
+  "katalogart": "tier",
+  "eintrag": {
+    "id": "neutrales-tier",
+    "anzeig_name": "Neutrales Tier",
+    "aliasnamen": [],
+    "referenzen": [],
+    "offene_angaben": [],
+    "quelle": {
+      "quelle_id": "neutrale-quelle",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ],
+      "hinweis": null
+    },
+    "errata": [],
+    "art": "art",
+    "familie": "Beispielfamilie",
+    "basisprofil": null,
+    "verwendung": ["Neutrales Testprofil"],
+    "werte": {
+      "eigenschaften": {
+        "mu": {
+          "art": "fest",
+          "wert": 0,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "kk": {
+          "art": "fest",
+          "wert": 8,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      },
+      "lebensenergie": {
+        "art": "fest",
+        "wert": 12,
+        "einheit": "lep",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      },
+      "astralenergie": {
+        "art": "nicht-angegeben",
+        "regel": {
+          "text": "Die neutrale Quelle nennt diesen Wert nicht.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      },
+      "ausdauerpunkte": {
+        "art": "nicht-angegeben",
+        "regel": {
+          "text": "Die neutrale Quelle nennt diesen Wert nicht.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      },
+      "initiative": {
+        "art": "wuerfel",
+        "anzahl": 1,
+        "seiten": 6,
+        "zuschlag": 2,
+        "einheit": "punkte",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      },
+      "angriffe": [
+        {
+          "id": "biss",
+          "anzeig_name": "biss",
+          "modus": "boden",
+          "distanzklassen": ["h"],
+          "attacke": {
+            "art": "fest",
+            "wert": 4,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          },
+          "schaden": {
+            "art": "wuerfel",
+            "anzahl": 1,
+            "seiten": 3,
+            "zuschlag": 0,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          },
+          "schadensart": "tp",
+          "zusatzregeln": [
+            {
+              "text": "Neutrale Beispielregel, keine Spielregel.",
+              "quelle": {
+                "quelle_id": "neutrale-quelle",
+                "buchseiten": [
+                  {
+                    "von": 1,
+                    "bis": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "von": 2,
+                    "bis": 2
+                  }
+                ],
+                "hinweis": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "kralle",
+          "anzeig_name": "kralle",
+          "modus": "luft",
+          "distanzklassen": ["h"],
+          "attacke": {
+            "art": "fest",
+            "wert": 7,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          },
+          "schaden": {
+            "art": "wuerfel",
+            "anzahl": 1,
+            "seiten": 3,
+            "zuschlag": 0,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          },
+          "schadensart": "tp",
+          "zusatzregeln": [
+            {
+              "text": "Neutrale Beispielregel, keine Spielregel.",
+              "quelle": {
+                "quelle_id": "neutrale-quelle",
+                "buchseiten": [
+                  {
+                    "von": 1,
+                    "bis": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "von": 2,
+                    "bis": 2
+                  }
+                ],
+                "hinweis": null
+              }
+            }
+          ]
+        }
+      ],
+      "paraden": [
+        {
+          "modus": "boden",
+          "wert": {
+            "art": "fest",
+            "wert": 3,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        },
+        {
+          "modus": "luft",
+          "wert": {
+            "art": "fest",
+            "wert": 6,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        }
+      ],
+      "ruestungsschutz": [
+        {
+          "zone": "koerper",
+          "wert": {
+            "art": "fest",
+            "wert": 1,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        },
+        {
+          "zone": "panzer",
+          "wert": {
+            "art": "fest",
+            "wert": 3,
+            "einheit": "punkte",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        }
+      ],
+      "bewegung": [
+        {
+          "art": "boden",
+          "gangart": "schritt",
+          "geschwindigkeit": {
+            "art": "fest",
+            "wert": 1,
+            "einheit": "schritt-pro-sekunde",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          },
+          "ausdauerzeit": {
+            "art": "fest",
+            "wert": 5,
+            "einheit": "spielrunden",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        },
+        {
+          "art": "boden",
+          "gangart": "trab",
+          "geschwindigkeit": {
+            "art": "fest",
+            "wert": 4,
+            "einheit": "schritt-pro-sekunde",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          },
+          "ausdauerzeit": {
+            "art": "fest",
+            "wert": 5,
+            "einheit": "spielrunden",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        },
+        {
+          "art": "flug",
+          "gangart": "allgemein",
+          "geschwindigkeit": {
+            "art": "fest",
+            "wert": 9,
+            "einheit": "schritt-pro-sekunde",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          },
+          "ausdauerzeit": {
+            "art": "fest",
+            "wert": 5,
+            "einheit": "spielrunden",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        }
+      ],
+      "loyalitaet": {
+        "start": {
+          "art": "fest",
+          "wert": -2,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "erziehung": {
+          "art": "fest",
+          "wert": 0,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "freie_haltung": {
+          "art": "fest",
+          "wert": 5,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "ausbildung": {
+          "art": "fest",
+          "wert": 6,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "maximum": {
+          "art": "fest",
+          "wert": 11,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "regeln": [
+          {
+            "text": "Neutrale Beispielregel, keine Spielregel.",
+            "quelle": {
+              "quelle_id": "neutrale-quelle",
+              "buchseiten": [
+                {
+                  "von": 1,
+                  "bis": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "von": 2,
+                  "bis": 2
+                }
+              ],
+              "hinweis": null
+            }
+          }
+        ]
+      },
+      "faehrtensuchen": {
+        "art": "nicht-angegeben",
+        "regel": {
+          "text": "Die neutrale Quelle nennt diesen Wert nicht.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      },
+      "gefahrenwert": {
+        "art": "fest",
+        "wert": 1,
+        "einheit": "punkte",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      },
+      "tragkraft": {
+        "art": "fest",
+        "wert": 30,
+        "einheit": "stein",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      },
+      "zugkraft": {
+        "art": "formel",
+        "ausdruck": "Quellenabhängige Festlegung",
+        "einheit": "stein",
+        "regel": {
+          "text": "Neutrale Beispielregel, keine Spielregel.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      },
+      "magieresistenz": {
+        "art": "geteilt",
+        "geist": {
+          "art": "fest",
+          "wert": 0,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "koerper": {
+          "art": "fest",
+          "wert": 2,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      }
+    },
+    "masse": [
+      {
+        "bezeichnung": "Gewicht",
+        "wert": {
+          "art": "intervall",
+          "minimum": 2,
+          "maximum": 4,
+          "einheit": "stein",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      }
+    ],
+    "preise": [],
+    "haltung": [],
+    "faehigkeiten": [
+      {
+        "faehigkeit": {
+          "status": "aufgeloest",
+          "katalogart": "tierfaehigkeit",
+          "id": "neutrale-tierfaehigkeit"
+        },
+        "eingerechnet_in": [
+          {
+            "art": "wert",
+            "wert": "ruestungsschutz",
+            "kontext": "panzer"
+          }
+        ],
+        "regel": {
+          "text": "Neutrale Beispielregel, keine Spielregel.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      }
+    ],
+    "ausbildungen": [
+      {
+        "status": "aufgeloest",
+        "katalogart": "tierausbildung",
+        "id": "neutrale-tierausbildung"
+      }
+    ],
+    "varianten": [],
+    "regeln": [
+      {
+        "text": "Neutrale Beispielregel, keine Spielregel.",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    ],
+    "ausbildungsbeschraenkungen": []
+  }
+}

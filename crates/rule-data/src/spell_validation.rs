@@ -460,6 +460,12 @@ fn pruefe_referenz<'a>(
                 Katalogart::Repraesentation => paket.kataloge.repraesentation.contains_key(id),
                 Katalogart::Liturgie => paket.kataloge.liturgie.contains_key(id),
                 Katalogart::Ritual => paket.kataloge.ritual.contains_key(id),
+                Katalogart::Tier => paket.kataloge.tier.contains_key(id),
+                Katalogart::Tierausbildung => paket.kataloge.tierausbildung.contains_key(id),
+                Katalogart::Tierfaehigkeit => paket.kataloge.tierfaehigkeit.contains_key(id),
+                Katalogart::Vertrautenprofil => paket.kataloge.vertrautenprofil.contains_key(id),
+                Katalogart::Tierregel => paket.kataloge.tierregel.contains_key(id),
+
                 Katalogart::Tradition => paket.kataloge.tradition.contains_key(id),
                 Katalogart::Weihe => paket.kataloge.weihe.contains_key(id),
                 Katalogart::Altersgrundgruppe => paket.kataloge.altersgrundgruppe.contains_key(id),
@@ -771,7 +777,7 @@ mod tests {
     #[test]
     fn unvollstaendige_und_alte_zaubervertraege_werden_abgelehnt() {
         let zauber = paketwert()["kataloge"]["zauber"]["neutraler-zauber"].clone();
-        let aktuell = json!({"schema_version":6,"katalogart":"zauber","eintrag":zauber});
+        let aktuell = json!({"schema_version":7,"katalogart":"zauber","eintrag":zauber});
         assert!(serde_json::from_value::<Zauberdokument>(aktuell.clone()).is_ok());
         let mut ohne_mindestwert = aktuell.clone();
         ohne_mindestwert["eintrag"]["varianten"][0]["minimum_zfw"] = Value::Null;

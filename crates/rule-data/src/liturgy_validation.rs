@@ -674,6 +674,12 @@ fn pruefe_referenz<'a>(
                 Katalogart::Repraesentation => paket.kataloge.repraesentation.contains_key(id),
                 Katalogart::Liturgie => paket.kataloge.liturgie.contains_key(id),
                 Katalogart::Ritual => paket.kataloge.ritual.contains_key(id),
+                Katalogart::Tier => paket.kataloge.tier.contains_key(id),
+                Katalogart::Tierausbildung => paket.kataloge.tierausbildung.contains_key(id),
+                Katalogart::Tierfaehigkeit => paket.kataloge.tierfaehigkeit.contains_key(id),
+                Katalogart::Vertrautenprofil => paket.kataloge.vertrautenprofil.contains_key(id),
+                Katalogart::Tierregel => paket.kataloge.tierregel.contains_key(id),
+
                 Katalogart::Tradition => paket.kataloge.tradition.contains_key(id),
                 Katalogart::Weihe => paket.kataloge.weihe.contains_key(id),
                 Katalogart::Altersgrundgruppe => paket.kataloge.altersgrundgruppe.contains_key(id),
@@ -993,7 +999,7 @@ mod tests {
 
     #[test]
     fn neue_pflichtfelder_und_alte_schemaversionen_werden_strikt_geprueft() {
-        let aktuell = json!({"schema_version":6,"katalogart":"liturgie",
+        let aktuell = json!({"schema_version":7,"katalogart":"liturgie",
             "eintrag":paketwert()["kataloge"]["liturgie"]["neutrale-liturgie"].clone()});
         assert!(serde_json::from_value::<Liturgiedokument>(aktuell.clone()).is_ok());
         let mut alt = aktuell.clone();

@@ -1,7 +1,8 @@
 # Plan: Druckbares Heldendokument
 
 Stand: 2026-10-21. DOC-001 liefert geprüfte Referenzen, DOC-002 die reine Projektion.
-DOC-003 liefert den abgenommenen PDF-Dienst; noch keine Druckfunktion im Wizard.
+DOC-003 liefert den abgenommenen PDF-Dienst. DOC-004 ergänzt die Druckbedienung;
+seine native Druckdialogabnahme bleibt technisch blockiert.
 Die Arbeitspakete und ihr Status stehen in [TODO](../../TODO.md).
 
 ## Ziel und festgelegte Gestaltung
@@ -188,7 +189,7 @@ Der [verbindliche Begleiterplan](tierbegleiter.md) hält Quellenumfang, Datenbed
 Abhängigkeiten und Abnahmefälle vollständig fest.
 
 Tierbegleiter gehören seit der Planerweiterung vom 2026-10-21 verbindlich zu M7.
-Nach DOC-004 folgen DATA-006 (Tier-/Ausbildungs-/Vertrautenkatalog), die gemeinsamen
+DATA-006 wurde unabhängig von der offenen nativen DOC-004-Abnahme freigegeben. Danach folgen die gemeinsamen
 Zustände aus DOC-005/006, CORE-004 (individuelle Begleiter), UI-003 (Verwaltung)
 und DOC-008 (Übersicht und eigenständige Bögen). Die 15 vorhandenen Tierfelder
 werden unabhängig gegen die Quellen geprüft und erweitert. Eigene Bögen sind
@@ -197,7 +198,7 @@ auch ohne Heldenkernseiten auswählbar; M7 endet erst nach ihrer Papierabnahme.
 Grundlage sind die vorhandene Zoo-Botanica, dritte Auflage 2007, und die
 Vertrautenregeln aus WdZ2; WdH3 und WdS2 ergänzen benötigte Schnittstellen.
 Die inoffizielle Spielhilfe Reitkunst & Rassepferde bleibt ausgeschlossen.
-DATA-006 erhält Schema v7 und Paket 0.2.0-alpha.4. Das Inventar bestimmt den
+DATA-006 implementiert Schema v7 und Paket 0.2.0-alpha.4. Das Inventar bestimmt den
 Sollbestand; ein vollständiges Monster- oder Pflanzenprojekt wird nicht eröffnet.
 
 Tierart und individuelles Tier, Grundwert und Modifikator, Maximum und aktueller

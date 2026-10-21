@@ -163,6 +163,12 @@ impl Kontext<'_> {
             Katalogart::Zauber => &i.zauber,
             Katalogart::Repraesentation => &i.repraesentation,
             Katalogart::Ritual => &i.ritual,
+            Katalogart::Tier => &i.tier,
+            Katalogart::Tierausbildung => &i.tierausbildung,
+            Katalogart::Tierfaehigkeit => &i.tierfaehigkeit,
+            Katalogart::Vertrautenprofil => &i.vertrautenprofil,
+            Katalogart::Tierregel => &i.tierregel,
+
             Katalogart::Liturgie => &i.liturgie,
             Katalogart::Tradition => &i.tradition,
             Katalogart::Weihe => &i.weihe,

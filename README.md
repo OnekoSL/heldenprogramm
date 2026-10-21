@@ -86,7 +86,7 @@ Die Desktop-Anwendung benötigt das separat gebaute private Regelpaket. Für die
 Entwicklung wird ausschließlich ein absoluter Pfad akzeptiert:
 
 ```powershell
-$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.3.rulepack.json").Path
+$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.4.rulepack.json").Path
 ```
 
 ```powershell
@@ -206,21 +206,21 @@ werden nicht manuell bearbeitet.
 ## Regeldatenschemas
 
 `heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge der
-17 formalisierten Katalogarten und ihrer Referenzen. Das aktuelle Schema v6 umfasst neben
+22 formalisierten Katalogarten und ihrer Referenzen. Das aktuelle Schema v7 umfasst neben
 Rassen, Kulturen, Professionen, Merkmalen und Sonderfertigkeiten auch
 Fertigkeiten, Zauber, Repräsentationen, Liturgien, Rituale, Traditionen, Weihen,
-Altersgrundgruppen und Ausrüstung. Die 16 Draft-2020-12-Schemas und ihr
+Altersgrundgruppen und Ausrüstung. Die 21 Draft-2020-12-Schemas und ihr
 Prüfsummenmanifest werden erzeugt mit:
 
 ```powershell
 pnpm rules:schema:generate
 ```
 
-Jede aktuelle YAML-Datei enthält genau einen Eintrag mit `schema_version: 6`,
+Jede aktuelle YAML-Datei enthält genau einen Eintrag mit `schema_version: 7`,
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
-`ausstehend`. Die historischen Schema-Snapshots v1 bis v5 bleiben unverändert;
-das private Regel-Repository übernimmt den aktuellen v6-Snapshot bytegleich und
+`ausstehend`. Die historischen Schema-Snapshots v1 bis v6 bleiben unverändert;
+das private Regel-Repository übernimmt den aktuellen v7-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
@@ -243,12 +243,15 @@ Schema v6 ergänzt Rituale mit getrennten Anwendungsphasen, Mehrfachzugang,
 Ritualkenntnissen, Objekt- und Zeichenregeln sowie separat adressierbaren
 Varianten. Details stehen in
 [ADR 0024](docs/adr/0024-vollstaendiger-ritualkatalog.md).
+Schema v7 ergänzt Tierprofile, Ausbildungen, Tierfähigkeiten, Vertrautenprofile
+und gemeinsame Tierregeln. Startwerte, Maxima, Einheiten und Kostenträger bleiben
+getrennt. Details stehen in [ADR 0029](docs/adr/0029-tierkatalog-und-schema-v7.md).
 Echte Regeldaten verbleiben im
 privaten Schwester-Repository; der deterministische JSON-Paketbau gehört zu
 `DATA-003`.
 
 Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
-Crate. Paketformat v2 beschreibt Manifest, alle 17 Katalogmaps, Referenzindex und die
+Crate. Paketformat v2 beschreibt Manifest, alle 22 Katalogmaps, Referenzindex und die
 eingebettete SHA-256-Prüfsumme. Der private YAML→JSON-Builder liegt dagegen im
 Regel-Repository; erzeugte `*.rulepack.json`-Dateien werden nicht versioniert.
 `pruefe_regelpaket_bytes` stellt die identische RFC-8785-/SHA-256-Prüfung für

@@ -138,8 +138,9 @@ erfasst und abgenommen. DATA-005D umfasst 312 Rituale und Zeichen mit
 172 Fachfälle, neue Ritualprüfungen und sieben Windows-Szenarien sind bestanden.
 DOC-001 hat anschließend Vorlagenabgleich und Rendererprobe abgeschlossen;
 DOC-002 hat die reine Rust-Druckprojektion und generierten Verträge abgenommen.
-DOC-003 hat den A4-PDF-Dienst abgenommen. Als Nächstes folgt DOC-004 für
-Vorschau, PDF-Speicherung und Windows-Druck.
+DOC-003 hat den A4-PDF-Dienst abgenommen. DOC-004 ist implementiert; seine native
+Druckdialogabnahme bleibt technisch blockiert. DATA-006 wurde unabhängig freigegeben
+und mit Schema v7 sowie Paket `0.2.0-alpha.4` abgenommen.
 
 **Ziel:** Die privaten Regeldaten über den v0.1-Referenzausschnitt hinaus zu
 vollständigen, quellenbelegten Katalogen ausbauen.
@@ -198,7 +199,12 @@ DOC-003 ergänzt den offline arbeitenden PDF-Dienst mit Layoutversion 1,
 generierten Optionen und Fehlern sowie gepinnten Rendererressourcen.
 149 Felder und 112 Musterseiten sind fachlich beziehungsweise visuell geprüft.
 Installer und portable Ausgabe erzeugen mit ihren Ressourcen bytegleiche PDFs.
-DOC-004 ist in Arbeit. Tierbegleiter und Vertraute gehören verbindlich zu M7: DATA-006 erfasst Quellen und Profile; CORE-004/UI-003 ergänzen individuelle Verwaltung, DOC-008 die Bögen. Diese Aufgaben bauen auf den gemeinsamen Zuständen aus DOC-005/006 auf. QA-004 nimmt auch Begleiter ab; M7 und die Papierabnahme bleiben offen.
+DOC-004 ist implementiert; die native Druckdialogabnahme bleibt offen. DATA-006
+ist mit 413 Katalogeinträgen, 45 Varianten, Quellenprüfung und neun erfolgreichen
+Windows-Szenarien abgenommen. Individuelle Begleiter und Vertraute gehören
+verbindlich zu M7: Als Nächstes liefern DOC-005/006 die gemeinsamen Zustände,
+CORE-004/UI-003 ergänzen Verwaltung und DOC-008 die Bögen. QA-004 nimmt auch
+Begleiter ab; M7 und die Papierabnahme bleiben offen.
 
 ## Spätere Meilensteine
 

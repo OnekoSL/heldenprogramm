@@ -384,6 +384,12 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     Repraesentationsdokument::export_all(&config)?;
     Liturgiedokument::export_all(&config)?;
     Ritualdokument::export_all(&config)?;
+    Tierdokument::export_all(&config)?;
+    Tierausbildungsdokument::export_all(&config)?;
+    Tierfaehigkeitsdokument::export_all(&config)?;
+    Vertrautenprofildokument::export_all(&config)?;
+    Tierregeldokument::export_all(&config)?;
+
     Traditionsdokument::export_all(&config)?;
     Weihedokument::export_all(&config)?;
     Referenzdokument::export_all(&config)?;

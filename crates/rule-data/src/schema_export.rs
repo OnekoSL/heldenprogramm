@@ -14,13 +14,35 @@ use crate::{
     Altersgrundgruppendokument, Ausruestungsdokument, Fertigkeitsdokument, Kulturdokument,
     Liturgiedokument, Merkmalsdokument, Professionsdokument, Rassendokument, Referenzdokument,
     Regelpaket, Repraesentationsdokument, Ritualdokument, Sonderfertigkeitsdokument,
-    Traditionsdokument, Weihedokument, Zauberdokument,
+    Tierausbildungsdokument, Tierdokument, Tierfaehigkeitsdokument, Tierregeldokument,
+    Traditionsdokument, Vertrautenprofildokument, Weihedokument, Zauberdokument,
 };
 
 type Schemafactory = fn() -> Value;
 type Schemabeschreibung = (&'static str, &'static str, Schemafactory);
 
-const SCHEMAS: [Schemabeschreibung; 16] = [
+const SCHEMAS: [Schemabeschreibung; 21] = [
+    ("tiere.schema.json", "tiere", schema_value::<Tierdokument>),
+    (
+        "tierausbildungen.schema.json",
+        "tierausbildungen",
+        schema_value::<Tierausbildungsdokument>,
+    ),
+    (
+        "tierfaehigkeiten.schema.json",
+        "tierfaehigkeiten",
+        schema_value::<Tierfaehigkeitsdokument>,
+    ),
+    (
+        "vertrautenprofile.schema.json",
+        "vertrautenprofile",
+        schema_value::<Vertrautenprofildokument>,
+    ),
+    (
+        "tierregeln.schema.json",
+        "tierregeln",
+        schema_value::<Tierregeldokument>,
+    ),
     (
         "altersgrundgruppen.schema.json",
         "altersgrundgruppen",
@@ -150,7 +172,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
             .expect("Wurzelschema ist ein Objekt")
             .insert(
                 "$id".to_owned(),
-                Value::String(format!("urn:heldenprogramm:regeldaten:v6:{id}")),
+                Value::String(format!("urn:heldenprogramm:regeldaten:v7:{id}")),
             );
         let bytes = serialisiere(&kanonisch(schema))?;
         pruefsummen.insert(datei.to_owned(), format!("{:x}", Sha256::digest(&bytes)));
@@ -158,7 +180,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
     }
 
     let manifest = Schemamanifest {
-        schema_version: 6,
+        schema_version: 7,
         generator_version: env!("CARGO_PKG_VERSION"),
         dateien: pruefsummen,
     };
@@ -203,7 +225,7 @@ fn pruefe_ziel(ziel: &Path) -> Result<(), Schemafehler> {
         .take(3)
         .map(|teil| teil.as_os_str().to_string_lossy().into_owned())
         .collect::<Vec<_>>();
-    if teile == ["v6", "regeldaten", "schemas"] {
+    if teile == ["v7", "regeldaten", "schemas"] {
         Ok(())
     } else {
         Err(Schemafehler::UnsicheresZiel(ziel.into()))
@@ -297,10 +319,10 @@ mod tests {
 
     #[test]
     fn historische_schemas_duerfen_nicht_ueberschrieben_werden() {
-        for version in ["v1", "v2", "v3", "v4", "v5"] {
+        for version in ["v1", "v2", "v3", "v4", "v5", "v6"] {
             assert!(pruefe_ziel(Path::new(&format!("schemas/regeldaten/{version}"))).is_err());
         }
-        assert!(pruefe_ziel(Path::new("schemas/regeldaten/v6")).is_ok());
+        assert!(pruefe_ziel(Path::new("schemas/regeldaten/v7")).is_ok());
     }
 
     #[test]

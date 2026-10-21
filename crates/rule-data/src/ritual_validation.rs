@@ -898,7 +898,11 @@ fn pruefe_referenz(
     }
 }
 
-fn referenzziel_vorhanden(katalogart: Katalogart, id: &KatalogId, paket: &Regelpaket) -> bool {
+pub(crate) fn referenzziel_vorhanden(
+    katalogart: Katalogart,
+    id: &KatalogId,
+    paket: &Regelpaket,
+) -> bool {
     match katalogart {
         Katalogart::Rasse => paket.kataloge.rasse.contains_key(id),
         Katalogart::Rassenvariante => paket.kataloge.rassenvariante.contains_key(id),
@@ -914,6 +918,12 @@ fn referenzziel_vorhanden(katalogart: Katalogart, id: &KatalogId, paket: &Regelp
         Katalogart::Repraesentation => paket.kataloge.repraesentation.contains_key(id),
         Katalogart::Liturgie => paket.kataloge.liturgie.contains_key(id),
         Katalogart::Ritual => paket.kataloge.ritual.contains_key(id),
+        Katalogart::Tier => paket.kataloge.tier.contains_key(id),
+        Katalogart::Tierausbildung => paket.kataloge.tierausbildung.contains_key(id),
+        Katalogart::Tierfaehigkeit => paket.kataloge.tierfaehigkeit.contains_key(id),
+        Katalogart::Vertrautenprofil => paket.kataloge.vertrautenprofil.contains_key(id),
+        Katalogart::Tierregel => paket.kataloge.tierregel.contains_key(id),
+
         Katalogart::Tradition => paket.kataloge.tradition.contains_key(id),
         Katalogart::Weihe => paket.kataloge.weihe.contains_key(id),
         Katalogart::Altersgrundgruppe => paket.kataloge.altersgrundgruppe.contains_key(id),

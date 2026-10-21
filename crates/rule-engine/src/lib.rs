@@ -3991,6 +3991,12 @@ fn indexeintrag<'a>(
         Katalogart::Merkmal => paket.referenzindex.merkmal.get(id),
         Katalogart::Repraesentation => paket.referenzindex.repraesentation.get(id),
         Katalogart::Ritual => paket.referenzindex.ritual.get(id),
+        Katalogart::Tier => paket.referenzindex.tier.get(id),
+        Katalogart::Tierausbildung => paket.referenzindex.tierausbildung.get(id),
+        Katalogart::Tierfaehigkeit => paket.referenzindex.tierfaehigkeit.get(id),
+        Katalogart::Vertrautenprofil => paket.referenzindex.vertrautenprofil.get(id),
+        Katalogart::Tierregel => paket.referenzindex.tierregel.get(id),
+
         Katalogart::Sonderfertigkeit => paket.referenzindex.sonderfertigkeit.get(id),
         Katalogart::Tradition => paket.referenzindex.tradition.get(id),
         Katalogart::Weihe => paket.referenzindex.weihe.get(id),
