@@ -1,0 +1,14 @@
+[package]
+name = "heldenprogramm-hero-pdf"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+heldenprogramm-contracts.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+heldenprogramm-hero-document.workspace = true

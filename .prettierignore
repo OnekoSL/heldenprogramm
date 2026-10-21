@@ -9,3 +9,8 @@ crates/hero-file/tests/fixtures/beschaedigt.held.json
 crates/hld-import/tests/fixtures/*.hld
 Cargo.lock
 pnpm-lock.yaml
+
+crates/hero-pdf/resources/glyphs.json
+
+.cache/
+apps/desktop/src-tauri/pdf-resources/

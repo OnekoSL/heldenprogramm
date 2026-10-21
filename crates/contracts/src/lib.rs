@@ -1,5 +1,7 @@
 mod document;
 pub use document::*;
+mod pdf;
+pub use pdf::*;
 
 use std::{
     collections::BTreeMap,
@@ -392,6 +394,8 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     Entwurfsabgleich::export_all(&config)?;
     AppInfoDto::export_all(&config)?;
     HeldendokumentDto::export_all(&config)?;
+    PdfoptionenDto::export_all(&config)?;
+    PdfRenderfehlerDto::export_all(&config)?;
     DruckprojektionsfehlerDto::export_all(&config)?;
     WizardInitialisierungDto::export_all(&config)?;
     HldArchivanalyseAntwortDto::export_all(&config)?;

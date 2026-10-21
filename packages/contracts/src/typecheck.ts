@@ -1,5 +1,7 @@
 import type {
   DruckwertDto,
+  PdfRenderfehlerDto,
+  PdfoptionenDto,
   DruckprojektionsfehlerDto,
   ApAusgabenkategorie,
   ApZweckbindung,
@@ -143,4 +145,38 @@ export function enthaeltVerworfenePaketwahl(
   return abgleich.verworfene_folgeentscheidungen.some((wert) =>
     arten.includes(wert.art),
   );
+}
+
+export function pdfOptionen(options: PdfoptionenDto): string {
+  switch (options.seitenprofil) {
+    case "einseitig":
+      return "Einseitig";
+    case "duplex":
+      return "Duplex";
+    default: {
+      const rest: never = options.seitenprofil;
+      return rest;
+    }
+  }
+}
+export function pdfFehler(error: PdfRenderfehlerDto): string {
+  switch (error.art) {
+    case "vertragsabweichung":
+    case "kompilierung-fehlgeschlagen":
+      return error.detail;
+    case "ressource-fehlt":
+    case "ressource-abweichend":
+      return error.datei;
+    case "zeichen-nicht-darstellbar":
+      return error.zeichen;
+    case "start-fehlgeschlagen":
+    case "zeitlimit":
+    case "abgebrochen":
+    case "dateifehler":
+      return error.art;
+    default: {
+      const rest: never = error;
+      return rest;
+    }
+  }
 }

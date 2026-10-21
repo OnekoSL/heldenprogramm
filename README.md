@@ -21,7 +21,8 @@ DOC-001 liefert den geprüften Vorlagenabgleich, die private Feldmatrix und
 [ADR 0025](docs/adr/0025-heldendokument-rendererprobe.md) wählt Typst 0.15.1.
 DOC-002 liefert die abgenommene reine Rust-Druckprojektion und generierte Verträge;
 [ADR 0026](docs/adr/0026-rust-druckprojektion.md) beschreibt Werte und Datenlücken.
-DOC-003 erzeugt als Nächstes das A4-Grunddokument als PDF. Der Wizard besitzt
+DOC-003 ergänzt den [A4-PDF-Dienst](crates/hero-pdf/README.md) mit Typst und
+separaten PDF-Optionen. Der Wizard besitzt
 weiterhin keine Druckfunktion.
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
@@ -61,6 +62,7 @@ crates/contracts/      öffentliche DTOs und TypeScript-Export
 crates/rule-data/      typisierte Regeldatenverträge und Schemaexport
 crates/rule-engine/    reine, deterministische Regelauswertung
 crates/hero-document/  rendererunabhängige Druckprojektion und Auswertungsnachweis
+crates/hero-pdf/       lokaler PDF-Dienst und geprüfte Typst-Ressourcen
 crates/hero-file/      Heldendateivertrag, Serialisierung und Migrationen
 crates/hero-storage/   begrenztes Lesen und atomare lokale Speicherung
 crates/hld-import/     sicherer ZIP/XML-Import und reiner Altbestandseditor

@@ -45,3 +45,7 @@ charakterbilder/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Reproduzierbar bereitgestellte PDF-Ressourcen und Prüfartefakte
+.cache/
+apps/desktop/src-tauri/pdf-resources/

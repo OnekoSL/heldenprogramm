@@ -1,7 +1,7 @@
 # Plan: Druckbares Heldendokument
 
-Stand: 2026-10-20. DOC-001 liefert geprüfte Referenzen, Feldmatrix und
-Rendererprobe; noch keine Druckfunktion im Wizard.
+Stand: 2026-10-20. DOC-001 liefert geprüfte Referenzen, DOC-002 die reine Projektion.
+DOC-003 ergänzt den PDF-Dienst; noch keine Druckfunktion im Wizard.
 Die Arbeitspakete und ihr Status stehen in [TODO](../../TODO.md).
 
 ## Ziel und festgelegte Gestaltung
@@ -58,6 +58,11 @@ zusätzliche Seiten erzeugen; es gibt keine starre Gesamtseitenzahl.
 | Rituale und Magie              | Ritualkenntnisse, erlernte Rituale, Proben, Zeiten, Kosten, Wirkung, magische SF, Artefakte und Notizen                                   | DOC-006, abhängig von DATA-005D und den individuellen Heldenzuständen                         |
 | Liturgien und Weihe            | Gottheit/Tradition, Liturgiekenntnis, erlernte Liturgien, Grade, Proben, Kosten und Dauer                                                 | DOC-006, abhängig von DATA-005C und den individuellen Heldenzuständen                         |
 | Hintergrund und Notizen        | Biografie, Motivation und ausgewählte Freitexte                                                                                           | Optionaler Anhang; lange Texte mit Fortsetzungsseiten                                         |
+
+Einseitige Ausgabe ist Standard; Duplex wird ausdrücklich gewählt. Fortsetzungen
+stehen unmittelbar hinter ihrem Abschnitt. Notwendige Hinweise erscheinen
+kompakt am Wert und gesammelt im Anhang; ausführliche Quellen sind standardmäßig
+ausgeschaltet.
 
 Die Magietabellen dürfen wie die offiziellen Vorlagen A4-Querformat verwenden.
 Grundbogen, Talente, Kampf und Ausrüstung beginnen auf festen Hochformatseiten.
@@ -148,6 +153,9 @@ lange Einzelzeilen, A4-/Duplex-Ränder und Hoch-/Querformat wurden praktisch gep
 [ADR 0025](../adr/0025-heldendokument-rendererprobe.md) wählt Typst. Der Tauri-Aufruf
 ist als isoliertes Beispiel nachgewiesen; das normale Wizard-Frontend hat noch
 keinen Druckbefehl. Die Vorschau entsteht aus dem erzeugten PDF.
+
+Der produktive Dienst und die Ressourcenbereitstellung sind in
+[ADR 0027](../adr/0027-a4-pdf-dienst.md) beschrieben.
 
 ### Noch fehlende Heldeninformationen
 

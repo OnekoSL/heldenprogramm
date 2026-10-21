@@ -3,6 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { checkResources } from "./pdf-resources.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mode = process.argv[2];
@@ -57,6 +58,7 @@ if (mode === "versions") {
     }
   }
 } else {
+  await checkResources();
   const [productionConfig, releaseConfig] = await Promise.all([
     readJson("apps/desktop/src-tauri/tauri.conf.json"),
     readJson("apps/desktop/src-tauri/tauri.private-release.conf.json"),
@@ -64,9 +66,12 @@ if (mode === "versions") {
   if (productionConfig.bundle?.active !== false) {
     errors.push("Der normale Produktionsbuild darf kein Bundle erzeugen.");
   }
-  if (productionConfig.bundle?.resources !== undefined) {
+  if (
+    JSON.stringify(productionConfig.bundle?.resources) !==
+    JSON.stringify({ "pdf-resources/": "pdf/" })
+  ) {
     errors.push(
-      "Der normale Produktionsbuild darf keine Ressourcen einbetten.",
+      "Der normale Produktionsbuild darf nur geprüfte PDF-Ressourcen mitliefern.",
     );
   }
   if (releaseConfig.bundle?.active !== true) {

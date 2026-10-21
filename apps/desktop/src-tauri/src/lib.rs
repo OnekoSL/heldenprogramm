@@ -1,3 +1,4 @@
+pub mod pdf;
 use heldenprogramm_contracts::AppInfoDto;
 
 mod legacy;

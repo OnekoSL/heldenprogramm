@@ -16,6 +16,9 @@
   trennt berechnete Werte, fehlende Grundlagen und beanstandete Ergebnisse.
   Keine Dateien, Uhrzeit, Renderer oder Rücksprungbereinigung; öffentliche
   Drucktypen stehen in `contracts`.
+- `hero-pdf` erzeugt aus dem Druckvertrag PDF-Bytes mit dem gepinnten Typst.
+  Ressourcen, temporäre Aufträge, Abbruch und Fehler bleiben vom reinen
+  Projektions-Crate getrennt. Keine Fachberechnung und keine Druckeraufrufe.
 - `hero-file` kapselt die strikte Heldendateihülle, deterministische
   JSON-Serialisierung und reine In-Memory-Migrationen. Dateisystemzugriffe
   gehören nicht in dieses Crate.

@@ -1585,6 +1585,7 @@ dependencies = [
  "heldenprogramm-contracts",
  "heldenprogramm-domain",
  "heldenprogramm-hero-file",
+ "heldenprogramm-hero-pdf",
  "heldenprogramm-hero-storage",
  "heldenprogramm-hld-import",
  "heldenprogramm-rule-data",
@@ -1649,6 +1650,18 @@ dependencies = [
  "serde",
  "serde_json",
  "ts-rs",
+]
+
+[[package]]
+name = "heldenprogramm-hero-pdf"
+version = "0.1.0"
+dependencies = [
+ "heldenprogramm-contracts",
+ "heldenprogramm-hero-document",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
 ]
 
 [[package]]
