@@ -2,6 +2,7 @@ pub mod pdf;
 use heldenprogramm_contracts::AppInfoDto;
 
 mod legacy;
+mod output;
 mod wizard;
 
 const APP_NAME: &str = "Heldenprogramm";
@@ -24,8 +25,17 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(wizard::WizardSitzung::default())
         .manage(legacy::LegacySitzung::default())
+        .manage(output::Ausgabesitzung::default())
         .invoke_handler(tauri::generate_handler![
             get_app_info,
+            output::starte_ausgabe,
+            output::ausgabestatus,
+            output::ausgabeseite,
+            output::abbrechen_ausgabe,
+            output::freigeben_ausgabe,
+            output::pdf_speicherziel,
+            output::pdf_speichern,
+            output::pdf_drucken,
             wizard::initialisiere_wizard,
             wizard::erstelle_neuen_heldenentwurf,
             wizard::oeffne_heldendatei,

@@ -364,227 +364,256 @@ pub(crate) fn aufbauen(
     d: &HeldendokumentDto,
     o: &PdfoptionenDto,
 ) -> Result<Drucklayout, PdfRenderfehlerDto> {
+    aufbauen_auswahl(d, o, &Ausgabeabschnitt::ALLE)
+}
+
+pub(crate) fn aufbauen_auswahl(
+    d: &HeldendokumentDto,
+    o: &PdfoptionenDto,
+    auswahl: &[Ausgabeabschnitt],
+) -> Result<Drucklayout, PdfRenderfehlerDto> {
+    if auswahl.is_empty()
+        || auswahl
+            .iter()
+            .enumerate()
+            .any(|(i, s)| auswahl[..i].contains(s))
+    {
+        return Err(PdfRenderfehlerDto::Vertragsabweichung {
+            detail: "Ungültige Abschnittsauswahl.".into(),
+        });
+    }
     let mut b = Bau::default();
-    let mut s = section("Stammdaten");
-    b.abschnitt = s.title.clone();
-    let mut person = Vec::new();
-    for f in &d.stammdaten.texte {
-        if f.id == "ausgabe.datum" && d.optionen.ausgabedatum.is_none() {
-            continue;
+    let mut sections = Vec::new();
+    if auswahl.contains(&Ausgabeabschnitt::Stammdaten) {
+        let mut s = section("Stammdaten");
+        b.abschnitt = s.title.clone();
+        let mut person = Vec::new();
+        for f in &d.stammdaten.texte {
+            if f.id == "ausgabe.datum" && d.optionen.ausgabedatum.is_none() {
+                continue;
+            }
+            person.push(vec![f.beschriftung.clone(), b.field(&f.id, f)]);
         }
-        person.push(vec![f.beschriftung.clone(), b.field(&f.id, f)]);
-    }
-    for f in &d.stammdaten.auswahlen {
-        let mut value = b.field(&f.id, &f.name);
-        for v in &f.varianten {
-            value.push_str(&format!("\nVariante: {}", b.field(&f.id, v)));
+        for f in &d.stammdaten.auswahlen {
+            let mut value = b.field(&f.id, &f.name);
+            for v in &f.varianten {
+                value.push_str(&format!("\nVariante: {}", b.field(&f.id, v)));
+            }
+            if let Some(g) = f.grund {
+                value.push_str(&format!(
+                    "\n{}",
+                    match g {
+                        WeitereProfessionsgrund::Veteran => "Veteran",
+                        WeitereProfessionsgrund::BreitgefaecherteBildung =>
+                            "Breitgefächerte Bildung",
+                    }
+                ));
+            }
+            person.push(vec![f.name.beschriftung.clone(), value]);
         }
-        if let Some(g) = f.grund {
-            value.push_str(&format!(
-                "\n{}",
-                match g {
-                    WeitereProfessionsgrund::Veteran => "Veteran",
-                    WeitereProfessionsgrund::BreitgefaecherteBildung => "Breitgefächerte Bildung",
-                }
-            ));
-        }
-        person.push(vec![f.name.beschriftung.clone(), value]);
-    }
-    let zahlen: Vec<_> = d
-        .stammdaten
-        .zahlen
-        .iter()
-        .map(|f| vec![f.beschriftung.clone(), b.field(&f.id, f)])
-        .collect();
-    let paired = (0..person.len().max(zahlen.len()))
-        .map(|n| {
-            let mut row = person
-                .get(n)
-                .cloned()
-                .unwrap_or_else(|| vec![String::new(), String::new()]);
-            row.extend(
-                zahlen
+        let zahlen: Vec<_> = d
+            .stammdaten
+            .zahlen
+            .iter()
+            .map(|f| vec![f.beschriftung.clone(), b.field(&f.id, f)])
+            .collect();
+        let paired = (0..person.len().max(zahlen.len()))
+            .map(|n| {
+                let mut row = person
                     .get(n)
                     .cloned()
-                    .unwrap_or_else(|| vec![String::new(), String::new()]),
-            );
-            row
-        })
-        .collect();
-    s.blocks.push(table(
-        "Person, Herkunft und Erstellung",
-        &["Angabe", "Eintrag", "Angabe", "Wert"],
-        &[19, 32, 28, 21],
-        paired,
-    ));
-    s.blocks
-        .push(b.werte("Eigenschaften", &d.stammdaten.eigenschaften));
-    s.blocks
-        .push(b.werte("Ressourcenmaxima und Basiswerte", &d.stammdaten.ressourcen));
-    s.blocks.push(table(
-        "Vor- und Nachteile",
-        &["Art", "Bezeichnung", "Ausprägung"],
-        &[20, 55, 25],
-        d.stammdaten
-            .merkmale
-            .iter()
-            .map(|m| {
-                vec![
-                    match m.art {
-                        Merkmalsart::Vorteil => "Vorteil",
-                        Merkmalsart::Nachteil => "Nachteil",
-                    }
-                    .into(),
-                    format!(
-                        "{}{}",
-                        b.field(&m.id, &m.name),
-                        if m.magisch { " (magisch)" } else { "" }
-                    ),
-                    display(&serde_json::to_value(&m.auspraegung).unwrap()),
-                ]
-            })
-            .collect(),
-    ));
-    let mut sections = vec![s];
-    let mut s = section("Talente");
-    b.abschnitt = s.title.clone();
-    s.blocks.push(writing("Fertigkeiten", "B = Basistalent. Angegeben sind Talentwerte; tatsächliche Behinderung und Waffenwerte sind darin nicht vorweggenommen.",0));
-    let mut start = 0;
-    while start < d.talente.len() {
-        let g = d.talente[start].gruppe;
-        let end = start
-            + d.talente[start..]
-                .iter()
-                .take_while(|t| t.gruppe == g)
-                .count();
-        let rows = d.talente[start..end]
-            .iter()
-            .map(|t| {
-                let mut name = b.field(&t.id, &t.name);
-                if t.basis_talent {
-                    name.push_str(" (B)");
-                }
-                let extra = if matches!(
-                    g,
-                    Druckfertigkeitsgruppe::Sprache | Druckfertigkeitsgruppe::Schrift
-                ) {
-                    let mut e = format!("Komplexität: {}", b.field(&t.id, &t.komplexitaet));
-                    {
-                        e.push_str(&format!("\n{}", b.field(&t.id, &t.sprachrolle)));
-                    }
-                    e
-                } else {
-                    b.field(&t.id, &t.behinderungsregel)
-                };
-                vec![
-                    name,
-                    b.field(&t.id, &t.probe),
-                    b.field(&t.id, &t.spalte),
-                    b.field(&t.id, &t.wert),
-                    extra,
-                ]
+                    .unwrap_or_else(|| vec![String::new(), String::new()]);
+                row.extend(
+                    zahlen
+                        .get(n)
+                        .cloned()
+                        .unwrap_or_else(|| vec![String::new(), String::new()]),
+                );
+                row
             })
             .collect();
         s.blocks.push(table(
-            gruppe(g),
-            &["Fertigkeit", "Probe", "Spalte", "Wert", "BE / Zusatz"],
-            &[37, 22, 10, 12, 24],
-            rows,
+            "Person, Herkunft und Erstellung",
+            &["Angabe", "Eintrag", "Angabe", "Wert"],
+            &[19, 32, 28, 21],
+            paired,
         ));
-        start = end;
+        s.blocks
+            .push(b.werte("Eigenschaften", &d.stammdaten.eigenschaften));
+        s.blocks
+            .push(b.werte("Ressourcenmaxima und Basiswerte", &d.stammdaten.ressourcen));
+        s.blocks.push(table(
+            "Vor- und Nachteile",
+            &["Art", "Bezeichnung", "Ausprägung"],
+            &[20, 55, 25],
+            d.stammdaten
+                .merkmale
+                .iter()
+                .map(|m| {
+                    vec![
+                        match m.art {
+                            Merkmalsart::Vorteil => "Vorteil",
+                            Merkmalsart::Nachteil => "Nachteil",
+                        }
+                        .into(),
+                        format!(
+                            "{}{}",
+                            b.field(&m.id, &m.name),
+                            if m.magisch { " (magisch)" } else { "" }
+                        ),
+                        display(&serde_json::to_value(&m.auspraegung).unwrap()),
+                    ]
+                })
+                .collect(),
+        ));
+        sections.push(s);
     }
-    s.blocks.push(table(
-        "Erworbene Sonderfertigkeiten",
-        &["Bezeichnung / Variante", "Kategorie", "Einsetzbar"],
-        &[60, 20, 20],
-        d.stammdaten
-            .sonderfertigkeiten
+    if auswahl.contains(&Ausgabeabschnitt::Talente) {
+        let mut s = section("Talente");
+        b.abschnitt = s.title.clone();
+        s.blocks.push(writing("Fertigkeiten", "B = Basistalent. Angegeben sind Talentwerte; tatsächliche Behinderung und Waffenwerte sind darin nicht vorweggenommen.",0));
+        let mut start = 0;
+        while start < d.talente.len() {
+            let g = d.talente[start].gruppe;
+            let end = start
+                + d.talente[start..]
+                    .iter()
+                    .take_while(|t| t.gruppe == g)
+                    .count();
+            let rows = d.talente[start..end]
+                .iter()
+                .map(|t| {
+                    let mut name = b.field(&t.id, &t.name);
+                    if t.basis_talent {
+                        name.push_str(" (B)");
+                    }
+                    let extra = if matches!(
+                        g,
+                        Druckfertigkeitsgruppe::Sprache | Druckfertigkeitsgruppe::Schrift
+                    ) {
+                        let mut e = format!("Komplexität: {}", b.field(&t.id, &t.komplexitaet));
+                        {
+                            e.push_str(&format!("\n{}", b.field(&t.id, &t.sprachrolle)));
+                        }
+                        e
+                    } else {
+                        b.field(&t.id, &t.behinderungsregel)
+                    };
+                    vec![
+                        name,
+                        b.field(&t.id, &t.probe),
+                        b.field(&t.id, &t.spalte),
+                        b.field(&t.id, &t.wert),
+                        extra,
+                    ]
+                })
+                .collect();
+            s.blocks.push(table(
+                gruppe(g),
+                &["Fertigkeit", "Probe", "Spalte", "Wert", "BE / Zusatz"],
+                &[37, 22, 10, 12, 24],
+                rows,
+            ));
+            start = end;
+        }
+        s.blocks.push(table(
+            "Erworbene Sonderfertigkeiten",
+            &["Bezeichnung / Variante", "Kategorie", "Einsetzbar"],
+            &[60, 20, 20],
+            d.stammdaten
+                .sonderfertigkeiten
+                .iter()
+                .map(|sf| {
+                    let mut name = b.field(&sf.id, &sf.name);
+                    if let Some(v) = &sf.variante {
+                        name.push_str(&format!("\n{}", b.field(&sf.id, v)));
+                    }
+                    vec![
+                        name,
+                        sf.kategorie
+                            .as_ref()
+                            .map(|v| display(&serde_json::to_value(v).unwrap()).replace('-', " "))
+                            .unwrap_or_else(|| "nicht bekannt".into()),
+                        b.field(&sf.id, &sf.einsetzbar),
+                    ]
+                })
+                .collect(),
+        ));
+        s.blocks.push(writing("Eigene Ergänzungen", "", 3));
+        sections.push(s);
+    }
+    if auswahl.contains(&Ausgabeabschnitt::Kampf) {
+        let mut s = section("Kampf");
+        b.abschnitt = s.title.clone();
+        let basis: Vec<_> = d
+            .stammdaten
+            .ressourcen
             .iter()
-            .map(|sf| {
-                let mut name = b.field(&sf.id, &sf.name);
-                if let Some(v) = &sf.variante {
-                    name.push_str(&format!("\n{}", b.field(&sf.id, v)));
-                }
-                vec![
-                    name,
-                    sf.kategorie
-                        .as_ref()
-                        .map(|v| display(&serde_json::to_value(v).unwrap()).replace('-', " "))
-                        .unwrap_or_else(|| "nicht bekannt".into()),
-                    b.field(&sf.id, &sf.einsetzbar),
+            .filter(|r| {
+                [
+                    "basis.at",
+                    "basis.pa",
+                    "basis.fk",
+                    "basis.ini",
+                    "basis.wunde",
+                    "basis.gs",
                 ]
+                .contains(&r.id.as_str())
             })
-            .collect(),
-    ));
-    s.blocks.push(writing("Eigene Ergänzungen", "", 3));
-    sections.push(s);
-    let mut s = section("Kampf");
-    b.abschnitt = s.title.clone();
-    let basis: Vec<_> = d
-        .stammdaten
-        .ressourcen
-        .iter()
-        .filter(|r| {
-            [
-                "basis.at",
-                "basis.pa",
-                "basis.fk",
-                "basis.ini",
-                "basis.wunde",
-                "basis.gs",
-            ]
-            .contains(&r.id.as_str())
-        })
-        .cloned()
-        .collect();
-    s.blocks.push(b.werte("Basiswerte", &basis));
-    s.blocks.push(table(
-        "Talentkampfwerte",
-        &["Talent", "TaW", "AT-Anteil", "PA-Anteil", "AT", "PA", "FK"],
-        &[32, 13, 15, 15, 14, 14, 14],
-        d.kampf
-            .iter()
-            .map(|k| {
-                vec![
-                    b.field(&k.id, &k.name),
-                    b.field(&k.id, &k.talentwert),
-                    b.field(&k.id, &k.at_anteil),
-                    b.field(&k.id, &k.pa_anteil),
-                    b.field(&k.id, &k.attacke),
-                    b.field(&k.id, &k.parade),
-                    b.field(&k.id, &k.fernkampf),
-                ]
-            })
-            .collect(),
-    ));
-    s.blocks.push(writing("Waffen, Rüstung und tatsächliche Behinderung","Handschriftliche Einträge. Individuelle Ausrüstungszustände sind noch nicht erfasst; die Talentkampfwerte ersetzen keine Waffenwerte.",4));
-    s.blocks.push(writing("Aktuelle Ressourcen und Kampfnotizen","Aktuelle Lebens-, Ausdauer-, Astral- und Karmapunkte sind nicht erfasst. Die Stammdaten nennen ausschließlich Maxima.",3));
-    sections.push(s);
-    let mut s = section("Besitz");
-    b.abschnitt = s.title.clone();
-    s.blocks.push(table(
-        "Erstellungsbudget",
-        &["Angabe", "Betrag"],
-        &[65, 35],
-        d.besitz
-            .startbudget
-            .iter()
-            .map(|f| vec![f.beschriftung.clone(), b.field(&f.id, f)])
-            .collect(),
-    ));
-    s.blocks.push(b.besitz(
-        "Startausrüstung aus der Profession",
-        &d.besitz.startausruestung,
-    ));
-    s.blocks
-        .push(b.besitz("Einkaufsliste bei Erstellung", &d.besitz.einkaufsliste));
-    s.blocks.push(b.besitz(
-        "Besonderer Besitz bei Erstellung",
-        &d.besitz.besonderer_besitz,
-    ));
-    s.blocks.push(writing("Laufender Besitz und Vermögen","Handschriftliche Einträge. Startangaben sind kein bestätigter aktueller Bestand und kein laufender Kontostand.",5));
-    s.blocks.push(writing("Notizen", "", 3));
-    sections.push(s);
+            .cloned()
+            .collect();
+        s.blocks.push(b.werte("Basiswerte", &basis));
+        s.blocks.push(table(
+            "Talentkampfwerte",
+            &["Talent", "TaW", "AT-Anteil", "PA-Anteil", "AT", "PA", "FK"],
+            &[32, 13, 15, 15, 14, 14, 14],
+            d.kampf
+                .iter()
+                .map(|k| {
+                    vec![
+                        b.field(&k.id, &k.name),
+                        b.field(&k.id, &k.talentwert),
+                        b.field(&k.id, &k.at_anteil),
+                        b.field(&k.id, &k.pa_anteil),
+                        b.field(&k.id, &k.attacke),
+                        b.field(&k.id, &k.parade),
+                        b.field(&k.id, &k.fernkampf),
+                    ]
+                })
+                .collect(),
+        ));
+        s.blocks.push(writing("Waffen, Rüstung und tatsächliche Behinderung","Handschriftliche Einträge. Individuelle Ausrüstungszustände sind noch nicht erfasst; die Talentkampfwerte ersetzen keine Waffenwerte.",4));
+        s.blocks.push(writing("Aktuelle Ressourcen und Kampfnotizen","Aktuelle Lebens-, Ausdauer-, Astral- und Karmapunkte sind nicht erfasst. Die Stammdaten nennen ausschließlich Maxima.",3));
+        sections.push(s);
+    }
+    if auswahl.contains(&Ausgabeabschnitt::Besitz) {
+        let mut s = section("Besitz");
+        b.abschnitt = s.title.clone();
+        s.blocks.push(table(
+            "Erstellungsbudget",
+            &["Angabe", "Betrag"],
+            &[65, 35],
+            d.besitz
+                .startbudget
+                .iter()
+                .map(|f| vec![f.beschriftung.clone(), b.field(&f.id, f)])
+                .collect(),
+        ));
+        s.blocks.push(b.besitz(
+            "Startausrüstung aus der Profession",
+            &d.besitz.startausruestung,
+        ));
+        s.blocks
+            .push(b.besitz("Einkaufsliste bei Erstellung", &d.besitz.einkaufsliste));
+        s.blocks.push(b.besitz(
+            "Besonderer Besitz bei Erstellung",
+            &d.besitz.besonderer_besitz,
+        ));
+        s.blocks.push(writing("Laufender Besitz und Vermögen","Handschriftliche Einträge. Startangaben sind kein bestätigter aktueller Bestand und kein laufender Kontostand.",5));
+        s.blocks.push(writing("Notizen", "", 3));
+        sections.push(s);
+    }
+    sections.sort_by_key(|s| auswahl.iter().position(|a| a.titel() == s.title).unwrap());
     if d.optionen.hintergrund && !d.hintergrund.is_empty() {
         let mut s = section("Hintergrund");
         b.abschnitt = s.title.clone();
@@ -603,6 +632,15 @@ pub(crate) fn aufbauen(
         );
     }
     for gap in &d.luecken {
+        let bereich = match gap.feld_id.as_str() {
+            "ressourcen.aktuell" | "kampf.waffen" => Ausgabeabschnitt::Kampf,
+            "besitz.aktuell" => Ausgabeabschnitt::Besitz,
+            _ => Ausgabeabschnitt::Stammdaten,
+        };
+        if !auswahl.contains(&bereich) {
+            continue;
+        }
+
         let label = match gap.feld_id.as_str() {
             "identitaet.stand" => "Stand",
             "identitaet.titel" => "Titel",

@@ -198,13 +198,13 @@ DOC-003 ergänzt den offline arbeitenden PDF-Dienst mit Layoutversion 1,
 generierten Optionen und Fehlern sowie gepinnten Rendererressourcen.
 149 Felder und 112 Musterseiten sind fachlich beziehungsweise visuell geprüft.
 Installer und portable Ausgabe erzeugen mit ihren Ressourcen bytegleiche PDFs.
-DOC-004 ist das nächste Arbeitspaket; M7 und die Papierabnahme bleiben offen.
+DOC-004 ist in Arbeit. Tierbegleiter und Vertraute gehören verbindlich zu M7: DATA-006 erfasst Quellen und Profile; CORE-004/UI-003 ergänzen individuelle Verwaltung, DOC-008 die Bögen. Diese Aufgaben bauen auf den gemeinsamen Zuständen aus DOC-005/006 auf. QA-004 nimmt auch Begleiter ab; M7 und die Papierabnahme bleiben offen.
 
 ## Spätere Meilensteine
 
 - Weitere Rassen-, Kultur- und Professionspfade
 - Steigerung nach der Heldenerstellung
-- Kompakt-, Begleiter- und gruppenbezogene Spielleiterbögen
+- Kompakt- und gruppenbezogene Spielleiterbögen
 - Community-Distribution nach abgeschlossener Rechte- und Lizenzklärung
 
 ## Nicht Bestandteil von v0.1

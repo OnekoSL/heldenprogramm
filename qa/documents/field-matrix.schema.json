@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heldenprogramm.invalid/qa/document-field-matrix/v2",
+  "title": "Neutral QA field mapping, not a production print DTO",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "inventory", "schema", "fields", "requirements"],
+  "properties": {
+    "version": { "const": 2 },
+    "inventory": { "$ref": "#/$defs/text" },
+    "schema": { "$ref": "#/$defs/text" },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "references",
+          "meaning",
+          "data",
+          "output",
+          "evidence"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "$ref": "#/$defs/text" },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/id" }
+          },
+          "meaning": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "unit", "cardinality"],
+            "properties": {
+              "type": {
+                "enum": ["text", "integer", "number", "boolean", "rule"]
+              },
+              "unit": { "type": ["string", "null"] },
+              "cardinality": { "enum": ["single", "row"] }
+            }
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "locator",
+              "anchors",
+              "gap",
+              "followup",
+              "note"
+            ],
+            "properties": {
+              "status": { "$ref": "#/$defs/status" },
+              "locator": { "type": ["string", "null"] },
+              "anchors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["file", "symbol"],
+                  "properties": {
+                    "file": { "$ref": "#/$defs/text" },
+                    "symbol": { "$ref": "#/$defs/text" }
+                  }
+                }
+              },
+              "gap": { "type": ["string", "null"] },
+              "followup": { "type": "string", "pattern": "^DOC-00[2-8]$" },
+              "note": { "$ref": "#/$defs/text" }
+            }
+          },
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["section", "order", "visibility", "missing"],
+            "properties": {
+              "section": {
+                "enum": [
+                  "stammdaten",
+                  "talente",
+                  "kampf",
+                  "besitz",
+                  "zauber",
+                  "rituale",
+                  "liturgien"
+                ]
+              },
+              "order": { "type": "integer", "minimum": 1 },
+              "visibility": { "enum": ["always", "section-selected"] },
+              "missing": { "$ref": "#/$defs/text" }
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["case", "decision"],
+            "properties": {
+              "case": { "$ref": "#/$defs/id" },
+              "decision": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "followup", "description", "evidence"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "status": { "$ref": "#/$defs/status" },
+          "followup": { "type": "string", "pattern": "^DOC-00[2-8]$" },
+          "description": { "$ref": "#/$defs/text" },
+          "evidence": { "$ref": "#/$defs/id" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": ["present", "derived", "writing", "missing", "outside"]
+    }
+  }
+}

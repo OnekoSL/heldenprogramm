@@ -22,8 +22,10 @@ DOC-001 liefert den geprüften Vorlagenabgleich, die private Feldmatrix und
 DOC-002 liefert die abgenommene reine Rust-Druckprojektion und generierte Verträge;
 [ADR 0026](docs/adr/0026-rust-druckprojektion.md) beschreibt Werte und Datenlücken.
 DOC-003 ergänzt den [A4-PDF-Dienst](crates/hero-pdf/README.md) mit Typst und
-separaten PDF-Optionen. Der Wizard besitzt
-weiterhin keine Druckfunktion.
+separaten PDF-Optionen. DOC-004 ergänzt derzeit die eigene Druckvorschau,
+PDF-Speicherung und nativen Windows-Druck; die vollständige Abnahme steht noch aus.
+[ADR 0028](docs/adr/0028-ausgabesitzung-und-windows-druck.md) beschreibt die
+unveränderliche Ausgabesitzung und die geplante Begleiter-Erweiterung von M7.
 
 Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
 Erstellungsschritte führen, validieren und als versionierte JSON-Datei speichern.
@@ -415,6 +417,13 @@ Es gibt derzeit bewusst keine öffentliche Lizenz oder Distribution. Eine
 Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
+
+DOC-004 ergänzt die Druckvorschau mit Abschnittsauswahl, Seitenansicht, Zoom,
+PDF-Speicherung und Windows-Druck. Optionen gelten pro geöffnetem Helden nur
+während der Sitzung. Änderungen sperren die Ausgabe bis zur Aktualisierung.
+Die [Ausgabeprüfung](docs/qa/doc004-ausgabe.md) dokumentiert Nachweise und die
+noch offene native Dialogabnahme. Tierbegleiter sind im
+[M7-Folgeplan](docs/plans/tierbegleiter.md) verbindlich eingeplant.
 
 Der Desktop-Workspace, der typisierte Heldenentwurf, das versionierte
 Heldendateiformat, generierte TypeScript-Verträge und die reine Regel-Engine sind

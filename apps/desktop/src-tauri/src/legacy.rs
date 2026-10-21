@@ -41,6 +41,12 @@ impl Default for LegacySitzung {
 }
 
 impl LegacySitzung {
+    pub(crate) fn aktiv(&self) -> bool {
+        self.zustand
+            .lock()
+            .expect("Altbestandssitzung vergiftet")
+            .is_some()
+    }
     pub fn leeren(&self) {
         *self.zustand.lock().expect("Altbestandssitzung vergiftet") = None;
     }

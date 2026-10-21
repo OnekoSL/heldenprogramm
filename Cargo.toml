@@ -1,5 +1,5 @@
 [workspace]
-members = ["apps/desktop/src-tauri", "crates/contracts", "crates/domain", "crates/hero-document", "crates/hero-pdf", "crates/hero-file", "crates/hero-storage", "crates/hld-import", "crates/rule-data", "crates/rule-engine", "crates/wizard"]
+members = ["apps/desktop/src-tauri", "crates/contracts", "crates/domain", "crates/hero-document", "crates/hero-pdf", "crates/hero-print", "crates/hero-file", "crates/hero-storage", "crates/hld-import", "crates/rule-data", "crates/rule-engine", "crates/wizard"]
 resolver = "2"
 
 [workspace.package]
@@ -12,6 +12,7 @@ heldenprogramm-domain = { path = "crates/domain" }
 heldenprogramm-hero-file = { path = "crates/hero-file" }
 heldenprogramm-hero-document = { path = "crates/hero-document" }
 heldenprogramm-hero-pdf = { path = "crates/hero-pdf" }
+heldenprogramm-hero-print = { path = "crates/hero-print" }
 heldenprogramm-hero-storage = { path = "crates/hero-storage" }
 heldenprogramm-hld-import = { path = "crates/hld-import" }
 heldenprogramm-rule-data = { path = "crates/rule-data" }

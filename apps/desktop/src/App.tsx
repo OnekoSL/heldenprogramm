@@ -27,6 +27,8 @@ import { type ThemeMode, useTheme } from "./theme";
 import { WizardStepForm } from "./WizardStepForm";
 import { erstelleFormularentwurf } from "./wizardDraft";
 import "./App.css";
+import { DEFAULT_OUTPUT_OPTIONS } from "./outputModel";
+import { DocumentPreview } from "./DocumentPreview";
 
 type Ladezustand =
   | { status: "loading" }
@@ -78,6 +80,7 @@ function App() {
     status: "loading",
   });
   const [aktionLaeuft, setAktionLaeuft] = useState(false);
+  const [dateiGeneration, setDateiGeneration] = useState(0);
   const [aktionsfehler, setAktionsfehler] =
     useState<HeldendateiaktionsfehlerDto | null>(null);
   const [wiederherstellung, setWiederherstellung] =
@@ -186,6 +189,15 @@ function App() {
       const antwort = args
         ? await invoke<HeldendateiaktionDto>(command, args)
         : await invoke<HeldendateiaktionDto>(command);
+      if (
+        antwort.status === "bereit" &&
+        [
+          "erstelle_neuen_heldenentwurf",
+          "oeffne_heldendatei",
+          "oeffne_heldendatei_sicherung",
+        ].includes(command)
+      )
+        setDateiGeneration((generation) => generation + 1);
       return {
         erfolgreich: uebernehmeAntwort(antwort, ursprungspfad),
         antwort,
@@ -431,7 +443,7 @@ function App() {
   return (
     <>
       <WizardShell
-        key={ladezustand.snapshot.heldenentwurf.id}
+        key={`${ladezustand.snapshot.heldenentwurf.id}:${dateiGeneration}`}
         snapshot={ladezustand.snapshot}
         datei={ladezustand.datei}
         appInfo={appInfo}
@@ -1087,6 +1099,8 @@ function WizardShell({
     0,
     snapshot.schritte.findIndex((step) => step.status === "aktuell"),
   );
+  const [preview, setPreview] = useState(false);
+  const [outputOptions, setOutputOptions] = useState(DEFAULT_OUTPUT_OPTIONS);
   const [activeIndex, setActiveIndex] = useState(initial);
   const activeStep = snapshot.schritte[activeIndex];
   const [formularentwurf, setFormularentwurf] =
@@ -1184,12 +1198,38 @@ function WizardShell({
     setActiveIndex(index);
   };
 
+  const openPreview = async () => {
+    if (busy || wizardBusy) return;
+    if (await darfFormularVerlassen()) setPreview(true);
+  };
+  useEffect(() => {
+    if (preview) return;
+    const handler = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
+        event.preventDefault();
+        void openPreview();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  });
+
   const openResult = (schritt: Erstellungsschritt) => {
     const index = snapshot.schritte.findIndex(
       (step) => step.schritt === schritt,
     );
     if (index >= 0) void wechsleZu(index);
   };
+
+  if (preview)
+    return (
+      <DocumentPreview
+        options={outputOptions}
+        onOptions={setOutputOptions}
+        onBack={() => setPreview(false)}
+        heroRevision={JSON.stringify(snapshot.heldenentwurf)}
+      />
+    );
 
   return (
     <main className="wizard-app">
@@ -1224,6 +1264,13 @@ function WizardShell({
             )}
           </span>
           <div className="file-buttons">
+            <button
+              type="button"
+              disabled={busy || wizardBusy}
+              onClick={() => void openPreview()}
+            >
+              Druckvorschau
+            </button>
             <button
               type="button"
               onClick={() =>

@@ -19,6 +19,9 @@
 - `hero-pdf` erzeugt aus dem Druckvertrag PDF-Bytes mit dem gepinnten Typst.
   Ressourcen, temporäre Aufträge, Abbruch und Fehler bleiben vom reinen
   Projektions-Crate getrennt. Keine Fachberechnung und keine Druckeraufrufe.
+- `hero-print` stellt PDF-Seiten unter Windows dar, speichert vorhandene Bytes
+  atomar und übergibt bestätigte Druckaufträge über PrintDlgEx/GDI. Der Dienst
+  berechnet keine Fachwerte und erzeugt keine neuen PDF-Inhalte.
 - `hero-file` kapselt die strikte Heldendateihülle, deterministische
   JSON-Serialisierung und reine In-Memory-Migrationen. Dateisystemzugriffe
   gehören nicht in dieses Crate.

@@ -2,6 +2,8 @@ mod document;
 pub use document::*;
 mod pdf;
 pub use pdf::*;
+mod output;
+pub use output::*;
 
 use std::{
     collections::BTreeMap,
@@ -395,6 +397,10 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     AppInfoDto::export_all(&config)?;
     HeldendokumentDto::export_all(&config)?;
     PdfoptionenDto::export_all(&config)?;
+    AusgabeoptionenDto::export_all(&config)?;
+    AusgabestatusDto::export_all(&config)?;
+    AusgabeaktionDto::export_all(&config)?;
+    PdfSpeicherzielDto::export_all(&config)?;
     PdfRenderfehlerDto::export_all(&config)?;
     DruckprojektionsfehlerDto::export_all(&config)?;
     WizardInitialisierungDto::export_all(&config)?;

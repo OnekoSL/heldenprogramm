@@ -1,0 +1,141 @@
+.document-preview {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.preview-toolbar h1 {
+  font-size: 1.2rem;
+  margin: 0 auto 0 0;
+}
+.document-preview button,
+.document-preview select,
+.document-preview input[type="number"],
+.document-preview input[type="date"] {
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  background: var(--surface-raised);
+  padding: 0.35rem 0.55rem;
+}
+.document-preview button:disabled {
+  opacity: 0.5;
+}
+.preview-toolbar button {
+  font-size: 0.85rem;
+}
+.preview-navigation {
+  font-size: 0.85rem;
+}
+.preview-messages {
+  padding: 0 1rem;
+}
+.preview-messages p {
+  margin: 0.3rem 0;
+}
+.preview-messages [role="alert"] {
+  color: var(--danger, #b8382a);
+}
+.preview-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.preview-settings {
+  width: 285px;
+  flex-shrink: 0;
+  padding: 0.8rem;
+  overflow: auto;
+}
+.preview-settings[hidden] {
+  display: none;
+}
+.preview-settings fieldset {
+  margin: 0 0 0.8rem;
+  padding: 0.6rem;
+}
+.preview-settings label {
+  display: block;
+  margin: 0.4rem 0;
+}
+.preview-settings input[type="checkbox"] {
+  margin-right: 0.5rem;
+}
+.preview-settings p {
+  font-size: 0.85rem;
+}
+.preview-section {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.preview-section label {
+  flex: 1;
+}
+.preview-section button {
+  padding: 0.2rem 0.4rem;
+}
+.preview-document {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.preview-navigation {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem;
+  flex-wrap: wrap;
+}
+.preview-navigation input {
+  width: 4.5rem;
+}
+.preview-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #d3d3d3;
+  padding: 20px;
+}
+.preview-paper {
+  margin: 0 auto;
+  background: white;
+  color: black;
+  box-shadow: 0 2px 8px #0003;
+  forced-color-adjust: none;
+}
+.preview-paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.preview-thumbnails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.preview-thumbnails button {
+  padding: 0.3rem;
+}
+.preview-thumbnails img {
+  width: 100%;
+  display: block;
+  forced-color-adjust: none;
+  background: white;
+}
+.preview-thumbnails [aria-current="page"] {
+  outline: 3px solid var(--accent, #846a29);
+}
+@media (max-width: 850px) {
+  .preview-settings {
+    width: 220px;
+  }
+}

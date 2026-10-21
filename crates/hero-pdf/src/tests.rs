@@ -14,6 +14,50 @@ fn dokument() -> HeldendokumentDto {
     )
     .unwrap()
 }
+
+#[test]
+fn auswahl_ordnert_abschnitte_und_behaelt_nur_zugehoerige_feldhinweise() {
+    let d = dokument();
+    let before = serde_json::to_vec(&d).unwrap();
+    let options = PdfoptionenDto {
+        seitenprofil: PdfSeitenprofil::Duplex,
+        quellenanhang: true,
+    };
+    let l = layout::aufbauen_auswahl(
+        &d,
+        &options,
+        &[Ausgabeabschnitt::Besitz, Ausgabeabschnitt::Kampf],
+    )
+    .unwrap();
+    assert_eq!(l.sections[0].title, "Besitz");
+    assert_eq!(l.sections[1].title, "Kampf");
+    assert!(!l
+        .felder
+        .iter()
+        .any(|f| f.abschnitt == "Stammdaten" || f.abschnitt == "Talente"));
+    assert!(!l.felder.iter().any(|f| f.id == "identitaet.titel"));
+    assert!(l.felder.iter().any(|f| f.id == "besitz.aktuell"));
+    assert!(l.sections.iter().any(|s| s.title == "Hinweise"));
+    assert_eq!(before, serde_json::to_vec(&d).unwrap());
+    assert!(layout::aufbauen_auswahl(&d, &options, &[]).is_err());
+    assert!(layout::aufbauen_auswahl(
+        &d,
+        &options,
+        &[Ausgabeabschnitt::Kampf, Ausgabeabschnitt::Kampf]
+    )
+    .is_err());
+}
+
+#[test]
+fn vollauswahl_erhaelt_bisheriges_layout() {
+    let d = dokument();
+    let o = PdfoptionenDto::default();
+    assert_eq!(
+        serde_json::to_value(layout::aufbauen(&d, &o).unwrap()).unwrap(),
+        serde_json::to_value(layout::aufbauen_auswahl(&d, &o, &Ausgabeabschnitt::ALLE).unwrap())
+            .unwrap()
+    );
+}
 #[test]
 fn fehlende_ressourcen_sind_typisiert() {
     let temp = tempfile::tempdir().unwrap();

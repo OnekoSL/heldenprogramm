@@ -43,6 +43,7 @@ struct Dateibindung {
 
 #[derive(Clone)]
 struct Sitzungszustand {
+    revision: u64,
     paket: Regelpaket,
     snapshot: WizardSnapshotDto,
     bindung: Option<Dateibindung>,
@@ -60,7 +61,31 @@ impl Default for WizardSitzung {
     }
 }
 
+fn naechste_revision() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
 impl WizardSitzung {
+    pub(crate) fn druckeingabe(
+        &self,
+    ) -> Result<(String, Heldendatei, Regelpaket), heldenprogramm_contracts::AusgabefehlerDto> {
+        let guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
+        let s = guard
+            .as_ref()
+            .ok_or(heldenprogramm_contracts::AusgabefehlerDto::SitzungNichtBereit)?;
+        let datei = Heldendatei::neu(s.snapshot.heldenentwurf.clone(), &s.paket.manifest)
+            .map_err(|_| heldenprogramm_contracts::AusgabefehlerDto::SitzungNichtBereit)?;
+        Ok((s.revision.to_string(), datei, s.paket.clone()))
+    }
+    pub(crate) fn druckrevision(&self) -> Option<String> {
+        self.zustand
+            .lock()
+            .expect("Wizard-Sitzung vergiftet")
+            .as_ref()
+            .map(|s| s.revision.to_string())
+    }
+
     fn initialisiere(&self, pfad: Option<PathBuf>) -> WizardInitialisierungDto {
         let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
         if let Some(zustand) = guard.as_ref() {
@@ -235,6 +260,7 @@ impl WizardSitzung {
                     neu.letzte_verwerfungen.clone(),
                 );
                 if ergebnis.geaendert {
+                    neu.revision = naechste_revision();
                     neu.ungespeichert = true;
                 }
                 let antwort = WizardAenderungsantwortDto::Bereit {
@@ -461,6 +487,7 @@ fn neuer_zustand(paket: Regelpaket) -> Result<Sitzungszustand, WizardInitialisie
     let entwurf = werte_heldenentwurf_aus(&entwurf, &paket).map_err(enginefehler)?;
 
     Ok(Sitzungszustand {
+        revision: naechste_revision(),
         snapshot: projiziere_wizard(&entwurf, &paket, Vec::new()),
         paket,
         bindung: None,
@@ -504,6 +531,7 @@ fn zustand_aus_datei(
     let ungespeichert =
         aus_sicherung || !gelesen.geladen.migrationen.is_empty() || ausgewertet != gespeichert;
     Ok(Sitzungszustand {
+        revision: naechste_revision(),
         snapshot: projiziere_wizard(&ausgewertet, paket, Vec::new()),
         paket: paket.clone(),
         bindung: pfad.map(|pfad| Dateibindung {

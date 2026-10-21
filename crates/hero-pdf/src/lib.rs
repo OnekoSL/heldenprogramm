@@ -1,5 +1,6 @@
 //! Offline PDF service. No hero state, rule evaluation or application commands.
 mod layout;
+use heldenprogramm_contracts::Ausgabeabschnitt;
 use heldenprogramm_contracts::{HeldendokumentDto, PdfRenderfehlerDto as Fehler, PdfoptionenDto};
 pub use layout::{Drucklayout, Feldnachweis};
 use serde::{Deserialize, Serialize};
@@ -89,6 +90,8 @@ pub struct PdfRendernachweis {
     pub pdf_sha256: String,
     pub optionen: PdfoptionenDto,
     pub layout: Drucklayout,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abschnitte: Option<Vec<Ausgabeabschnitt>>,
 }
 pub struct PdfArtefakt {
     pub bytes: Vec<u8>,
@@ -108,6 +111,29 @@ pub fn rendere_heldendokument_pdf(
         abbruch,
         Duration::from_secs(60),
     )
+}
+
+/// Ordered section selection is independent of the version-1 document contract.
+pub fn rendere_heldendokument_auswahl_pdf(
+    d: &HeldendokumentDto,
+    o: &PdfoptionenDto,
+    auswahl: &[Ausgabeabschnitt],
+    r: &Rendererressourcen,
+    a: &PdfAbbruchsignal,
+) -> Result<PdfArtefakt, Fehler> {
+    if a.abgebrochen() {
+        return Err(Fehler::Abgebrochen);
+    }
+    if d.sprache != "de" {
+        return Err(Fehler::Vertragsabweichung {
+            detail: "Nur deutsche Druckdatensätze werden unterstützt.".into(),
+        });
+    }
+    let manifest = r.pruefe()?;
+    let layout = layout::aufbauen_auswahl(d, o, auswahl)?;
+    let mut artefakt = render_layout(d, o, r, a, Duration::from_secs(60), manifest, layout)?;
+    artefakt.nachweis.abschnitte = Some(auswahl.to_vec());
+    Ok(artefakt)
 }
 
 fn render(
@@ -244,6 +270,7 @@ fn render_layout(
         pdf_sha256: sha(&bytes),
         optionen: o.clone(),
         layout,
+        abschnitte: None,
     };
     temp.close().map_err(|_| Fehler::Dateifehler)?;
     Ok(PdfArtefakt { bytes, nachweis })

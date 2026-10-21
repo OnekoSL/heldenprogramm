@@ -70,7 +70,7 @@ Alle Basistalente einschließlich Wert 0 sowie aktivierte Spezialtalente sind
 vorgesehen. Überläufe erhalten Fortsetzungsseiten. DOC-001 bestätigt die
 Spaltenbreiten mit gefüllten [neutralen Mustern](../../prototypes/hero-document/README.md).
 
-Kompaktbogen, eigenständiger Begleiterbogen, Spielleiterbrief, gruppenweiter
+Kompaktbogen, Spielleiterbrief, gruppenweiter
 Spielleiterkampfbogen und Buchausschießen werden als spätere Erweiterungen
 inventarisiert. Sie sind keine Voraussetzung für den ersten vollständigen
 individuellen Heldenbogen. Blanko-Export und interaktiv ausfüllbare PDFs werden
@@ -182,6 +182,31 @@ mit einer expliziten, getesteten Migration erweitert. Die Planung selbst
 ändert weder Heldendateiformat v4 noch Regeldatenschema v6. Bestehende
 Regelpaketbindungen werden nicht automatisch umgebunden.
 
+### Tierbegleiter und Vertraute
+
+Der [verbindliche Begleiterplan](tierbegleiter.md) hält Quellenumfang, Datenbedarf,
+Abhängigkeiten und Abnahmefälle vollständig fest.
+
+Tierbegleiter gehören seit der Planerweiterung vom 2026-10-21 verbindlich zu M7.
+Nach DOC-004 folgen DATA-006 (Tier-/Ausbildungs-/Vertrautenkatalog), die gemeinsamen
+Zustände aus DOC-005/006, CORE-004 (individuelle Begleiter), UI-003 (Verwaltung)
+und DOC-008 (Übersicht und eigenständige Bögen). Die 15 vorhandenen Tierfelder
+werden unabhängig gegen die Quellen geprüft und erweitert. Eigene Bögen sind
+auch ohne Heldenkernseiten auswählbar; M7 endet erst nach ihrer Papierabnahme.
+
+Grundlage sind die vorhandene Zoo-Botanica, dritte Auflage 2007, und die
+Vertrautenregeln aus WdZ2; WdH3 und WdS2 ergänzen benötigte Schnittstellen.
+Die inoffizielle Spielhilfe Reitkunst & Rassepferde bleibt ausgeschlossen.
+DATA-006 erhält Schema v7 und Paket 0.2.0-alpha.4. Das Inventar bestimmt den
+Sollbestand; ein vollständiges Monster- oder Pflanzenprojekt wird nicht eröffnet.
+
+Tierart und individuelles Tier, Grundwert und Modifikator, Maximum und aktueller
+Stand, mögliche und erworbene Ausbildung bleiben getrennt. Meisterabhängige
+Anpassungen benötigen Begründung und dokumentierte Freigabe. Auswahlwerte werden
+explizit gespeichert; die Auswertung würfelt nicht. Gemeinsame Inventar- und
+Kontenfunktionen verhindern Doppelzählungen. Vertrautenrituale werden aus dem
+vorhandenen Ritualkatalog referenziert und dem Tier als Ausführendem zugeordnet.
+
 ### Importierte Altbestände
 
 DOC-007 ist ein eigener lesender Adapter für bekannte DSA-4.1-Importstrukturen.
@@ -200,16 +225,20 @@ Referenz-PDFs werden nicht in den normalen Code-Build übernommen.
 
 ## Arbeitspakete und Reihenfolge
 
-| ID      | Ergebnis                                           | Voraussetzung und Abnahme                                                                                                                                                                         |
-| ------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DOC-001 | Referenzsatz, Feldmatrix und Layout-/Rendererprobe | Offizielle Seiten und tatsächlich erzeugte JAR-Ausgaben für profanen, kämpferischen, magischen, geweihten und übervollen Helden gegenübergestellt; Felder zugeordnet; Rendererentscheidung belegt |
-| DOC-002 | Rust-Druckprojektion und generierte Verträge       | DOC-001; korrekte Werte, Quellenlücken, stabile Reihenfolge, Paketprüfung und keine Veränderung des Helden                                                                                        |
-| DOC-003 | A4-Grunddokument als PDF                           | DOC-001/002; Stammdaten, Talente, bekannte Kampf-/Ausrüstungswerte, optionale Biografie; gefüllter Referenzheld, lange Inhalte und gemischte Ausrichtung korrekt gerendert                        |
-| DOC-004 | Vorschau, PDF speichern und Windows-Druck          | DOC-003; derselbe PDF-Stand in allen Ausgaben, Abschnittsauswahl, Abbruch und Dateifehler geprüft                                                                                                 |
-| DOC-005 | Vollständige Kampf- und Ausrüstungsdaten           | DOC-001 und bestehende Engine; Datenlücken geschlossen, nötige Eingaben/Migrationen geprüft, Werte mit Quellen und Referenzausgaben abgeglichen                                                   |
-| DOC-006 | Magie-, Ritual- und Geweihtenabschnitte            | DOC-003, DATA-005B/C/D und erforderliche Heldenzustände; Zauberübersicht, Ritual-/Liturgiedaten, Repräsentationsunterschiede und optionale Kurzregeln vollständig                                 |
-| DOC-007 | Druckadapter für DSA-4.1-Altbestände               | DOC-002/004 und IO-003; bekannte Importstrukturen belegt, Herkunft und nicht zuordenbare Inhalte sichtbar, Originaldaten unverändert                                                              |
-| QA-004  | Vollständige Druckabnahme                          | DOC-004/005/006/007; Feld-, Layout-, PDF- und Windows-Prüfungen sowie protokollierter Papierprobedruck bestanden                                                                                  |
+| ID       | Ergebnis                                           | Voraussetzung und Abnahme                                                                                                                                                                         |
+| -------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DOC-001  | Referenzsatz, Feldmatrix und Layout-/Rendererprobe | Offizielle Seiten und tatsächlich erzeugte JAR-Ausgaben für profanen, kämpferischen, magischen, geweihten und übervollen Helden gegenübergestellt; Felder zugeordnet; Rendererentscheidung belegt |
+| DOC-002  | Rust-Druckprojektion und generierte Verträge       | DOC-001; korrekte Werte, Quellenlücken, stabile Reihenfolge, Paketprüfung und keine Veränderung des Helden                                                                                        |
+| DOC-003  | A4-Grunddokument als PDF                           | DOC-001/002; Stammdaten, Talente, bekannte Kampf-/Ausrüstungswerte, optionale Biografie; gefüllter Referenzheld, lange Inhalte und gemischte Ausrichtung korrekt gerendert                        |
+| DOC-004  | Vorschau, PDF speichern und Windows-Druck          | DOC-003; derselbe PDF-Stand in allen Ausgaben, Abschnittsauswahl, Abbruch und Dateifehler geprüft                                                                                                 |
+| DATA-006 | Tier-, Ausbildungs- und Vertrautenkatalog          | DOC-004; unabhängiges Quelleninventar, Schema v7, Paket 0.2.0-alpha.4 und Vollständigkeitsgate                                                                                                    |
+| DOC-005  | Vollständige Kampf- und Ausrüstungsdaten           | DOC-001 und bestehende Engine; Datenlücken geschlossen, nötige Eingaben/Migrationen geprüft, Werte mit Quellen und Referenzausgaben abgeglichen                                                   |
+| DOC-006  | Magie-, Ritual- und Geweihtenabschnitte            | DOC-003, DATA-005B/C/D und erforderliche Heldenzustände; Zauberübersicht, Ritual-/Liturgiedaten, Repräsentationsunterschiede und optionale Kurzregeln vollständig                                 |
+| DOC-007  | Druckadapter für DSA-4.1-Altbestände               | DOC-002/004 und IO-003; bekannte Importstrukturen belegt, Herkunft und nicht zuordenbare Inhalte sichtbar, Originaldaten unverändert                                                              |
+| CORE-004 | Individuelle Begleiter                             | DATA-006, DOC-005/006; Werte, Ausbildung, Ressourcen, Inventar und Vertrautenkonten getrennt und regelgestützt                                                                                    |
+| UI-003   | Begleiterverwaltung                                | CORE-004; Anlage, Änderungen, begründete Anpassungen und Konten unter Windows geprüft                                                                                                             |
+| DOC-008  | Begleiterübersicht und eigenständige Bögen         | UI-003 und DOC-004; Feld-/PDF-/Sichtprüfung einschließlich Vertrauter                                                                                                                             |
+| QA-004   | Vollständige Druckabnahme                          | DOC-004/005/006/007/008; Feld-, Layout-, PDF- und Windows-Prüfungen sowie protokollierter Papierprobedruck einschließlich Begleitern bestanden                                                    |
 
 DATA-005B/C/D und M6 sind abgeschlossen; das Regelpaket bleibt
 `0.2.0-alpha.3`. DOC-001 bis DOC-003 sind abgenommen. Neun neutrale und sieben
