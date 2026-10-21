@@ -1,7 +1,7 @@
 # ADR 0027: Offline-PDF-Dienst für das A4-Grunddokument
 
 - Datum: 2026-10-21
-- Status: in Abnahme
+- Status: angenommen
 - Umfang: DOC-003; Bedienung und Druck folgen in DOC-004
 
 ## Entscheidung
@@ -64,6 +64,14 @@ PDF-Texte, Schriften, Seitenmaße, Ränder und Wiederholbarkeit. Die Tauri-Probe
 muss dasselbe PDF liefern. Die private Abnahme ordnet 149 Fachfelder zu und
 prüft unabhängige Fachwerte. Technische Ergebnisse und Sichtprüfung bleiben
 getrennte Nachweise; jede verbindliche Musterseite wird zusätzlich gerendert.
+
+Die Abnahme umfasst neun neutrale und sieben private PDF-Profile mit insgesamt
+112 visuell geprüften Seiten, 149 Feldzuordnungen, elf Rust-PDF-Prüfungen und
+vier private Prüfungen des Nachweisgates. Beide Gesamtchecks, 172 Fachfälle,
+DOC-002-Projektionsprüfungen und sieben Windows-Szenarien bestehen. Installer
+und portable Ausgabe wurden lokal gebaut und geprüft; beide liefern über den
+Tauri-Dienst bytegleiche PDFs mit den ausgelieferten Ressourcen. Der private
+Nachweis `qa/documents/doc003-acceptance.json` bindet Ergebnisse und Prüfsummen.
 
 DOC-001-Prototypen und historische Belege bleiben erhalten. Heldendatei v4,
 Regeldatenschema v6, Paketformat v2, Regelpaket 0.2.0-alpha.3 und App-Version

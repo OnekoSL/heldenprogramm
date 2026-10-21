@@ -138,7 +138,8 @@ erfasst und abgenommen. DATA-005D umfasst 312 Rituale und Zeichen mit
 172 Fachfälle, neue Ritualprüfungen und sieben Windows-Szenarien sind bestanden.
 DOC-001 hat anschließend Vorlagenabgleich und Rendererprobe abgeschlossen;
 DOC-002 hat die reine Rust-Druckprojektion und generierten Verträge abgenommen.
-Als Nächstes folgt DOC-003 für das A4-Grunddokument als PDF.
+DOC-003 hat den A4-PDF-Dienst abgenommen. Als Nächstes folgt DOC-004 für
+Vorschau, PDF-Speicherung und Windows-Druck.
 
 **Ziel:** Die privaten Regeldaten über den v0.1-Referenzausschnitt hinaus zu
 vollständigen, quellenbelegten Katalogen ausbauen.
@@ -157,7 +158,7 @@ vollständigen, quellenbelegten Katalogen ausbauen.
 
 ## M7 – Druckbares Heldendokument
 
-**Status:** in Arbeit; DOC-001 und DOC-002 abgeschlossen.
+**Status:** in Arbeit; DOC-001 bis DOC-003 abgeschlossen.
 
 Acht offizielle Blätter und 42 Seiten aus sechs isolierten JAR-Profilen sind
 geprüft. Die private Feldmatrix ordnet 930 Vorlagenfelder 328 fachlichen
@@ -193,7 +194,11 @@ vom ersten Grunddokument bis zur vollständigen Abnahme. DOC-002 liefert den
 versionierten Druckvertrag, vollständige Feldzuordnung und einen unabhängigen
 Auswertungsnachweis. 15 neutrale und drei private Projektionsprüfungen, beide
 Gesamtchecks, 172 Fachfälle und sieben Windows-Szenarien bestehen.
-DOC-003 ist das nächste Arbeitspaket.
+DOC-003 ergänzt den offline arbeitenden PDF-Dienst mit Layoutversion 1,
+generierten Optionen und Fehlern sowie gepinnten Rendererressourcen.
+149 Felder und 112 Musterseiten sind fachlich beziehungsweise visuell geprüft.
+Installer und portable Ausgabe erzeugen mit ihren Ressourcen bytegleiche PDFs.
+DOC-004 ist das nächste Arbeitspaket; M7 und die Papierabnahme bleiben offen.
 
 ## Spätere Meilensteine
 

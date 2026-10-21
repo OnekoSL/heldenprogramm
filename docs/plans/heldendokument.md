@@ -1,7 +1,7 @@
 # Plan: Druckbares Heldendokument
 
-Stand: 2026-10-20. DOC-001 liefert geprüfte Referenzen, DOC-002 die reine Projektion.
-DOC-003 ergänzt den PDF-Dienst; noch keine Druckfunktion im Wizard.
+Stand: 2026-10-21. DOC-001 liefert geprüfte Referenzen, DOC-002 die reine Projektion.
+DOC-003 liefert den abgenommenen PDF-Dienst; noch keine Druckfunktion im Wizard.
 Die Arbeitspakete und ihr Status stehen in [TODO](../../TODO.md).
 
 ## Ziel und festgelegte Gestaltung
@@ -212,8 +212,11 @@ Referenz-PDFs werden nicht in den normalen Code-Build übernommen.
 | QA-004  | Vollständige Druckabnahme                          | DOC-004/005/006/007; Feld-, Layout-, PDF- und Windows-Prüfungen sowie protokollierter Papierprobedruck bestanden                                                                                  |
 
 DATA-005B/C/D und M6 sind abgeschlossen; das Regelpaket bleibt
-`0.2.0-alpha.3`. DOC-001 und DOC-002 sind abgenommen. Der nächste vertikale
-Schnitt implementiert DOC-003 und DOC-004.
+`0.2.0-alpha.3`. DOC-001 bis DOC-003 sind abgenommen. Neun neutrale und sieben
+private PDF-Profile mit 112 Seiten wurden technisch und visuell geprüft;
+149 Fachfelder besitzen Rendernachweise. Installer und portable Ausgabe liefern
+über dieselbe Ressourcenauflösung bytegleiche PDFs. Der nächste vertikale
+Schnitt implementiert DOC-004: Vorschau, PDF speichern und Windows-Druck.
 DOC-005 schließt die fachlichen Lücken des Grundbogens. DOC-006 verwendet die
 vollständigen Kataloge und ergänzt die noch fehlenden individuellen Zustände.
 
