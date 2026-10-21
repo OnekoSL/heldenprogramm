@@ -312,7 +312,13 @@ fn wort(s: &str) -> String {
 fn quelle(q: &Quellenreferenz) -> String {
     let page = |v: &Vec<Seitenbereich>| {
         v.iter()
-            .map(|p| display(&serde_json::to_value(p).unwrap()))
+            .map(|p| {
+                if p.von == p.bis {
+                    p.von.to_string()
+                } else {
+                    format!("{}–{}", p.von, p.bis)
+                }
+            })
             .collect::<Vec<_>>()
             .join(", ")
     };
@@ -324,7 +330,9 @@ fn quelle(q: &Quellenreferenz) -> String {
         s.push_str(&format!(", PDF-Seite {}", page(&q.pdf_seiten)));
     }
     if let Some(h) = &q.hinweis {
-        s.push_str(&format!("; {h}"));
+        if !h.starts_with("Engine-Registry:") {
+            s.push_str(&format!("; {h}"));
+        }
     }
     s
 }
