@@ -2,7 +2,7 @@
 import type { Liturgiekurzregel } from "./Liturgiekurzregel";
 import type { Liturgieregelwert } from "./Liturgieregelwert";
 
-export type Liturgiekosten = { gesamt: Liturgieregelwert, 
+export type Liturgiekosten = { gesamt: Liturgieregelwert,
 /**
  * Permanenter Anteil an `gesamt`, keine zusätzlich zu zahlenden KaP.
  */

@@ -1,0 +1,919 @@
+{
+  "$defs": {
+    "AusstehenderReferenzgrund": {
+      "enum": [
+        "katalogeintrag-fehlt",
+        "katalogtyp-noch-nicht-formalisiert",
+        "externe-quelle-nicht-verfuegbar",
+        "importwert-nicht-zugeordnet"
+      ],
+      "type": "string"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "Katalogart": {
+      "enum": [
+        "rasse",
+        "rassenvariante",
+        "kultur",
+        "kulturvariante",
+        "profession",
+        "professionsvariante",
+        "professionsgruppe",
+        "merkmal",
+        "sonderfertigkeit",
+        "fertigkeit",
+        "zauber",
+        "repraesentation",
+        "liturgie",
+        "ritual",
+        "tradition",
+        "weihe",
+        "altersgrundgruppe",
+        "ausruestung",
+        "tier",
+        "tierausbildung",
+        "tierfaehigkeit",
+        "vertrautenprofil",
+        "tierregel"
+      ],
+      "type": "string"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "RegeldatenKatalogreferenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "status": {
+              "const": "aufgeloest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "erwartete_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KatalogId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grund": {
+              "$ref": "#/$defs/AusstehenderReferenzgrund"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "quelle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quellenreferenz"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "anzeig_name",
+            "grund"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 9,
+      "minimum": 7,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    },
+    "SpontaneZaubermodifikation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "regel": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        }
+      },
+      "required": [
+        "id",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Zauberangabefeld": {
+      "enum": [
+        "eigenschaftsprobe",
+        "komplexitaet",
+        "magieresistenz",
+        "zaubertechnik",
+        "merkmale",
+        "zauberdauer",
+        "kosten",
+        "zielobjekte",
+        "reichweite",
+        "wirkungsdauer",
+        "wirkung",
+        "spontane-modifikationen",
+        "reversalis",
+        "antimagie"
+      ],
+      "type": "string"
+    },
+    "Zaubereinheit": {
+      "enum": [
+        "anzahl",
+        "aktion",
+        "kampfrunde",
+        "spielrunde",
+        "sekunde",
+        "minute",
+        "stunde",
+        "tag",
+        "woche",
+        "monat",
+        "jahr",
+        "spann",
+        "schritt",
+        "meile",
+        "asp",
+        "permanente-asp",
+        "zfp-stern",
+        "ohne"
+      ],
+      "type": "string"
+    },
+    "Zaubereintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "abhaengige_referenzen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "aliasnamen": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "antimagie": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "eigenschaftsprobe": {
+          "items": {
+            "$ref": "#/$defs/Zauberprobeneigenschaft"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "ergaenzende_regeln": {
+          "items": {
+            "$ref": "#/$defs/Zauberkurzregel"
+          },
+          "type": "array"
+        },
+        "errata": {
+          "items": {
+            "$ref": "#/$defs/Quellenreferenz"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "komplexitaet": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Zauberkomplexitaet"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kosten": {
+          "$ref": "#/$defs/Zauberregelwert"
+        },
+        "magieresistenz": {
+          "$ref": "#/$defs/Zaubermagieresistenz"
+        },
+        "merkmale": {
+          "items": {
+            "$ref": "#/$defs/Zaubermerkmal"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "merkmalsvarianten": {
+          "items": {
+            "$ref": "#/$defs/Zaubermerkmalsvariante"
+          },
+          "type": "array"
+        },
+        "offene_angaben": {
+          "items": {
+            "$ref": "#/$defs/Zauberquellenluecke"
+          },
+          "type": "array"
+        },
+        "probenzuschlaege": {
+          "items": {
+            "$ref": "#/$defs/Zauberkurzregel"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "reichweite": {
+          "$ref": "#/$defs/Zauberregelwert"
+        },
+        "repraesentationen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "reversalis": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        },
+        "spontane_modifikationen": {
+          "items": {
+            "$ref": "#/$defs/SpontaneZaubermodifikation"
+          },
+          "type": "array"
+        },
+        "varianten": {
+          "items": {
+            "$ref": "#/$defs/Zaubervariante"
+          },
+          "type": "array"
+        },
+        "verbreitung": {
+          "items": {
+            "$ref": "#/$defs/Zauberverbreitung"
+          },
+          "type": "array"
+        },
+        "verbreitungsdetails": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        },
+        "wirkung": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        },
+        "wirkungsdauer": {
+          "$ref": "#/$defs/Zauberregelwert"
+        },
+        "zauberdauer": {
+          "$ref": "#/$defs/Zauberregelwert"
+        },
+        "zaubertechnik": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        },
+        "zielobjekte": {
+          "$ref": "#/$defs/Zauberzielobjekte"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "aliasnamen",
+        "komplexitaet",
+        "eigenschaftsprobe",
+        "offene_angaben",
+        "probenzuschlaege",
+        "magieresistenz",
+        "zaubertechnik",
+        "merkmale",
+        "merkmalsvarianten",
+        "verbreitung",
+        "verbreitungsdetails",
+        "repraesentationen",
+        "zauberdauer",
+        "kosten",
+        "zielobjekte",
+        "reichweite",
+        "wirkungsdauer",
+        "wirkung",
+        "ergaenzende_regeln",
+        "spontane_modifikationen",
+        "varianten",
+        "reversalis",
+        "antimagie",
+        "abhaengige_referenzen",
+        "quelle",
+        "errata"
+      ],
+      "type": "object"
+    },
+    "Zauberkomplexitaet": {
+      "enum": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ],
+      "type": "string"
+    },
+    "Zauberkurzregel": {
+      "additionalProperties": false,
+      "description": "Quellenbelegte Kurzregel; Beschreibungen und Formeln werden nicht ausgeführt.",
+      "properties": {
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Zaubermagieresistenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "keine",
+              "type": "string"
+            }
+          },
+          "required": [
+            "art"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "einfach",
+              "type": "string"
+            }
+          },
+          "required": [
+            "art"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "doppelt",
+              "type": "string"
+            }
+          },
+          "required": [
+            "art"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "speziell",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Zauberkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Zaubermerkmal": {
+      "additionalProperties": false,
+      "properties": {
+        "aspekt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "merkmal": {
+          "$ref": "#/$defs/Zaubermerkmalart"
+        }
+      },
+      "required": [
+        "merkmal"
+      ],
+      "type": "object"
+    },
+    "Zaubermerkmalart": {
+      "enum": [
+        "antimagie",
+        "beschwoerung",
+        "daemonisch",
+        "einfluss",
+        "elementar",
+        "eigenschaften",
+        "form",
+        "geister",
+        "hellsicht",
+        "herbeirufung",
+        "heilung",
+        "herrschaft",
+        "illusion",
+        "kraft",
+        "limbus",
+        "metamagie",
+        "objekt",
+        "schaden",
+        "telekinese",
+        "temporal",
+        "umwelt",
+        "verstaendigung"
+      ],
+      "type": "string"
+    },
+    "Zaubermerkmalsvariante": {
+      "additionalProperties": false,
+      "properties": {
+        "merkmale": {
+          "items": {
+            "$ref": "#/$defs/Zaubermerkmal"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "regel": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        },
+        "repraesentationen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "repraesentationen",
+        "merkmale",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Zauberprobeneigenschaft": {
+      "enum": [
+        "mu",
+        "kl",
+        "in",
+        "ch",
+        "ff",
+        "ge",
+        "ko",
+        "kk",
+        "gesteigerte-eigenschaft"
+      ],
+      "type": "string"
+    },
+    "Zauberquellenluecke": {
+      "additionalProperties": false,
+      "properties": {
+        "feld": {
+          "$ref": "#/$defs/Zauberangabefeld"
+        },
+        "regel": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        }
+      },
+      "required": [
+        "feld",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Zauberregelwert": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "fest",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Zaubereinheit"
+            },
+            "hinweis": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "wert": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "art",
+            "wert",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "formel",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Zaubereinheit"
+            },
+            "formel": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "hinweis": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            }
+          },
+          "required": [
+            "art",
+            "formel",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "speziell",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Zauberkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "dauerhaft",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Zauberkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "aufrechterhalten",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Zauberkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Zaubervariante": {
+      "additionalProperties": false,
+      "properties": {
+        "aenderungen": {
+          "items": {
+            "$ref": "#/$defs/Zaubervariantenaenderung"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "erschwernis": {
+          "$ref": "#/$defs/Zauberregelwert"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "kombination": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        },
+        "minimum_zfw": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "repraesentationen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "voraussetzungen": {
+          "items": {
+            "$ref": "#/$defs/Zauberkurzregel"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "minimum_zfw",
+        "repraesentationen",
+        "voraussetzungen",
+        "erschwernis",
+        "kombination",
+        "aenderungen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Zaubervariantenaenderung": {
+      "additionalProperties": false,
+      "properties": {
+        "feld": {
+          "$ref": "#/$defs/Zaubervariantenfeld"
+        },
+        "regel": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        }
+      },
+      "required": [
+        "feld",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Zaubervariantenfeld": {
+      "enum": [
+        "probe",
+        "zaubertechnik",
+        "merkmale",
+        "zauberdauer",
+        "kosten",
+        "zielobjekte",
+        "reichweite",
+        "wirkungsdauer",
+        "wirkung",
+        "spontane-modifikationen",
+        "reversalis",
+        "antimagie"
+      ],
+      "type": "string"
+    },
+    "Zauberverbreitung": {
+      "additionalProperties": false,
+      "properties": {
+        "einschraenkungen": {
+          "items": {
+            "$ref": "#/$defs/Zauberkurzregel"
+          },
+          "type": "array"
+        },
+        "grad": {
+          "format": "uint8",
+          "maximum": 7,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "repraesentation": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "tradition": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        }
+      },
+      "required": [
+        "tradition",
+        "repraesentation",
+        "grad",
+        "einschraenkungen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Zauberzielart": {
+      "enum": [
+        "einzelperson",
+        "einzelwesen",
+        "einzelobjekt",
+        "mehrere-personen",
+        "mehrere-wesen",
+        "mehrere-objekte",
+        "zone",
+        "einzelner-zauber",
+        "selbst",
+        "sonstige"
+      ],
+      "type": "string"
+    },
+    "Zauberzielobjekte": {
+      "additionalProperties": false,
+      "properties": {
+        "arten": {
+          "items": {
+            "$ref": "#/$defs/Zauberzielart"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "regel": {
+          "$ref": "#/$defs/Zauberkurzregel"
+        }
+      },
+      "required": [
+        "arten",
+        "regel"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v9:zauber",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Zaubereintrag"
+        },
+        "katalogart": {
+          "const": "zauber",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Zauberdokument"
+}

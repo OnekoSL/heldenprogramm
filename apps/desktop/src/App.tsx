@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type {
@@ -19,6 +20,7 @@ import type {
   WizardAenderungDto,
   WizardAenderungsantwortDto,
   WizardSnapshotDto,
+  WizardVorschauAntwortDto,
   XmlKnoten,
 } from "@heldenprogramm/contracts";
 import sourceCatalog from "./sourceCatalog.json";
@@ -29,6 +31,9 @@ import { erstelleFormularentwurf } from "./wizardDraft";
 import "./App.css";
 import { DEFAULT_OUTPUT_OPTIONS } from "./outputModel";
 import { DocumentPreview } from "./DocumentPreview";
+import { Regelpaketwechsel } from "./Regelpaketwechsel";
+import { KiSteuerung } from "./KiSteuerung";
+import { istAktuellerWizardstand } from "./wizardRevision";
 
 type Ladezustand =
   | { status: "loading" }
@@ -86,7 +91,11 @@ function App() {
   const [wiederherstellung, setWiederherstellung] =
     useState<Wiederherstellung | null>(null);
   const [hldDialogOffen, setHldDialogOffen] = useState(false);
-  const schliessenFreigegeben = useRef(false);
+  const schliessvorgang = useRef(false);
+  const [schliessfehler, setSchliessfehler] = useState<string | null>(null);
+  const [kiSynchronisierungsfehler, setKiSynchronisierungsfehler] = useState<
+    string | null
+  >(null);
   const schliessschutz = useRef<() => Promise<boolean>>(async () => true);
   const istUngespeichert = useRef(false);
   const formularSchliessschutz = useRef<() => Promise<boolean>>(
@@ -100,11 +109,16 @@ function App() {
     void invoke<WizardInitialisierungDto>("initialisiere_wizard")
       .then((antwort) => {
         if (antwort.status === "bereit") {
-          setLadezustand({
-            status: "ready",
-            snapshot: antwort.snapshot,
-            datei: antwort.datei,
-          });
+          setLadezustand((alt) =>
+            alt.status === "ready" &&
+            !istAktuellerWizardstand(antwort.snapshot, alt.snapshot)
+              ? alt
+              : {
+                  status: "ready",
+                  snapshot: antwort.snapshot,
+                  datei: antwort.datei,
+                },
+          );
         } else if (antwort.status === "eingeschraenkt") {
           setLadezustand({
             status: "restricted",
@@ -137,17 +151,57 @@ function App() {
     initialisieren();
   }, []);
 
+  useEffect(() => {
+    let aktiv = true;
+    let unlisten: (() => void) | undefined;
+    void listen<WizardAenderungsantwortDto>(
+      "mcp-held-geaendert",
+      ({ payload }) => {
+        if (!aktiv || payload.status !== "bereit") return;
+        setLadezustand((alt) => {
+          if (alt.status !== "ready" && alt.status !== "loading") return alt;
+          if (
+            alt.status === "ready" &&
+            !istAktuellerWizardstand(payload.snapshot, alt.snapshot)
+          )
+            return alt;
+          return {
+            status: "ready",
+            snapshot: payload.snapshot,
+            datei: payload.datei,
+          };
+        });
+      },
+    )
+      .then((stop) => {
+        if (aktiv) unlisten = stop;
+        else stop();
+      })
+      .catch((error: unknown) => {
+        if (aktiv)
+          setKiSynchronisierungsfehler(
+            `KI-Änderungen können nicht angezeigt werden: ${fehlermeldung(error)}`,
+          );
+      });
+    return () => {
+      aktiv = false;
+      unlisten?.();
+    };
+  }, []);
+
   const uebernehmeAntwort = (
     antwort: HeldendateiaktionDto,
     ursprungspfad?: string,
   ): boolean => {
     if (antwort.status === "bereit") {
       if (antwort.dokument.art === "wizard") {
-        setLadezustand({
-          status: "ready",
-          snapshot: antwort.dokument.snapshot,
-          datei: antwort.datei,
-        });
+        const snapshot = antwort.dokument.snapshot;
+        setLadezustand((alt) =>
+          alt.status === "ready" &&
+          !istAktuellerWizardstand(snapshot, alt.snapshot)
+            ? alt
+            : { status: "ready", snapshot, datei: antwort.datei },
+        );
       } else if (antwort.dokument.art === "hld-altbestand") {
         setLadezustand({
           status: "legacy",
@@ -274,7 +328,7 @@ function App() {
     if (antwort === "Yes") return speichernAktuell();
     return antwort === "No";
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     schliessschutz.current = darfVerwerfen;
     istUngespeichert.current =
       (ladezustand.status === "ready" || ladezustand.status === "legacy") &&
@@ -311,23 +365,38 @@ function App() {
     let beendet = false;
     void appWindow
       .onCloseRequested(async (event) => {
-        if (
-          schliessenFreigegeben.current ||
-          (!istUngespeichert.current && !formularOffen.current)
-        )
-          return;
         event.preventDefault();
-        const formularErledigt = await formularSchliessschutz.current();
-        const darfSchliessen =
-          formularErledigt && (await schliessschutz.current());
-        if (darfSchliessen) {
-          schliessenFreigegeben.current = true;
-          await appWindow.close();
+        if (schliessvorgang.current) return;
+        schliessvorgang.current = true;
+        setSchliessfehler(null);
+        try {
+          if (
+            formularOffen.current &&
+            !(await formularSchliessschutz.current())
+          )
+            return;
+          if (istUngespeichert.current && !(await schliessschutz.current()))
+            return;
+          // Die Rückfragen sind abgeschlossen. Direkt beenden, ohne ein zweites
+          // Schließereignis oder eine dauerhaft gespeicherte Freigabe auszulösen.
+          await appWindow.destroy();
+        } catch (error) {
+          setSchliessfehler(
+            `Das Programm konnte nicht geschlossen werden: ${fehlermeldung(error)}. Bitte erneut versuchen.`,
+          );
+        } finally {
+          schliessvorgang.current = false;
         }
       })
       .then((callback) => {
         if (beendet) callback();
         else unlisten = callback;
+      })
+      .catch((error: unknown) => {
+        if (!beendet)
+          setSchliessfehler(
+            `Der Schutz beim Schließen konnte nicht eingerichtet werden: ${fehlermeldung(error)}`,
+          );
       });
     return () => {
       beendet = true;
@@ -335,9 +404,16 @@ function App() {
     };
   }, []);
 
+  const schliesshinweis = (schliessfehler || kiSynchronisierungsfehler) && (
+    <p className="file-alert" role="alert">
+      {schliessfehler || kiSynchronisierungsfehler}
+    </p>
+  );
+
   if (ladezustand.status === "loading") {
     return (
       <main className="setup-screen" aria-live="polite">
+        {schliesshinweis}
         <div className="loading-mark" aria-hidden="true" />
         <p className="eyebrow">Heldenprogramm</p>
         <h1>Regelpaket wird geprüft</h1>
@@ -349,6 +425,7 @@ function App() {
   if (ladezustand.status === "error") {
     return (
       <main className="setup-screen">
+        {schliesshinweis}
         <section className="setup-card" aria-labelledby="setup-title">
           <p className="eyebrow">Einrichtung erforderlich</p>
           <h1 id="setup-title">Regelpaket nicht verfügbar</h1>
@@ -375,6 +452,7 @@ function App() {
   if (ladezustand.status === "restricted") {
     return (
       <main className="setup-screen">
+        {schliesshinweis}
         <section className="setup-card" aria-labelledby="restricted-title">
           <p className="eyebrow">Eingeschränkter Modus</p>
           <h1 id="restricted-title">Altbestände bleiben verfügbar</h1>
@@ -411,6 +489,7 @@ function App() {
   if (ladezustand.status === "legacy") {
     return (
       <>
+        {schliesshinweis}
         <LegacyShell
           altbestand={ladezustand.altbestand}
           datei={ladezustand.datei}
@@ -442,6 +521,7 @@ function App() {
 
   return (
     <>
+      {schliesshinweis}
       <WizardShell
         key={`${ladezustand.snapshot.heldenentwurf.id}:${dateiGeneration}`}
         snapshot={ladezustand.snapshot}
@@ -464,7 +544,12 @@ function App() {
         onDismissRecovery={() => setWiederherstellung(null)}
         onWizardUpdate={(snapshot, datei) => {
           istUngespeichert.current = datei.ungespeichert;
-          setLadezustand({ status: "ready", snapshot, datei });
+          setLadezustand((alt) =>
+            alt.status === "ready" &&
+            !istAktuellerWizardstand(snapshot, alt.snapshot)
+              ? alt
+              : { status: "ready", snapshot, datei },
+          );
         }}
         onDraftGuard={(guard, dirty) => {
           formularSchliessschutz.current = guard;
@@ -1095,11 +1180,17 @@ function WizardShell({
   onWizardUpdate,
   onDraftGuard,
 }: WizardShellProps) {
+  const aktuellerSnapshot = useRef(snapshot);
+  useLayoutEffect(() => {
+    aktuellerSnapshot.current = snapshot;
+  });
   const initial = Math.max(
     0,
     snapshot.schritte.findIndex((step) => step.status === "aktuell"),
   );
   const [preview, setPreview] = useState(false);
+  const [regelpaketwechsel, setRegelpaketwechsel] = useState(false);
+  const [paketwechselBusy, setPaketwechselBusy] = useState(false);
   const [outputOptions, setOutputOptions] = useState(DEFAULT_OUTPUT_OPTIONS);
   const [activeIndex, setActiveIndex] = useState(initial);
   const activeStep = snapshot.schritte[activeIndex];
@@ -1108,32 +1199,172 @@ function WizardShell({
       erstelleFormularentwurf(activeStep.formular),
     );
   const [formularGeaendert, setFormularGeaendert] = useState(false);
+  const [formularBasisrevision, setFormularBasisrevision] = useState(
+    snapshot.sitzungsrevision,
+  );
+  const [geseheneRevision, setGeseheneRevision] = useState(
+    snapshot.sitzungsrevision,
+  );
+  if (geseheneRevision !== snapshot.sitzungsrevision) {
+    setGeseheneRevision(snapshot.sitzungsrevision);
+    if (!formularGeaendert) {
+      setFormularentwurf(erstelleFormularentwurf(activeStep.formular));
+      setFormularBasisrevision(snapshot.sitzungsrevision);
+    }
+  }
+  const formularVeraltet =
+    formularGeaendert && formularBasisrevision !== snapshot.sitzungsrevision;
   const [wizardBusy, setWizardBusy] = useState(false);
   const [wizardFehler, setWizardFehler] = useState<string | null>(null);
+  const [paketvorschau, setPaketvorschau] = useState<{
+    entwurf: string;
+    formularstruktur: string;
+    basisrevision: string;
+    snapshot: WizardSnapshotDto;
+  } | null>(null);
+  const [vorschauFehler, setVorschauFehler] = useState<string | null>(null);
+  const formularstruktur =
+    formularentwurf?.schritt === "paketauswahl"
+      ? JSON.stringify({
+          bereich: formularentwurf.auswahl.bereich,
+          eintrag: formularentwurf.auswahl.eintrag,
+          varianten: formularentwurf.auswahl.varianten,
+        })
+      : "";
+  useEffect(() => {
+    if (
+      !(
+        formularentwurf?.schritt === "kampfwertaufteilung" ||
+        (formularentwurf?.schritt === "paketauswahl" &&
+          formularentwurf.auswahl.eintrag)
+      ) ||
+      !formularBasisrevision
+    )
+      return;
+    let aktuell = true;
+    const entwurf = JSON.stringify(formularentwurf);
+    void invoke<WizardVorschauAntwortDto>("vorschau_wizard", {
+      aenderung: formularentwurf,
+      basisrevision: formularBasisrevision,
+    })
+      .then((antwort) => {
+        if (!aktuell) return;
+        if (antwort.status === "bereit") {
+          setPaketvorschau({
+            entwurf,
+            formularstruktur,
+            basisrevision: antwort.basisrevision,
+            snapshot: antwort.snapshot,
+          });
+          setVorschauFehler(null);
+        } else {
+          setPaketvorschau(null);
+          setVorschauFehler(antwort.fehler.meldung);
+        }
+      })
+      .catch((fehler: unknown) => {
+        if (aktuell) setVorschauFehler(fehlermeldung(fehler));
+      });
+    return () => {
+      aktuell = false;
+    };
+  }, [formularentwurf, formularstruktur, formularBasisrevision]);
+  const passendeVorschau =
+    paketvorschau?.entwurf === JSON.stringify(formularentwurf) &&
+    paketvorschau?.basisrevision === snapshot.sitzungsrevision
+      ? paketvorschau.snapshot
+      : null;
+  const angezeigtesFormular =
+    paketvorschau &&
+    (formularentwurf?.schritt === "kampfwertaufteilung"
+      ? passendeVorschau !== null
+      : paketvorschau?.formularstruktur === formularstruktur) &&
+    paketvorschau?.basisrevision === snapshot.sitzungsrevision
+      ? paketvorschau.snapshot.schritte[activeIndex].formular
+      : activeStep.formular;
   const stepResults = snapshot.pruefergebnisse.filter(
     (entry) => entry.schritt === activeStep.schritt,
   );
 
   const aktualisiereEntwurf = (neu: WizardAenderungDto) => {
     setFormularentwurf(neu);
+    setVorschauFehler(null);
     setFormularGeaendert(true);
     setWizardFehler(null);
   };
 
-  const uebernehmeFormular = async (): Promise<boolean> => {
+  const uebernehmeFormular = async (
+    nurGeaenderte = false,
+  ): Promise<boolean> => {
+    if (formularVeraltet) {
+      setWizardFehler(
+        "Der Held wurde inzwischen geändert. Bitte das Formular auf den aktuellen Stand setzen.",
+      );
+      return false;
+    }
     if (
       !formularentwurf ||
+      (nurGeaenderte && !formularGeaendert) ||
       (!formularGeaendert && activeStep.status === "abgeschlossen")
     )
       return true;
     setWizardBusy(true);
     try {
+      if (formularentwurf.schritt === "paketauswahl") {
+        const vorschau = await invoke<WizardVorschauAntwortDto>(
+          "vorschau_wizard",
+          {
+            aenderung: formularentwurf,
+            basisrevision: formularBasisrevision,
+          },
+        );
+        if (vorschau.status === "fehler") {
+          setWizardFehler(vorschau.fehler.meldung);
+          return false;
+        }
+        const formular = vorschau.snapshot.schritte[activeIndex].formular;
+        if (formular.typ === "paketauswahl") {
+          const gewaehlteOption = formular.formular.optionen.find(
+            (o) =>
+              o.schluessel.id === formularentwurf.auswahl.eintrag?.id &&
+              o.schluessel.katalogart ===
+                formularentwurf.auswahl.eintrag?.katalogart,
+          );
+          if (gewaehlteOption?.status === "gesperrt") {
+            setWizardFehler(gewaehlteOption.gruende.join(" "));
+            return false;
+          }
+        }
+        const verluste = vorschau.snapshot.verworfene_folgeentscheidungen;
+        if (verluste.length > 0) {
+          const antwort = await message(
+            verluste.map((v) => v.meldung).join("\n"),
+            {
+              title: "Folgeentscheidungen ändern",
+              kind: "warning",
+              buttons: { ok: "Änderung übernehmen", cancel: "Abbrechen" },
+            },
+          );
+          if (antwort !== "Ok") return false;
+        }
+      }
       const antwort = await invoke<WizardAenderungsantwortDto>(
         "aktualisiere_wizard",
-        { aenderung: formularentwurf },
+        {
+          aenderung: formularentwurf,
+          basisrevision: formularBasisrevision ?? null,
+        },
       );
       if (antwort.status === "fehler") {
         setWizardFehler(antwort.fehler.meldung);
+        return false;
+      }
+      if (
+        !istAktuellerWizardstand(antwort.snapshot, aktuellerSnapshot.current)
+      ) {
+        setWizardFehler(
+          "Der Held wurde inzwischen erneut geändert. Deine offenen Eingaben bleiben erhalten.",
+        );
         return false;
       }
       onWizardUpdate(antwort.snapshot, antwort.datei);
@@ -1143,6 +1374,7 @@ function WizardShell({
         ),
       );
       setFormularGeaendert(false);
+      setFormularBasisrevision(antwort.snapshot.sitzungsrevision);
       return true;
     } catch (error) {
       setWizardFehler(
@@ -1172,13 +1404,17 @@ function WizardShell({
     if (antwort === "No") {
       setFormularentwurf(erstelleFormularentwurf(activeStep.formular));
       setFormularGeaendert(false);
+      setFormularBasisrevision(snapshot.sitzungsrevision);
       return true;
     }
     return false;
   };
 
-  useEffect(() => {
-    onDraftGuard(darfFormularVerlassen, formularGeaendert);
+  useLayoutEffect(() => {
+    onDraftGuard(
+      paketwechselBusy ? async () => false : darfFormularVerlassen,
+      formularGeaendert || paketwechselBusy,
+    );
   });
 
   const wechsleZu = async (
@@ -1194,6 +1430,7 @@ function WizardShell({
       erstelleFormularentwurf(snapshot.schritte[index].formular),
     );
     setFormularGeaendert(false);
+    setFormularBasisrevision(snapshot.sitzungsrevision);
     setWizardFehler(null);
     setActiveIndex(index);
   };
@@ -1203,7 +1440,7 @@ function WizardShell({
     if (await darfFormularVerlassen()) setPreview(true);
   };
   useEffect(() => {
-    if (preview) return;
+    if (preview || regelpaketwechsel) return;
     const handler = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
         event.preventDefault();
@@ -1228,6 +1465,22 @@ function WizardShell({
         onOptions={setOutputOptions}
         onBack={() => setPreview(false)}
         heroRevision={JSON.stringify(snapshot.heldenentwurf)}
+      />
+    );
+
+  if (regelpaketwechsel)
+    return (
+      <Regelpaketwechsel
+        snapshot={snapshot}
+        onBusyChange={setPaketwechselBusy}
+        onBack={() => setRegelpaketwechsel(false)}
+        onUpdate={(neu, datei) => {
+          onWizardUpdate(neu, datei);
+          setFormularentwurf(
+            erstelleFormularentwurf(neu.schritte[activeIndex].formular),
+          );
+          setFormularGeaendert(false);
+        }}
       />
     );
 
@@ -1273,6 +1526,17 @@ function WizardShell({
             </button>
             <button
               type="button"
+              disabled={busy || wizardBusy}
+              onClick={() =>
+                void uebernehmeFormular(true).then((ok) => {
+                  if (ok) setRegelpaketwechsel(true);
+                })
+              }
+            >
+              Regelpaket wechseln
+            </button>
+            <button
+              type="button"
               onClick={() =>
                 void darfFormularVerlassen().then(async (ok) => {
                   if (ok) await onNew();
@@ -1307,7 +1571,7 @@ function WizardShell({
             <button
               type="button"
               onClick={() =>
-                void uebernehmeFormular().then((ok) => ok && onSave())
+                void uebernehmeFormular(true).then((ok) => ok && onSave())
               }
               disabled={busy || wizardBusy}
             >
@@ -1316,7 +1580,7 @@ function WizardShell({
             <button
               type="button"
               onClick={() =>
-                void uebernehmeFormular().then((ok) => ok && onSaveAs())
+                void uebernehmeFormular(true).then((ok) => ok && onSaveAs())
               }
               disabled={busy || wizardBusy}
             >
@@ -1367,6 +1631,29 @@ function WizardShell({
               Abbrechen
             </button>
           </div>
+        </section>
+      )}
+      <KiSteuerung />
+      {formularVeraltet && (
+        <section className="file-alert" role="status">
+          <div>
+            <strong>Der Held wurde inzwischen geändert</strong>
+            <p>
+              Deine offenen Eingaben bleiben erhalten. Sie können erst nach
+              einem Abgleich mit dem aktuellen Stand übernommen werden.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setFormularentwurf(erstelleFormularentwurf(activeStep.formular));
+              setFormularBasisrevision(snapshot.sitzungsrevision);
+              setFormularGeaendert(false);
+              setWizardFehler(null);
+            }}
+          >
+            Formular auf aktuellen Stand setzen
+          </button>
         </section>
       )}
       {snapshot.verworfene_folgeentscheidungen.length > 0 && (
@@ -1437,13 +1724,69 @@ function WizardShell({
               {statusText(activeStep.status, activeStep.blockierende_anzahl)}
             </span>
           </div>
-          <WizardStepForm
-            formular={activeStep.formular}
-            entwurf={snapshot.heldenentwurf}
-            draft={formularentwurf}
-            onChange={aktualisiereEntwurf}
-            renderSource={(source) => <SourceReference source={source} />}
-          />
+          <fieldset className="step-form-fields" disabled={wizardBusy || busy}>
+            <WizardStepForm
+              formular={angezeigtesFormular}
+              entwurf={snapshot.heldenentwurf}
+              aussehen={
+                (passendeVorschau ?? (!formularGeaendert ? snapshot : null))
+                  ?.heldenentwurf.aussehen ?? null
+              }
+              draft={formularentwurf}
+              onChange={aktualisiereEntwurf}
+              renderSource={(source) => <SourceReference source={source} />}
+              vorherigeSfInstanzen={
+                activeStep.formular.typ === "paketauswahl"
+                  ? (
+                      activeStep.formular.formular.sonderfertigkeitswahlen ?? []
+                    ).map((w) => w.instanz_id)
+                  : []
+              }
+            />
+          </fieldset>
+          {(formularentwurf?.schritt === "kampfwertaufteilung" ||
+            (formularentwurf?.schritt === "paketauswahl" &&
+              formularentwurf.auswahl.eintrag)) &&
+            snapshot.sitzungsrevision &&
+            !passendeVorschau &&
+            !vorschauFehler && <p role="status">Vorschau wird berechnet …</p>}
+          {formularentwurf?.schritt === "paketauswahl" && passendeVorschau && (
+            <section className="paket-vorschau" aria-label="Auswahlvorschau">
+              <h3>Vorschau</h3>
+              <p>
+                GP-Saldo nach Übernahme:{" "}
+                {passendeVorschau.heldenentwurf.gp_konto.saldo}
+              </p>
+              {passendeVorschau.verworfene_folgeentscheidungen.map((v, i) => (
+                <p key={i}>{v.meldung}</p>
+              ))}
+              {passendeVorschau.pruefergebnisse
+                .filter((p) => p.schritt === activeStep.schritt)
+                .map(({ ergebnis }, i) => (
+                  <ResultCard key={i} result={ergebnis} compact />
+                ))}
+            </section>
+          )}
+          {formularentwurf?.schritt === "kampfwertaufteilung" &&
+            passendeVorschau && (
+              <section
+                className="paket-vorschau"
+                aria-label="Prüfung der Kampfwertaufteilung"
+              >
+                {passendeVorschau.pruefergebnisse
+                  .filter((p) => p.schritt === activeStep.schritt)
+                  .map(({ ergebnis }, i) => (
+                    <ResultCard key={i} result={ergebnis} compact />
+                  ))}
+              </section>
+            )}
+          {(formularentwurf?.schritt === "paketauswahl" ||
+            formularentwurf?.schritt === "kampfwertaufteilung") &&
+            vorschauFehler && (
+              <p role="alert" className="form-error">
+                {vorschauFehler}
+              </p>
+            )}
           {wizardFehler && (
             <p className="form-error" role="alert">
               {wizardFehler}

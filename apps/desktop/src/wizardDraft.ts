@@ -7,6 +7,13 @@ export function erstelleFormularentwurf(
   formular: WizardFormularDto,
 ): WizardAenderungDto | null {
   switch (formular.typ) {
+    case "hinweis":
+      return null;
+    case "paketauswahl":
+      return {
+        schritt: "paketauswahl",
+        auswahl: formular.formular.aktuelle_auswahl,
+      };
     case "konzept":
       return {
         schritt: "konzept",
@@ -37,7 +44,7 @@ export function erstelleFormularentwurf(
       return {
         schritt: "eigenschaften-und-sozialstatus",
         basiswerte: formular.basiswerte,
-        sozialstatus: formular.sozialstatus ?? 5,
+        sozialstatus: formular.sozialstatus ?? formular.sozialstatus_minimum,
       };
     case "vor-nachteile-und-sonderfertigkeiten":
       return {
@@ -56,7 +63,16 @@ export function erstelleFormularentwurf(
     case "abgeleitete-werte":
       return { schritt: "abgeleitete-werte" };
     case "kampfwerte":
-      return { schritt: "kampfwerte" };
+      return {
+        schritt: "kampfwertaufteilung",
+        aufteilungen: formular.angebote
+          .filter(({ werte }) => werte.modus === "nahkampf")
+          .map(({ talent, werte }) => ({
+            talent: talent.id,
+            at_anteil: werte.at_anteil,
+            pa_anteil: werte.pa_anteil,
+          })),
+      };
     case "ausruestung":
       return { schritt: "ausruestung" };
     case "persoenlichkeit":

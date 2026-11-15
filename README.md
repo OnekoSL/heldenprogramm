@@ -13,6 +13,12 @@ abgeschlossen. Die private Windows-Ausgabe `v0.1.0` wird ausschließlich im
 privaten Regelwerk-Repository bereitgestellt. Die stabile Zielreihenfolge steht
 in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
+Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
+Kultur und Profession. Alle 724 Quellpakete sind adressierbar, ihre vollständige
+fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der begrenzte
+Handwerkerpfad und die lokale MCP-Steuerung sind abgenommen. Der aktuelle
+Prüfstand und die nächsten Teilaufgaben stehen in der TODO-Liste.
+
 Das druckbare Heldendokument entsteht in M7. Der
 [Druckplan](docs/plans/heldendokument.md) beschreibt Vorlagenabgleich,
 tintensparende A4-Bögen, Datenbedarf, PDF/Vorschau/Druck und Abnahme.
@@ -27,8 +33,8 @@ PDF-Speicherung und nativen Windows-Druck; die vollständige Abnahme steht noch 
 [ADR 0028](docs/adr/0028-ausgabesitzung-und-windows-druck.md) beschreibt die
 unveränderliche Ausgabesitzung und die geplante Begleiter-Erweiterung von M7.
 
-Der erste nutzbare Schnitt soll einen nichtmagischen Helden über alle zwölf
-Erstellungsschritte führen, validieren und als versionierte JSON-Datei speichern.
+Der abgenommene Referenzschnitt führt einen nichtmagischen Helden über alle zwölf
+Erstellungsschritte, validiert ihn und speichert ihn als versionierte JSON-Datei.
 Der festgelegte Referenzpfad lautet:
 
 `mittellaender` → `mittellaendische-staedte` → `handwerker-handwerkerin`
@@ -43,6 +49,69 @@ Der festgelegte Referenzpfad lautet:
   als Laufzeitformat
 
 Die Architekturentscheidungen sind unter [docs/adr](docs/adr) dokumentiert.
+
+Der begrenzte CORE-005-Referenzpfad verwendet den ausdrücklich gewählten Beruf
+Schreiner/Tischler und das separate Arbeitsregelpaket `0.2.0-alpha.9`.
+`Handwerker-Referenz starten.bat` startet diesen Prüfstand; der normale
+Start und private Release behalten ihr bisheriges Standardpaket.
+Haupt-/Hilfstalente, Waffenwahl, Ortskenntnis und Aufenthaltsbelege sind
+explizite Eingaben. Die noch offene allgemeine RKP-Abnahme wird dadurch
+nicht ersetzt. Einzelheiten stehen in [ADR 0033](docs/adr/0033-handwerker-referenzpfad-und-schema-v11.md).
+
+Die quelllokalen Ersetzungen und Entfernungen der 18 betroffenen RKP-Pakete
+stehen separat in `0.2.0-alpha.10` bereit.
+`RKP-Ersetzungen starten.bat` startet diesen Arbeitsstand. Schema 12 ergänzt
+die gezielten Quellenänderungen; bisherige Pakete bleiben lesbar. Die passende
+Geländeart des Hirten bleibt ausdrücklich ungeklärt. Einzelheiten stehen in
+[ADR 0035](docs/adr/0035-quelllokale-paket-sf-aenderungen.md).
+
+## KI-Steuerung über MCP
+
+Im Erstellungsassistenten „KI-Steuerung“ aufklappen und „KI-Steuerung aktivieren“
+wählen. Die angezeigten Verbindungseinstellungen in die MCP-Konfiguration der
+KI-Anwendung übernehmen. Benötigt wird Node.js 24 im Suchpfad. Der lokale
+MCP-Adapter wird beim Start im Entwicklungsmodus und beim Desktop-Build
+automatisch gebündelt und als Anwendungsressource bereitgestellt.
+
+Die drei Werkzeuge arbeiten am gerade geöffneten Helden:
+
+| Werkzeug                | Wirkung                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `held_lesen`            | Aktueller Snapshot mit `sitzungsrevision`, Formularoptionen und Regelmeldungen.                                                |
+| `aenderung_pruefen`     | Vollständige Schrittänderung samt `basisrevision` auswerten; liefert Vorschau und `pruefung_id`, ohne den Helden zu verändern. |
+| `aenderung_uebernehmen` | Genau diese einmalige `pruefung_id` am unveränderten Bearbeitungsstand übernehmen.                                             |
+
+Beispiel für `aenderung_pruefen` nach `held_lesen` (Revision aus der echten
+Antwort einsetzen, unveränderte Felder des Schritts beibehalten):
+
+```json
+{
+  "basisrevision": "1",
+  "aenderung": {
+    "schritt": "konzept",
+    "rolle": "Reisender Handwerker",
+    "notizen": null,
+    "geschlecht": "divers"
+  }
+}
+```
+
+Danach `aenderung_uebernehmen` mit `{ "pruefung_id": "ID aus der Prüfung" }`
+aufrufen. Bei einem Revisionskonflikt erneut lesen und prüfen. `bereit` bedeutet
+eine ausgeführte Aktion; die fachlichen Prüfmeldungen und der Heldenstatus
+bleiben maßgeblich. Die KI verwendet nur bereits implementierte Fachfunktionen.
+
+Übernommene Änderungen erscheinen im Fenster und bleiben bis zum normalen
+Speichern ungespeichert. Offene Formulareingaben bleiben bei KI-Änderungen
+erhalten; veraltete Eingaben müssen vor einer Übernahme abgeglichen werden.
+Dateiwechsel, „KI-Verbindung trennen“ und Programmende beenden den Zugang.
+Die Verbindungseinstellungen enthalten ein nur für diese Aktivierung gültiges
+Zugangstoken. Nach erneutem Aktivieren die neuen Einstellungen verwenden.
+
+Entwicklungsprüfungen: `pnpm mcp:build`, `pnpm test:mcp` und
+`cargo test --locked -p heldenprogramm --lib mcp`. Die
+[Windows-Abnahme](docs/qa/mcp-steuerung.md) prüft den vollständigen Weg durch die
+Anwendung; [ADR 0036](docs/adr/0036-lokale-mcp-steuerung.md) beschreibt die Grenzen.
 
 ## Voraussetzungen
 
@@ -206,7 +275,7 @@ werden nicht manuell bearbeitet.
 ## Regeldatenschemas
 
 `heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge der
-22 formalisierten Katalogarten und ihrer Referenzen. Das aktuelle Schema v7 umfasst neben
+22 formalisierten Katalogarten und ihrer Referenzen. Das aktuelle Schema v9 umfasst neben
 Rassen, Kulturen, Professionen, Merkmalen und Sonderfertigkeiten auch
 Fertigkeiten, Zauber, Repräsentationen, Liturgien, Rituale, Traditionen, Weihen,
 Altersgrundgruppen und Ausrüstung. Die 21 Draft-2020-12-Schemas und ihr
@@ -216,11 +285,12 @@ Prüfsummenmanifest werden erzeugt mit:
 pnpm rules:schema:generate
 ```
 
-Jede aktuelle YAML-Datei enthält genau einen Eintrag mit `schema_version: 7`,
+Neue parametergebundene Paketvergaben verwenden `schema_version: 10`; der Reader akzeptiert
+weiterhin die historischen Versionen 7, 8 und 9. Jede YAML-Datei enthält genau einen Eintrag mit
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
-`ausstehend`. Die historischen Schema-Snapshots v1 bis v6 bleiben unverändert;
-das private Regel-Repository übernimmt den aktuellen v7-Snapshot bytegleich und
+`ausstehend`. Die historischen Schema-Snapshots v1 bis v9 bleiben unverändert;
+das private Regel-Repository übernimmt den aktuellen v10-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
@@ -249,6 +319,26 @@ getrennt. Details stehen in [ADR 0029](docs/adr/0029-tierkatalog-und-schema-v7.m
 Echte Regeldaten verbleiben im
 privaten Schwester-Repository; der deterministische JSON-Paketbau gehört zu
 `DATA-003`.
+
+Schema v8 ergänzt die RKP-Auswahlmetadaten. Schema v9 ergänzt typisierte
+Sonderfertigkeitswirkungen, Erwerbsstaffeln, Aufenthaltsvoraussetzungen und
+Merkmalsaufwertungen. Die Engine prüft transitive Einsetzbarkeit und tatsächliche
+Paketverbilligungen; situative Proben werden über explizite Kontextabfragen
+ausgewertet. Quellenbelegte Kurzregeln bleiben beschreibend. Einzelheiten und
+die damaligen Anwendungsgrenzen stehen in
+[ADR 0031](docs/adr/0031-sonderfertigkeiten-und-schema-v9.md).
+Schema v10 bindet automatische und verbilligte parametrisierte SF an stabile
+Vergabe-IDs des konkreten RKP-Ursprungs. Feste Varianten, eingeschränkte Auswahl
+und ergänzende Gelände lassen sich damit getrennt auswerten. Mehrere Quellen
+bleiben nachweisbar; gleicher Geländebesitz zählt für Wirkung und Erwerbsstaffel
+einmal. Heldendateiformat 6 bleibt unverändert: Variante und Lernbeleg werden
+anhand der Vergabe-ID erhalten. Alte Zustände ohne eindeutigen Paketursprung
+bleiben mit ihren Eingaben als Konflikt sichtbar. Details stehen in
+[ADR 0032](docs/adr/0032-variantenbindung-fuer-paketsonderfertigkeiten.md).
+Der Referenzindex bewahrt die Schemaversion der Quelldokumente getrennt von
+der Paketversion. So bleibt die belegte historische Alterszuordnung älterer
+Rassen auch im gemischten Schema-9-Paket erhalten. Neue Einträge ohne
+ausdrückliche Zuordnung oder Herkunftsnachweis erhalten keine angenommene Altersgruppe.
 
 Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
 Crate. Paketformat v2 beschreibt Manifest, alle 22 Katalogmaps, Referenzindex und die
@@ -292,16 +382,20 @@ Flufftexte oder Webinhalte innerhalb der Anwendung geladen.
 ## Heldendateien
 
 `heldenprogramm-hero-file` definiert das eigene Format `*.held.json`. Das
-aktuelle Format v4 unterscheidet zwei geschlossene Inhaltsarten: normale
+aktuelle Format v6 unterscheidet zwei geschlossene Inhaltsarten: normale
 Heldenentwürfe binden sich an Regel-, Paket-, Schema- und Paketformatversion
 sowie die SHA-256-Prüfsumme des verwendeten Regelpakets; importierte
 HLD-Altbestände besitzen bewusst keine fachlich falsche Regelpaketbindung.
 `lade_heldendatei` liest ausschließlich UTF-8-JSON, prüft alle Felder strikt und
-migriert v0 bis v3 sequenziell nach v4. Neben Geschlecht und AP-Zweckbindungen
+migriert v0 bis v5 sequenziell nach v6. Neben Geschlecht und AP-Zweckbindungen
 ergänzt die v3-Migration leere Mehrfachprofessionen und Paketwahlen sowie
 `aussehen: null`; ein historischer Alterswert wird verlustfrei als freie
 Alterswahl übernommen. Das Ergebnis
 enthält das aktuelle Dokument und die ausgeführten Migrationsschritte.
+Version 5 bindet Spielleiterfreigaben an ihren konkreten Anlass. Version 6
+ergänzt den ausdrücklich optionalen SF-Lernbeleg. Historische Dateien erhalten
+`lernbeleg: null`; Aufenthalt und Anerkennung werden niemals erfunden. Die
+ursprüngliche Regelpaketbindung und die Reihenfolge eigener SF-Käufe bleiben erhalten.
 
 `serialisiere_heldendatei` erzeugt deterministisches, eingerücktes JSON mit LF
 und abschließendem Zeilenumbruch. Beide Funktionen arbeiten weiterhin nur im

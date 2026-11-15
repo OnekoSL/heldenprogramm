@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "identifier": "de.heldenprogramm.desktop",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "pnpm --filter @heldenprogramm/mcp build && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "pnpm --filter @heldenprogramm/mcp build && pnpm build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -49,7 +49,8 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "pdf-resources/": "pdf/"
+      "pdf-resources/": "pdf/",
+      "mcp-resources/": "mcp/"
     }
   }
 }

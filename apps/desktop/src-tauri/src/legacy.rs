@@ -210,10 +210,12 @@ pub fn analysiere_hld_archiv(pfad: String) -> HldArchivanalyseAntwortDto {
 
 #[tauri::command]
 pub fn importiere_hld_eintrag(
+    app: tauri::AppHandle,
     sitzung: tauri::State<'_, LegacySitzung>,
     pfad: String,
     mut auswahl: HldEintragsauswahl,
 ) -> HeldendateiaktionDto {
+    crate::mcp::trenne_mcp(&app);
     let pfad = PathBuf::from(pfad);
     auswahl.archivdateiname = pfad
         .file_name()

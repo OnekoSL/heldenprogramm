@@ -4,6 +4,10 @@ mod pdf;
 pub use pdf::*;
 mod output;
 pub use output::*;
+mod rkp;
+pub use rkp::*;
+mod mcp;
+pub use mcp::*;
 
 use std::{
     collections::BTreeMap,
@@ -51,13 +55,37 @@ pub struct WizardWurfanforderungDto {
     pub titel: String,
     pub anzahl: u8,
     pub seiten: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub seiten_je_wurf: Option<Vec<u16>>,
     pub bonus: i16,
     pub aktuelle_ergebnisse: Vec<u16>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardKampfangebotDto {
+    pub talent: WizardKatalogoptionDto,
+    pub werte: Kampfwert,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WizardKampfaufteilungDto {
+    pub talent: KatalogId,
+    pub at_anteil: Option<i32>,
+    pub pa_anteil: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "typ", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum WizardFormularDto {
+    Hinweis {
+        meldung: String,
+    },
+    Paketauswahl {
+        formular: Box<WizardPaketformularDto>,
+    },
     Konzept {
         rolle: String,
         notizen: Option<String>,
@@ -82,8 +110,11 @@ pub enum WizardFormularDto {
     EigenschaftenUndSozialstatus {
         basiswerte: BTreeMap<Eigenschaft, i32>,
         sozialstatus: Option<i32>,
-        minimum: i32,
-        maximum: i32,
+        eigenschaft_minimum: i32,
+        eigenschaft_maximum: i32,
+        eigenschaftssumme_maximum: i32,
+        sozialstatus_minimum: i32,
+        sozialstatus_maximum: i32,
     },
     VorNachteileUndSonderfertigkeiten {
         veteran: bool,
@@ -103,6 +134,7 @@ pub enum WizardFormularDto {
     },
     Kampfwerte {
         bestaetigt: bool,
+        angebote: Vec<WizardKampfangebotDto>,
     },
     Ausruestung {
         bestaetigt: bool,
@@ -139,6 +171,9 @@ pub struct WizardPruefergebnisDto {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct WizardSnapshotDto {
+    #[serde(default)]
+    #[ts(optional)]
+    pub sitzungsrevision: Option<String>,
     pub heldenentwurf: Heldenentwurf,
     pub schritte: Vec<WizardSchrittDto>,
     pub pruefergebnisse: Vec<WizardPruefergebnisDto>,
@@ -148,9 +183,12 @@ pub struct WizardSnapshotDto {
     pub verworfene_folgeentscheidungen: Vec<VerworfeneFolgeentscheidung>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(tag = "schritt", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum WizardAenderungDto {
+    Paketauswahl {
+        auswahl: WizardPaketaenderungDto,
+    },
     Konzept {
         rolle: String,
         notizen: Option<String>,
@@ -180,6 +218,9 @@ pub enum WizardAenderungDto {
     },
     AbgeleiteteWerte,
     Kampfwerte,
+    Kampfwertaufteilung {
+        aufteilungen: Vec<WizardKampfaufteilungDto>,
+    },
     Ausruestung,
     Persoenlichkeit {
         name: String,
@@ -192,6 +233,7 @@ pub enum WizardAenderungDto {
 impl WizardAenderungDto {
     pub fn erstellungsschritt(&self) -> Erstellungsschritt {
         match self {
+            Self::Paketauswahl { auswahl } => auswahl.bereich.schritt(),
             Self::Konzept { .. } => Erstellungsschritt::Konzept,
             Self::Rasse { .. } => Erstellungsschritt::Rasse,
             Self::Kultur { .. } => Erstellungsschritt::Kultur,
@@ -206,7 +248,7 @@ impl WizardAenderungDto {
                 Erstellungsschritt::StartApFertigkeitenZauberUndAlter
             }
             Self::AbgeleiteteWerte => Erstellungsschritt::AbgeleiteteWerte,
-            Self::Kampfwerte => Erstellungsschritt::Kampfwerte,
+            Self::Kampfwerte | Self::Kampfwertaufteilung { .. } => Erstellungsschritt::Kampfwerte,
             Self::Ausruestung => Erstellungsschritt::Ausruestung,
             Self::Persoenlichkeit { .. } => Erstellungsschritt::Persoenlichkeit,
         }
@@ -216,6 +258,8 @@ impl WizardAenderungDto {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 pub enum WizardAenderungsfehlercode {
+    AuswahlGesperrt,
+    VeralteteRevision,
     SitzungNichtBereit,
     ReferenzpfadNichtVerfuegbar,
     EingabeStrukturellUngueltig,
@@ -273,6 +317,8 @@ pub enum Heldendateiaktionsfehlercode {
     DateiNichtLesbar,
     DateiUngueltig,
     RegelpaketAbweichend,
+    VeralteteRevision,
+    ZielExistiert,
     ZielNichtGueltig,
     ExternGeaendert,
     SpeicherpfadFehlt,
@@ -414,6 +460,27 @@ pub fn schreibe_typescript_vertraege(output: &Path) -> Result<(), Vertragsfehler
     HeldendateiaktionDto::export_all(&config)?;
     WizardAenderungDto::export_all(&config)?;
     WizardAenderungsantwortDto::export_all(&config)?;
+    WizardVorschauAntwortDto::export_all(&config)?;
+    McpStatusDto::export_all(&config)?;
+    RegelpaketwechselDto::export_all(&config)?;
+    // Mehrzeilige ts-rs-Deklarationen können Leerzeichen vor dem Umbruch
+    // enthalten. Auch diese Ausgabe bleibt bytegenau und ohne Zeilenrest.
+    for datei in dateien(output)?.into_keys() {
+        if datei.extension().and_then(|extension| extension.to_str()) == Some("ts") {
+            let pfad = output.join(datei);
+            let text = fs::read_to_string(&pfad)?;
+            let kanonisch = format!(
+                "{}\n",
+                text.lines()
+                    .map(str::trim_end)
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            );
+            if text != kanonisch {
+                fs::write(pfad, kanonisch)?;
+            }
+        }
+    }
     schreibe_index(output)?;
     Ok(())
 }

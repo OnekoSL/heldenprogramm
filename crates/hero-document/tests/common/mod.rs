@@ -72,6 +72,7 @@ pub fn vollstaendiger_held(paket: &Regelpaket) -> Heldenentwurf {
             "neutrale-profession",
         )),
         professionsvarianten: Vec::new(),
+        professionshauptvariante: None,
         weitere_professionen: Vec::new(),
         paketwahlen: Vec::new(),
     });

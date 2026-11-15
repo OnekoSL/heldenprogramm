@@ -285,7 +285,16 @@ impl Kontext<'_> {
         let mut zeilen = Vec::new();
         for (n, k) in h.kampfwerte.iter().flatten().enumerate() {
             let path = format!("/kampfwerte/{n}");
-            let talent = referenz_id(&k.talent).and_then(|id| h.talente.as_ref()?.get(id));
+            let talent = referenz_id(&k.talent).and_then(|id| {
+                h.talente
+                    .as_ref()
+                    .and_then(|talente| talente.get(id))
+                    .or_else(|| {
+                        h.weitere_fertigkeiten.iter().find(|talent| {
+                            talent.aktiviert && referenz_id(&talent.katalog) == Some(id)
+                        })
+                    })
+            });
             let mut at = self.berechnet("talent-kampf.at", "Talent-AT", k.attacke, &path);
             let mut pa = self.berechnet("talent-kampf.pa", "Talent-PA", k.parade, &path);
             let mut fk = self.berechnet("talent-kampf.fk", "Talent-FK", k.fernkampf, &path);

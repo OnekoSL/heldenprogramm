@@ -1,0 +1,166 @@
+{
+  "$defs": {
+    "Altersgrundgruppeneintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "allgemeiner_professionsaufschlag_enthalten": {
+          "type": "boolean"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "maximum": {
+          "format": "double",
+          "type": "number"
+        },
+        "minimum": {
+          "format": "double",
+          "type": "number"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "zufallsformel": {
+          "$ref": "#/$defs/Wuerfelausdruck"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "minimum",
+        "maximum",
+        "zufallsformel",
+        "allgemeiner_professionsaufschlag_enthalten",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 11,
+      "minimum": 7,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    },
+    "Wuerfelausdruck": {
+      "additionalProperties": false,
+      "properties": {
+        "anzahl": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "bonus": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "seiten": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 2,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "anzahl",
+        "seiten",
+        "bonus"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v11:altersgrundgruppen",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Altersgrundgruppeneintrag"
+        },
+        "katalogart": {
+          "const": "altersgrundgruppe",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Altersgrundgruppendokument"
+}

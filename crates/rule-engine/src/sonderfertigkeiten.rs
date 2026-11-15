@@ -1,0 +1,293 @@
+use std::collections::BTreeSet;
+
+use super::*;
+
+/// Wirkungen für die Ausgabe und explizite Anwendungsabfragen. Kurzregeln
+/// bleiben beschreibend und werden nicht als ausgeführte Mechanik ausgegeben.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AngewandteSonderfertigkeitswirkung {
+    pub sonderfertigkeit: KatalogId,
+    pub variante: Option<KatalogId>,
+    pub wirkung: Sonderfertigkeitswirkung,
+}
+
+pub fn sonderfertigkeitswirkungen(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+) -> Vec<AngewandteSonderfertigkeitswirkung> {
+    let mut gesehen = BTreeSet::new();
+    held.sonderfertigkeiten
+        .iter()
+        .enumerate()
+        .filter(|(i, sf)| {
+            sf.erworben && sf.einsetzbar && ist_einsetzbar(*i, held, paket, &mut BTreeSet::new())
+        })
+        .filter_map(|(_, sf)| {
+            heldenreferenz_id(&sf.katalog)
+                .map(|id| (id, sf.variante.as_ref().and_then(heldenreferenz_id)))
+        })
+        .filter(|(id, variante)| gesehen.insert(((*id).clone(), variante.cloned())))
+        .filter_map(|(id, variante)| {
+            paket
+                .kataloge
+                .sonderfertigkeit
+                .get(id)
+                .map(|s| (id, variante, s))
+        })
+        .flat_map(|(id, variante, sf)| {
+            sf.wirkungen
+                .iter()
+                .map(move |wirkung| AngewandteSonderfertigkeitswirkung {
+                    sonderfertigkeit: id.clone(),
+                    variante: variante.cloned(),
+                    wirkung: wirkung.clone(),
+                })
+        })
+        .collect()
+}
+
+pub fn ausweichbonus(held: &Heldenentwurf, paket: &Regelpaket) -> i32 {
+    sonderfertigkeitswirkungen(held, paket)
+        .iter()
+        .filter_map(|w| match w.wirkung {
+            Sonderfertigkeitswirkung::Ausweichbonus { wert } => Some(i32::from(wert)),
+            _ => None,
+        })
+        .sum()
+}
+
+/// Balance und ihre enthaltene schwächere SF sind Alternativen, keine
+/// kumulierbaren Quellen derselben Erleichterung.
+pub fn proben_erleichterung(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    anlass: Sonderfertigkeitsanlass,
+    fertigkeit: Option<&KatalogId>,
+    eigenschaft: Option<RegelEigenschaft>,
+) -> i16 {
+    if anlass == Sonderfertigkeitsanlass::Gelaende {
+        return 0;
+    }
+    let mut werte = Vec::new();
+    for wirkung in sonderfertigkeitswirkungen(held, paket) {
+        if let Sonderfertigkeitswirkung::ProbenErleichterung {
+            anlass: a,
+            fertigkeiten,
+            eigenschaften,
+            wert,
+        } = wirkung.wirkung
+        {
+            if a == anlass && ziel_passt(&fertigkeiten, &eigenschaften, fertigkeit, eigenschaft) {
+                werte.push(wert);
+            }
+        }
+    }
+    for merkmal in held
+        .vorteile
+        .iter()
+        .chain(held.nachteile.iter())
+        .flatten()
+        .filter(|m| m.voraussetzungen_erfuellt)
+    {
+        if let Some(definition) =
+            heldenreferenz_id(&merkmal.katalog).and_then(|id| paket.kataloge.merkmal.get(id))
+        {
+            for wirkung in &definition.wirkungen {
+                if let Merkmalswirkung::ProbenErleichterung {
+                    anlass: a,
+                    fertigkeiten,
+                    eigenschaften,
+                    wert,
+                } = wirkung
+                {
+                    if *a == anlass
+                        && ziel_passt(fertigkeiten, eigenschaften, fertigkeit, eigenschaft)
+                    {
+                        werte.push(*wert);
+                    }
+                }
+            }
+        }
+    }
+    werte.into_iter().max().unwrap_or(0)
+}
+
+fn ziel_passt(
+    fertigkeiten: &[RegeldatenKatalogreferenz],
+    eigenschaften: &[RegelEigenschaft],
+    fertigkeit: Option<&KatalogId>,
+    eigenschaft: Option<RegelEigenschaft>,
+) -> bool {
+    fertigkeit.is_some_and(|id| {
+        fertigkeiten
+            .iter()
+            .any(|f| regeldatenreferenz_id(f) == Some(id))
+    }) || eigenschaft.is_some_and(|e| eigenschaften.contains(&e))
+}
+
+pub(super) fn einsetzbare_auswahl(held: &Heldenentwurf) -> BTreeSet<(Katalogart, KatalogId)> {
+    let mut ids = ausgewaehlte_ids(held);
+    ids.retain(|(art, id)| {
+        *art != Katalogart::Sonderfertigkeit
+            || held
+                .sonderfertigkeiten
+                .iter()
+                .any(|s| heldenreferenz_id(&s.katalog) == Some(id) && s.erworben && s.einsetzbar)
+    });
+    for m in held
+        .vorteile
+        .iter()
+        .chain(held.nachteile.iter())
+        .flatten()
+        .filter(|m| !m.voraussetzungen_erfuellt)
+    {
+        if let Some(id) = heldenreferenz_id(&m.katalog) {
+            ids.remove(&(Katalogart::Merkmal, id.clone()));
+        }
+    }
+    ids
+}
+
+pub(super) fn lernbeleg_genuegt(
+    sf: &Sonderfertigkeitszustand,
+    definition: &Sonderfertigkeitseintrag,
+) -> bool {
+    definition.aufenthalt_monate.is_none_or(|minimum| {
+        sf.lernbeleg.as_ref().is_some_and(|b| {
+            b.monate >= minimum
+                && (!b.laengere_unterbrechungen
+                    || (b.anerkannt && !b.begruendung.trim().is_empty()))
+        })
+    })
+}
+
+pub(super) fn variantenreferenz_genuegt(sf: &Sonderfertigkeitszustand, paket: &Regelpaket) -> bool {
+    sf.variante.as_ref().is_none_or(|variante| {
+        matches!(variante, Katalogreferenz::Aufgeloest { katalogart: Katalogart::Sonderfertigkeit, katalogversion, .. }
+            if heldenreferenz_id(&sf.katalog).and_then(|id| paket.referenzindex.sonderfertigkeit.get(id))
+                .is_some_and(|index| &index.katalogversion == katalogversion))
+    })
+}
+
+pub(super) fn ist_einsetzbar(
+    index: usize,
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    besucht: &mut BTreeSet<usize>,
+) -> bool {
+    let sf = &held.sonderfertigkeiten[index];
+    if !sf.erworben || !besucht.insert(index) {
+        return false;
+    }
+    let gueltig = (|| {
+        let id = heldenreferenz_id(&sf.katalog)?;
+        let definition = paket.kataloge.sonderfertigkeit.get(id)?;
+        if !variantenreferenz_genuegt(sf, paket) {
+            return Some(false);
+        }
+        let variante = sf.variante.as_ref().and_then(heldenreferenz_id);
+        let profil = variante.and_then(|id| definition.varianten.iter().find(|v| &v.id == id));
+        if variante.is_some() && profil.is_none()
+            || (!definition.varianten.is_empty()
+                && (definition.aufenthalt_monate.is_some()
+                    || definition.kosten.erwerbsstaffel.is_some())
+                && profil.is_none())
+        {
+            return Some(false);
+        }
+        if !lernbeleg_genuegt(sf, definition) {
+            return Some(false);
+        }
+        let kontext = Auswertungskontext {
+            held,
+            gewaehlt: ausgewaehlte_ids(held),
+            magiestatus: magiestatus(paket, held),
+        };
+        Some(
+            definition
+                .voraussetzungen
+                .iter()
+                .chain(profil.into_iter().flat_map(|v| v.voraussetzungen.iter()))
+                .all(|b| bedingung_genuegt(b, held, paket, besucht, &kontext)),
+        )
+    })()
+    .unwrap_or(false);
+    besucht.remove(&index);
+    gueltig
+}
+
+fn bedingung_genuegt(
+    b: &Bedingung,
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    besucht: &mut BTreeSet<usize>,
+    kontext: &Auswertungskontext<'_>,
+) -> bool {
+    match b {
+        Bedingung::Alle { bedingungen } => bedingungen
+            .iter()
+            .all(|b| bedingung_genuegt(b, held, paket, besucht, kontext)),
+        Bedingung::MindestensEine { bedingungen } => bedingungen
+            .iter()
+            .any(|b| bedingung_genuegt(b, held, paket, besucht, kontext)),
+        Bedingung::Nicht { bedingung } => {
+            !bedingung_genuegt(bedingung, held, paket, besucht, kontext)
+        }
+        Bedingung::Katalogauswahl {
+            referenz:
+                RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Sonderfertigkeit,
+                    id,
+                },
+            gewaehlt,
+        } => {
+            held.sonderfertigkeiten.iter().enumerate().any(|(i, s)| {
+                heldenreferenz_id(&s.katalog) == Some(id) && ist_einsetzbar(i, held, paket, besucht)
+            }) == *gewaehlt
+        }
+        _ => matches!(pruefe_bedingung(b, kontext), Ok(true)),
+    }
+}
+
+pub fn proben_erleichterung_im_gelaende(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    gelaende: &KatalogId,
+    fertigkeit: &KatalogId,
+) -> i16 {
+    sonderfertigkeitswirkungen(held, paket)
+        .iter()
+        .filter(|w| w.variante.as_ref() == Some(gelaende))
+        .filter_map(|w| match &w.wirkung {
+            Sonderfertigkeitswirkung::ProbenErleichterung {
+                anlass: Sonderfertigkeitsanlass::Gelaende,
+                fertigkeiten,
+                wert,
+                ..
+            } if fertigkeiten
+                .iter()
+                .any(|f| regeldatenreferenz_id(f) == Some(fertigkeit)) =>
+            {
+                Some(*wert)
+            }
+            _ => None,
+        })
+        .max()
+        .unwrap_or(0)
+}
+
+pub(super) fn verschiebe_spalte(spalte: Steigerungsspalte, verschiebung: i16) -> Steigerungsspalte {
+    let spalten = [
+        Steigerungsspalte::APlus,
+        Steigerungsspalte::A,
+        Steigerungsspalte::B,
+        Steigerungsspalte::C,
+        Steigerungsspalte::D,
+        Steigerungsspalte::E,
+        Steigerungsspalte::F,
+        Steigerungsspalte::G,
+        Steigerungsspalte::H,
+    ];
+    let index = spalten.iter().position(|s| *s == spalte).unwrap() as i16;
+    spalten[(index + verschiebung).clamp(0, 8) as usize]
+}

@@ -21,18 +21,25 @@ const readJson = async (relativePath) =>
   JSON.parse(await readFile(path.join(root, relativePath), "utf8"));
 
 if (mode === "versions") {
-  const [rootPackage, desktopPackage, contractsPackage, tauriConfig] =
-    await Promise.all([
-      readJson("package.json"),
-      readJson("apps/desktop/package.json"),
-      readJson("packages/contracts/package.json"),
-      readJson("apps/desktop/src-tauri/tauri.conf.json"),
-    ]);
+  const [
+    rootPackage,
+    desktopPackage,
+    contractsPackage,
+    tauriConfig,
+    mcpPackage,
+  ] = await Promise.all([
+    readJson("package.json"),
+    readJson("apps/desktop/package.json"),
+    readJson("packages/contracts/package.json"),
+    readJson("apps/desktop/src-tauri/tauri.conf.json"),
+    readJson("apps/mcp/package.json"),
+  ]);
   for (const [name, value] of [
     ["Root-pnpm-Paket", rootPackage.version],
     ["Desktop-pnpm-Paket", desktopPackage.version],
     ["Vertragspaket", contractsPackage.version],
     ["Tauri-Konfiguration", tauriConfig.version],
+    ["MCP-Adapter", mcpPackage.version],
   ]) {
     if (value !== expectedVersion) {
       errors.push(
@@ -68,15 +75,30 @@ if (mode === "versions") {
   }
   if (
     JSON.stringify(productionConfig.bundle?.resources) !==
-    JSON.stringify({ "pdf-resources/": "pdf/" })
+    JSON.stringify({ "pdf-resources/": "pdf/", "mcp-resources/": "mcp/" })
   ) {
     errors.push(
-      "Der normale Produktionsbuild darf nur geprüfte PDF-Ressourcen mitliefern.",
+      "Der normale Produktionsbuild darf nur geprüfte PDF- und MCP-Ressourcen mitliefern.",
     );
   }
   if (releaseConfig.bundle?.active !== true) {
     errors.push(
       "Die private Release-Konfiguration aktiviert das Bundle nicht.",
+    );
+  }
+  if (releaseConfig.bundle?.resources?.["mcp-resources/"] !== "mcp/") {
+    errors.push("Die private Ausgabe enthält den MCP-Adapter nicht.");
+  }
+  try {
+    await access(
+      path.join(
+        root,
+        "apps/desktop/src-tauri/mcp-resources/heldenprogramm-mcp.cjs",
+      ),
+    );
+  } catch {
+    errors.push(
+      "Das gebündelte MCP-Programm fehlt; zuerst pnpm mcp:build ausführen.",
     );
   }
   if (

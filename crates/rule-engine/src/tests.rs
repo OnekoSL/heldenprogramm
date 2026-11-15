@@ -7,8 +7,733 @@ use proptest::{
 
 use super::*;
 
+#[path = "kampf_tests.rs"]
+mod kampf;
+
+#[path = "wahlgruppen_tests.rs"]
+mod wahlgruppen;
+
+#[path = "kontext_tests.rs"]
+mod kontext;
+
+#[path = "paket_sonderfertigkeiten_tests.rs"]
+mod paket_sonderfertigkeiten;
+
+#[path = "paket_sf_ersetzungen_tests.rs"]
+mod paket_sf_ersetzungen;
+
 fn paket() -> Regelpaket {
     serde_json::from_slice(include_bytes!("../tests/fixtures/neutral.rulepack.json")).unwrap()
+}
+
+fn parameterpaket() -> Regelpaket {
+    let mut paket = paket();
+    paket.manifest.schema_version = Schemaversion::V10;
+    let sf = paket
+        .kataloge
+        .sonderfertigkeit
+        .get_mut(&KatalogId::neu("neutrale-sonderfertigkeit").unwrap())
+        .unwrap();
+    sf.voraussetzungen.clear();
+    sf.bei_generierung_waehlbar = true;
+    sf.verbreitung = Regelverbreitung::Fest { wert: 7 };
+    sf.kosten.ap_berechnung = Wertausdruck::Ganzzahl { wert: 120 };
+    sf.kosten.gp_bei_generierung = Wertausdruck::Ganzzahl { wert: 3 };
+    sf.kosten.rabattregeln.clear();
+    sf.kosten.erwerbsstaffel = Some(Sonderfertigkeitserwerbsstaffel {
+        weitere_ap: 80,
+        weitere_gp: 2,
+    });
+    sf.varianten = ["parameter-a", "parameter-b"]
+        .into_iter()
+        .map(|id| Sonderfertigkeitsvariante {
+            id: KatalogId::neu(id).unwrap(),
+            anzeig_name: id.into(),
+            voraussetzungen: vec![],
+            verbreitung: None,
+            kosten: None,
+            quelle: sf.quelle.clone(),
+        })
+        .collect();
+    paket
+}
+
+fn parameterreferenz(paket: &Regelpaket, parameter: &str) -> Katalogreferenz {
+    let mut variante = referenz(
+        paket,
+        Katalogart::Sonderfertigkeit,
+        "neutrale-sonderfertigkeit",
+    );
+    if let Katalogreferenz::Aufgeloest { id, .. } = &mut variante {
+        *id = KatalogId::neu(parameter).unwrap();
+    }
+    variante
+}
+
+fn parameterkauf(paket: &Regelpaket, parameter: &str) -> Sonderfertigkeitszustand {
+    Sonderfertigkeitszustand {
+        katalog: referenz(
+            paket,
+            Katalogart::Sonderfertigkeit,
+            "neutrale-sonderfertigkeit",
+        ),
+        instanz_id: InstanzId::neu(format!("gekauft:{parameter}")).unwrap(),
+        variante: Some(parameterreferenz(paket, parameter)),
+        lernbeleg: None,
+        herkunft: Sonderfertigkeitsherkunft::Gekauft,
+        zahlungswaehrung: Zahlungswaehrung::Ap,
+        listenpreis_ap: None,
+        rabattquellen: vec![],
+        effektive_ap_kosten: 0,
+        effektive_gp_kosten: None,
+        verbreitung: Verbreitung::Variantenabhaengig,
+        voraussetzungen_erfuellt: false,
+        erworben: true,
+        einsetzbar: false,
+    }
+}
+
+fn parametervergabe(
+    paket: &Regelpaket,
+    slot: &str,
+    vergabe: Sonderfertigkeitsvergabeart,
+    variante: Sonderfertigkeitsparameterbindung,
+) -> Paketoperation {
+    Paketoperation::SonderfertigkeitVergeben {
+        id: KatalogId::neu(slot).unwrap(),
+        sonderfertigkeit: RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Sonderfertigkeit,
+            id: KatalogId::neu("neutrale-sonderfertigkeit").unwrap(),
+        },
+        vergabe,
+        variante,
+        quelle: paket
+            .kataloge
+            .sonderfertigkeit
+            .values()
+            .next()
+            .unwrap()
+            .quelle
+            .clone(),
+    }
+}
+
+fn feste_parameterbindung(id: &str) -> Sonderfertigkeitsparameterbindung {
+    Sonderfertigkeitsparameterbindung::Fest {
+        id: KatalogId::neu(id).unwrap(),
+    }
+}
+
+#[test]
+fn parametrisierte_rabatte_bleiben_ueber_pakete_und_neuauswertung_gebunden() {
+    let mut paket = parameterpaket();
+    let rabatt = parametervergabe(
+        &paket,
+        "rabatt-a",
+        Sonderfertigkeitsvergabeart::Verbilligt,
+        feste_parameterbindung("parameter-a"),
+    );
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .modifikationen
+        .push(rabatt);
+    let mut held = vollstaendiger_held(&paket);
+    held.sonderfertigkeiten = vec![
+        parameterkauf(&paket, "parameter-a"),
+        parameterkauf(&paket, "parameter-b"),
+    ];
+    let erste = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert_eq!(erste.sonderfertigkeiten[0].effektive_ap_kosten, 60);
+    assert_eq!(erste.sonderfertigkeiten[1].effektive_ap_kosten, 80);
+    assert_eq!(erste.sonderfertigkeiten[0].rabattquellen.len(), 1);
+    assert!(erste.sonderfertigkeiten[0].rabattquellen[0]
+        .as_str()
+        .ends_with(":kultur:neutrale-kultur:rabatt-a"));
+    assert_eq!(erste, werte_heldenentwurf_aus(&erste, &paket).unwrap());
+    let mut json = serde_json::to_value(&paket).unwrap();
+    json["manifest"]["paket_version"] = serde_json::json!("0.9.0");
+    for katalog in json["referenzindex"].as_object_mut().unwrap().values_mut() {
+        for eintrag in katalog.as_object_mut().unwrap().values_mut() {
+            eintrag["katalogversion"] = serde_json::json!("0.9.0");
+        }
+    }
+    let neu: Regelpaket = serde_json::from_value(json).unwrap();
+    let gewechselt = berechne_regelpaketwechsel(&erste, &neu)
+        .unwrap()
+        .heldenentwurf;
+    assert_eq!(gewechselt.sonderfertigkeiten.len(), 3);
+    assert!(!gewechselt
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "SF_VERGABE_VERWAIST"));
+    for sf in gewechselt.sonderfertigkeiten {
+        assert!(
+            matches!(sf.variante, Some(Katalogreferenz::Aufgeloest { katalogversion, .. }) if katalogversion.as_str() == "0.9.0")
+        );
+    }
+}
+
+#[test]
+fn paketparameter_erhalten_eingaben_und_deduplizieren_automatischen_besitz() {
+    let mut paket = parameterpaket();
+    let auto = parametervergabe(
+        &paket,
+        "kenntnis-a",
+        Sonderfertigkeitsvergabeart::Automatisch,
+        feste_parameterbindung("parameter-a"),
+    );
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .modifikationen
+        .push(auto.clone());
+    paket
+        .kataloge
+        .profession
+        .values_mut()
+        .next()
+        .unwrap()
+        .operationen
+        .push(auto);
+    let mut held = vollstaendiger_held(&paket);
+    held.sonderfertigkeiten
+        .push(parameterkauf(&paket, "parameter-b"));
+    let mut erste = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert_eq!(erste.sonderfertigkeiten[0].effektive_ap_kosten, 80);
+    assert_eq!(erste.sonderfertigkeiten.len(), 3);
+    assert!(!erste
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "SF_DOPPELT"));
+    assert_ne!(
+        erste.sonderfertigkeiten[1].instanz_id,
+        erste.sonderfertigkeiten[2].instanz_id
+    );
+    let beleg = Sonderfertigkeitslernbeleg {
+        monate: 6,
+        laengere_unterbrechungen: false,
+        anerkannt: false,
+        begruendung: "Neutraler Testaufenthalt".into(),
+    };
+    erste.sonderfertigkeiten[1].lernbeleg = Some(beleg.clone());
+    let erneut = werte_heldenentwurf_aus(&erste, &paket).unwrap();
+    assert_eq!(erneut.sonderfertigkeiten[1].lernbeleg, Some(beleg));
+    assert_eq!(erneut, werte_heldenentwurf_aus(&erneut, &paket).unwrap());
+}
+
+#[test]
+fn widerspruechliche_und_verwaiste_paketeingaben_bleiben_sichtbar() {
+    let mut paket = parameterpaket();
+    let auto = parametervergabe(
+        &paket,
+        "kenntnis-a",
+        Sonderfertigkeitsvergabeart::Automatisch,
+        feste_parameterbindung("parameter-a"),
+    );
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .modifikationen
+        .push(auto);
+    let mut erste = werte_heldenentwurf_aus(&vollstaendiger_held(&paket), &paket).unwrap();
+    erste.sonderfertigkeiten[0].variante = Some(parameterreferenz(&paket, "parameter-b"));
+    let widerspruch = werte_heldenentwurf_aus(&erste, &paket).unwrap();
+    assert_eq!(
+        heldenreferenz_id(widerspruch.sonderfertigkeiten[0].variante.as_ref().unwrap())
+            .unwrap()
+            .as_str(),
+        "parameter-b"
+    );
+    assert!(!widerspruch.sonderfertigkeiten[0].einsetzbar);
+    assert!(widerspruch
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "SF_VERGABEBINDUNG_UNGUELTIG"));
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .modifikationen
+        .clear();
+    let verwaist = werte_heldenentwurf_aus(&widerspruch, &paket).unwrap();
+    assert_eq!(verwaist.sonderfertigkeiten.len(), 1);
+    assert_eq!(
+        verwaist.sonderfertigkeiten[0].variante,
+        widerspruch.sonderfertigkeiten[0].variante
+    );
+    assert!(verwaist
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "SF_VERGABE_VERWAIST"));
+    assert_eq!(
+        verwaist,
+        werte_heldenentwurf_aus(&verwaist, &paket).unwrap()
+    );
+}
+
+#[test]
+fn erworbene_rabattangebote_behalten_ihre_erwerbsfolge_und_zahlung() {
+    let mut paket = parameterpaket();
+    let rabatt = parametervergabe(
+        &paket,
+        "rabatt-a",
+        Sonderfertigkeitsvergabeart::Verbilligt,
+        feste_parameterbindung("parameter-a"),
+    );
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .modifikationen
+        .push(rabatt);
+    let mut held = werte_heldenentwurf_aus(&vollstaendiger_held(&paket), &paket).unwrap();
+    held.sonderfertigkeiten[0].erworben = true;
+    held.sonderfertigkeiten[0].zahlungswaehrung = Zahlungswaehrung::Ap;
+    let mut gekauft = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert_eq!(gekauft.sonderfertigkeiten[0].effektive_ap_kosten, 60);
+    gekauft
+        .sonderfertigkeiten
+        .push(parameterkauf(&paket, "parameter-b"));
+    let gespeichert: Heldenentwurf =
+        serde_json::from_slice(&serde_json::to_vec(&gekauft).unwrap()).unwrap();
+    let erneut = werte_heldenentwurf_aus(&gespeichert, &paket).unwrap();
+    assert_eq!(erneut.sonderfertigkeiten[0].effektive_ap_kosten, 60);
+    assert_eq!(erneut.sonderfertigkeiten[1].effektive_ap_kosten, 80);
+    assert_eq!(erneut, werte_heldenentwurf_aus(&erneut, &paket).unwrap());
+
+    // Eine Katalogänderung darf einen bezahlten Kauf nicht still in eine
+    // automatische Kenntnis umdeuten und dadurch die Staffel verschieben.
+    if let Paketoperation::SonderfertigkeitVergeben { vergabe, .. } = &mut paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .modifikationen[0]
+    {
+        *vergabe = Sonderfertigkeitsvergabeart::Automatisch;
+    }
+    let konflikt = werte_heldenentwurf_aus(&erneut, &paket).unwrap();
+    assert!(konflikt.sonderfertigkeiten[0].erworben);
+    assert_eq!(
+        konflikt.sonderfertigkeiten[0].zahlungswaehrung,
+        Zahlungswaehrung::Ap
+    );
+    assert!(!konflikt.sonderfertigkeiten[0].einsetzbar);
+    assert_eq!(konflikt.sonderfertigkeiten[1].effektive_ap_kosten, 120);
+    assert!(konflikt
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "SF_VERGABEBINDUNG_UNGUELTIG"));
+}
+
+#[test]
+fn regelpaketwechsel_bindet_ids_neu_und_erhaelt_eingaben_und_freigabeprotokoll() {
+    let alt = paket();
+    let mut held = vollstaendiger_held(&alt);
+    let entscheidung = Entscheidung {
+        id: EntscheidungsId::neu("alte-freigabe").unwrap(),
+        regel_id: RegelId::neu(RASSE_REGEL).unwrap(),
+        entscheidung: Entscheidungswert::Akzeptiert,
+        begruendung: "Gültig für das bisherige Paket".into(),
+        entschieden_von: "Testleitung".into(),
+        zeitpunkt: Zeitstempel::neu("2026-10-21T18:00:00Z").unwrap(),
+        kontext: Some(Entscheidungskontext {
+            code: Pruefcode::neu("RASSE_FREIGABE").unwrap(),
+            pfad: Pruefpfad::neu("/auswahlen/rasse").unwrap(),
+            anlass: "Alter Anlass".into(),
+            auswahl: vec![held.auswahlen.as_ref().unwrap().rasse.clone().unwrap()],
+        }),
+    };
+    held.regelprofil
+        .spielleiterentscheidungen
+        .insert(entscheidung.id.clone());
+    held.entscheidungen.push(entscheidung.clone());
+    let mut json = serde_json::to_value(&alt).unwrap();
+    json["manifest"]["paket_version"] = serde_json::json!("0.9.0");
+    for katalog in json["referenzindex"].as_object_mut().unwrap().values_mut() {
+        for eintrag in katalog.as_object_mut().unwrap().values_mut() {
+            eintrag["katalogversion"] = serde_json::json!("0.9.0");
+        }
+    }
+    json["kataloge"]["rasse"]["neutrale-rasse"]["kosten"]["gp_angabe"] = serde_json::json!(7);
+    json["kataloge"]["rasse"]["neutrale-rasse"]["kosten"]["effektive_gp"] = serde_json::json!(7);
+    for variante in json["kataloge"]["rassenvariante"]
+        .as_object_mut()
+        .unwrap()
+        .values_mut()
+    {
+        if variante["kostenart"] == "aufschlag" {
+            variante["effektive_gp"] =
+                serde_json::json!(7 + variante["gp_angabe"].as_i64().unwrap());
+        }
+    }
+    let neu: Regelpaket = serde_json::from_value(json).unwrap();
+    let vorher = held.clone();
+    let abgleich = berechne_regelpaketwechsel(&held, &neu).unwrap();
+    assert_eq!(held, vorher);
+    let geaendert = abgleich.heldenentwurf;
+    assert!(geaendert.regelprofil.spielleiterentscheidungen.is_empty());
+    assert_eq!(geaendert.entscheidungen, vec![entscheidung]);
+    let rasse = geaendert
+        .auswahlen
+        .as_ref()
+        .unwrap()
+        .rasse
+        .as_ref()
+        .unwrap();
+    assert!(
+        matches!(rasse, Katalogreferenz::Aufgeloest { katalogversion, .. } if katalogversion.as_str() == "0.9.0")
+    );
+    for (id, wert) in held.eigenschaften.as_ref().unwrap() {
+        assert_eq!(
+            geaendert.eigenschaften.as_ref().unwrap()[id].basiswert,
+            wert.basiswert
+        );
+    }
+    assert!(!geaendert
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str().contains("VERSION")));
+    assert_eq!(
+        geaendert,
+        berechne_regelpaketwechsel(&held, &neu)
+            .unwrap()
+            .heldenentwurf
+    );
+}
+
+#[test]
+fn kulturzugang_prueft_bedingungen_und_explizite_ausschluesse() {
+    let mut paket = paket();
+    let held = vollstaendiger_held(&paket);
+    let id = KatalogId::neu("neutrale-profession").unwrap();
+    let kultur = paket.kataloge.kultur.values_mut().next().unwrap();
+    kultur.professionzugaenge[0].bedingungen = vec![Bedingung::Vergleich {
+        links: Wertausdruck::Geschlecht,
+        operator: Vergleichsoperator::Gleich,
+        rechts: Wertausdruck::Text {
+            wert: "weiblich".into(),
+        },
+    }];
+    let pruefung = rkp_zugangshinweise(&held, &paket, Katalogart::Profession, &id);
+    assert!(pruefung
+        .iter()
+        .any(|p| p.status == RkpZugangsstatus::Gesperrt));
+    let kultur = paket.kataloge.kultur.values_mut().next().unwrap();
+    kultur.professionzugaenge[0].bedingungen = vec![Bedingung::Vergleich {
+        links: Wertausdruck::Eigenschaft {
+            eigenschaft: RegelEigenschaft::Mu,
+        },
+        operator: Vergleichsoperator::Mindestens,
+        rechts: Wertausdruck::Ganzzahl { wert: 14 },
+    }];
+    let pruefung = rkp_zugangshinweise(&held, &paket, Katalogart::Profession, &id);
+    assert!(pruefung.iter().any(|p| p.status == RkpZugangsstatus::Offen));
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .professionzugaenge[0]
+        .ausschluesse
+        .push(RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Profession,
+            id: id.clone(),
+        });
+    assert!(
+        rkp_zugangshinweise(&held, &paket, Katalogart::Profession, &id)
+            .iter()
+            .any(|p| p.code == "PROFESSION_KULTUR_AUSSCHLUSS"
+                && p.status == RkpZugangsstatus::Gesperrt)
+    );
+    assert!(werte_heldenentwurf_aus(&held, &paket)
+        .unwrap()
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "PROFESSION_KULTUR_AUSSCHLUSS"));
+}
+
+#[test]
+fn verschachtelte_professionspreise_ersetzen_nur_ihre_ahnen_und_behalten_nullwahl() {
+    let mut paket = paket();
+    let mut basis = paket.kataloge.profession.values().next().unwrap().clone();
+    basis.gp_angabe = GpAngabe::Fest { wert: 5 };
+    paket
+        .kataloge
+        .profession
+        .insert(basis.id.clone(), basis.clone());
+    for (name, elternart, eltern, preis, kostenart) in [
+        (
+            "z-profil",
+            Katalogart::Profession,
+            "neutrale-profession",
+            12,
+            Kostenart::Gesamt,
+        ),
+        (
+            "a-variante",
+            Katalogart::Professionsvariante,
+            "z-profil",
+            20,
+            Kostenart::Gesamt,
+        ),
+        (
+            "null-variante",
+            Katalogart::Professionsvariante,
+            "a-variante",
+            0,
+            Kostenart::Aufschlag,
+        ),
+    ] {
+        let mut variante = basis.clone();
+        variante.id = KatalogId::neu(name).unwrap();
+        variante.anzeig_name = name.into();
+        variante.paketrolle = Paketrolle::Variante;
+        variante.basisreferenz = Some(RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: elternart,
+            id: KatalogId::neu(eltern).unwrap(),
+        });
+        variante.gp_angabe = GpAngabe::Fest { wert: preis };
+        variante.kostenart = kostenart;
+        let mut index = paket.referenzindex.profession[&basis.id].clone();
+        index.anzeig_name = name.into();
+        paket
+            .referenzindex
+            .professionsvariante
+            .insert(variante.id.clone(), index);
+        paket
+            .kataloge
+            .professionsvariante
+            .insert(variante.id.clone(), variante);
+    }
+    paket.manifest.eintragsanzahlen.professionsvariante =
+        paket.kataloge.professionsvariante.len() as u32;
+    let mut held = vollstaendiger_held(&paket);
+    held.auswahlen.as_mut().unwrap().professionsvarianten =
+        ["null-variante", "a-variante", "z-profil"]
+            .into_iter()
+            .map(|id| referenz(&paket, Katalogart::Professionsvariante, id))
+            .collect();
+    let ergebnis = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    let kosten: i32 = ergebnis
+        .gp_konto
+        .buchungen
+        .iter()
+        .filter(|b| b.kategorie.starts_with("profession"))
+        .map(|b| b.betrag)
+        .sum();
+    assert_eq!(kosten, -20);
+    assert_eq!(ergebnis.auswahlen.unwrap().professionsvarianten.len(), 3);
+    let mut zyklisch = paket.clone();
+    zyklisch
+        .kataloge
+        .professionsvariante
+        .get_mut(&KatalogId::neu("z-profil").unwrap())
+        .unwrap()
+        .basisreferenz = Some(RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Professionsvariante,
+        id: KatalogId::neu("a-variante").unwrap(),
+    });
+    assert!(professionspaketpfad(
+        &zyklisch,
+        Katalogart::Professionsvariante,
+        &KatalogId::neu("a-variante").unwrap()
+    )
+    .is_none());
+}
+
+#[test]
+fn professionsanforderungen_pruefen_rasse_kultur_und_ausschluesse() {
+    let paket = paket();
+    let held = vollstaendiger_held(&paket);
+    let mut profession = paket.kataloge.profession.values().next().unwrap().clone();
+    for art in [
+        VoraussetzungArt::Rasse,
+        VoraussetzungArt::Kultur,
+        VoraussetzungArt::Vorteil,
+        VoraussetzungArt::Nachteil,
+        VoraussetzungArt::Ausschluss,
+    ] {
+        let katalogart = match art {
+            VoraussetzungArt::Rasse => Katalogart::Rasse,
+            VoraussetzungArt::Kultur => Katalogart::Kultur,
+            _ => Katalogart::Merkmal,
+        };
+        profession.voraussetzungen = vec![Professionsvoraussetzung {
+            art,
+            eigenschaft: None,
+            referenz: Some(RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart,
+                id: KatalogId::neu("nicht-gewaehlt").unwrap(),
+            }),
+            operator: VoraussetzungOperator::Enthalten,
+            sollwert: Wertausdruck::Ganzzahl { wert: 1 },
+            pruefzeitpunkt: Pruefzeitpunkt::NachRasseUndKulturVorProfession,
+        }];
+        assert_eq!(
+            professionsanforderungen(&held, &paket, &profession)[0].status,
+            Anforderungsstatus::NichtErfuellt,
+            "{art:?}"
+        );
+        profession.voraussetzungen[0].operator = VoraussetzungOperator::NichtEnthalten;
+        assert_eq!(
+            professionsanforderungen(&held, &paket, &profession)[0].status,
+            Anforderungsstatus::Erfuellt,
+            "{art:?}"
+        );
+    }
+}
+
+#[test]
+fn unformalisierte_professionsvoraussetzung_wird_nicht_stillschweigend_erfuellt() {
+    let paket = paket();
+    let held = vollstaendiger_held(&paket);
+    let mut profession = paket.kataloge.profession.values().next().unwrap().clone();
+    profession.voraussetzungen = vec![Professionsvoraussetzung {
+        art: VoraussetzungArt::Sonstige,
+        eigenschaft: None,
+        referenz: None,
+        operator: VoraussetzungOperator::Gleich,
+        sollwert: Wertausdruck::Text {
+            wert: "unformalisierte Sonderbedingung".into(),
+        },
+        pruefzeitpunkt: Pruefzeitpunkt::NachRasseUndKulturVorProfession,
+    }];
+    let anforderung = &professionsanforderungen(&held, &paket, &profession)[0];
+    assert_eq!(anforderung.status, Anforderungsstatus::NichtErfuellt);
+    assert!(anforderung.meldung.contains("nicht auswertbar"));
+}
+
+#[test]
+fn fehlende_eigenschaft_ist_offene_professionsanforderung() {
+    let paket = paket();
+    let mut held = vollstaendiger_held(&paket);
+    held.eigenschaften = None;
+    let mut profession = paket.kataloge.profession.values().next().unwrap().clone();
+    profession.voraussetzungen = vec![Professionsvoraussetzung {
+        art: VoraussetzungArt::Eigenschaft,
+        eigenschaft: Some(RegelEigenschaft::Mu),
+        referenz: None,
+        operator: VoraussetzungOperator::Mindestens,
+        sollwert: Wertausdruck::Ganzzahl { wert: 12 },
+        pruefzeitpunkt: Pruefzeitpunkt::NachRasseUndKulturVorProfession,
+    }];
+    assert_eq!(
+        professionsanforderungen(&held, &paket, &profession)[0].status,
+        Anforderungsstatus::Offen
+    );
+}
+
+#[test]
+fn startwerte_beruecksichtigen_kulturmodifikatoren_aber_keine_professionsboni() {
+    for (modifikation, erwartet) in [(2, 10), (-2, 14), (0, 12)] {
+        let mut paket = paket();
+        let mut held = vollstaendiger_held(&paket);
+        held.eigenschaften = None;
+        paket
+            .kataloge
+            .rasse
+            .values_mut()
+            .next()
+            .unwrap()
+            .eigenschaftsmodifikatoren
+            .clear();
+        paket
+            .kataloge
+            .kultur
+            .values_mut()
+            .next()
+            .unwrap()
+            .modifikationen = vec![Paketoperation::WertAddieren {
+            ziel: Wertziel {
+                art: Wertzielart::Eigenschaft,
+                eigenschaft: Some(RegelEigenschaft::Mu),
+                id: None,
+            },
+            wert: Wertausdruck::Ganzzahl { wert: modifikation },
+        }];
+        let profession = paket.kataloge.profession.values_mut().next().unwrap();
+        profession.operationen = vec![Paketoperation::WertAddieren {
+            ziel: Wertziel {
+                art: Wertzielart::Eigenschaft,
+                eigenschaft: Some(RegelEigenschaft::Mu),
+                id: None,
+            },
+            wert: Wertausdruck::Ganzzahl { wert: 5 },
+        }];
+        profession.voraussetzungen = vec![Professionsvoraussetzung {
+            art: VoraussetzungArt::Eigenschaft,
+            eigenschaft: Some(RegelEigenschaft::Mu),
+            referenz: None,
+            operator: VoraussetzungOperator::Mindestens,
+            sollwert: Wertausdruck::Ganzzahl { wert: 12 },
+            pruefzeitpunkt: Pruefzeitpunkt::NachRasseUndKulturVorProfession,
+        }];
+        let vorher = held.clone();
+        let startwerte = eigenschaftsstartwerte(&held, &paket).unwrap();
+        assert_eq!(startwerte[&Eigenschaft::Mut], erwartet);
+        assert_eq!(held, vorher);
+        assert!(startwerte.values().all(|w| (8..=14).contains(w)));
+        assert!(startwerte.values().sum::<i32>() <= 100);
+    }
+}
+
+#[test]
+fn vorhandene_eigenschaften_werden_durch_professionswechsel_nicht_angepasst() {
+    let mut paket = paket();
+    let held = vollstaendiger_held(&paket);
+    paket
+        .kataloge
+        .profession
+        .values_mut()
+        .next()
+        .unwrap()
+        .voraussetzungen = vec![Professionsvoraussetzung {
+        art: VoraussetzungArt::Eigenschaft,
+        eigenschaft: Some(RegelEigenschaft::Mu),
+        referenz: None,
+        operator: VoraussetzungOperator::Mindestens,
+        sollwert: Wertausdruck::Ganzzahl { wert: 20 },
+        pruefzeitpunkt: Pruefzeitpunkt::NachRasseUndKulturVorProfession,
+    }];
+    let startwerte = eigenschaftsstartwerte(&held, &paket).unwrap();
+    for (e, wert) in held.eigenschaften.as_ref().unwrap() {
+        assert_eq!(startwerte[e], wert.basiswert.wert() as i32);
+    }
+}
+
+#[test]
+fn pflichtprofil_ist_nie_stillschweigend_gewaehlt() {
+    let mut paket = paket();
+    let held = vollstaendiger_held(&paket);
+    paket
+        .kataloge
+        .profession
+        .values_mut()
+        .next()
+        .unwrap()
+        .paketrolle = Paketrolle::BasisMitPflichtprofil;
+    let ergebnis = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert!(ergebnis
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "PROFESSION_PFLICHTPROFIL_FEHLT"));
 }
 
 fn neutrales_ritualpaket() -> Ritualpaket {
@@ -157,6 +882,8 @@ fn ritualwahl_wird_nur_bei_erfuellter_bedingung_verlangt() {
                     wert_je_wahl: Wertausdruck::Ganzzahl { wert: 0 },
                     punktebudget: None,
                     maximum_pro_option: None,
+                    ausschluss_wahlgruppen: BTreeSet::new(),
+                    ausgeschlossene_optionen: BTreeSet::new(),
                     ziel_muss_aktiv_sein: false,
                 },
             }],
@@ -242,6 +969,8 @@ fn abgleich_entfernt_nur_nicht_mehr_aktive_bedingte_ritualwahlen() {
                     wert_je_wahl: Wertausdruck::Ganzzahl { wert: 0 },
                     punktebudget: None,
                     maximum_pro_option: None,
+                    ausschluss_wahlgruppen: BTreeSet::new(),
+                    ausgeschlossene_optionen: BTreeSet::new(),
                     ziel_muss_aktiv_sein: false,
                 },
             }],
@@ -407,6 +1136,8 @@ fn liturgiepaket_prueft_auch_fehlende_verbilligte_und_gewaehlte_liturgien() {
                 wert_je_wahl: Wertausdruck::Ganzzahl { wert: 0 },
                 punktebudget: None,
                 maximum_pro_option: None,
+                ausschluss_wahlgruppen: BTreeSet::new(),
+                ausgeschlossene_optionen: BTreeSet::new(),
                 ziel_muss_aktiv_sein: false,
             };
             held.auswahlen
@@ -458,6 +1189,8 @@ fn liturgiepaket_meldet_fehlende_pflichtwahl_und_falsche_kenntnis() {
             wert_je_wahl: Wertausdruck::Ganzzahl { wert: 0 },
             punktebudget: None,
             maximum_pro_option: None,
+            ausschluss_wahlgruppen: BTreeSet::new(),
+            ausgeschlossene_optionen: BTreeSet::new(),
             ziel_muss_aktiv_sein: false,
         },
     }];
@@ -647,6 +1380,7 @@ fn vollstaendiger_held(paket: &Regelpaket) -> Heldenentwurf {
             "neutrale-profession",
         )),
         professionsvarianten: Vec::new(),
+        professionshauptvariante: None,
         weitere_professionen: Vec::new(),
         paketwahlen: Vec::new(),
     });
@@ -902,6 +1636,7 @@ fn akzeptierte_sl_entscheidung_schliesst_nur_passende_freigabe() {
         begruendung: "Neutrale Ausnahme".to_owned(),
         entschieden_von: "SL".to_owned(),
         zeitpunkt: Zeitstempel::neu("2026-08-25T12:00:00Z").unwrap(),
+        kontext: None,
     });
     held.pruefergebnisse = vec![Pruefergebnis {
         regel_id: RegelId::neu(KULTUR_REGEL).unwrap(),
@@ -911,6 +1646,37 @@ fn akzeptierte_sl_entscheidung_schliesst_nur_passende_freigabe() {
         meldung: "Freigabe erforderlich.".to_owned(),
         quelle: quelle_fuer(KULTUR_REGEL),
     }];
+    held.entscheidungen[0].kontext = freigabekontext(&held, &held.pruefergebnisse[0]);
+    let entscheidung = held.entscheidungen[0].clone();
+    assert!(entscheidung_gilt(
+        &held,
+        &entscheidung,
+        &held.pruefergebnisse[0]
+    ));
+    let mut anderer_anlass = held.pruefergebnisse[0].clone();
+    anderer_anlass.code = Pruefcode::neu("ANDERER_ANLASS").unwrap();
+    assert!(!entscheidung_gilt(&held, &entscheidung, &anderer_anlass));
+    let mut andere_auswahl = held.clone();
+    andere_auswahl.auswahlen.as_mut().unwrap().kultur = None;
+    assert!(!entscheidung_gilt(
+        &andere_auswahl,
+        &entscheidung,
+        &held.pruefergebnisse[0]
+    ));
+    let mut ohne_kontext = entscheidung.clone();
+    ohne_kontext.kontext = None;
+    assert!(!entscheidung_gilt(
+        &held,
+        &ohne_kontext,
+        &held.pruefergebnisse[0]
+    ));
+    let mut widerrufen = held.clone();
+    widerrufen.regelprofil.spielleiterentscheidungen.clear();
+    assert!(!entscheidung_gilt(
+        &widerrufen,
+        &entscheidung,
+        &held.pruefergebnisse[0]
+    ));
     let mut auswertung = Auswertung::neu(held);
     auswertung.leite_status_ab();
 
@@ -1012,7 +1778,7 @@ fn abgleich_bewahrt_weiterhin_gueltige_folgeeingaben() {
 }
 
 #[test]
-fn rassenwechsel_bereinigt_varianten_kultur_und_profession_kaskadierend() {
+fn rassenwechsel_entfernt_verwaiste_varianten_und_bewahrt_zugeordnete_konflikte() {
     let paket = paket_mit_alternativen();
     let mut held = vollstaendiger_held(&paket);
     let auswahlen = held.auswahlen.as_mut().unwrap();
@@ -1037,11 +1803,16 @@ fn rassenwechsel_bereinigt_varianten_kultur_und_profession_kaskadierend() {
         gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Rasse).unwrap();
     let auswahlen = erstes.heldenentwurf.auswahlen.as_ref().unwrap();
     assert!(auswahlen.rassenvarianten.is_empty());
-    assert!(auswahlen.kultur.is_none());
-    assert!(auswahlen.kulturvarianten.is_empty());
-    assert!(auswahlen.profession.is_none());
-    assert!(auswahlen.professionsvarianten.is_empty());
-    assert_eq!(erstes.verworfene_folgeentscheidungen.len(), 5);
+    assert!(auswahlen.kultur.is_some());
+    assert_eq!(auswahlen.kulturvarianten.len(), 1);
+    assert!(auswahlen.profession.is_some());
+    assert_eq!(auswahlen.professionsvarianten.len(), 1);
+    assert_eq!(erstes.verworfene_folgeentscheidungen.len(), 1);
+    assert!(erstes
+        .heldenentwurf
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "KULTUR_NICHT_MIT_RASSE_KOMPATIBEL"));
     assert!(erstes.heldenentwurf.pruefergebnisse.iter().any(|wert| {
         wert.code.as_str() == "FOLGEENTSCHEIDUNG_VERWORFEN"
             && wert.schweregrad == Pruefschweregrad::Hinweis
@@ -1121,6 +1892,8 @@ fn paketwahloption_und_punkteverteilung_werden_gemeinsam_bereinigt() {
                 wert_je_wahl: Wertausdruck::Ganzzahl { wert: 1 },
                 punktebudget: Some(1),
                 maximum_pro_option: Some(1),
+                ausschluss_wahlgruppen: BTreeSet::new(),
+                ausgeschlossene_optionen: BTreeSet::new(),
                 ziel_muss_aktiv_sein: false,
             },
         });
@@ -1187,6 +1960,7 @@ fn verwaiste_folgewerte_und_sl_entscheidung_werden_sichtbar_entfernt() {
         begruendung: "Nicht mehr erforderlich".to_owned(),
         entschieden_von: "SL".to_owned(),
         zeitpunkt: Zeitstempel::neu("2026-08-26T12:00:00Z").unwrap(),
+        kontext: None,
     });
 
     let ergebnis =
@@ -1194,7 +1968,7 @@ fn verwaiste_folgewerte_und_sl_entscheidung_werden_sichtbar_entfernt() {
 
     assert_eq!(ergebnis.heldenentwurf.aussehen.unwrap().wuerfe.len(), 1);
     assert!(ergebnis.heldenentwurf.kampfwerte.unwrap().is_empty());
-    assert!(ergebnis.heldenentwurf.entscheidungen.is_empty());
+    assert_eq!(ergebnis.heldenentwurf.entscheidungen.len(), 1);
     assert!(ergebnis
         .heldenentwurf
         .regelprofil
@@ -1231,6 +2005,12 @@ fn weitere_profession_und_falsche_sf_variante_verlieren_ihren_ursprung() {
             Katalogart::Ausruestung,
             "neutrales-werkzeug",
         )),
+        lernbeleg: Some(Sonderfertigkeitslernbeleg {
+            monate: 6,
+            laengere_unterbrechungen: false,
+            anerkannt: false,
+            begruendung: "Beleg zur entfallenen Variante".into(),
+        }),
         herkunft: Sonderfertigkeitsherkunft::Gekauft,
         zahlungswaehrung: Zahlungswaehrung::Ap,
         listenpreis_ap: None,
@@ -1271,4 +2051,13 @@ fn weitere_profession_und_falsche_sf_variante_verlieren_ihren_ursprung() {
         .verworfene_folgeentscheidungen
         .iter()
         .any(|wert| wert.art == Folgeentscheidungsart::Sonderfertigkeitsvariante));
+    assert!(ergebnis
+        .heldenentwurf
+        .sonderfertigkeiten
+        .iter()
+        .all(|sf| sf.lernbeleg.is_none()));
+    assert!(ergebnis
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|wert| wert.art == Folgeentscheidungsart::Sonderfertigkeitslernbeleg));
 }

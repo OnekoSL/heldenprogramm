@@ -101,6 +101,44 @@ pub(crate) fn werte_ausdruck_aus(
         Wertausdruck::Eigenschaft { eigenschaft } => {
             Ausdruckswert::Zahl(kontext.eigenschaft(*eigenschaft)?)
         }
+        Wertausdruck::IniBasis => {
+            // Die Engine baut alle Grundwerte vor den SF neu auf. Ein
+            // unvollständiger Entwurf darf keinen historischen Cache verwenden.
+            for eigenschaft in [
+                RegelEigenschaft::Mu,
+                RegelEigenschaft::Kl,
+                RegelEigenschaft::In,
+                RegelEigenschaft::Ch,
+                RegelEigenschaft::Ff,
+                RegelEigenschaft::Ge,
+                RegelEigenschaft::Ko,
+                RegelEigenschaft::Kk,
+            ] {
+                kontext.eigenschaft(eigenschaft)?;
+            }
+            Ausdruckswert::Zahl(
+                kontext
+                    .held
+                    .abgeleitete_werte
+                    .as_ref()
+                    .ok_or(Ausdrucksfehler::FehlenderWert("INI-Basis"))?
+                    .ini_basis
+                    .endwert
+                    .wert(),
+            )
+        }
+        Wertausdruck::Wenn {
+            bedingung,
+            dann,
+            sonst,
+        } => werte_ausdruck_aus(
+            if pruefe_bedingung(bedingung, kontext)? {
+                dann
+            } else {
+                sonst
+            },
+            kontext,
+        )?,
         Wertausdruck::Sozialstatus => Ausdruckswert::Zahl(f64::from(
             kontext
                 .held
@@ -233,6 +271,36 @@ pub(crate) fn pruefe_bedingung(
             let id = referenz_id(referenz)?;
             let art = referenz_art(referenz)?;
             Ok(kontext.gewaehlt.contains(&(art, id.clone())) == *gewaehlt)
+        }
+        Bedingung::Sonderfertigkeitsbesitz { referenz, nur_paketherkunft, herkuenfte } => {
+            let id = referenz_id(referenz)?;
+            Ok(kontext.held.sonderfertigkeiten.iter().any(|sf|
+                heldenreferenz_id(&sf.katalog) == Some(id) && sf.erworben &&
+                (herkuenfte.is_empty() || herkuenfte.contains(&match sf.herkunft {
+                    heldenprogramm_domain::Sonderfertigkeitsherkunft::Rasse => heldenprogramm_rule_data::Sonderfertigkeitsquelle::Rasse,
+                    heldenprogramm_domain::Sonderfertigkeitsherkunft::Kultur => heldenprogramm_rule_data::Sonderfertigkeitsquelle::Kultur,
+                    heldenprogramm_domain::Sonderfertigkeitsherkunft::Profession => heldenprogramm_rule_data::Sonderfertigkeitsquelle::Profession,
+                    heldenprogramm_domain::Sonderfertigkeitsherkunft::Gekauft => heldenprogramm_rule_data::Sonderfertigkeitsquelle::Gekauft,
+                    heldenprogramm_domain::Sonderfertigkeitsherkunft::Ersatzwahl => heldenprogramm_rule_data::Sonderfertigkeitsquelle::Ersatzwahl,
+                })) &&
+                (!nur_paketherkunft || matches!(sf.herkunft,
+                    heldenprogramm_domain::Sonderfertigkeitsherkunft::Rasse |
+                    heldenprogramm_domain::Sonderfertigkeitsherkunft::Kultur |
+                    heldenprogramm_domain::Sonderfertigkeitsherkunft::Profession))))
+        }
+        Bedingung::Merkmalsbesitz { referenz, nur_paketherkunft } => {
+            let id = referenz_id(referenz)?;
+            Ok(kontext.held.vorteile.iter().chain(kontext.held.nachteile.iter()).flatten().any(|m|
+                heldenreferenz_id(&m.katalog) == Some(id) &&
+                (!nur_paketherkunft || matches!(m.herkunft,
+                    heldenprogramm_domain::Merkmalsherkunft::Rasse |
+                    heldenprogramm_domain::Merkmalsherkunft::Kultur |
+                    heldenprogramm_domain::Merkmalsherkunft::Profession))))
+        }
+        Bedingung::Merkmalsparameter { merkmal, wert, gewaehlt } => {
+            Ok(kontext.held.vorteile.iter().chain(kontext.held.nachteile.iter()).flatten().any(|m|
+                heldenreferenz_id(&m.katalog) == Some(merkmal) &&
+                matches!(&m.auspraegung, Merkmalsauspraegung::Spezialisierung(p) if p == wert)) == *gewaehlt)
         }
         Bedingung::Ausstehend {
             grund,

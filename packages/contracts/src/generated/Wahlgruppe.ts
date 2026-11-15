@@ -3,4 +3,4 @@ import type { KatalogId } from "./KatalogId";
 import type { RegeldatenKatalogreferenz } from "./RegeldatenKatalogreferenz";
 import type { Wertausdruck } from "./Wertausdruck";
 
-export type Wahlgruppe = { id: KatalogId, minimum: number, maximum: number, verschieden: boolean, optionen: Array<RegeldatenKatalogreferenz>, wert_je_wahl: Wertausdruck, punktebudget: number | null, maximum_pro_option: number | null, ziel_muss_aktiv_sein: boolean, };
+export type Wahlgruppe = { id: KatalogId, minimum: number, maximum: number, verschieden: boolean, ausschluss_wahlgruppen?: Array<KatalogId>, ausgeschlossene_optionen?: Array<KatalogId>, optionen: Array<RegeldatenKatalogreferenz>, wert_je_wahl: Wertausdruck, punktebudget: number | null, maximum_pro_option: number | null, ziel_muss_aktiv_sein: boolean, };

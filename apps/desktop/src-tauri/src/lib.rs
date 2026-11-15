@@ -2,6 +2,7 @@ pub mod pdf;
 use heldenprogramm_contracts::AppInfoDto;
 
 mod legacy;
+mod mcp;
 mod output;
 mod wizard;
 
@@ -26,8 +27,12 @@ pub fn run() {
         .manage(wizard::WizardSitzung::default())
         .manage(legacy::LegacySitzung::default())
         .manage(output::Ausgabesitzung::default())
+        .manage(mcp::McpSteuerung::default())
         .invoke_handler(tauri::generate_handler![
             get_app_info,
+            mcp::mcp_status,
+            mcp::mcp_starten,
+            mcp::mcp_trennen,
             output::starte_ausgabe,
             output::ausgabestatus,
             output::ausgabeseite,
@@ -43,6 +48,10 @@ pub fn run() {
             wizard::speichere_heldendatei,
             wizard::speichere_heldendatei_unter,
             wizard::aktualisiere_wizard,
+            wizard::vorschau_wizard,
+            wizard::paketwechsel::regelpaketoptionen,
+            wizard::paketwechsel::vorschau_regelpaketwechsel,
+            wizard::paketwechsel::uebernehme_regelpaketwechsel,
             legacy::analysiere_hld_archiv,
             legacy::importiere_hld_eintrag,
             legacy::aktualisiere_hld_altbestand

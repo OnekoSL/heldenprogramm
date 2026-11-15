@@ -14,6 +14,7 @@ mod animals;
 mod liturgies;
 mod liturgy_validation;
 mod package_verification;
+mod paket_sonderfertigkeiten;
 mod ritual_validation;
 mod rituals;
 mod rule_package;
@@ -25,6 +26,10 @@ mod validation;
 pub use animals::*;
 pub use liturgies::*;
 pub use package_verification::*;
+pub use paket_sonderfertigkeiten::{
+    paketsonderfertigkeitsurspruenge, paketsonderfertigkeitsvorgaenger,
+    Paketsonderfertigkeitsursprung,
+};
 pub use rituals::*;
 pub use rule_package::*;
 pub use spells::*;
@@ -50,10 +55,15 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 7))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 12))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
+    pub const V8: Self = Self(8);
+    pub const V9: Self = Self(9);
+    pub const V10: Self = Self(10);
+    pub const V11: Self = Self(11);
+    pub const V12: Self = Self(12);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -67,7 +77,12 @@ impl<'de> Deserialize<'de> for Schemaversion {
     {
         match u16::deserialize(deserializer)? {
             7 => Ok(Self::V7),
-            _ => Err(D::Error::custom("schema_version muss 7 sein")),
+            8 => Ok(Self::V8),
+            9 => Ok(Self::V9),
+            10 => Ok(Self::V10),
+            11 => Ok(Self::V11),
+            12 => Ok(Self::V12),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 12 sein")),
         }
     }
 }
@@ -156,6 +171,12 @@ pub enum Wertausdruck {
         eigenschaft: RegelEigenschaft,
     },
     Sozialstatus,
+    IniBasis,
+    Wenn {
+        bedingung: Box<Bedingung>,
+        dann: Box<Wertausdruck>,
+        sonst: Box<Wertausdruck>,
+    },
     Geschlecht,
     Magiestatus,
     Merkmalswert {
@@ -217,6 +238,21 @@ pub enum Bedingung {
         referenz: RegeldatenKatalogreferenz,
         gewaehlt: bool,
     },
+    Sonderfertigkeitsbesitz {
+        referenz: RegeldatenKatalogreferenz,
+        nur_paketherkunft: bool,
+        #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+        herkuenfte: BTreeSet<Sonderfertigkeitsquelle>,
+    },
+    Merkmalsbesitz {
+        referenz: RegeldatenKatalogreferenz,
+        nur_paketherkunft: bool,
+    },
+    Merkmalsparameter {
+        merkmal: KatalogId,
+        wert: String,
+        gewaehlt: bool,
+    },
     Ausstehend {
         grund: OffenerGrund,
         #[schemars(length(min = 1))]
@@ -242,6 +278,25 @@ aufzaehlung! { pub enum Sammlungsziel {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "operation", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Paketoperation {
+    SonderfertigkeitVergeben {
+        id: KatalogId,
+        sonderfertigkeit: RegeldatenKatalogreferenz,
+        vergabe: Sonderfertigkeitsvergabeart,
+        variante: Sonderfertigkeitsparameterbindung,
+        quelle: Quellenreferenz,
+    },
+    SonderfertigkeitErsetzen {
+        ziel: Paketsonderfertigkeitsziel,
+        id: KatalogId,
+        sonderfertigkeit: RegeldatenKatalogreferenz,
+        vergabe: Sonderfertigkeitsvergabeart,
+        variante: Sonderfertigkeitsparameterbindung,
+        quelle: Quellenreferenz,
+    },
+    SonderfertigkeitEntfernen {
+        ziel: Paketsonderfertigkeitsziel,
+        quelle: Quellenreferenz,
+    },
     WertAddieren {
         ziel: Wertziel,
         wert: Wertausdruck,
@@ -294,6 +349,38 @@ pub enum Paketoperation {
         #[schemars(length(min = 1))]
         detail: String,
         quelle: Quellenreferenz,
+    },
+}
+
+aufzaehlung! { pub enum Sonderfertigkeitsvergabeart { Automatisch, Verbilligt } }
+
+/// Identifiziert ausschließlich eine Vergabe eines geerbten Ursprungspakets.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Paketsonderfertigkeitsziel {
+    pub katalogart: Katalogart,
+    pub ursprung_id: KatalogId,
+    pub vergabe_id: KatalogId,
+}
+
+/// Die Parameter gehören zur einzelnen Paketvergabe, nicht zur Identität der SF.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Sonderfertigkeitsparameterbindung {
+    Ausstehend {
+        grund: OffenerGrund,
+        #[schemars(length(min = 1))]
+        detail: String,
+    },
+    Fest {
+        id: KatalogId,
+    },
+    Auswahl {
+        #[schemars(length(min = 1))]
+        optionen: std::collections::BTreeSet<KatalogId>,
+        /// Lokale Vergabe-IDs desselben Ursprungspakets; keine Auswertungsreihenfolge.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        ausschluss_slots: Vec<KatalogId>,
     },
 }
 
@@ -370,7 +457,19 @@ datenstruktur! { pub struct Variantenwahlgruppe {
     pub optionen: BTreeSet<KatalogId>,
 } }
 
+datenstruktur! { pub struct RkpAuswahlmetadaten {
+    pub kategorie: String,
+    pub suchbegriffe: Vec<String>,
+    pub vollstaendig: bool,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub waehlbare_teilpfade: BTreeSet<KatalogId>,
+} }
+
 datenstruktur! { pub struct Rasseneintrag {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auswahlmetadaten: Option<RkpAuswahlmetadaten>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub altersgrundgruppe: Option<RegeldatenKatalogreferenz>,
     pub id: KatalogId,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
@@ -395,6 +494,8 @@ datenstruktur! { pub struct Rasseneintrag {
     pub quelle: Quellenreferenz,
 } }
 datenstruktur! { pub struct Rassenvariante {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auswahlmetadaten: Option<RkpAuswahlmetadaten>,
     pub id: KatalogId,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
@@ -461,6 +562,10 @@ datenstruktur! { pub struct Wahlgruppe {
     pub minimum: u16,
     pub maximum: u16,
     pub verschieden: bool,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub ausschluss_wahlgruppen: BTreeSet<KatalogId>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub ausgeschlossene_optionen: BTreeSet<KatalogId>,
     pub optionen: Vec<RegeldatenKatalogreferenz>,
     pub wert_je_wahl: Wertausdruck,
     pub punktebudget: Option<i16>,
@@ -488,6 +593,8 @@ datenstruktur! { pub struct Magiepaket {
     pub besonderer_besitz: Vec<ReferenzOderWahlgruppe>,
 } }
 datenstruktur! { pub struct Kultureintrag {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auswahlmetadaten: Option<RkpAuswahlmetadaten>,
     pub id: KatalogId,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
@@ -513,6 +620,8 @@ datenstruktur! { pub struct Kultureintrag {
 } }
 aufzaehlung! { pub enum Kombinationsstatus { Erlaubt, Verboten, Spielleiterentscheid } }
 datenstruktur! { pub struct Kulturvariante {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auswahlmetadaten: Option<RkpAuswahlmetadaten>,
     pub id: KatalogId,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
@@ -595,6 +704,8 @@ pub enum GpAngabe {
     Profilabhaengig,
 }
 datenstruktur! { pub struct Professionseintrag {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auswahlmetadaten: Option<RkpAuswahlmetadaten>,
     pub id: KatalogId,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
@@ -661,6 +772,29 @@ datenstruktur! { pub struct Merkmalseintrag {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Merkmalswirkung {
+    MerkmalErsetzen {
+        merkmal: KatalogId,
+    },
+    SonderfertigkeitEnthalten {
+        sonderfertigkeit: RegeldatenKatalogreferenz,
+    },
+    Talentmodifikation {
+        fertigkeiten: Vec<RegeldatenKatalogreferenz>,
+        wert: i16,
+        spaltenverschiebung: i16,
+    },
+    ProbenErleichterung {
+        anlass: Sonderfertigkeitsanlass,
+        fertigkeiten: Vec<RegeldatenKatalogreferenz>,
+        eigenschaften: Vec<RegelEigenschaft>,
+        wert: i16,
+    },
+    Kurzregel {
+        regel: Ritualkurzregel,
+    },
+    MagiestatusSetzen {
+        status: Magiestatus,
+    },
     StartapProGp {
         faktor: i32,
     },
@@ -725,7 +859,34 @@ datenstruktur! { pub struct Sonderfertigkeitskosten {
     pub ap_berechnung: Wertausdruck,
     pub rabattregeln: Vec<Rabattregel>,
     pub gp_bei_generierung: Wertausdruck,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub erwerbsstaffel: Option<Sonderfertigkeitserwerbsstaffel>,
 } }
+
+datenstruktur! { pub struct Sonderfertigkeitserwerbsstaffel {
+    pub weitere_ap: i32,
+    pub weitere_gp: i32,
+} }
+
+aufzaehlung! { pub enum Sonderfertigkeitsanlass { BalanceHalten, Gelaende } }
+aufzaehlung! { pub enum Sonderfertigkeitsquelle { Rasse, Kultur, Profession, Gekauft, Ersatzwahl } }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Sonderfertigkeitswirkung {
+    Ausweichbonus {
+        wert: i16,
+    },
+    ProbenErleichterung {
+        anlass: Sonderfertigkeitsanlass,
+        fertigkeiten: Vec<RegeldatenKatalogreferenz>,
+        eigenschaften: Vec<RegelEigenschaft>,
+        wert: i16,
+    },
+    Kurzregel {
+        regel: Ritualkurzregel,
+    },
+}
 datenstruktur! { pub struct Sonderfertigkeitsvariante {
     pub id: KatalogId,
     #[schemars(length(min = 1))]
@@ -747,6 +908,10 @@ datenstruktur! { pub struct Sonderfertigkeitseintrag {
     pub varianten: Vec<Sonderfertigkeitsvariante>,
     pub bei_generierung_waehlbar: bool,
     pub ersatzverbilligung_uebertragbar: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wirkungen: Vec<Sonderfertigkeitswirkung>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aufenthalt_monate: Option<u16>,
     pub quelle: Quellenreferenz,
 } }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
@@ -1219,11 +1384,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_ist_ausschliesslich_sieben() {
+    fn schema_version_akzeptiert_v7_bis_v12() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
         );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("8").unwrap(),
+            Schemaversion::V8
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("9").unwrap(),
+            Schemaversion::V9
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("10").unwrap(),
+            Schemaversion::V10
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("11").unwrap(),
+            Schemaversion::V11
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("12").unwrap(),
+            Schemaversion::V12
+        );
+        assert!(serde_json::from_str::<Schemaversion>("13").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

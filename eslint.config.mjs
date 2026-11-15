@@ -11,6 +11,7 @@ export default defineConfig([
     "**/node_modules/**",
     "**/target/**",
     "apps/desktop/src-tauri/gen/**",
+    "apps/desktop/src-tauri/mcp-resources/**",
     "packages/contracts/src/generated/**",
   ]),
   {
@@ -42,7 +43,16 @@ export default defineConfig([
     },
   },
   {
-    files: ["*.config.mjs", "scripts/**/*.mjs", "prototypes/**/*.mjs"],
+    files: ["apps/mcp/qa/*.mjs"],
+    languageOptions: { globals: globals.mocha },
+  },
+  {
+    files: [
+      "*.config.mjs",
+      "scripts/**/*.mjs",
+      "prototypes/**/*.mjs",
+      "apps/mcp/**/*.mjs",
+    ],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,

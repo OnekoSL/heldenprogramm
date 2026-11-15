@@ -16,7 +16,7 @@ const AKTUELL: &[u8] = include_bytes!("fixtures/aktuell-v3.held.json");
 const V2: &[u8] = include_bytes!("fixtures/aktuell-v2.held.json");
 const V1: &[u8] = include_bytes!("fixtures/aktuell-v1.held.json");
 const ALT: &[u8] = include_bytes!("fixtures/alt-v0.held.json");
-const ZUKUENFTIG: &[u8] = include_bytes!("fixtures/zukuenftig-v5.held.json");
+const ZUKUENFTIG: &[u8] = include_bytes!("fixtures/zukuenftig-v7.held.json");
 const BESCHAEDIGT: &[u8] = include_bytes!("fixtures/beschaedigt.held.json");
 
 fn manifest() -> Regelpaketmanifest {
@@ -86,15 +86,19 @@ fn doc001_unvollstaendiger_entwurf_bewahrt_unbekannte_druckwerte() {
 }
 
 #[test]
-fn migriert_v3_und_serialisiert_v4_deterministisch() {
+fn migriert_v3_und_serialisiert_v6_deterministisch() {
     let original = AKTUELL.to_vec();
     let geladen = lade_heldendatei(&original).unwrap();
 
     assert_eq!(
         geladen.migrationen,
-        vec![Migrationsschritt { von: 3, nach: 4 }]
+        vec![
+            Migrationsschritt { von: 3, nach: 4 },
+            Migrationsschritt { von: 4, nach: 5 },
+            Migrationsschritt { von: 5, nach: 6 }
+        ]
     );
-    assert_eq!(geladen.dokument.format_version.wert(), 4);
+    assert_eq!(geladen.dokument.format_version.wert(), 6);
     assert_eq!(geladen.dokument.heldenentwurf().unwrap().geschlecht, None);
     assert_eq!(geladen.dokument.heldenentwurf().unwrap().konzept, None);
     assert!(geladen
@@ -112,7 +116,7 @@ fn migriert_v3_und_serialisiert_v4_deterministisch() {
 }
 
 #[test]
-fn migriert_v0_bis_v3_sequenziell_auf_v4() {
+fn migriert_v0_bis_v3_sequenziell_auf_v6() {
     let original = ALT.to_vec();
     let alt = lade_heldendatei(&original).unwrap();
     let aktuell = lade_heldendatei(AKTUELL).unwrap();
@@ -126,7 +130,9 @@ fn migriert_v0_bis_v3_sequenziell_auf_v4() {
             Migrationsschritt { von: 0, nach: 1 },
             Migrationsschritt { von: 1, nach: 2 },
             Migrationsschritt { von: 2, nach: 3 },
-            Migrationsschritt { von: 3, nach: 4 }
+            Migrationsschritt { von: 3, nach: 4 },
+            Migrationsschritt { von: 4, nach: 5 },
+            Migrationsschritt { von: 5, nach: 6 }
         ]
     );
     assert_eq!(
@@ -134,14 +140,18 @@ fn migriert_v0_bis_v3_sequenziell_auf_v4() {
         vec![
             Migrationsschritt { von: 1, nach: 2 },
             Migrationsschritt { von: 2, nach: 3 },
-            Migrationsschritt { von: 3, nach: 4 }
+            Migrationsschritt { von: 3, nach: 4 },
+            Migrationsschritt { von: 4, nach: 5 },
+            Migrationsschritt { von: 5, nach: 6 }
         ]
     );
     assert_eq!(
         v2.migrationen,
         vec![
             Migrationsschritt { von: 2, nach: 3 },
-            Migrationsschritt { von: 3, nach: 4 }
+            Migrationsschritt { von: 3, nach: 4 },
+            Migrationsschritt { von: 4, nach: 5 },
+            Migrationsschritt { von: 5, nach: 6 }
         ]
     );
     assert_eq!(alt.dokument, aktuell.dokument);
@@ -249,10 +259,88 @@ fn unterscheidet_versionsfehler() {
     assert!(matches!(
         lade_heldendatei(ZUKUENFTIG),
         Err(Heldendateifehler::NichtUnterstuetzteFormatversion {
-            gefunden: 5,
-            aktuell: 4
+            gefunden: 7,
+            aktuell: 6
         })
     ));
+}
+
+#[test]
+fn migration_v5_erfindet_keinen_lernbeleg_und_v6_verlangt_das_feld() {
+    use heldenprogramm_domain::*;
+    let mut held = neuer_held("dsa-4.1-wdh3");
+    held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+        katalog: Katalogreferenz::Ausstehend {
+            katalogart: Katalogart::Sonderfertigkeit,
+            erwartete_id: Some(KatalogId::neu("neutrale-kenntnis").unwrap()),
+            anzeig_name: "Neutrale Kenntnis".into(),
+            grund: AusstehenderReferenzgrund::KatalogeintragFehlt,
+            detail: None,
+            quelle: None,
+        },
+        instanz_id: InstanzId::neu("neutrale-kenntnis").unwrap(),
+        variante: None,
+        lernbeleg: None,
+        herkunft: Sonderfertigkeitsherkunft::Gekauft,
+        zahlungswaehrung: Zahlungswaehrung::Ap,
+        listenpreis_ap: None,
+        rabattquellen: vec![],
+        effektive_ap_kosten: 0,
+        effektive_gp_kosten: None,
+        verbreitung: Verbreitung::Variantenabhaengig,
+        voraussetzungen_erfuellt: false,
+        erworben: true,
+        einsetzbar: false,
+    });
+    let aktuell = Heldendatei::neu(held, &manifest()).unwrap();
+    let mut json = serde_json::to_value(&aktuell).unwrap();
+    json["inhalt"]["heldenentwurf"]["sonderfertigkeiten"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("lernbeleg");
+    assert!(lade_heldendatei(&serde_json::to_vec(&json).unwrap()).is_err());
+    json["format_version"] = serde_json::json!(5);
+    let original = serde_json::to_vec(&json).unwrap();
+    let geladen = lade_heldendatei(&original).unwrap();
+    assert_eq!(
+        geladen.migrationen,
+        vec![Migrationsschritt { von: 5, nach: 6 }]
+    );
+    assert_eq!(geladen.dokument, aktuell);
+    assert_eq!(original, serde_json::to_vec(&json).unwrap());
+    assert!(lade_heldendatei(br#"{"format_version":5,"format_version":6}"#).is_err());
+}
+
+#[test]
+fn v4_freigaben_bleiben_als_protokoll_erhalten_und_benoetigen_neue_bestaetigung() {
+    let mut wert = serde_json::to_value(lade_heldendatei(AKTUELL).unwrap().dokument).unwrap();
+    wert["format_version"] = serde_json::json!(4);
+    let held = &mut wert["inhalt"]["heldenentwurf"];
+    held["entscheidungen"] = serde_json::json!([{
+        "id": "sl-historisch", "regel_id": "gen-schritt-02-rasse", "entscheidung": "akzeptiert",
+        "begruendung": "Historische Entscheidung", "entschieden_von": "SL", "zeitpunkt": "2026-10-20T10:00:00Z"
+    }]);
+    held["regelprofil"]["spielleiterentscheidungen"] = serde_json::json!(["sl-historisch"]);
+    let bytes = serde_json::to_vec(&wert).unwrap();
+    let geladen = lade_heldendatei(&bytes).unwrap();
+    assert_eq!(
+        geladen.migrationen,
+        vec![
+            Migrationsschritt { von: 4, nach: 5 },
+            Migrationsschritt { von: 5, nach: 6 }
+        ]
+    );
+    let held = geladen.dokument.heldenentwurf().unwrap();
+    assert_eq!(held.entscheidungen.len(), 1);
+    assert!(held.entscheidungen[0].kontext.is_none());
+    assert_eq!(
+        held.entscheidungen[0].begruendung,
+        "Historische Entscheidung"
+    );
+    assert!(held.regelprofil.spielleiterentscheidungen.is_empty());
+    let erneut = lade_heldendatei(&serialisiere_heldendatei(&geladen.dokument).unwrap()).unwrap();
+    assert!(erneut.migrationen.is_empty());
+    assert_eq!(erneut.dokument, geladen.dokument);
 }
 
 #[test]

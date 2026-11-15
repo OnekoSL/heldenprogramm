@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -14,6 +15,8 @@ import type {
   WizardInitialisierungDto,
   WizardFormularDto,
   WizardSnapshotDto,
+  WizardPaketformularDto,
+  WizardVorschauAntwortDto,
 } from "@heldenprogramm/contracts";
 import sourceCatalog from "./sourceCatalog.json";
 import capability from "../src-tauri/capabilities/default.json";
@@ -25,22 +28,25 @@ const {
   openMock,
   saveMock,
   messageMock,
-  closeMock,
+  destroyMock,
   onCloseRequestedMock,
+  listenMock,
 } = vi.hoisted(() => ({
   invokeMock: vi.fn(),
   openUrlMock: vi.fn(),
   openMock: vi.fn(),
   saveMock: vi.fn(),
   messageMock: vi.fn(),
-  closeMock: vi.fn(),
+  destroyMock: vi.fn(),
   onCloseRequestedMock: vi.fn().mockResolvedValue(() => undefined),
+  listenMock: vi.fn().mockResolvedValue(() => undefined),
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: invokeMock }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: listenMock }));
 vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({
-    close: closeMock,
+    destroy: destroyMock,
     onCloseRequested: onCloseRequestedMock,
   }),
 }));
@@ -102,10 +108,13 @@ function formular(schritt: Erstellungsschritt): WizardFormularDto {
     case "eigenschaften-und-sozialstatus":
       return {
         typ: "eigenschaften-und-sozialstatus",
-        basiswerte: {},
+        basiswerte: { MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8 },
         sozialstatus: null,
-        minimum: 8,
-        maximum: 14,
+        eigenschaft_minimum: 8,
+        eigenschaft_maximum: 14,
+        eigenschaftssumme_maximum: 100,
+        sozialstatus_minimum: 5,
+        sozialstatus_maximum: 10,
       };
     case "vor-nachteile-und-sonderfertigkeiten":
       return {
@@ -134,7 +143,7 @@ function formular(schritt: Erstellungsschritt): WizardFormularDto {
     case "abgeleitete-werte":
       return { typ: "abgeleitete-werte", berechnet: false };
     case "kampfwerte":
-      return { typ: "kampfwerte", bestaetigt: false };
+      return { typ: "kampfwerte", bestaetigt: false, angebote: [] };
     case "ausruestung":
       return { typ: "ausruestung", bestaetigt: false };
     case "persoenlichkeit":
@@ -211,7 +220,7 @@ function readyResponse(
     aus_sicherung: false,
     migrationen: [],
   },
-): WizardInitialisierungDto {
+): Extract<WizardInitialisierungDto, { status: "bereit" }> {
   return {
     status: "bereit",
     snapshot: wizardSnapshot,
@@ -221,6 +230,8 @@ function readyResponse(
 
 function configureReady(wizardSnapshot = snapshot()) {
   invokeMock.mockImplementation((command: string) => {
+    if (command === "mcp_status")
+      return Promise.resolve({ aktiv: false, konfiguration: null });
     if (command === "get_app_info") {
       return Promise.resolve({
         name: "Heldenprogramm",
@@ -229,6 +240,50 @@ function configureReady(wizardSnapshot = snapshot()) {
     }
     return Promise.resolve(readyResponse(wizardSnapshot));
   });
+}
+
+function entwurfOhneProfession(): WizardSnapshotDto {
+  const start = snapshot();
+  start.sitzungsrevision = "7";
+  start.schritte[0].status = "abgeschlossen";
+  start.schritte[3].status = "aktuell";
+  start.schritte[3].formular = {
+    typ: "paketauswahl",
+    formular: {
+      kataloghinweis: null,
+      bereich: "profession",
+      varianten: [],
+      gebundene_varianten: [],
+      wahlgruppen: [],
+      wuerfe: [],
+      voraussetzungen: [],
+      wirkungen: [],
+      gp_kosten: null,
+      freigaben: [],
+      optionen: [
+        {
+          schluessel: { katalogart: "profession", id: "pruefberuf" },
+          anzeig_name: "Prüfberuf",
+          kategorie: "Berufe",
+          suchbegriffe: [],
+          basis_id: null,
+          kosten_gp: 0,
+          status: "passend",
+          gruende: [],
+          quelle: QUELLE,
+        },
+      ],
+      aktuelle_auswahl: {
+        bereich: "profession",
+        eintrag: null,
+        varianten: [],
+        paketwahlen: [],
+        wuerfe: {},
+        freigaben: [],
+      },
+    },
+  };
+  return start;
 }
 
 function renderApp() {
@@ -241,12 +296,14 @@ function renderApp() {
 
 describe("App", () => {
   beforeEach(() => {
+    listenMock.mockReset();
+    listenMock.mockResolvedValue(() => undefined);
     invokeMock.mockReset();
     openUrlMock.mockReset();
     openMock.mockReset();
     saveMock.mockReset();
     messageMock.mockReset();
-    closeMock.mockReset();
+    destroyMock.mockReset();
     onCloseRequestedMock.mockReset();
     onCloseRequestedMock.mockResolvedValue(() => undefined);
     const storage = new Map<string, string>();
@@ -269,6 +326,162 @@ describe("App", () => {
         removeEventListener: vi.fn(),
       }),
     );
+  });
+
+  const sendeMcpStand = async (stand: WizardSnapshotDto) => {
+    const callback = listenMock.mock.calls
+      .filter(([name]) => name === "mcp-held-geaendert")
+      .slice(-1)[0]?.[1] as (event: {
+      payload: {
+        status: "bereit";
+        snapshot: WizardSnapshotDto;
+        datei: HeldendateisitzungDto;
+      };
+    }) => void;
+    expect(callback).toBeDefined();
+    await act(async () =>
+      callback({
+        payload: {
+          status: "bereit",
+          snapshot: stand,
+          datei: {
+            dateiname: null,
+            gebunden: false,
+            ungespeichert: true,
+            aus_sicherung: false,
+            migrationen: [],
+          },
+        },
+      }),
+    );
+  };
+
+  const mitRolle = (
+    basis: WizardSnapshotDto,
+    revision: string,
+    rolle: string,
+  ) => {
+    const neu = structuredClone(basis);
+    neu.sitzungsrevision = revision;
+    neu.schritte[0].formular = {
+      typ: "konzept",
+      rolle,
+      geschlecht: "divers",
+      notizen: null,
+    };
+    return neu;
+  };
+
+  it("zeigt MCP-Änderungen sofort und ignoriert verspätete ältere Stände", async () => {
+    const start = mitRolle(snapshot(), "1", "Ausgangsheld");
+    configureReady(start);
+    renderApp();
+    await screen.findByRole("textbox", { name: "Rolle" });
+    await sendeMcpStand(mitRolle(start, "3", "KI-Held"));
+    expect(screen.getByRole("textbox", { name: "Rolle" })).toHaveValue(
+      "KI-Held",
+    );
+    await sendeMcpStand(mitRolle(start, "2", "Veralteter Stand"));
+    expect(screen.getByRole("textbox", { name: "Rolle" })).toHaveValue(
+      "KI-Held",
+    );
+    expect(screen.getByText(/Ungespeichert/)).toBeVisible();
+  });
+
+  it("erhält offene Eingaben bei MCP-Änderungen und verhindert veraltetes Übernehmen", async () => {
+    const start = mitRolle(snapshot(), "1", "Ausgangsheld");
+    configureReady(start);
+    renderApp();
+    const rolle = await screen.findByRole("textbox", { name: "Rolle" });
+    fireEvent.change(rolle, { target: { value: "Mein offener Entwurf" } });
+    await sendeMcpStand(mitRolle(start, "2", "KI-Held"));
+    expect(rolle).toHaveValue("Mein offener Entwurf");
+    expect(
+      screen.getByText("Der Held wurde inzwischen geändert"),
+    ).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Übernehmen und weiter" }),
+    );
+    expect(
+      invokeMock.mock.calls.some(([name]) => name === "aktualisiere_wizard"),
+    ).toBe(false);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Formular auf aktuellen Stand setzen",
+      }),
+    );
+    expect(rolle).toHaveValue("KI-Held");
+  });
+
+  it("aktiviert und trennt die KI-Verbindung mit den angezeigten Einstellungen", async () => {
+    const stand = snapshot();
+    const konfiguration = JSON.stringify({
+      mcpServers: { heldenprogramm: { command: "node" } },
+    });
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "mcp_starten")
+        return Promise.resolve({ aktiv: true, konfiguration });
+      if (command === "mcp_status" || command === "mcp_trennen")
+        return Promise.resolve({ aktiv: false, konfiguration: null });
+      return Promise.resolve(readyResponse(stand));
+    });
+    renderApp();
+    fireEvent.click(await screen.findByText("KI-Steuerung · Aus"));
+    fireEvent.click(
+      screen.getByRole("button", { name: "KI-Steuerung aktivieren" }),
+    );
+    expect(await screen.findByDisplayValue(konfiguration)).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "KI-Verbindung trennen" }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByDisplayValue(konfiguration)).not.toBeInTheDocument(),
+    );
+  });
+
+  it("erhält offene Eingaben auch bei einer nach dem MCP-Ereignis eintreffenden UI-Antwort", async () => {
+    const start = mitRolle(snapshot(), "1", "Ausgangsheld");
+    const alt = mitRolle(start, "2", "Meine Änderung");
+    let abschliessen: (value: unknown) => void = () => undefined;
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "mcp_status")
+        return Promise.resolve({ aktiv: false, konfiguration: null });
+      if (command === "aktualisiere_wizard")
+        return new Promise((resolve) => {
+          abschliessen = resolve;
+        });
+      return Promise.resolve(readyResponse(start));
+    });
+    renderApp();
+    const rolle = await screen.findByRole("textbox", { name: "Rolle" });
+    fireEvent.change(rolle, { target: { value: "Meine Änderung" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Übernehmen und weiter" }),
+    );
+    await sendeMcpStand(mitRolle(start, "3", "Neuester KI-Stand"));
+    await act(async () =>
+      abschliessen({
+        status: "bereit",
+        snapshot: alt,
+        datei: readyResponse(start).datei,
+      }),
+    );
+    expect(rolle).toHaveValue("Meine Änderung");
+    expect(
+      screen.getByRole("button", {
+        name: "Formular auf aktuellen Stand setzen",
+      }),
+    ).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Formular auf aktuellen Stand setzen",
+      }),
+    );
+    expect(rolle).toHaveValue("Neuester KI-Stand");
   });
 
   it("zeigt den Ladezustand und initialisiert unter StrictMode genau einmal", () => {
@@ -306,6 +519,192 @@ describe("App", () => {
     expect(
       await screen.findByRole("heading", { name: "Konzept" }),
     ).toBeVisible();
+  });
+
+  it("erhält Würfelfelder und zeigt nur Ergebnisse der aktuellen Paketvorschau", async () => {
+    const start = snapshot();
+    start.sitzungsrevision = "7";
+    const schluessel = { katalogart: "rasse" as const, id: "pruefrasse" };
+    const f: WizardPaketformularDto = {
+      kataloghinweis: null,
+      bereich: "rasse",
+      varianten: [],
+      gebundene_varianten: [],
+      wahlgruppen: [],
+      wuerfe: [],
+      voraussetzungen: [],
+      wirkungen: [],
+      gp_kosten: 0,
+      freigaben: [],
+      optionen: [
+        {
+          schluessel,
+          anzeig_name: "Prüfrasse",
+          kategorie: "Rassen",
+          suchbegriffe: [],
+          basis_id: null,
+          kosten_gp: 0,
+          status: "passend",
+          gruende: [],
+          quelle: QUELLE,
+        },
+      ],
+      aktuelle_auswahl: {
+        bereich: "rasse",
+        eintrag: null,
+        varianten: [],
+        paketwahlen: [],
+        wuerfe: {},
+        freigaben: [],
+      },
+    };
+    start.schritte[1].formular = { typ: "paketauswahl", formular: f };
+    const vorschau = structuredClone(start);
+    vorschau.schritte[1].formular = {
+      typ: "paketauswahl",
+      formular: {
+        ...f,
+        aktuelle_auswahl: { ...f.aktuelle_auswahl, eintrag: schluessel },
+        wuerfe: ["augenfarbe", "haarfarbe", "groesse"].map((id) => ({
+          id,
+          titel: id,
+          anzahl: id === "groesse" ? 2 : 1,
+          seiten: 20,
+          bonus: 0,
+          aktuelle_ergebnisse: [],
+        })),
+      },
+    };
+    let anfragen = 0;
+    let beantworteVorschau:
+      ((antwort: WizardVorschauAntwortDto) => void) | null = null;
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "vorschau_wizard") {
+        return anfragen++ === 0
+          ? Promise.resolve({
+              status: "bereit",
+              basisrevision: "7",
+              snapshot: vorschau,
+            })
+          : new Promise<WizardVorschauAntwortDto>((resolve) => {
+              beantworteVorschau = resolve;
+            });
+      }
+      return Promise.resolve(readyResponse(start));
+    });
+    renderApp();
+    const navigation = await screen.findByRole("navigation", {
+      name: "Erstellungsschritte",
+    });
+    fireEvent.click(within(navigation).getAllByRole("button")[1]);
+    fireEvent.click(await screen.findByRole("radio", { name: /Prüfrasse/ }));
+    const felder = await screen.findAllByRole("spinbutton", { name: "Wurf 1" });
+    felder[0].focus();
+    fireEvent.change(felder[0], { target: { value: "11" } });
+    expect(screen.getAllByRole("spinbutton", { name: "Wurf 1" })[0]).toBe(
+      felder[0],
+    );
+    expect(felder[0]).toHaveFocus();
+    fireEvent.change(felder[1], { target: { value: "1" } });
+    fireEvent.change(felder[2], { target: { value: "10" } });
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Wurf 2" }), {
+      target: { value: "12" },
+    });
+    expect(felder[0]).toHaveValue(11);
+    expect(felder[1]).toHaveValue(1);
+    expect(felder[2]).toHaveValue(10);
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenLastCalledWith(
+        "vorschau_wizard",
+        expect.objectContaining({
+          aenderung: expect.objectContaining({
+            auswahl: expect.objectContaining({
+              wuerfe: { augenfarbe: [11], haarfarbe: [1], groesse: [10, 12] },
+            }),
+          }),
+        }),
+      ),
+    );
+    const berechnet = structuredClone(vorschau);
+    berechnet.heldenentwurf.aussehen = {
+      wuerfe: [
+        { tabelle_id: "augenfarbe", ergebnisse: [11] },
+        { tabelle_id: "haarfarbe", ergebnisse: [1] },
+        { tabelle_id: "groesse", ergebnisse: [10, 12] },
+      ],
+      tabellenwerte: { augenfarbe: "Prüfgrün", haarfarbe: "Prüfrot" },
+      groesse_cm: 179,
+      gewicht_stein: 79,
+    };
+    await act(async () => {
+      beantworteVorschau?.({
+        status: "bereit",
+        basisrevision: "7",
+        snapshot: berechnet,
+      });
+    });
+    expect(
+      screen.getByRole("status", { name: "Ergebnis augenfarbe" }),
+    ).toHaveTextContent("Ergebnis: Prüfgrün");
+    const haarfarbe = screen.getByRole("status", {
+      name: "Ergebnis haarfarbe",
+    });
+    const groesse = screen.getByRole("status", { name: "Ergebnis groesse" });
+    expect(haarfarbe).toHaveTextContent("Ergebnis: Prüfrot");
+    expect(groesse).toHaveTextContent("Ergebnis: 179 cm");
+
+    fireEvent.change(felder[1], { target: { value: "2" } });
+    expect(haarfarbe).toHaveTextContent("Ergebnis: –");
+    const neuBerechnet = structuredClone(berechnet);
+    neuBerechnet.heldenentwurf.aussehen!.wuerfe[1].ergebnisse = [2];
+    neuBerechnet.heldenentwurf.aussehen!.tabellenwerte.haarfarbe = "Prüfblond";
+    await act(async () => {
+      beantworteVorschau?.({
+        status: "bereit",
+        basisrevision: "7",
+        snapshot: neuBerechnet,
+      });
+    });
+    expect(haarfarbe).toHaveTextContent("Ergebnis: Prüfblond");
+    expect(felder[0]).toHaveFocus();
+
+    const zufall = vi
+      .spyOn(crypto, "getRandomValues")
+      .mockImplementation((werte) => {
+        if (werte instanceof Uint32Array) werte.fill(4);
+        return werte;
+      });
+    try {
+      fireEvent.click(
+        within(screen.getByRole("group", { name: "haarfarbe" })).getByRole(
+          "button",
+          { name: "Würfeln" },
+        ),
+      );
+      expect(felder[1]).toHaveValue(5);
+      expect(haarfarbe).toHaveTextContent("Ergebnis: –");
+      const gewuerfelt = structuredClone(neuBerechnet);
+      gewuerfelt.heldenentwurf.aussehen!.wuerfe[1].ergebnisse = [5];
+      gewuerfelt.heldenentwurf.aussehen!.tabellenwerte.haarfarbe = "Prüfbraun";
+      await act(async () => {
+        beantworteVorschau?.({
+          status: "bereit",
+          basisrevision: "7",
+          snapshot: gewuerfelt,
+        });
+      });
+      expect(haarfarbe).toHaveTextContent("Ergebnis: Prüfbraun");
+    } finally {
+      zufall.mockRestore();
+    }
+
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Wurf 2" }), {
+      target: { value: "" },
+    });
+    expect(groesse).toHaveTextContent("Ergebnis: –");
+    expect(felder[0]).toHaveValue(11);
   });
 
   it("öffnet vom Prüfergebnis den zugeordneten Schritt", async () => {
@@ -438,6 +837,123 @@ describe("App", () => {
         pfad: "J:\\Helden\\Alrik.held.json",
       }),
     );
+  });
+
+  it.each(["Speichern", "Speichern unter"])(
+    "%s bewahrt einen Entwurf bei unveränderter leerer Professionsauswahl",
+    async (aktion) => {
+      const start = entwurfOhneProfession();
+      const datei = {
+        dateiname: "Teilheld.held.json",
+        gebunden: true,
+        ungespeichert: true,
+        aus_sicherung: false,
+        migrationen: [],
+      } satisfies HeldendateisitzungDto;
+      saveMock.mockResolvedValue("J:\\Helden\\Kopie.held.json");
+      invokeMock.mockImplementation((command: string) => {
+        if (command === "get_app_info")
+          return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+        if (command === "vorschau_wizard" || command === "aktualisiere_wizard")
+          return Promise.resolve({
+            status: "fehler",
+            fehler: { meldung: "Bitte einen Eintrag wählen." },
+          });
+        if (
+          command === "speichere_heldendatei" ||
+          command === "speichere_heldendatei_unter"
+        )
+          return Promise.resolve({
+            status: "bereit",
+            dokument: { art: "wizard", snapshot: start },
+            datei: { ...datei, ungespeichert: false },
+          });
+        return Promise.resolve(readyResponse(start, datei));
+      });
+      renderApp();
+      expect(
+        await screen.findByRole("heading", { name: "Profession" }),
+      ).toBeVisible();
+      expect(
+        screen.getByRole("radio", { name: /Prüfberuf/ }),
+      ).not.toBeChecked();
+
+      fireEvent.click(screen.getByRole("button", { name: aktion }));
+
+      await waitFor(() =>
+        expect(invokeMock).toHaveBeenCalledWith(
+          aktion === "Speichern"
+            ? "speichere_heldendatei"
+            : "speichere_heldendatei_unter",
+          ...(aktion === "Speichern"
+            ? []
+            : [{ pfad: "J:\\Helden\\Kopie.held.json" }]),
+        ),
+      );
+      expect(
+        invokeMock.mock.calls.filter(([name]) =>
+          ["vorschau_wizard", "aktualisiere_wizard"].includes(name as string),
+        ),
+      ).toHaveLength(0);
+      expect(
+        screen.queryByText("Bitte einen Eintrag wählen."),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("radio", { name: /Prüfberuf/ }),
+      ).not.toBeChecked();
+    },
+  );
+
+  it("blockiert Speichern weiter bei einer geänderten ungültigen Professionsauswahl", async () => {
+    const start = entwurfOhneProfession();
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "vorschau_wizard")
+        return Promise.resolve({
+          status: "fehler",
+          fehler: {
+            meldung: "Die gewählte Profession benötigt eine Pflichtwahl.",
+          },
+        });
+      return Promise.resolve(readyResponse(start));
+    });
+    renderApp();
+    fireEvent.click(await screen.findByRole("radio", { name: /Prüfberuf/ }));
+    await screen.findByText(
+      "Die gewählte Profession benötigt eine Pflichtwahl.",
+    );
+    const vorschauenVorSpeichern = invokeMock.mock.calls.filter(
+      ([name]) => name === "vorschau_wizard",
+    ).length;
+
+    fireEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    await waitFor(() =>
+      expect(
+        invokeMock.mock.calls.filter(([name]) => name === "vorschau_wizard"),
+      ).toHaveLength(vorschauenVorSpeichern + 1),
+    );
+    expect(invokeMock).toHaveBeenLastCalledWith("vorschau_wizard", {
+      basisrevision: "7",
+      aenderung: {
+        schritt: "paketauswahl",
+        auswahl: expect.objectContaining({
+          eintrag: { katalogart: "profession", id: "pruefberuf" },
+        }),
+      },
+    });
+    expect(
+      invokeMock.mock.calls.filter(([name]) =>
+        [
+          "aktualisiere_wizard",
+          "speichere_heldendatei",
+          "speichere_heldendatei_unter",
+        ].includes(name as string),
+      ),
+    ).toHaveLength(0);
+    expect(saveMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("radio", { name: /Prüfberuf/ })).toBeChecked();
   });
 
   it("bietet eine geprüfte Sicherung bewusst als Rettungsstand an", async () => {
@@ -595,14 +1111,204 @@ describe("App", () => {
     );
     messageMock.mockResolvedValue("No");
     renderApp();
-    await screen.findByText(/Ungespeichert/);
+    await screen.findByRole("textbox", { name: "Rolle" });
     await waitFor(() => expect(closeHandler).toBeDefined());
     const preventDefault = vi.fn();
 
     await closeHandler?.({ preventDefault });
 
     expect(preventDefault).toHaveBeenCalledOnce();
-    expect(closeMock).toHaveBeenCalledOnce();
+    expect(destroyMock).toHaveBeenCalledOnce();
+  });
+
+  it("zeigt acht Startwerte und verwendet getrennte Grenzen für Eigenschaften und SO", async () => {
+    configureReady();
+    renderApp();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /5Eigenschaften/ }),
+    );
+    for (const name of ["MU", "KL", "IN", "CH", "FF", "GE", "KO", "KK"]) {
+      const input = await screen.findByRole("spinbutton", { name });
+      expect(input).toHaveValue(8);
+      expect(input).toHaveAttribute("min", "8");
+      expect(input).toHaveAttribute("max", "14");
+      expect(input).toHaveAttribute("step", "1");
+    }
+    expect(screen.getByText(/Eigenschaftssumme:/)).toHaveTextContent(
+      "64 / 100",
+    );
+    const so = screen.getByRole("spinbutton", { name: "Sozialstatus" });
+    expect(so).toHaveValue(5);
+    expect(so).toHaveAttribute("min", "5");
+    expect(so).toHaveAttribute("max", "10");
+    const mu = screen.getByRole("spinbutton", {
+      name: "MU",
+    }) as HTMLInputElement;
+    fireEvent.change(mu, { target: { value: "10" } });
+    mu.stepUp();
+    expect(mu).toHaveValue(11);
+    mu.stepUp(10);
+    expect(mu).toHaveValue(14);
+    mu.stepDown(20);
+    expect(mu).toHaveValue(8);
+    fireEvent.change(mu, { target: { value: "15" } });
+    expect(mu).toBeInvalid();
+  });
+
+  it("erhält geladene Eigenschaftswerte bei Rücknavigation und zeigt Budgetüberschreitungen", async () => {
+    const loaded = snapshot();
+    const fields = loaded.schritte[4].formular;
+    if (fields.typ !== "eigenschaften-und-sozialstatus")
+      throw new Error("Falsches Formular");
+    fields.basiswerte.MU = 14;
+    configureReady(loaded);
+    renderApp();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /5Eigenschaften/ }),
+    );
+    expect(await screen.findByRole("spinbutton", { name: "MU" })).toHaveValue(
+      14,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /1Konzept/ }));
+    await screen.findByRole("heading", { name: "Konzept" });
+    fireEvent.click(screen.getByRole("button", { name: /5Eigenschaften/ }));
+    expect(await screen.findByRole("spinbutton", { name: "MU" })).toHaveValue(
+      14,
+    );
+    for (const name of ["KL", "IN", "CH", "FF", "GE", "KO", "KK"]) {
+      fireEvent.change(screen.getByRole("spinbutton", { name }), {
+        target: { value: "14" },
+      });
+    }
+    expect(screen.getByText(/Eigenschaftssumme:/)).toHaveTextContent(
+      "112 / 100",
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("höchstens 100");
+  });
+
+  it("beendet einen unveränderten Entwurf mit der erlaubten Fensteraktion", async () => {
+    configureReady();
+    renderApp();
+    await screen.findByRole("textbox", { name: "Rolle" });
+    const handler = onCloseRequestedMock.mock.lastCall![0];
+    const preventDefault = vi.fn();
+    await act(() => handler({ preventDefault }));
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(messageMock).not.toHaveBeenCalled();
+    expect(destroyMock).toHaveBeenCalledOnce();
+    expect(capability.windows).toEqual(["main"]);
+    expect(capability.permissions).toContain("core:window:allow-destroy");
+  });
+
+  it("verhindert parallele Schließdialoge und erhält den Entwurf bei Abbruch", async () => {
+    configureReady();
+    renderApp();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Rolle" }), {
+      target: { value: "Noch nicht übernommen" },
+    });
+    let antwort!: (value: string) => void;
+    messageMock.mockReturnValueOnce(
+      new Promise((resolve) => (antwort = resolve)),
+    );
+    const handler = onCloseRequestedMock.mock.lastCall![0];
+    const preventDefault = vi.fn();
+    await act(async () => {
+      const ersterVersuch = handler({ preventDefault });
+      await handler({ preventDefault });
+      expect(messageMock).toHaveBeenCalledOnce();
+      antwort("Im Schritt bleiben");
+      await ersterVersuch;
+    });
+    expect(preventDefault).toHaveBeenCalledTimes(2);
+    expect(destroyMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Rolle" })).toHaveValue(
+      "Noch nicht übernommen",
+    );
+    messageMock.mockResolvedValueOnce("Verwerfen");
+    await act(() => handler({ preventDefault }));
+    expect(destroyMock).toHaveBeenCalledOnce();
+  });
+
+  it("fragt nach einem Fensterfehler erneut nach ungespeicherten Änderungen", async () => {
+    invokeMock.mockResolvedValue(
+      readyResponse(snapshot(), {
+        dateiname: null,
+        gebunden: false,
+        ungespeichert: true,
+        aus_sicherung: false,
+        migrationen: [],
+      }),
+    );
+    messageMock.mockResolvedValueOnce("No").mockResolvedValueOnce("Cancel");
+    destroyMock.mockRejectedValueOnce(new Error("Fenster nicht verfügbar"));
+    renderApp();
+    await screen.findByRole("textbox", { name: "Rolle" });
+    const handler = onCloseRequestedMock.mock.lastCall![0];
+    await act(() => handler({ preventDefault: vi.fn() }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Fenster nicht verfügbar",
+    );
+    await act(() => handler({ preventDefault: vi.fn() }));
+    expect(messageMock).toHaveBeenCalledTimes(2);
+    expect(destroyMock).toHaveBeenCalledOnce();
+  });
+
+  it("erhält offene Eingaben nach einem Dialogfehler und erlaubt einen neuen Versuch", async () => {
+    configureReady();
+    renderApp();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Rolle" }), {
+      target: { value: "Testentwurf" },
+    });
+    messageMock.mockRejectedValueOnce(new Error("Dialogfehler"));
+    const handler = onCloseRequestedMock.mock.lastCall![0];
+    await act(() => handler({ preventDefault: vi.fn() }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Dialogfehler");
+    expect(screen.getByRole("textbox", { name: "Rolle" })).toHaveValue(
+      "Testentwurf",
+    );
+    messageMock.mockResolvedValueOnce("No");
+    await act(() => handler({ preventDefault: vi.fn() }));
+    expect(destroyMock).toHaveBeenCalledOnce();
+  });
+
+  it("schließt erst nach erfolgreichem Speichern und bleibt bei Speicherabbruch offen", async () => {
+    const dirty = {
+      dateiname: null,
+      gebunden: false,
+      ungespeichert: true,
+      aus_sicherung: false,
+      migrationen: [],
+    } satisfies HeldendateisitzungDto;
+    invokeMock.mockImplementation((command) =>
+      Promise.resolve(
+        command === "speichere_heldendatei_unter"
+          ? {
+              status: "bereit",
+              dokument: { art: "wizard", snapshot: snapshot() },
+              datei: {
+                ...dirty,
+                dateiname: "Test.held.json",
+                gebunden: true,
+                ungespeichert: false,
+              },
+            }
+          : readyResponse(snapshot(), dirty),
+      ),
+    );
+    messageMock.mockResolvedValue("Speichern");
+    saveMock
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce("C:/Test.held.json");
+    renderApp();
+    await screen.findByRole("textbox", { name: "Rolle" });
+    const handler = onCloseRequestedMock.mock.lastCall![0];
+    await act(() => handler({ preventDefault: vi.fn() }));
+    expect(destroyMock).not.toHaveBeenCalled();
+    await act(() => handler({ preventDefault: vi.fn() }));
+    expect(invokeMock).toHaveBeenCalledWith("speichere_heldendatei_unter", {
+      pfad: "C:/Test.held.json",
+    });
+    expect(destroyMock).toHaveBeenCalledOnce();
   });
 
   it("übernimmt einen vollständigen Schritt genau einmal in Rust", async () => {
@@ -634,6 +1340,7 @@ describe("App", () => {
 
     await waitFor(() =>
       expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", {
+        basisrevision: null,
         aenderung: {
           schritt: "konzept",
           rolle: "Handwerker",

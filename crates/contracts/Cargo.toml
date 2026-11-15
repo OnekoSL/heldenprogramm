@@ -11,6 +11,7 @@ heldenprogramm-hld-import.workspace = true
 heldenprogramm-rule-data.workspace = true
 heldenprogramm-rule-engine.workspace = true
 serde.workspace = true
+schemars.workspace = true
 tempfile.workspace = true
 ts-rs.workspace = true
 

@@ -15,6 +15,113 @@ fn dokument() -> HeldendokumentDto {
     .unwrap()
 }
 
+fn kampfzeile(id: &str, modus: Kampfmodus) -> DruckkampfzeileDto {
+    let zahl = |id: &str, wert| DruckfeldDto {
+        id: id.into(),
+        beschriftung: id.into(),
+        wert: DruckwertDto::Bekannt { wert },
+        einheit: None,
+        herkunft: Vec::new(),
+        schreibfeld: false,
+    };
+    DruckkampfzeileDto {
+        id: id.into(),
+        name: DruckfeldDto {
+            id: "kampf.name".into(),
+            beschriftung: "Talent".into(),
+            wert: DruckwertDto::Bekannt { wert: id.into() },
+            einheit: None,
+            herkunft: Vec::new(),
+            schreibfeld: false,
+        },
+        modus,
+        talentwert: zahl("kampf.taw", 3),
+        at_anteil: zahl("kampf.at-anteil", 9999),
+        pa_anteil: zahl("kampf.pa-anteil", 9999),
+        attacke: zahl("kampf.at", 9999),
+        parade: zahl("kampf.pa", 9999),
+        fernkampf: zahl("kampf.fk", 9999),
+    }
+}
+
+#[test]
+fn talentkampfwerte_trennen_modi_ohne_fremde_spalten_oder_berechnungen() {
+    let mut d = dokument();
+    let mut nah = kampfzeile("Nahkampftalent", Kampfmodus::Nahkampf);
+    nah.at_anteil.wert = DruckwertDto::Bekannt { wert: 2 };
+    nah.pa_anteil.wert = DruckwertDto::Bekannt { wert: 1 };
+    nah.attacke.wert = DruckwertDto::Bekannt { wert: 9 };
+    nah.parade.wert = DruckwertDto::Bekannt { wert: 8 };
+    let mut fern = kampfzeile("Fernkampftalent", Kampfmodus::Fernkampf);
+    fern.fernkampf.wert = DruckwertDto::Bekannt { wert: 11 };
+    let mut at = kampfzeile("Reines Attackentalent", Kampfmodus::ReineAttacke);
+    at.attacke.wert = DruckwertDto::Bekannt { wert: 10 };
+    d.kampf = vec![nah, fern, at];
+    let vorher = serde_json::to_vec(&d).unwrap();
+    let l = layout::aufbauen_auswahl(&d, &PdfoptionenDto::default(), &[Ausgabeabschnitt::Kampf])
+        .unwrap();
+    let tabellen = l.sections[0]
+        .blocks
+        .iter()
+        .filter(|b| b.title.starts_with("Talentkampfwerte:"))
+        .collect::<Vec<_>>();
+    assert_eq!(tabellen.len(), 3);
+    assert_eq!(
+        tabellen[0].headers,
+        ["Talent", "TaW", "AT-Anteil", "PA-Anteil", "AT", "PA"]
+    );
+    assert_eq!(
+        tabellen[0].rows,
+        [vec!["Nahkampftalent", "3", "2", "1", "9", "8"]]
+    );
+    assert_eq!(tabellen[1].headers, ["Talent", "TaW", "FK"]);
+    assert_eq!(tabellen[1].rows, [vec!["Fernkampftalent", "3", "11"]]);
+    assert_eq!(tabellen[2].headers, ["Talent", "TaW", "AT"]);
+    assert_eq!(tabellen[2].rows, [vec!["Reines Attackentalent", "3", "10"]]);
+    assert!(!l.felder.iter().any(|f| f.text.contains("9999")));
+    assert_eq!(serde_json::to_vec(&d).unwrap(), vorher);
+}
+
+#[test]
+fn fehlende_nahkampfverteilung_bleibt_sichtbar_und_fernkampf_bleibt_davon_getrennt() {
+    let mut d = dokument();
+    let mut nah = kampfzeile("Noch nicht verteilt", Kampfmodus::Nahkampf);
+    for feld in [
+        &mut nah.at_anteil,
+        &mut nah.pa_anteil,
+        &mut nah.attacke,
+        &mut nah.parade,
+    ] {
+        feld.wert = DruckwertDto::Unbekannt {
+            grund: "AT/PA-Verteilung fehlt".into(),
+        };
+    }
+    let mut fern = kampfzeile("Fernkampftalent", Kampfmodus::Fernkampf);
+    fern.fernkampf.wert = DruckwertDto::Bekannt { wert: 11 };
+    d.kampf = vec![nah, fern];
+    let l = layout::aufbauen_auswahl(&d, &PdfoptionenDto::default(), &[Ausgabeabschnitt::Kampf])
+        .unwrap();
+    let tabellen = l.sections[0]
+        .blocks
+        .iter()
+        .filter(|b| b.title.starts_with("Talentkampfwerte:"))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        tabellen.len(),
+        2,
+        "Leere reine Attacketabelle wird nicht ausgegeben"
+    );
+    assert!(tabellen[0].rows[0][2..]
+        .iter()
+        .all(|text| text.starts_with('?')));
+    assert_eq!(tabellen[1].rows, [vec!["Fernkampftalent", "3", "11"]]);
+    assert!(!tabellen
+        .iter()
+        .flat_map(|b| &b.rows)
+        .flatten()
+        .any(|text| text == "entfällt"));
+}
+
 #[test]
 fn auswahl_ordnert_abschnitte_und_behaelt_nur_zugehoerige_feldhinweise() {
     let d = dokument();

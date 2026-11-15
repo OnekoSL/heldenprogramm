@@ -7,7 +7,7 @@ import type { Mirakelzuordnung } from "./Mirakelzuordnung";
 import type { Quellenreferenz } from "./Quellenreferenz";
 import type { RegeldatenKatalogreferenz } from "./RegeldatenKatalogreferenz";
 
-export type Weiheeintrag = { id: KatalogId, anzeig_name: string, aliasnamen: Array<string>, gruppen: Array<Kultgruppe>, 
+export type Weiheeintrag = { id: KatalogId, anzeig_name: string, aliasnamen: Array<string>, gruppen: Array<Kultgruppe>,
 /**
  * Anwendungskenntnis; Hochschamanen dürfen eine belegte Ritualkenntnis nutzen.
  */

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { PaketwahlForm } from "./PaketwahlForm";
 import type {
+  Aussehenszustand,
   Eigenschaft,
   Heldenentwurf,
   Quellenreferenz,
@@ -47,20 +49,48 @@ function sichereZufallszahl(maximum: number): number {
   return (wert[0] % maximum) + 1;
 }
 
+function aussehensErgebnis(
+  anforderung: WizardWurfanforderungDto,
+  werte: number[],
+  aussehen: Aussehenszustand | null,
+): string | null {
+  const wurf = aussehen?.wuerfe.find(
+    (wurf) => wurf.tabelle_id === anforderung.id,
+  );
+  if (
+    !aussehen ||
+    !wurf ||
+    werte.length !== anforderung.anzahl ||
+    wurf.ergebnisse.length !== werte.length ||
+    !werte.every((wert, index) => wert === wurf.ergebnisse[index])
+  )
+    return null;
+  if (anforderung.id === "groesse")
+    return aussehen.groesse_cm === null ? null : `${aussehen.groesse_cm} cm`;
+  return aussehen.tabellenwerte[anforderung.id] ?? null;
+}
+
 function WuerfelFelder({
   anforderung,
   werte,
+  ergebnis,
   onChange,
 }: {
   anforderung: WizardWurfanforderungDto;
   werte: number[];
+  ergebnis?: string | null;
   onChange: (werte: number[]) => void;
 }) {
+  const seiten =
+    anforderung.seiten_je_wurf ??
+    Array.from({ length: anforderung.anzahl }, () => anforderung.seiten);
   return (
     <fieldset className="dice-group">
       <legend>{anforderung.titel}</legend>
       <p>
-        {anforderung.anzahl}W{anforderung.seiten}
+        {seiten.every((s) => s === seiten[0])
+          ? `${seiten.length}W${seiten[0]}`
+          : seiten.map((s) => `1W${s}`).join(" + ")}
         {anforderung.bonus ? ` + ${anforderung.bonus}` : ""}
       </p>
       <div className="dice-inputs">
@@ -70,7 +100,7 @@ function WuerfelFelder({
             <input
               type="number"
               min={1}
-              max={anforderung.seiten}
+              max={seiten[index]}
               value={werte[index] ?? ""}
               onChange={(event) => {
                 const neu = [...werte];
@@ -82,17 +112,19 @@ function WuerfelFelder({
         ))}
         <button
           type="button"
-          onClick={() =>
-            onChange(
-              Array.from({ length: anforderung.anzahl }, () =>
-                sichereZufallszahl(anforderung.seiten),
-              ),
-            )
-          }
+          onClick={() => onChange(seiten.map((s) => sichereZufallszahl(s)))}
         >
           Würfeln
         </button>
       </div>
+      {ergebnis !== undefined && (
+        <output
+          className="dice-result"
+          aria-label={`Ergebnis ${anforderung.titel}`}
+        >
+          Ergebnis: <strong>{ergebnis ?? "–"}</strong>
+        </output>
+      )}
     </fieldset>
   );
 }
@@ -100,16 +132,55 @@ function WuerfelFelder({
 export function WizardStepForm({
   formular,
   entwurf,
+  aussehen,
   draft,
   onChange,
   renderSource,
+  vorherigeSfInstanzen = [],
 }: {
   formular: WizardFormularDto;
   entwurf: Heldenentwurf;
+  aussehen: Aussehenszustand | null;
   draft: WizardAenderungDto | null;
   onChange: (draft: WizardAenderungDto) => void;
   renderSource: (source: Quellenreferenz) => ReactNode;
+  vorherigeSfInstanzen?: readonly string[];
 }) {
+  if (formular.typ === "hinweis") return <p>{formular.meldung}</p>;
+  if (formular.typ === "paketauswahl" && draft?.schritt === "paketauswahl") {
+    return (
+      <div>
+        <PaketwahlForm
+          formular={formular.formular}
+          auswahl={draft.auswahl}
+          onChange={(auswahl) => onChange({ schritt: "paketauswahl", auswahl })}
+          renderSource={renderSource}
+          vorherigeSfInstanzen={vorherigeSfInstanzen}
+        />
+        {formular.formular.wuerfe.map((wurf) => (
+          <WuerfelFelder
+            key={wurf.id}
+            anforderung={wurf}
+            werte={draft.auswahl.wuerfe[wurf.id] ?? []}
+            ergebnis={aussehensErgebnis(
+              wurf,
+              draft.auswahl.wuerfe[wurf.id] ?? [],
+              aussehen,
+            )}
+            onChange={(werte) =>
+              onChange({
+                schritt: "paketauswahl",
+                auswahl: {
+                  ...draft.auswahl,
+                  wuerfe: { ...draft.auswahl.wuerfe, [wurf.id]: werte },
+                },
+              })
+            }
+          />
+        ))}
+      </div>
+    );
+  }
   if (!draft || formular.typ === "abschluss") {
     return (
       <section className="completion-summary">
@@ -170,6 +241,11 @@ export function WizardStepForm({
             key={wurf.id}
             anforderung={wurf}
             werte={draft.wuerfe[wurf.id] ?? []}
+            ergebnis={aussehensErgebnis(
+              wurf,
+              draft.wuerfe[wurf.id] ?? [],
+              aussehen,
+            )}
             onChange={(werte) =>
               onChange({
                 ...draft,
@@ -227,8 +303,9 @@ export function WizardStepForm({
             {id}
             <input
               type="number"
-              min={formular.minimum}
-              max={formular.maximum}
+              min={formular.eigenschaft_minimum}
+              max={formular.eigenschaft_maximum}
+              step={1}
               value={draft.basiswerte[id] ?? ""}
               onChange={(e) =>
                 onChange({
@@ -246,7 +323,9 @@ export function WizardStepForm({
           Sozialstatus
           <input
             type="number"
-            min={1}
+            min={formular.sozialstatus_minimum}
+            max={formular.sozialstatus_maximum}
+            step={1}
             value={draft.sozialstatus}
             onChange={(e) =>
               onChange({ ...draft, sozialstatus: Number(e.target.value) })
@@ -254,8 +333,15 @@ export function WizardStepForm({
           />
         </label>
         <output>
-          Eigenschaftssumme: <strong>{summe}</strong>
+          Eigenschaftssumme: <strong>{summe}</strong> /{" "}
+          {formular.eigenschaftssumme_maximum}
         </output>
+        {summe > formular.eigenschaftssumme_maximum && (
+          <p className="form-error" role="alert">
+            Die Eigenschaftssumme darf höchstens{" "}
+            {formular.eigenschaftssumme_maximum} betragen.
+          </p>
+        )}
       </div>
     );
   }
@@ -402,11 +488,128 @@ export function WizardStepForm({
         ))}
       </div>
     );
+  if (
+    formular.typ === "kampfwerte" &&
+    draft.schritt === "kampfwertaufteilung"
+  ) {
+    return (
+      <div className="combat-form">
+        <p>
+          Verteile den Nahkampf-Talentwert auf AT und PA. Die Anteile dürfen
+          höchstens fünf Punkte auseinanderliegen. Waffenmodifikatoren und
+          effektive Behinderung werden bei diesen Talentwerten nicht abgezogen.
+        </p>
+        {(["nahkampf", "fernkampf", "reine-attacke"] as const).map((modus) => {
+          const angebote = formular.angebote.filter(
+            ({ werte }) => werte.modus === modus,
+          );
+          if (!angebote.length) return null;
+          return (
+            <section key={modus}>
+              <h3>
+                {modus === "nahkampf"
+                  ? "Nahkampf"
+                  : modus === "fernkampf"
+                    ? "Fernkampf"
+                    : "Reine Attacke"}
+              </h3>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Talent</th>
+                      <th>TaW</th>
+                      {modus === "nahkampf" && (
+                        <>
+                          <th>AT-Anteil</th>
+                          <th>PA-Anteil</th>
+                        </>
+                      )}
+                      {modus !== "fernkampf" && <th>AT</th>}
+                      {modus === "nahkampf" && <th>PA</th>}
+                      {modus === "fernkampf" && <th>FK</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {angebote.map(({ talent, werte }) => {
+                      const aufteilung = draft.aufteilungen.find(
+                        (wert) => wert.talent === talent.id,
+                      );
+                      const passend =
+                        modus !== "nahkampf" ||
+                        (aufteilung?.at_anteil === werte.at_anteil &&
+                          aufteilung?.pa_anteil === werte.pa_anteil);
+                      return (
+                        <tr key={talent.id}>
+                          <th scope="row">
+                            {talent.anzeig_name}
+                            {renderSource(talent.quelle)}
+                          </th>
+                          <td>{werte.talentwert}</td>
+                          {modus === "nahkampf" &&
+                            (["at_anteil", "pa_anteil"] as const).map(
+                              (feld) => (
+                                <td key={feld}>
+                                  <input
+                                    type="number"
+                                    step={1}
+                                    aria-label={`${feld === "at_anteil" ? "AT" : "PA"}-Anteil ${talent.anzeig_name}`}
+                                    value={aufteilung?.[feld] ?? ""}
+                                    onChange={(event) =>
+                                      onChange({
+                                        ...draft,
+                                        aufteilungen: draft.aufteilungen.map(
+                                          (wert) =>
+                                            wert.talent === talent.id
+                                              ? {
+                                                  ...wert,
+                                                  [feld]:
+                                                    event.target.value === ""
+                                                      ? null
+                                                      : Number(
+                                                          event.target.value,
+                                                        ),
+                                                }
+                                              : wert,
+                                        ),
+                                      })
+                                    }
+                                  />
+                                </td>
+                              ),
+                            )}
+                          {modus !== "fernkampf" && (
+                            <td>
+                              <output aria-label={`AT ${talent.anzeig_name}`}>
+                                {passend ? (werte.attacke ?? "–") : "–"}
+                              </output>
+                            </td>
+                          )}
+                          {modus === "nahkampf" && (
+                            <td>
+                              <output aria-label={`PA ${talent.anzeig_name}`}>
+                                {passend ? (werte.parade ?? "–") : "–"}
+                              </output>
+                            </td>
+                          )}
+                          {modus === "fernkampf" && (
+                            <td>{werte.fernkampf ?? "–"}</td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    );
+  }
   const texte: Record<string, string> = {
     "abgeleitete-werte":
       "Abgeleitete Werte aus den bisherigen Angaben neu berechnen.",
-    kampfwerte:
-      "Für diesen Referenzpfad wird eine leere Kampfwertaufteilung bestätigt.",
     ausruestung:
       "Professionsausrüstung und Startkapital übernehmen; keine zusätzlichen Käufe.",
   };

@@ -9,7 +9,7 @@ import type { Liturgievariantenaenderung } from "./Liturgievariantenaenderung";
 import type { Liturgievariantenerwerbsart } from "./Liturgievariantenerwerbsart";
 import type { Quellenreferenz } from "./Quellenreferenz";
 
-export type Liturgievariante = { id: KatalogId, anzeig_name: string, aliasnamen: Array<string>, kultnamen: Array<Liturgiekultname>, 
+export type Liturgievariante = { id: KatalogId, anzeig_name: string, aliasnamen: Array<string>, kultnamen: Array<Liturgiekultname>,
 /**
  * Beide Gradfelder `null` übernehmen den Grundgrad.
  */

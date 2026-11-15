@@ -2,7 +2,7 @@
 import type { Liturgiekurzregel } from "./Liturgiekurzregel";
 import type { RegelEigenschaft } from "./RegelEigenschaft";
 
-export type Liturgieprobe = { eigenschaften: [RegelEigenschaft, RegelEigenschaft, RegelEigenschaft], 
+export type Liturgieprobe = { eigenschaften: [RegelEigenschaft, RegelEigenschaft, RegelEigenschaft],
 /**
  * Enthält auch kultabhängige Ersatzproben, insbesondere für Hochschamanen.
  */

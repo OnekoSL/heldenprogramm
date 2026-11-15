@@ -1,0 +1,62 @@
+{
+  "schema_version": 8,
+  "katalogart": "profession",
+  "eintrag": {
+    "anzeig_name": "Neutrale Profession",
+    "ausruestung": [],
+    "auswahlstatus": "standard",
+    "besonderer_besitz": [],
+    "gp_angabe": {
+      "art": "fest",
+      "wert": 0
+    },
+    "id": "neutrale-profession",
+    "kontextregeln": [],
+    "kostenart": "gesamt",
+    "operationen": [],
+    "paketrolle": "eigenstaendig",
+    "quelle": {
+      "buchseiten": [
+        {
+          "bis": 1,
+          "von": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "bis": 2,
+          "von": 2
+        }
+      ],
+      "quelle_id": "wdh3"
+    },
+    "variantenwahlgruppen": [],
+    "voraussetzungen": [],
+    "wahlgruppen": [],
+    "zeitaufwandsgrund": [],
+    "zeitaufwendig": false,
+    "ritualpaket": {
+      "tradition": {
+        "status": "aufgeloest",
+        "katalogart": "tradition",
+        "id": "neutrale-tradition"
+      },
+      "rituale": [],
+      "verbilligte_rituale": [],
+      "bedingte_rituale": [],
+      "ritualgegenstaende": [],
+      "bedingungen": [],
+      "ritualkenntnis": {
+        "referenz": {
+          "status": "aufgeloest",
+          "katalogart": "fertigkeit",
+          "id": "kenntnis-1"
+        },
+        "wert": {
+          "typ": "ganzzahl",
+          "wert": 3
+        }
+      }
+    }
+  }
+}

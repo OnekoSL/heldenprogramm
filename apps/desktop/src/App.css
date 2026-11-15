@@ -176,6 +176,16 @@ select:focus-visible {
   max-width: 6rem;
 }
 
+.dice-result {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+.dice-result strong {
+  color: var(--text);
+}
+
 .dice-inputs button,
 .wizard-form button {
   min-height: 2.45rem;
@@ -447,7 +457,9 @@ button:disabled {
 }
 
 .file-buttons button,
-.file-alert button {
+.file-alert button,
+.ki-steuerung button,
+.regelpaketwechsel button {
   padding: 0.42rem 0.65rem;
   border: 1px solid var(--border);
   border-radius: 0.35rem;
@@ -992,4 +1004,175 @@ button:disabled {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+:root {
+  --paket-border: color-mix(in srgb, currentColor 20%, transparent);
+}
+.step-form-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.paketauswahl {
+  display: grid;
+  grid-template-columns: minmax(15rem, 2fr) minmax(20rem, 3fr);
+  gap: 1.5rem;
+}
+.paket-liste > label,
+.paket-details label {
+  display: block;
+  margin-block: 0.5rem;
+}
+.paket-liste input[type="search"] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.paket-optionen {
+  max-height: 34rem;
+  overflow-y: auto;
+}
+.paket-optionen fieldset,
+.paket-details fieldset {
+  border: 1px solid var(--paket-border);
+  border-radius: 0.5rem;
+  margin-block: 0.75rem;
+}
+.paket-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+.paket-option:has(input:checked) {
+  outline: 2px solid currentColor;
+}
+.paket-option small {
+  display: block;
+  margin-top: 0.25rem;
+}
+.paket-option.gesperrt small {
+  font-weight: 600;
+}
+.paket-details {
+  min-width: 0;
+}
+.paket-wahloption {
+  padding-block: 0.25rem;
+}
+.paket-vorschau {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--paket-border);
+  border-radius: 0.5rem;
+}
+@media (max-width: 900px) {
+  .paketauswahl {
+    grid-template-columns: 1fr;
+  }
+  .paket-optionen {
+    max-height: 20rem;
+  }
+}
+.regelpaketwechsel {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.regelpaketwechsel header,
+.regelpaket-vergleich {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.regelpaketwechsel header {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.regelpaketwechsel details {
+  margin-block: 1rem;
+}
+.regelpaketwechsel fieldset button {
+  margin: 0.5rem;
+}
+.regelpaket-vergleich > section {
+  flex: 1;
+  min-width: 0;
+}
+.regelpaket-vergleich pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+}
+
+@media (max-width: 700px) {
+  .regelpaket-vergleich {
+    flex-direction: column;
+  }
+}
+.combat-form section {
+  margin-block: 1.5rem;
+}
+
+.combat-form .table-scroll {
+  overflow-x: auto;
+}
+
+.combat-form table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.combat-form th,
+.combat-form td {
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border, #39433c);
+}
+
+.combat-form input {
+  width: 5rem;
+}
+.wizard-app > .topbar,
+.wizard-app > .file-alert,
+.wizard-app > .discard-alert {
+  flex-shrink: 0;
+}
+
+.ki-steuerung {
+  flex-shrink: 0;
+  max-height: min(24rem, 45vh);
+  overflow: auto;
+  padding: 0.65rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.82rem;
+}
+
+.ki-steuerung summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.ki-steuerung label {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+.ki-steuerung textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: monospace;
+  font-size: 0.72rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface-raised);
 }

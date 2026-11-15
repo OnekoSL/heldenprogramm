@@ -1,0 +1,57 @@
+manifest:
+  format_version: 2
+  regelversion: dsa-4.1-wdh3
+  paket_version: 0.2.0-alpha.1
+  schema_version: 8
+  eintragsanzahlen: &anzahlen
+    altersgrundgruppe: 0
+    ausruestung: 0
+    fertigkeit: 0
+    kultur: 0
+    kulturvariante: 0
+    liturgie: 0
+    merkmal: 0
+    profession: 0
+    professionsvariante: 0
+    rasse: 0
+    rassenvariante: 0
+    repraesentation: 0
+    ritual: 0
+    sonderfertigkeit: 0
+    tradition: 0
+    weihe: 0
+    zauber: 0
+    tier: 0
+    tierausbildung: 0
+    tierfaehigkeit: 0
+    vertrautenprofil: 0
+    tierregel: 0
+
+  pruefsumme:
+    algorithmus: sha256
+    wert: "0000000000000000000000000000000000000000000000000000000000000000"
+kataloge: &kataloge
+  altersgrundgruppe: {}
+  ausruestung: {}
+  fertigkeit: {}
+  kultur: {}
+  kulturvariante: {}
+  liturgie: {}
+  merkmal: {}
+  profession: {}
+  professionsvariante: {}
+  rasse: {}
+  rassenvariante: {}
+  repraesentation: {}
+  ritual: {}
+  sonderfertigkeit: {}
+  tradition: {}
+  weihe: {}
+  zauber: {}
+  tier: {}
+  tierausbildung: {}
+  tierfaehigkeit: {}
+  vertrautenprofil: {}
+  tierregel: {}
+
+referenzindex: *kataloge

@@ -1,0 +1,181 @@
+use super::*;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum WizardPaketbereich {
+    Rasse,
+    Kultur,
+    Profession,
+}
+
+impl WizardPaketbereich {
+    pub fn schritt(self) -> Erstellungsschritt {
+        match self {
+            Self::Rasse => Erstellungsschritt::Rasse,
+            Self::Kultur => Erstellungsschritt::Kultur,
+            Self::Profession => Erstellungsschritt::Profession,
+        }
+    }
+}
+
+#[derive(
+    Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS, schemars::JsonSchema,
+)]
+#[serde(deny_unknown_fields)]
+pub struct WizardKatalogschluesselDto {
+    pub katalogart: Katalogart,
+    pub id: KatalogId,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum WizardAuswahlstatus {
+    Passend,
+    Offen,
+    FreigabeErforderlich,
+    Gesperrt,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPaketoptionDto {
+    pub schluessel: WizardKatalogschluesselDto,
+    pub anzeig_name: String,
+    pub kategorie: String,
+    pub suchbegriffe: Vec<String>,
+    pub basis_id: Option<KatalogId>,
+    pub kosten_gp: Option<i32>,
+    pub status: WizardAuswahlstatus,
+    pub gruende: Vec<String>,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPaketentscheidungDto {
+    pub ursprung: WizardKatalogschluesselDto,
+    pub wahlgruppen_id: KatalogId,
+    pub gewaehlt: Vec<WizardKatalogschluesselDto>,
+    pub punkteverteilung: Option<BTreeMap<KatalogId, i32>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPaketwahlgruppeDto {
+    pub ursprung: WizardKatalogschluesselDto,
+    pub id: KatalogId,
+    pub titel: String,
+    pub minimum: u16,
+    pub maximum: u16,
+    pub verschieden: bool,
+    pub punktebudget: Option<i32>,
+    pub maximum_pro_option: Option<i32>,
+    pub optionen: Vec<WizardPaketoptionDto>,
+    pub aktuelle_wahl: WizardPaketentscheidungDto,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPaketaenderungDto {
+    pub bereich: WizardPaketbereich,
+    pub eintrag: Option<WizardKatalogschluesselDto>,
+    pub varianten: Vec<WizardKatalogschluesselDto>,
+    pub paketwahlen: Vec<WizardPaketentscheidungDto>,
+    pub wuerfe: BTreeMap<KatalogId, Vec<u16>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sonderfertigkeitswahlen: BTreeMap<InstanzId, Option<KatalogId>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sonderfertigkeitsbelege: BTreeMap<InstanzId, Option<Sonderfertigkeitslernbeleg>>,
+    #[serde(default)]
+    pub freigaben: Vec<WizardFreigabewahlDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WizardFreigabewahlDto {
+    pub regel_id: RegelId,
+    pub kontext: Entscheidungskontext,
+    pub akzeptiert: bool,
+    pub begruendung: String,
+    pub entschieden_von: String,
+    pub zeitpunkt: Zeitstempel,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardFreigabeanlassDto {
+    pub regel_id: RegelId,
+    pub kontext: Entscheidungskontext,
+    pub entscheidung: Option<WizardFreigabewahlDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPaketformularDto {
+    pub kataloghinweis: Option<String>,
+    pub bereich: WizardPaketbereich,
+    pub optionen: Vec<WizardPaketoptionDto>,
+    pub varianten: Vec<WizardPaketoptionDto>,
+    pub gebundene_varianten: Vec<WizardKatalogschluesselDto>,
+    pub wahlgruppen: Vec<WizardPaketwahlgruppeDto>,
+    pub wuerfe: Vec<WizardWurfanforderungDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sonderfertigkeitswahlen: Vec<WizardSonderfertigkeitswahlDto>,
+    pub voraussetzungen: Vec<Professionsanforderung>,
+    pub wirkungen: Vec<String>,
+    pub gp_kosten: Option<i32>,
+    pub aktuelle_auswahl: WizardPaketaenderungDto,
+    pub freigaben: Vec<WizardFreigabeanlassDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardSonderfertigkeitswahlDto {
+    pub instanz_id: InstanzId,
+    pub titel: String,
+    pub bindung_fest: bool,
+    pub vergabe: Sonderfertigkeitsvergabeart,
+    pub erworben: bool,
+    pub optionen: Vec<WizardKatalogoptionDto>,
+    pub aktuelle_variante: Option<KatalogId>,
+    pub aufenthalt_minimum_monate: Option<u16>,
+    pub aktueller_lernbeleg: Option<Sonderfertigkeitslernbeleg>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum WizardVorschauAntwortDto {
+    Bereit {
+        basisrevision: String,
+        snapshot: Box<WizardSnapshotDto>,
+    },
+    Fehler {
+        fehler: WizardAenderungsfehlerDto,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct RegelpaketoptionDto {
+    pub dateiname: String,
+    pub referenz: Regelpaketreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct RegelpaketdifferenzDto {
+    pub bereich: String,
+    pub vorher: String,
+    pub nachher: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct RegelpaketwechselDto {
+    pub basisrevision: String,
+    pub ziel: RegelpaketoptionDto,
+    pub bisher: Regelpaketreferenz,
+    pub differenzen: Vec<RegelpaketdifferenzDto>,
+    pub erneute_freigaben: usize,
+    pub snapshot: Box<WizardSnapshotDto>,
+}

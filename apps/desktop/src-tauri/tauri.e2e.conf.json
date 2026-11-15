@@ -1,6 +1,6 @@
 {
   "build": {
-    "beforeBuildCommand": "pnpm build --mode e2e"
+    "beforeBuildCommand": "pnpm --filter @heldenprogramm/mcp build && pnpm build --mode e2e"
   },
   "app": {
     "withGlobalTauri": true,

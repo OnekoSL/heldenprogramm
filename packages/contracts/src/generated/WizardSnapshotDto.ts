@@ -4,4 +4,4 @@ import type { VerworfeneFolgeentscheidung } from "./VerworfeneFolgeentscheidung"
 import type { WizardPruefergebnisDto } from "./WizardPruefergebnisDto";
 import type { WizardSchrittDto } from "./WizardSchrittDto";
 
-export type WizardSnapshotDto = { heldenentwurf: Heldenentwurf, schritte: Array<WizardSchrittDto>, pruefergebnisse: Array<WizardPruefergebnisDto>, regelversion: string, paket_version: string, schema_version: number, verworfene_folgeentscheidungen: Array<VerworfeneFolgeentscheidung>, };
+export type WizardSnapshotDto = { sitzungsrevision?: string, heldenentwurf: Heldenentwurf, schritte: Array<WizardSchrittDto>, pruefergebnisse: Array<WizardPruefergebnisDto>, regelversion: string, paket_version: string, schema_version: number, verworfene_folgeentscheidungen: Array<VerworfeneFolgeentscheidung>, };

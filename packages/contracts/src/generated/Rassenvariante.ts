@@ -3,5 +3,6 @@ import type { KatalogId } from "./KatalogId";
 import type { Kostenart } from "./Kostenart";
 import type { Paketoperation } from "./Paketoperation";
 import type { Quellenreferenz } from "./Quellenreferenz";
+import type { RkpAuswahlmetadaten } from "./RkpAuswahlmetadaten";
 
-export type Rassenvariante = { id: KatalogId, anzeig_name: string, basis_id: KatalogId, auswaehlbar_als_eintrag: boolean, kostenart: Kostenart, gp_angabe: number, effektive_gp: number, operationen: Array<Paketoperation>, erbt_unveraendert: Array<string>, kompatibel_mit: Array<KatalogId>, unvereinbar_mit: Array<KatalogId>, quelle: Quellenreferenz, };
+export type Rassenvariante = { auswahlmetadaten?: RkpAuswahlmetadaten | null, id: KatalogId, anzeig_name: string, basis_id: KatalogId, auswaehlbar_als_eintrag: boolean, kostenart: Kostenart, gp_angabe: number, effektive_gp: number, operationen: Array<Paketoperation>, erbt_unveraendert: Array<string>, kompatibel_mit: Array<KatalogId>, unvereinbar_mit: Array<KatalogId>, quelle: Quellenreferenz, };

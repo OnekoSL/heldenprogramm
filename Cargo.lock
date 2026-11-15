@@ -1582,6 +1582,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 name = "heldenprogramm"
 version = "0.1.0"
 dependencies = [
+ "dunce",
  "heldenprogramm-contracts",
  "heldenprogramm-domain",
  "heldenprogramm-hero-document",
@@ -1593,6 +1594,7 @@ dependencies = [
  "heldenprogramm-rule-data",
  "heldenprogramm-rule-engine",
  "heldenprogramm-wizard",
+ "schemars 1.2.2",
  "serde",
  "serde_json",
  "serde_json_canonicalizer",
@@ -1604,6 +1606,7 @@ dependencies = [
  "tauri-plugin-wdio",
  "tauri-plugin-wdio-webdriver",
  "tempfile",
+ "uuid",
 ]
 
 [[package]]
@@ -1615,6 +1618,7 @@ dependencies = [
  "heldenprogramm-hld-import",
  "heldenprogramm-rule-data",
  "heldenprogramm-rule-engine",
+ "schemars 1.2.2",
  "serde",
  "serde_json",
  "tempfile",

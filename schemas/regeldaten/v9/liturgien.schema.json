@@ -1,0 +1,1064 @@
+{
+  "$defs": {
+    "AusstehenderReferenzgrund": {
+      "enum": [
+        "katalogeintrag-fehlt",
+        "katalogtyp-noch-nicht-formalisiert",
+        "externe-quelle-nicht-verfuegbar",
+        "importwert-nicht-zugeordnet"
+      ],
+      "type": "string"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "Katalogart": {
+      "enum": [
+        "rasse",
+        "rassenvariante",
+        "kultur",
+        "kulturvariante",
+        "profession",
+        "professionsvariante",
+        "professionsgruppe",
+        "merkmal",
+        "sonderfertigkeit",
+        "fertigkeit",
+        "zauber",
+        "repraesentation",
+        "liturgie",
+        "ritual",
+        "tradition",
+        "weihe",
+        "altersgrundgruppe",
+        "ausruestung",
+        "tier",
+        "tierausbildung",
+        "tierfaehigkeit",
+        "vertrautenprofil",
+        "tierregel"
+      ],
+      "type": "string"
+    },
+    "Kultgruppe": {
+      "enum": [
+        "zwoelfgoetter",
+        "universell",
+        "hochschamanen",
+        "hranga"
+      ],
+      "type": "string"
+    },
+    "Liturgieart": {
+      "enum": [
+        "segnung",
+        "liturgie"
+      ],
+      "type": "string"
+    },
+    "Liturgieaufstufung": {
+      "additionalProperties": false,
+      "properties": {
+        "ausnahmen": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekurzregel"
+          },
+          "type": "array"
+        },
+        "erlaubt": {
+          "type": "boolean"
+        },
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        }
+      },
+      "required": [
+        "erlaubt",
+        "regel",
+        "ausnahmen"
+      ],
+      "type": "object"
+    },
+    "Liturgieeinheit": {
+      "enum": [
+        "aktionen",
+        "kampfrunden",
+        "spielrunden",
+        "sekunden",
+        "minuten",
+        "stunden",
+        "tage",
+        "wochen",
+        "monate",
+        "jahre",
+        "schritt",
+        "meilen",
+        "kap",
+        "ap",
+        "punkte",
+        "personen",
+        "objekte"
+      ],
+      "type": "string"
+    },
+    "Liturgieeintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "aliasnamen": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "art": {
+          "$ref": "#/$defs/Liturgieart"
+        },
+        "aufstufung": {
+          "$ref": "#/$defs/Liturgieaufstufung"
+        },
+        "ergaenzende_regeln": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekurzregel"
+          },
+          "type": "array"
+        },
+        "errata": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekurzregel"
+          },
+          "type": "array"
+        },
+        "erwerb": {
+          "$ref": "#/$defs/Liturgieerwerb"
+        },
+        "grad": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "grad_bereich": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Liturgiegradbereich"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "herkunft": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekultzuordnung"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "kosten": {
+          "$ref": "#/$defs/Liturgiekosten"
+        },
+        "kultnamen": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekultname"
+          },
+          "type": "array"
+        },
+        "offene_angaben": {
+          "items": {
+            "$ref": "#/$defs/Liturgiequellenluecke"
+          },
+          "type": "array"
+        },
+        "probe": {
+          "$ref": "#/$defs/Liturgieprobe"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "referenzen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "reichweite": {
+          "$ref": "#/$defs/Liturgieregelwert"
+        },
+        "ritualdauer": {
+          "$ref": "#/$defs/Liturgieregelwert"
+        },
+        "ritus": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        },
+        "varianten": {
+          "items": {
+            "$ref": "#/$defs/Liturgievariante"
+          },
+          "type": "array"
+        },
+        "variantenreferenzen": {
+          "items": {
+            "$ref": "#/$defs/Liturgievariantenreferenz"
+          },
+          "type": "array"
+        },
+        "wirkung": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        },
+        "wirkungsdauer": {
+          "$ref": "#/$defs/Liturgieregelwert"
+        },
+        "ziel": {
+          "$ref": "#/$defs/Liturgieziel"
+        },
+        "zugang": {
+          "$ref": "#/$defs/Liturgiezugang"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "aliasnamen",
+        "kultnamen",
+        "art",
+        "grad",
+        "grad_bereich",
+        "herkunft",
+        "zugang",
+        "erwerb",
+        "probe",
+        "ritualdauer",
+        "kosten",
+        "ziel",
+        "reichweite",
+        "wirkungsdauer",
+        "ritus",
+        "wirkung",
+        "aufstufung",
+        "varianten",
+        "ergaenzende_regeln",
+        "referenzen",
+        "variantenreferenzen",
+        "offene_angaben",
+        "quelle",
+        "errata"
+      ],
+      "type": "object"
+    },
+    "Liturgieerwerb": {
+      "additionalProperties": false,
+      "properties": {
+        "ap_kosten": {
+          "$ref": "#/$defs/Liturgieregelwert"
+        },
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        },
+        "voraussetzungen": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekurzregel"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ap_kosten",
+        "voraussetzungen",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Liturgiegradbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "maximum": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minimum": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "type": "object"
+    },
+    "Liturgiekosten": {
+      "additionalProperties": false,
+      "properties": {
+        "davon_permanent": {
+          "$ref": "#/$defs/Liturgieregelwert",
+          "description": "Permanenter Anteil an `gesamt`, keine zusätzlich zu zahlenden KaP."
+        },
+        "gesamt": {
+          "$ref": "#/$defs/Liturgieregelwert"
+        },
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        }
+      },
+      "required": [
+        "gesamt",
+        "davon_permanent",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Liturgiekultname": {
+      "additionalProperties": false,
+      "properties": {
+        "kulte": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekultzuordnung"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        }
+      },
+      "required": [
+        "name",
+        "kulte",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Liturgiekultziel": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "weihe",
+              "type": "string"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            }
+          },
+          "required": [
+            "art",
+            "referenz"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "gruppe",
+              "type": "string"
+            },
+            "gruppe": {
+              "$ref": "#/$defs/Kultgruppe"
+            }
+          },
+          "required": [
+            "art",
+            "gruppe"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Liturgiekultzuordnung": {
+      "additionalProperties": false,
+      "properties": {
+        "einschraenkungen": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekurzregel"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "ziel": {
+          "$ref": "#/$defs/Liturgiekultziel"
+        }
+      },
+      "required": [
+        "ziel",
+        "einschraenkungen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Liturgiekurzregel": {
+      "additionalProperties": false,
+      "description": "Quellenbelegte Beschreibung; weder Formeln noch Kurzregeln werden ausgeführt.",
+      "properties": {
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Liturgieprobe": {
+      "additionalProperties": false,
+      "properties": {
+        "eigenschaften": {
+          "items": {
+            "$ref": "#/$defs/RegelEigenschaft"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "zuschlaege": {
+          "description": "Enthält auch kultabhängige Ersatzproben, insbesondere für Hochschamanen.",
+          "items": {
+            "$ref": "#/$defs/Liturgiekurzregel"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "eigenschaften",
+        "zuschlaege"
+      ],
+      "type": "object"
+    },
+    "Liturgiequellenluecke": {
+      "additionalProperties": false,
+      "properties": {
+        "feld": {
+          "description": "Relativer JSON-Zeiger auf das betroffene Feld, z. B. `kosten/gesamt`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        }
+      },
+      "required": [
+        "feld",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Liturgieregelwert": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "fest",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Liturgieeinheit"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "wert": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "art",
+            "wert",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "intervall",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Liturgieeinheit"
+            },
+            "maximum": {
+              "format": "double",
+              "type": "number"
+            },
+            "minimum": {
+              "format": "double",
+              "type": "number"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            }
+          },
+          "required": [
+            "art",
+            "minimum",
+            "maximum",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "formel",
+              "type": "string"
+            },
+            "ausdruck": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Liturgieeinheit"
+            },
+            "regel": {
+              "$ref": "#/$defs/Liturgiekurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "ausdruck",
+            "einheit",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "kategorie",
+              "type": "string"
+            },
+            "kategorien": {
+              "items": {
+                "$ref": "#/$defs/Liturgiereichweitenkategorie"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "regel": {
+              "$ref": "#/$defs/Liturgiekurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "kategorien",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "speziell",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Liturgiekurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "augenblicklich",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Liturgiekurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "dauerhaft",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Liturgiekurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "bedingt",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Liturgiekurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Liturgiereichweitenkategorie": {
+      "enum": [
+        "selbst",
+        "beruehrung",
+        "sicht",
+        "fern"
+      ],
+      "type": "string"
+    },
+    "Liturgievariante": {
+      "additionalProperties": false,
+      "properties": {
+        "aenderungen": {
+          "items": {
+            "$ref": "#/$defs/Liturgievariantenaenderung"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "aliasnamen": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ap_kosten": {
+          "$ref": "#/$defs/Liturgieregelwert"
+        },
+        "erschwernis": {
+          "$ref": "#/$defs/Liturgieregelwert"
+        },
+        "erwerbsart": {
+          "$ref": "#/$defs/Liturgievariantenerwerbsart"
+        },
+        "grad": {
+          "description": "Beide Gradfelder `null` übernehmen den Grundgrad.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "grad_bereich": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Liturgiegradbereich"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "kombination": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        },
+        "kulte": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekultzuordnung"
+          },
+          "type": "array"
+        },
+        "kultnamen": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekultname"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "voraussetzungen": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekurzregel"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "aliasnamen",
+        "kultnamen",
+        "grad",
+        "grad_bereich",
+        "erwerbsart",
+        "ap_kosten",
+        "voraussetzungen",
+        "kulte",
+        "erschwernis",
+        "kombination",
+        "aenderungen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Liturgievariantenaenderung": {
+      "additionalProperties": false,
+      "properties": {
+        "feld": {
+          "$ref": "#/$defs/Liturgievariantenfeld"
+        },
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        }
+      },
+      "required": [
+        "feld",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Liturgievariantenerwerbsart": {
+      "enum": [
+        "separat",
+        "enthalten",
+        "spontan"
+      ],
+      "type": "string"
+    },
+    "Liturgievariantenfeld": {
+      "enum": [
+        "grad",
+        "erwerb",
+        "probe",
+        "ritualdauer",
+        "kosten",
+        "ziel",
+        "reichweite",
+        "wirkungsdauer",
+        "ritus",
+        "wirkung",
+        "aufstufung",
+        "zugang"
+      ],
+      "type": "string"
+    },
+    "Liturgievariantenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "liturgie": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "variante": {
+          "$ref": "#/$defs/KatalogId"
+        }
+      },
+      "required": [
+        "liturgie",
+        "variante",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Liturgieziel": {
+      "additionalProperties": false,
+      "properties": {
+        "kategorien": {
+          "items": {
+            "$ref": "#/$defs/Liturgiezielkategorie"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        }
+      },
+      "required": [
+        "kategorien",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Liturgiezielkategorie": {
+      "enum": [
+        "g",
+        "p",
+        "pp",
+        "ppp",
+        "pppp",
+        "ppppp",
+        "z",
+        "zz",
+        "zzz",
+        "zzzz",
+        "zzzzz",
+        "speziell"
+      ],
+      "type": "string"
+    },
+    "Liturgiezugang": {
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "$ref": "#/$defs/Liturgiezugangsart"
+        },
+        "kulte": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekultzuordnung"
+          },
+          "type": "array"
+        },
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        }
+      },
+      "required": [
+        "art",
+        "kulte",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Liturgiezugangsart": {
+      "enum": [
+        "allgemein",
+        "speziell"
+      ],
+      "type": "string"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "RegelEigenschaft": {
+      "enum": [
+        "mu",
+        "kl",
+        "in",
+        "ch",
+        "ff",
+        "ge",
+        "ko",
+        "kk"
+      ],
+      "type": "string"
+    },
+    "RegeldatenKatalogreferenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "status": {
+              "const": "aufgeloest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "erwartete_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KatalogId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grund": {
+              "$ref": "#/$defs/AusstehenderReferenzgrund"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "quelle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quellenreferenz"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "anzeig_name",
+            "grund"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 9,
+      "minimum": 7,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v9:liturgien",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Liturgieeintrag"
+        },
+        "katalogart": {
+          "const": "liturgie",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Liturgiedokument"
+}

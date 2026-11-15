@@ -23,7 +23,7 @@ pub struct Regeldatenproblem {
 pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     let mut probleme = Vec::new();
     crate::animal_validation::pruefe_tierkataloge(paket, &mut probleme);
-
+    crate::paket_sonderfertigkeiten::pruefe_ersetzungen(paket, &mut probleme);
     for (id, zauber) in &paket.kataloge.zauber {
         crate::spell_validation::pruefe_zauber(id.as_str(), zauber, paket, &mut probleme);
     }
@@ -163,6 +163,75 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     });
     probleme.dedup();
     probleme
+}
+
+pub(crate) fn pruefe_sf_vergaben<'a>(
+    operationen: impl IntoIterator<Item = &'a Paketoperation>,
+    pfad: &str,
+    paket: &Regelpaket,
+    probleme: &mut Vec<Regeldatenproblem>,
+) {
+    use crate::Sonderfertigkeitsparameterbindung;
+    let vergaben = operationen
+        .into_iter()
+        .filter_map(|operation| match operation {
+            Paketoperation::SonderfertigkeitVergeben {
+                id,
+                sonderfertigkeit,
+                variante,
+                quelle,
+                ..
+            }
+            | Paketoperation::SonderfertigkeitErsetzen {
+                id,
+                sonderfertigkeit,
+                variante,
+                quelle,
+                ..
+            } => Some((id, sonderfertigkeit, variante, quelle)),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    let mut gesehen = BTreeSet::new();
+    for (id, referenz, bindung, quelle) in &vergaben {
+        let definition = match referenz {
+            RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Sonderfertigkeit,
+                id,
+            } => paket.kataloge.sonderfertigkeit.get(id),
+            _ => None,
+        };
+        let kennt = |id: &heldenprogramm_domain::KatalogId| {
+            definition.is_some_and(|sf| sf.varianten.iter().any(|v| &v.id == id))
+        };
+        let gueltig = match bindung {
+            Sonderfertigkeitsparameterbindung::Ausstehend { detail, .. } => {
+                definition.is_some() && !detail.trim().is_empty()
+            }
+            Sonderfertigkeitsparameterbindung::Fest { id } => kennt(id),
+            Sonderfertigkeitsparameterbindung::Auswahl {
+                optionen,
+                ausschluss_slots,
+            } => {
+                !optionen.is_empty()
+                    && optionen.iter().all(kennt)
+                    && ausschluss_slots.iter().all(|slot| {
+                        slot != *id
+                            && vergaben
+                                .iter()
+                                .filter(|(ziel, _, _, _)| *ziel == slot)
+                                .count()
+                                == 1
+                            && vergaben
+                                .iter()
+                                .any(|(ziel, sf, _, _)| *ziel == slot && sf == referenz)
+                    })
+            }
+        };
+        if !gesehen.insert(*id) || !gueltig {
+            problem(probleme, "SF_VERGABE_UNGUELTIG", pfad, quelle, "Die Paketvergabe benötigt eine eindeutige lokale ID, eine bekannte Sonderfertigkeitsvariante und gültige Ausschlussbezüge auf andere Vergaben derselben Sonderfertigkeit.");
+        }
+    }
 }
 
 fn pruefe_fertigkeit(
@@ -455,6 +524,82 @@ mod tests {
     #[test]
     fn akzeptiert_neutrales_paket() {
         assert!(pruefe_regeldaten(&paket()).is_empty());
+    }
+
+    #[test]
+    fn paketvergaben_verlangen_bekannte_parameter_und_lokale_eindeutige_ids() {
+        use crate::{
+            Sonderfertigkeitsparameterbindung, Sonderfertigkeitsvariante,
+            Sonderfertigkeitsvergabeart,
+        };
+        let mut paket = paket();
+        let sf = paket.kataloge.sonderfertigkeit.values_mut().next().unwrap();
+        let id = sf.id.clone();
+        let quelle = sf.quelle.clone();
+        let parameter = heldenprogramm_domain::KatalogId::neu("neutraler-parameter").unwrap();
+        sf.varianten.push(Sonderfertigkeitsvariante {
+            id: parameter.clone(),
+            anzeig_name: "Neutraler Parameter".into(),
+            voraussetzungen: vec![],
+            verbreitung: None,
+            kosten: None,
+            quelle: quelle.clone(),
+        });
+        let operation = Paketoperation::SonderfertigkeitVergeben {
+            id: heldenprogramm_domain::KatalogId::neu("neutrale-vergabe").unwrap(),
+            sonderfertigkeit: RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Sonderfertigkeit,
+                id,
+            },
+            vergabe: Sonderfertigkeitsvergabeart::Automatisch,
+            variante: Sonderfertigkeitsparameterbindung::Fest {
+                id: parameter.clone(),
+            },
+            quelle,
+        };
+        paket
+            .kataloge
+            .kultur
+            .values_mut()
+            .next()
+            .unwrap()
+            .modifikationen = vec![operation.clone()];
+        assert!(pruefe_regeldaten(&paket).is_empty());
+        paket
+            .kataloge
+            .kultur
+            .values_mut()
+            .next()
+            .unwrap()
+            .modifikationen
+            .push(operation);
+        assert!(pruefe_regeldaten(&paket)
+            .iter()
+            .any(|p| p.code.as_str() == "SF_VERGABE_UNGUELTIG"));
+        paket
+            .kataloge
+            .kultur
+            .values_mut()
+            .next()
+            .unwrap()
+            .modifikationen
+            .truncate(1);
+        if let Paketoperation::SonderfertigkeitVergeben { variante, .. } = &mut paket
+            .kataloge
+            .kultur
+            .values_mut()
+            .next()
+            .unwrap()
+            .modifikationen[0]
+        {
+            *variante = Sonderfertigkeitsparameterbindung::Auswahl {
+                optionen: BTreeSet::from([parameter]),
+                ausschluss_slots: vec![heldenprogramm_domain::KatalogId::neu("unbekannt").unwrap()],
+            };
+        }
+        assert!(pruefe_regeldaten(&paket)
+            .iter()
+            .any(|p| p.code.as_str() == "SF_VERGABE_UNGUELTIG"));
     }
 
     #[test]

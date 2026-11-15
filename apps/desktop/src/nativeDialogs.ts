@@ -50,14 +50,25 @@ export function open(
   );
 }
 
-export function message(
+export async function message(
   text: string,
   options?: string | MessageDialogOptions,
 ): Promise<MessageDialogResult> {
-  return (
-    e2eInvoke<MessageDialogResult>("plugin:dialog|message", {
+  const result = await (e2eInvoke<MessageDialogResult>(
+    "plugin:dialog|message",
+    {
       message: text,
       options,
-    }) ?? tauriMessage(text, options)
-  );
+    },
+  ) ?? tauriMessage(text, options));
+  // Bei eigenen Beschriftungen liefert der native Dialog deren Text zurück.
+  // Die Anwendung verwendet unabhängig davon die semantischen Antworten.
+  const buttons = typeof options === "object" ? options.buttons : undefined;
+  if (buttons && typeof buttons === "object") {
+    if (result === buttons.yes) return "Yes";
+    if (result === buttons.no) return "No";
+    if (result === buttons.cancel) return "Cancel";
+    if (result === buttons.ok) return "Ok";
+  }
+  return result;
 }

@@ -14,3 +14,4 @@ crates/hero-pdf/resources/glyphs.json
 
 .cache/
 apps/desktop/src-tauri/pdf-resources/
+apps/desktop/src-tauri/mcp-resources/

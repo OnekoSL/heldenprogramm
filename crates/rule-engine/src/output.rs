@@ -154,70 +154,22 @@ pub fn werte_heldenentwurf_mit_nachweis_aus(
                 )
         });
 
-    // Virtuelle Zeilen für vorhandene Kampftechniken; keine individuellen
-    // AT/PA-Entscheidungen ergänzen und nichts in den Originalhelden schreiben.
-    let talente = auswertung.held.talente.clone().unwrap_or_default();
-    let mut virtuelle_kampfpfade = std::collections::BTreeSet::new();
-    for (id, talent) in &talente {
-        if !talent.aktiviert && !talent.basis_talent {
-            continue;
-        }
-        let Some(Fertigkeitseintrag::Talent {
-            probe: Talentprobe::Kampftechnik { kampfart },
-            ..
-        }) = paket.kataloge.fertigkeit.get(id)
-        else {
-            continue;
-        };
-        let modus = match kampfart {
-            Kampftalentart::Fernkampf => Kampfmodus::Fernkampf,
-            Kampftalentart::ReineAttacketechnik => Kampfmodus::ReineAttacke,
-            _ => Kampfmodus::Nahkampf,
-        };
-        let kampf = auswertung.held.kampfwerte.get_or_insert_with(Vec::new);
-        if !kampf
-            .iter()
-            .any(|k| heldenreferenz_id(&k.talent) == Some(id))
-        {
-            virtuelle_kampfpfade.insert(format!("/kampfwerte/{}", kampf.len()));
-            kampf.push(Kampfwert {
-                talent: talent.katalog.clone(),
-                modus,
-                talentwert: talent.endwert,
-                at_anteil: None,
-                pa_anteil: None,
-                attacke: None,
-                parade: None,
-                fernkampf: None,
-            });
-        }
+    // Derselbe reine Angebotsvertrag wie im Wizard. Fehlende Kampfentscheidungen
+    // im ursprünglichen Entwurf werden durch die Ausgabekopie nicht bestätigt.
+    let kampf_nur_fuer_ausgabe = auswertung.held.kampfwerte.is_none();
+    let status_vor_projektion = auswertung.held.status;
+    if kampf_nur_fuer_ausgabe {
+        auswertung.held.kampfwerte = Some(kampfangebote(&auswertung.held, paket));
+        auswertung.werte_kampf_aus(paket);
+        auswertung
+            .held
+            .pruefergebnisse
+            .retain(|p| p.code.as_str() != "AT_PA_VERTEILUNG_FEHLT");
     }
-    // Kampfwert.talentwert ist ein gespeicherter Zwischenwert. In der Ausgabekopie
-    // durch die soeben berechneten Fertigkeiten ersetzen, bevor AT/PA/FK entstehen.
-    if let Some(kampf) = &mut auswertung.held.kampfwerte {
-        for zeile in kampf {
-            if let Some(talent) = heldenreferenz_id(&zeile.talent)
-                .and_then(|id| auswertung.held.talente.as_ref()?.get(id))
-            {
-                zeile.talentwert = talent.endwert;
-            }
-        }
-    }
-    // Vorherige Kampfdiagnosen bezogen sich möglicherweise auf veraltete Zwischenwerte.
-    auswertung.held.pruefergebnisse.retain(|p| {
-        !matches!(
-            p.code.as_str(),
-            "AT_PA_SUMME_FALSCH" | "AT_PA_DIFFERENZ_UEBER_5"
-        )
-    });
-    auswertung.werte_kampf_aus();
-    // Eine nur für die Ausgabe ergänzte leere Verteilung ist keine ungültige
-    // Benutzerentscheidung. Der Projektor kennzeichnet ihre AT/PA als unbekannt.
-    auswertung
-        .held
-        .pruefergebnisse
-        .retain(|p| !virtuelle_kampfpfade.contains(p.pfad.as_str()));
     auswertung.leite_status_ab();
+    if kampf_nur_fuer_ausgabe {
+        auswertung.held.status = status_vor_projektion;
+    }
     auswertung.sortiere_pruefergebnisse();
     Ok(Ausgabenachweis {
         gp_bestimmt: vollstaendige_gp_eingaben(entwurf),

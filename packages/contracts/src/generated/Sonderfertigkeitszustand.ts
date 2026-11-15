@@ -4,7 +4,8 @@ import type { Katalogreferenz } from "./Katalogreferenz";
 import type { ListenpreisAp } from "./ListenpreisAp";
 import type { Rabattbeleg } from "./Rabattbeleg";
 import type { Sonderfertigkeitsherkunft } from "./Sonderfertigkeitsherkunft";
+import type { Sonderfertigkeitslernbeleg } from "./Sonderfertigkeitslernbeleg";
 import type { Verbreitung } from "./Verbreitung";
 import type { Zahlungswaehrung } from "./Zahlungswaehrung";
 
-export type Sonderfertigkeitszustand = { katalog: Katalogreferenz, instanz_id: InstanzId, variante: Katalogreferenz | null, herkunft: Sonderfertigkeitsherkunft, zahlungswaehrung: Zahlungswaehrung, listenpreis_ap: ListenpreisAp | null, rabattquellen: Array<Rabattbeleg>, effektive_ap_kosten: number, effektive_gp_kosten: number | null, verbreitung: Verbreitung, voraussetzungen_erfuellt: boolean, erworben: boolean, einsetzbar: boolean, };
+export type Sonderfertigkeitszustand = { katalog: Katalogreferenz, instanz_id: InstanzId, variante: Katalogreferenz | null, lernbeleg: Sonderfertigkeitslernbeleg | null, herkunft: Sonderfertigkeitsherkunft, zahlungswaehrung: Zahlungswaehrung, listenpreis_ap: ListenpreisAp | null, rabattquellen: Array<Rabattbeleg>, effektive_ap_kosten: number, effektive_gp_kosten: number | null, verbreitung: Verbreitung, voraussetzungen_erfuellt: boolean, erworben: boolean, einsetzbar: boolean, };

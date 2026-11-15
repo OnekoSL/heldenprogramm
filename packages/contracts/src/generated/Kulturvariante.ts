@@ -4,5 +4,6 @@ import type { KatalogId } from "./KatalogId";
 import type { Kombinationsstatus } from "./Kombinationsstatus";
 import type { Paketoperation } from "./Paketoperation";
 import type { Quellenreferenz } from "./Quellenreferenz";
+import type { RkpAuswahlmetadaten } from "./RkpAuswahlmetadaten";
 
-export type Kulturvariante = { id: KatalogId, anzeig_name: string, basis_id: KatalogId, gp_aufschlag: number, voraussetzungen: Array<Bedingung>, konflikte: Array<KatalogId>, kombinationsstatus: Kombinationsstatus, operationen: Array<Paketoperation>, quelle: Quellenreferenz, };
+export type Kulturvariante = { auswahlmetadaten?: RkpAuswahlmetadaten | null, id: KatalogId, anzeig_name: string, basis_id: KatalogId, gp_aufschlag: number, voraussetzungen: Array<Bedingung>, konflikte: Array<KatalogId>, kombinationsstatus: Kombinationsstatus, operationen: Array<Paketoperation>, quelle: Quellenreferenz, };

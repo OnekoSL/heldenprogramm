@@ -18,7 +18,19 @@ pub enum Heldenstatus {
     Freigegeben,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Serialize,
+    Deserialize,
+    TS,
+    schemars::JsonSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum Geschlecht {
     Weiblich,
@@ -55,6 +67,8 @@ pub struct Auswahlen {
     #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub profession: Option<Katalogreferenz>,
     pub professionsvarianten: Vec<Katalogreferenz>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub professionshauptvariante: Option<KatalogId>,
     pub weitere_professionen: Vec<Professionsauswahl>,
     pub paketwahlen: Vec<Paketwahl>,
 }
@@ -105,6 +119,7 @@ impl Auswahlen {
             kulturvarianten: Vec::new(),
             profession: None,
             professionsvarianten: Vec::new(),
+            professionshauptvariante: None,
             weitere_professionen: Vec::new(),
             paketwahlen: Vec::new(),
         }
@@ -135,7 +150,19 @@ pub struct Aussehenszustand {
     pub gewicht_stein: Option<Fachzahl>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Serialize,
+    Deserialize,
+    TS,
+    schemars::JsonSchema,
+)]
 pub enum Eigenschaft {
     #[serde(rename = "MU")]
     Mut,
@@ -506,6 +533,8 @@ pub struct Sonderfertigkeitszustand {
     pub instanz_id: InstanzId,
     #[serde(deserialize_with = "crate::deserialize_required_option")]
     pub variante: Option<Katalogreferenz>,
+    #[serde(deserialize_with = "crate::deserialize_required_option")]
+    pub lernbeleg: Option<Sonderfertigkeitslernbeleg>,
     pub herkunft: Sonderfertigkeitsherkunft,
     pub zahlungswaehrung: Zahlungswaehrung,
     #[serde(deserialize_with = "crate::deserialize_required_option")]
@@ -520,6 +549,15 @@ pub struct Sonderfertigkeitszustand {
     pub einsetzbar: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Sonderfertigkeitslernbeleg {
+    pub monate: u16,
+    pub laengere_unterbrechungen: bool,
+    pub anerkannt: bool,
+    pub begruendung: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Alterszustand {
@@ -532,7 +570,7 @@ pub struct Alterszustand {
     pub endalter: Fachzahl,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Alterswahl {
     Frei { alter: Fachzahl },
@@ -657,6 +695,17 @@ pub enum Entscheidungswert {
     Abgelehnt,
 }
 
+/// Der konkrete Anlass einer Freigabe. Alte Entscheidungen ohne diesen Kontext
+/// bleiben als Protokoll erhalten, können aber keine neue Auswahl freigeben.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Entscheidungskontext {
+    pub code: crate::Pruefcode,
+    pub pfad: crate::Pruefpfad,
+    pub anlass: String,
+    pub auswahl: Vec<Katalogreferenz>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Entscheidung {
@@ -666,6 +715,9 @@ pub struct Entscheidung {
     pub begruendung: String,
     pub entschieden_von: String,
     pub zeitpunkt: Zeitstempel,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kontext: Option<Entscheidungskontext>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -839,6 +891,7 @@ mod tests {
             )),
             professionsvarianten: Vec::new(),
             weitere_professionen: Vec::new(),
+            professionshauptvariante: None,
             paketwahlen: Vec::new(),
         });
         entwurf.eigenschaften = Some(BTreeMap::from([

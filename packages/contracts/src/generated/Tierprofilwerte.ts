@@ -8,7 +8,7 @@ import type { Tierparade } from "./Tierparade";
 import type { Tierregelwert } from "./Tierregelwert";
 import type { Tierruestung } from "./Tierruestung";
 
-export type Tierprofilwerte = { 
+export type Tierprofilwerte = {
 /**
  * Only attributes actually provided by the source. Missing keys are not zero.
  */

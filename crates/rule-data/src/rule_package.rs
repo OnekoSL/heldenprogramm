@@ -191,6 +191,9 @@ pub struct Regelpaketkataloge {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Katalogindexeintrag {
+    /// Schemaversion des validierten Quelldokuments, unabhängig vom Paketcontainer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ursprungs_schema_version: Option<Schemaversion>,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
     pub katalogversion: Katalogversion,

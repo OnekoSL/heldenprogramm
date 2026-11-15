@@ -5,7 +5,12 @@
 - `contracts` bündelt öffentliche Transporttypen und erzeugt daraus die
   versionierten TypeScript-Verträge.
 - `rule-data` definiert Regeldaten- und Regelpaketverträge sowie die daraus
-  erzeugten JSON-Schemas. Schema v7 umfasst auch Tier-, Ausbildungs-, Fähigkeits-,
+  erzeugten JSON-Schemas. Der aktuelle Snapshot v12 ergänzt quelllokale
+  SF-Ersetzungen und Entfernungen mit exakten Vorfahrenzielen. Schema v11 enthält
+  den Handwerker-Teilpfad und Wahlgruppenausschlüsse; v10 bindet parametrisierte
+  Paketvergaben an stabile lokale IDs und Ausschlussbezüge. Schema v9 enthält
+  SF-Wirkungen, Erwerbsstaffeln und explizite Aufenthaltsvoraussetzungen. Die
+  Versionen 7 bis 11 bleiben lesbar. Schema v7 umfasst auch Tier-, Ausbildungs-, Fähigkeits-,
   Vertrauten- und gemeinsame Tierregelverträge; individuelle Begleiter folgen CORE-004.
 - `rule-engine` wertet einen Heldenentwurf rein und deterministisch gegen ein
   unveränderliches Regelpaket aus. Es erzeugt kanonische Berechnungen,

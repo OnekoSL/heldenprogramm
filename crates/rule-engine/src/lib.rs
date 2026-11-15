@@ -1,12 +1,39 @@
+mod aussehen;
+pub use aussehen::{aussehenswuerfe, Aussehenswurfanfrage};
 mod ausdruck;
+mod freigaben;
+mod kampf;
+mod kontextregeln;
+pub use freigaben::{entscheidung_gilt, freigabekontext};
+pub use kampf::kampfangebote;
 mod output;
+mod professionspfad;
+pub use professionspfad::professionspaketpfad;
+mod paketwechsel;
+pub use paketwechsel::berechne_regelpaketwechsel;
+mod paket_sf_aufloesung;
+mod paket_sonderfertigkeiten;
+pub use paket_sonderfertigkeiten::{paketsonderfertigkeitswahlen, Paketsonderfertigkeitswahl};
 mod reconciliation;
+mod sonderfertigkeiten;
 mod talentkosten;
+mod voraussetzungen;
+mod zugang;
 pub use output::{werte_heldenentwurf_mit_nachweis_aus, Ausgabenachweis, Nachweisstatus};
+pub use sonderfertigkeiten::{
+    ausweichbonus, proben_erleichterung, proben_erleichterung_im_gelaende,
+    sonderfertigkeitswirkungen, AngewandteSonderfertigkeitswirkung,
+};
+pub use voraussetzungen::{
+    eigenschaftsstartwerte, professionsanforderungen, sozialstatusrahmen, zustand_vor_profession,
+    Anforderungsstatus, Professionsanforderung,
+};
+pub use zugang::{rkp_zugangshinweise, RkpZugangshinweis, RkpZugangsstatus};
 
 pub use reconciliation::{
-    gleiche_heldenentwurf_nach_aenderung_ab, Entwurfsabgleich, Erstellungsschritt,
-    Folgeentscheidungsart, Verwerfungsgrund, VerworfeneFolgeentscheidung,
+    aktive_paketwahlgruppen, gleiche_heldenentwurf_nach_aenderung_ab, Entwurfsabgleich,
+    Erstellungsschritt, Folgeentscheidungsart, Paketwahlangebot, Verwerfungsgrund,
+    VerworfeneFolgeentscheidung,
 };
 
 use std::{collections::BTreeMap, fmt};
@@ -32,6 +59,10 @@ const ALTER_REGEL: &str = "gen-startalter";
 const KAMPF_REGEL: &str = "gen-at-pa-verteilung";
 const AUSRUESTUNG_REGEL: &str = "gen-startkapital";
 const ABSCHLUSS_REGEL: &str = "gen-schritt-12-abschluss";
+
+pub const EIGENSCHAFT_BASIS_MINIMUM: i32 = 8;
+pub const EIGENSCHAFT_BASIS_MAXIMUM: i32 = 14;
+pub const EIGENSCHAFTSSUMME_MAXIMUM: i32 = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Regelenginefehler {
@@ -80,6 +111,14 @@ fn werte_intern(
     regelpaket: &Regelpaket,
     fuer_ausgabe: bool,
 ) -> Result<Auswertung, Regelenginefehler> {
+    pruefe_auswertungseingabe(entwurf, regelpaket)?;
+    werte_geprueftes_paket_aus(entwurf, regelpaket, fuer_ausgabe)
+}
+
+fn pruefe_auswertungseingabe(
+    entwurf: &Heldenentwurf,
+    regelpaket: &Regelpaket,
+) -> Result<(), Regelenginefehler> {
     if entwurf.regelversion != regelpaket.manifest.regelversion {
         return Err(Regelenginefehler::RegelversionWiderspruch {
             held: entwurf.regelversion.clone(),
@@ -98,6 +137,14 @@ fn werte_intern(
     }
     pruefe_paket(regelpaket)?;
 
+    Ok(())
+}
+
+fn werte_geprueftes_paket_aus(
+    entwurf: &Heldenentwurf,
+    regelpaket: &Regelpaket,
+    fuer_ausgabe: bool,
+) -> Result<Auswertung, Regelenginefehler> {
     let mut auswertung = Auswertung::neu(entwurf.clone());
     auswertung.kanonisiere_berechnete_felder();
     if fuer_ausgabe {
@@ -106,7 +153,13 @@ fn werte_intern(
             werte.karmaenergie = None;
         }
         for (id, definition) in &regelpaket.kataloge.fertigkeit {
-            if matches!(definition, Fertigkeitseintrag::Talent { .. }) && definition.basis_talent()
+            if matches!(definition, Fertigkeitseintrag::Talent { .. })
+                && definition.basis_talent()
+                && !auswertung
+                    .held
+                    .weitere_fertigkeiten
+                    .iter()
+                    .any(|t| t.aktiviert && heldenreferenz_id(&t.katalog) == Some(id))
             {
                 auswertung.fuege_fertigkeitswert_hinzu(id, 0, false, regelpaket);
             }
@@ -114,13 +167,14 @@ fn werte_intern(
     }
     auswertung.werte_pakete_aus(regelpaket)?;
     auswertung.werte_kataloginhalte_aus(regelpaket);
+    auswertung.wende_talentmodifikatoren_an(regelpaket);
     auswertung.werte_aussehen_aus(regelpaket);
     auswertung.werte_merkmale_aus(regelpaket);
+    auswertung.werte_abgeleitete_werte_aus();
     auswertung.werte_sonderfertigkeiten_aus(regelpaket);
     auswertung.werte_gp_aus();
     auswertung.werte_ap_und_fertigkeiten_aus();
-    auswertung.werte_abgeleitete_werte_aus();
-    auswertung.werte_kampf_aus();
+    auswertung.werte_kampf_aus(regelpaket);
     auswertung.werte_alter_und_ausruestung_aus(regelpaket);
     auswertung.pruefe_alle_heldenreferenzen(regelpaket);
     auswertung.leite_status_ab();
@@ -131,6 +185,17 @@ fn werte_intern(
 struct Auswertung {
     berechnet: std::collections::BTreeSet<&'static str>,
     held: Heldenentwurf,
+    paket_sf_eingaben: Vec<Sonderfertigkeitszustand>,
+    sf_eingabereihenfolge: BTreeMap<String, usize>,
+    paket_sf_bindungen: BTreeMap<
+        String,
+        (
+            Sonderfertigkeitsvergabeart,
+            Sonderfertigkeitsparameterbindung,
+        ),
+    >,
+    ungueltige_paket_sf: std::collections::BTreeSet<String>,
+    paket_sf_aufhebbar: BTreeMap<String, paket_sf_aufloesung::PaketSfVergabe>,
     gp_buchungen: Vec<Buchung>,
     ap_buchungen: Vec<Buchung>,
     buchungsordinal: usize,
@@ -147,11 +212,34 @@ struct Auswertung {
 }
 
 impl Auswertung {
+    fn wende_talentmodifikatoren_an(&mut self, paket: &Regelpaket) {
+        // Paketwerte müssen vor SF-Voraussetzungen sichtbar sein, auch bei
+        // erstmals aktivierten Talenten. Sie werden genau einmal addiert.
+        for (id, wert) in std::mem::take(&mut self.talentmodifikatoren) {
+            self.fuege_fertigkeitswert_hinzu(&id, wert, false, paket);
+        }
+    }
+
     fn neu(held: Heldenentwurf) -> Self {
         let eingaben_vollstaendig = vollstaendige_eingaben(&held);
         let gp_eingaben_vollstaendig = vollstaendige_gp_eingaben(&held);
         Self {
             berechnet: Default::default(),
+            paket_sf_eingaben: held
+                .sonderfertigkeiten
+                .iter()
+                .filter(|sf| sf.herkunft != Sonderfertigkeitsherkunft::Gekauft)
+                .cloned()
+                .collect(),
+            sf_eingabereihenfolge: held
+                .sonderfertigkeiten
+                .iter()
+                .enumerate()
+                .map(|(i, sf)| (sf.instanz_id.as_str().to_owned(), i))
+                .collect(),
+            paket_sf_bindungen: BTreeMap::new(),
+            ungueltige_paket_sf: Default::default(),
+            paket_sf_aufhebbar: BTreeMap::new(),
             held,
             gp_buchungen: Vec::new(),
             ap_buchungen: Vec::new(),
@@ -170,6 +258,11 @@ impl Auswertung {
     }
 
     fn kanonisiere_berechnete_felder(&mut self) {
+        if let Some(ausruestung) = &mut self.held.ausruestung {
+            // Paketgegenstände sind abgeleitet; eigene Käufe und besondere
+            // Besitzangaben bleiben erhalten. Wiederöffnung vervielfacht nichts.
+            ausruestung.professionspaket.clear();
+        }
         self.held.status = Heldenstatus::Entwurf;
         self.held.pruefergebnisse.clear();
         self.held.gp_konto = Punktekonto::gp_startkonto();
@@ -268,8 +361,10 @@ impl Auswertung {
         };
 
         let mut eigenschaftsmods: BTreeMap<Eigenschaft, Vec<Wertbeitrag>> = BTreeMap::new();
-        let mut operationen: Vec<(Paketoperation, String, Quellenreferenz)> = Vec::new();
+        let mut operationen: Vec<(Paketoperation, String, Quellenreferenz, Katalogart)> =
+            Vec::new();
         let mut so_minimum = 0;
+        let mut professionsmaximum = None;
         let mut so_maxima = Vec::new();
         let mut rassenbasis_kosten = 0;
         let mut professionsbasis_kosten = 0;
@@ -347,6 +442,7 @@ impl Auswertung {
                                     operation,
                                     eintrag.id.as_str().to_owned(),
                                     regel.quelle.clone(),
+                                    Katalogart::Rasse,
                                 )
                             }))
                         }
@@ -356,6 +452,7 @@ impl Auswertung {
                                     operation,
                                     eintrag.id.as_str().to_owned(),
                                     regel.quelle.clone(),
+                                    Katalogart::Rasse,
                                 )
                             }))
                         }
@@ -407,6 +504,7 @@ impl Auswertung {
                             operation,
                             variante.id.as_str().to_owned(),
                             variante.quelle.clone(),
+                            Katalogart::Rassenvariante,
                         )
                     }));
                 }
@@ -460,6 +558,7 @@ impl Auswertung {
                         operation,
                         eintrag.id.as_str().to_owned(),
                         eintrag.quelle.clone(),
+                        Katalogart::Kultur,
                     )
                 }));
                 self.uebernehme_automatische_merkmale(
@@ -468,6 +567,12 @@ impl Auswertung {
                     paket,
                     true,
                 );
+                operationen.extend(self.kontextoperationen(
+                    &eintrag.kontextregeln,
+                    &eintrag.id,
+                    Katalogart::Kultur,
+                    paket,
+                ));
             }
         }
 
@@ -502,6 +607,7 @@ impl Auswertung {
                             operation,
                             variante.id.as_str().to_owned(),
                             variante.quelle.clone(),
+                            Katalogart::Kulturvariante,
                         )
                     }));
                     let ergebnisse = {
@@ -552,22 +658,33 @@ impl Auswertung {
                 }
                 if let Some(rahmen) = &eintrag.so_rahmen {
                     so_minimum = i32::from(rahmen.von);
-                    so_maxima.push(i32::from(rahmen.bis));
+                    professionsmaximum = Some(i32::from(rahmen.bis));
                 }
                 operationen.extend(eintrag.operationen.iter().cloned().map(|operation| {
                     (
                         operation,
                         eintrag.id.as_str().to_owned(),
                         eintrag.quelle.clone(),
+                        Katalogart::Profession,
                     )
                 }));
                 self.pruefe_professionsvoraussetzungen(eintrag, paket);
+                operationen.extend(self.kontextoperationen(
+                    &eintrag.kontextregeln,
+                    &eintrag.id,
+                    Katalogart::Profession,
+                    paket,
+                ));
                 self.pruefe_magie_liturgie_ritualpakete(eintrag, paket);
             }
         }
 
-        let mut professionsvarianten = auswahlen.professionsvarianten.clone();
-        professionsvarianten.sort_by_key(referenz_sortierschluessel);
+        let professionsvarianten =
+            professionspfad::sortierte_professionsvarianten(&auswahlen.professionsvarianten, paket);
+        let mut pfadkosten = BTreeMap::new();
+        if let Some(id) = auswahlen.profession.as_ref().and_then(heldenreferenz_id) {
+            pfadkosten.insert(id.clone(), professionsbasis_kosten);
+        }
         for (ordinal, referenz) in professionsvarianten.iter().enumerate() {
             if let Some(id) = self.pruefe_auswahlreferenz(
                 Some(referenz),
@@ -581,20 +698,30 @@ impl Auswertung {
                         let preis = match variante.kostenart {
                             Kostenart::Aufschlag => i32::from(wert),
                             Kostenart::Gesamt => {
-                                if professionsbasis_kosten != 0 {
+                                let elternkosten = professionspaketpfad(
+                                    paket,
+                                    Katalogart::Professionsvariante,
+                                    &id,
+                                )
+                                .unwrap_or_default()
+                                .into_iter()
+                                .filter(|(_, eltern)| *eltern != id)
+                                .map(|(_, eltern)| pfadkosten.insert(eltern, 0).unwrap_or(0))
+                                .sum::<i32>();
+                                if elternkosten != 0 {
                                     self.gp_paketbuchung(
                                         PROFESSION_REGEL,
                                         &variante.id,
-                                        professionsbasis_kosten,
+                                        elternkosten,
                                         "professionsbasis-ersetzt",
                                         &variante.quelle,
                                     );
                                 }
-                                professionsbasis_kosten = 0;
                                 i32::from(wert)
                             }
                             Kostenart::Profilabhaengig => i32::from(wert),
                         };
+                        pfadkosten.insert(id.clone(), preis);
                         self.gp_paketbuchung(
                             PROFESSION_REGEL,
                             &variante.id,
@@ -603,19 +730,33 @@ impl Auswertung {
                             &variante.quelle,
                         );
                     }
+                    if let Some(rahmen) = &variante.so_rahmen {
+                        so_minimum = i32::from(rahmen.von);
+                        professionsmaximum = Some(i32::from(rahmen.bis));
+                    }
                     operationen.extend(variante.operationen.iter().cloned().map(|operation| {
                         (
                             operation,
                             variante.id.as_str().to_owned(),
                             variante.quelle.clone(),
+                            Katalogart::Professionsvariante,
                         )
                     }));
                     self.pruefe_professionsvoraussetzungen(variante, paket);
+                    operationen.extend(self.kontextoperationen(
+                        &variante.kontextregeln,
+                        &variante.id,
+                        Katalogart::Professionsvariante,
+                        paket,
+                    ));
                     self.pruefe_magie_liturgie_ritualpakete(variante, paket);
                 }
             }
         }
 
+        if let Some(maximum) = professionsmaximum {
+            so_maxima.push(maximum);
+        }
         self.wende_operationen_an(
             &operationen,
             &mut eigenschaftsmods,
@@ -630,6 +771,68 @@ impl Auswertung {
     }
 
     fn pruefe_paketauswahlen(&mut self, auswahlen: &Auswahlen, paket: &Regelpaket) {
+        for (art, refs, regel, pfad) in [
+            (
+                Katalogart::Rasse,
+                auswahlen.rasse.iter().collect::<Vec<_>>(),
+                RASSE_REGEL,
+                "/auswahlen/rasse",
+            ),
+            (
+                Katalogart::Rassenvariante,
+                auswahlen.rassenvarianten.iter().collect(),
+                RASSE_REGEL,
+                "/auswahlen/rassenvarianten",
+            ),
+            (
+                Katalogart::Kultur,
+                auswahlen.kultur.iter().collect(),
+                KULTUR_REGEL,
+                "/auswahlen/kultur",
+            ),
+            (
+                Katalogart::Kulturvariante,
+                auswahlen.kulturvarianten.iter().collect(),
+                KULTUR_REGEL,
+                "/auswahlen/kulturvarianten",
+            ),
+            (
+                Katalogart::Profession,
+                auswahlen.profession.iter().collect(),
+                PROFESSION_REGEL,
+                "/auswahlen/profession",
+            ),
+            (
+                Katalogart::Professionsvariante,
+                auswahlen.professionsvarianten.iter().collect(),
+                PROFESSION_REGEL,
+                "/auswahlen/professionsvarianten",
+            ),
+        ] {
+            for referenz in refs {
+                let Some(id) = heldenreferenz_id(referenz) else {
+                    continue;
+                };
+                for hinweis in rkp_zugangshinweise(&self.held, paket, art, id) {
+                    if self
+                        .held
+                        .pruefergebnisse
+                        .iter()
+                        .any(|p| p.code.as_str() == hinweis.code && p.pfad.as_str() == pfad)
+                    {
+                        continue;
+                    }
+                    match hinweis.status {
+                        RkpZugangsstatus::FreigabeErforderlich => {
+                            self.freigabe(regel, hinweis.code, pfad, &hinweis.meldung)
+                        }
+                        RkpZugangsstatus::Gesperrt | RkpZugangsstatus::Offen => {
+                            self.fehler(regel, hinweis.code, pfad, &hinweis.meldung)
+                        }
+                    }
+                }
+            }
+        }
         let rassen_id = auswahlen.rasse.as_ref().and_then(heldenreferenz_id);
         let kultur_id = auswahlen.kultur.as_ref().and_then(heldenreferenz_id);
         let profession_id = auswahlen.profession.as_ref().and_then(heldenreferenz_id);
@@ -811,6 +1014,14 @@ impl Auswertung {
                     .filter_map(|id| paket.kataloge.professionsvariante.get(id))
                     .filter(|variante| variante.paketrolle == Paketrolle::Pflichtprofil)
                     .count();
+                if profile == 0 {
+                    self.fehler(
+                        PROFESSION_REGEL,
+                        "PROFESSION_PFLICHTPROFIL_FEHLT",
+                        "/auswahlen/professionsvarianten",
+                        "Für diese Basis muss genau ein Pflichtprofil gewählt werden.",
+                    );
+                }
                 if profile > 1 {
                     self.fehler(
                         PROFESSION_REGEL,
@@ -843,9 +1054,28 @@ impl Auswertung {
     }
 
     fn werte_kataloginhalte_aus(&mut self, paket: &Regelpaket) {
+        for (id, talent) in self.held.talente.iter_mut().flat_map(|t| t.iter_mut()) {
+            if let Some(definition) = paket.kataloge.fertigkeit.get(id) {
+                talent.steigerungsspalte = definition.steigerungsspalte();
+            }
+        }
         let Some(auswahlen) = self.held.auswahlen.clone() else {
             return;
         };
+        if let Some(rasse) = auswahlen
+            .rasse
+            .as_ref()
+            .and_then(heldenreferenz_id)
+            .and_then(|id| paket.kataloge.rasse.get(id))
+            .cloned()
+        {
+            for referenz in &rasse.sonderfertigkeiten {
+                self.fuege_automatische_sf_hinzu(referenz, Sonderfertigkeitsherkunft::Rasse, paket);
+            }
+            for referenz in &rasse.verbilligte_sonderfertigkeiten {
+                self.fuege_verbilligte_sf_hinzu(referenz, Sonderfertigkeitsherkunft::Rasse, paket);
+            }
+        }
         if let Some(kultur) = auswahlen
             .kultur
             .as_ref()
@@ -934,7 +1164,9 @@ impl Auswertung {
                 professionen.push(eintrag.clone());
             }
         }
-        for referenz in &auswahlen.professionsvarianten {
+        for referenz in
+            &professionspfad::sortierte_professionsvarianten(&auswahlen.professionsvarianten, paket)
+        {
             if let Some(eintrag) = heldenreferenz_id(referenz)
                 .and_then(|id| paket.kataloge.professionsvariante.get(id))
             {
@@ -1014,13 +1246,52 @@ impl Auswertung {
         let gueltig = gewaehlt.len() >= usize::from(gruppe.minimum)
             && gewaehlt.len() <= usize::from(gruppe.maximum)
             && (!gruppe.verschieden || eindeutige.len() == gewaehlt.len())
-            && eindeutige.iter().all(|id| optionen.contains(id));
+            && eindeutige.iter().all(|id| optionen.contains(id))
+            && gewaehlt.iter().all(|referenz| {
+                gruppe.optionen.iter().any(|option| {
+                    matches!((referenz, option), (
+                        Katalogreferenz::Aufgeloest { katalogart: art, id, .. },
+                        RegeldatenKatalogreferenz::Aufgeloest { katalogart: zielart, id: ziel }
+                    ) if art == zielart && id == ziel)
+                })
+            });
         if !gueltig {
             self.fehler(
                 regel,
                 code,
                 "/auswahlen/paketwahlen",
                 "Eine Paketwahl erfüllt ihre Kardinalität oder Optionsmenge nicht.",
+            );
+            return;
+        }
+        // Ausschlüsse gelten gleichzeitig. Auch die Gegenrichtung wird geprüft,
+        // damit die Reihenfolge der Gruppen keinen unzulässigen Bonus gewährt.
+        let mut ausgeschlossene_gruppen = gruppe.ausschluss_wahlgruppen.clone();
+        for angebot in aktive_paketwahlgruppen(&self.held, paket) {
+            if heldenreferenz_id(&angebot.ursprung) == Some(ursprung)
+                && angebot.gruppe.ausschluss_wahlgruppen.contains(&gruppe.id)
+            {
+                ausgeschlossene_gruppen.insert(angebot.gruppe.id);
+            }
+        }
+        let fremde_wahlen = self.held.auswahlen.iter().flat_map(|a| &a.paketwahlen);
+        let konflikt = eindeutige
+            .iter()
+            .any(|id| gruppe.ausgeschlossene_optionen.contains(*id))
+            || fremde_wahlen
+                .filter(|w| {
+                    heldenreferenz_id(&w.ursprung) == Some(ursprung)
+                        && ausgeschlossene_gruppen.contains(&w.wahlgruppen_id)
+                })
+                .flat_map(|w| &w.gewaehlt)
+                .filter_map(heldenreferenz_id)
+                .any(|id| eindeutige.contains(id));
+        if konflikt {
+            self.fehler(
+                regel,
+                "PAKETWAHL_AUSSCHLUSS",
+                "/auswahlen/paketwahlen",
+                "Eine Paketwahl enthält ein ausgeschlossenes oder bereits in einer anderen Wahlgruppe verwendetes Ziel.",
             );
             return;
         }
@@ -1048,14 +1319,20 @@ impl Auswertung {
             .as_ref()
             .and_then(|wahl| wahl.punkteverteilung.as_ref())
         {
-            let summe = verteilung.values().sum::<i32>();
+            let summe = verteilung
+                .values()
+                .map(|wert| i64::from(*wert))
+                .sum::<i64>();
             let budget_ok = gruppe
                 .punktebudget
-                .is_none_or(|budget| summe == i32::from(budget));
+                .is_some_and(|budget| summe == i64::from(budget));
+            let schluessel_ok =
+                verteilung.keys().collect::<std::collections::BTreeSet<_>>() == eindeutige;
+            let nichtnegativ = verteilung.values().all(|wert| *wert >= 0);
             let max_ok = gruppe
                 .maximum_pro_option
                 .is_none_or(|maximum| verteilung.values().all(|wert| *wert <= i32::from(maximum)));
-            if !budget_ok || !max_ok {
+            if !budget_ok || !max_ok || !schluessel_ok || !nichtnegativ {
                 self.fehler(
                     regel,
                     code,
@@ -1077,6 +1354,15 @@ impl Auswertung {
                 self.fuege_fertigkeitswert_hinzu(id, *wert, false, paket);
             }
         } else {
+            if gruppe.punktebudget.is_some() {
+                self.fehler(
+                    regel,
+                    code,
+                    "/auswahlen/paketwahlen",
+                    "Für diese Paketwahl fehlt die erforderliche Punkteverteilung.",
+                );
+                return;
+            }
             if gruppe.ziel_muss_aktiv_sein
                 && gewaehlt
                     .iter()
@@ -1166,6 +1452,7 @@ impl Auswertung {
             katalog,
             instanz_id: InstanzId::neu(format!("paket-sf:{}", id.as_str())).unwrap(),
             variante: None,
+            lernbeleg: None,
             herkunft,
             zahlungswaehrung: Zahlungswaehrung::Enthalten,
             listenpreis_ap: None,
@@ -1196,6 +1483,7 @@ impl Auswertung {
             katalog,
             instanz_id: InstanzId::neu(format!("paket-rabatt:{}", id.as_str())).unwrap(),
             variante: None,
+            lernbeleg: None,
             herkunft,
             zahlungswaehrung: Zahlungswaehrung::Gp,
             listenpreis_ap: None,
@@ -1688,57 +1976,12 @@ impl Auswertung {
             return;
         };
 
-        let mut effektives_aussehen = rasse.aussehen.clone();
-        let mut aussehensoperationen = Vec::new();
-        for regel in &rasse.besonderheiten {
-            let kontext = self.kontext(paket);
-            match pruefe_bedingung(&regel.wenn, &kontext) {
-                Ok(true) => aussehensoperationen.extend(regel.dann.clone()),
-                Ok(false) => aussehensoperationen.extend(regel.sonst.clone()),
-                Err(fehler) => self.ausdrucksfehler(RASSE_REGEL, "/aussehen", fehler),
-            }
+        let (effektives_aussehen, feste_werte, fehler) =
+            aussehen::aufloesen(&self.held, paket, rasse);
+        aussehen.tabellenwerte.extend(feste_werte);
+        for fehler in fehler {
+            self.ausdrucksfehler(RASSE_REGEL, "/aussehen", fehler);
         }
-        if let Some(auswahlen) = &self.held.auswahlen {
-            let mut varianten = auswahlen.rassenvarianten.clone();
-            varianten.sort_by_key(referenz_sortierschluessel);
-            for referenz in &varianten {
-                if let Some(variante) =
-                    heldenreferenz_id(referenz).and_then(|id| paket.kataloge.rassenvariante.get(id))
-                {
-                    aussehensoperationen.extend(variante.operationen.clone());
-                }
-            }
-        }
-        for operation in aussehensoperationen {
-            match operation {
-                Paketoperation::WuerfeltabelleErsetzen { tabelle } => {
-                    effektives_aussehen
-                        .wuerfeltabellen
-                        .retain(|wert| wert.id != tabelle.id);
-                    effektives_aussehen.wuerfeltabellen.push(*tabelle);
-                }
-                Paketoperation::WuerfeltabelleEntfernen { id } => {
-                    effektives_aussehen
-                        .wuerfeltabellen
-                        .retain(|wert| wert.id != id);
-                }
-                Paketoperation::AussehenswertFestsetzen {
-                    id, anzeig_name, ..
-                } => {
-                    aussehen.tabellenwerte.insert(id, anzeig_name);
-                }
-                Paketoperation::GroessenformelErsetzen { formel } => {
-                    effektives_aussehen.groesse = formel;
-                }
-                Paketoperation::GewichtsformelErsetzen { formel } => {
-                    effektives_aussehen.gewicht = formel;
-                }
-                _ => {}
-            }
-        }
-        effektives_aussehen
-            .wuerfeltabellen
-            .sort_by(|links, rechts| links.id.cmp(&rechts.id));
 
         for tabelle in &effektives_aussehen.wuerfeltabellen {
             if let Some(bedingung) = &tabelle.bedingung {
@@ -1869,15 +2112,16 @@ impl Auswertung {
 
     fn wende_operationen_an(
         &mut self,
-        operationen: &[(Paketoperation, String, Quellenreferenz)],
+        operationen: &[(Paketoperation, String, Quellenreferenz, Katalogart)],
         eigenschaftsmods: &mut BTreeMap<Eigenschaft, Vec<Wertbeitrag>>,
         so_minimum: &mut i32,
         so_maxima: &mut Vec<i32>,
         paket: &Regelpaket,
     ) -> Result<(), Regelenginefehler> {
+        self.loese_paket_sf_operationen_auf(operationen, paket);
         let mut ersetzungen = BTreeMap::<String, String>::new();
         for ersetzend in [true, false] {
-            for (operation, ursprung, quelle) in operationen {
+            for (operation, ursprung, quelle, _) in operationen {
                 let ist_ersetzend = matches!(
                     operation,
                     Paketoperation::WertErsetzen { .. }
@@ -1896,6 +2140,9 @@ impl Auswertung {
                     continue;
                 }
                 match operation {
+                    Paketoperation::SonderfertigkeitVergeben { .. }
+                    | Paketoperation::SonderfertigkeitErsetzen { .. }
+                    | Paketoperation::SonderfertigkeitEntfernen { .. } => {}
                     Paketoperation::WertAddieren { ziel, wert }
                     | Paketoperation::WertErsetzen { ziel, wert } => {
                         let kontext = self.kontext(paket);
@@ -1976,6 +2223,7 @@ impl Auswertung {
                             }
                             Wertzielart::Talentwert | Wertzielart::Sprachwert => {
                                 if let Some(id) = &ziel.id {
+                                    self.fuege_fertigkeitswert_hinzu(id, 0, false, paket);
                                     let eintrag =
                                         self.talentmodifikatoren.entry(id.clone()).or_default();
                                     if ersetze {
@@ -2007,6 +2255,37 @@ impl Auswertung {
                                     *eintrag += wert_als_i32(wert)?;
                                 }
                             }
+                        }
+                    }
+                    Paketoperation::ReferenzHinzufuegen { ziel, referenz }
+                        if matches!(
+                            ziel,
+                            Sammlungsziel::Sonderfertigkeiten
+                                | Sammlungsziel::VerbilligteSonderfertigkeiten
+                        ) =>
+                    {
+                        self.pruefe_regeldatenreferenzen(
+                            std::iter::once(referenz),
+                            paket,
+                            PROFESSION_REGEL,
+                            "/auswahlen",
+                        );
+                        let id = KatalogId::neu(ursprung.clone()).expect("Katalog-ID");
+                        let herkunft = if paket.kataloge.rasse.contains_key(&id)
+                            || paket.kataloge.rassenvariante.contains_key(&id)
+                        {
+                            Sonderfertigkeitsherkunft::Rasse
+                        } else if paket.kataloge.kultur.contains_key(&id)
+                            || paket.kataloge.kulturvariante.contains_key(&id)
+                        {
+                            Sonderfertigkeitsherkunft::Kultur
+                        } else {
+                            Sonderfertigkeitsherkunft::Profession
+                        };
+                        if *ziel == Sammlungsziel::Sonderfertigkeiten {
+                            self.fuege_automatische_sf_hinzu(referenz, herkunft, paket);
+                        } else {
+                            self.fuege_verbilligte_sf_hinzu(referenz, herkunft, paket);
                         }
                     }
                     Paketoperation::ReferenzHinzufuegen { referenz, .. }
@@ -2099,13 +2378,13 @@ impl Auswertung {
             match werte.get(&eigenschaft) {
                 Some(wert) => {
                     basis_summe += wert.basiswert.wert();
-                    if wert.basiswert.wert() < 8.0 {
+                    if wert.basiswert.wert() < f64::from(EIGENSCHAFT_BASIS_MINIMUM) {
                         meldungen.push((
                             "EIGENSCHAFT_UNTER_8",
                             format!("/eigenschaften/{}", eigenschaft_code(eigenschaft)),
                             "Ein Eigenschaftsbasiswert liegt unter 8.",
                         ));
-                    } else if wert.basiswert.wert() > 14.0 {
+                    } else if wert.basiswert.wert() > f64::from(EIGENSCHAFT_BASIS_MAXIMUM) {
                         meldungen.push((
                             "EIGENSCHAFT_UEBER_14",
                             format!("/eigenschaften/{}", eigenschaft_code(eigenschaft)),
@@ -2123,7 +2402,7 @@ impl Auswertung {
         for (code, pfad, meldung) in meldungen {
             self.fehler(EIGENSCHAFTEN_REGEL, code, &pfad, meldung);
         }
-        if basis_summe > 100.0 {
+        if basis_summe > f64::from(EIGENSCHAFTSSUMME_MAXIMUM) {
             self.fehler(
                 EIGENSCHAFTEN_REGEL,
                 "EIGENSCHAFTSSUMME_UEBER_100",
@@ -2195,6 +2474,34 @@ impl Auswertung {
         let mut nachteil_summe = 0;
         let mut schlechte_summe = 0;
         let kontext_held = self.held.clone();
+        let mut ersetzte_merkmale = std::collections::BTreeSet::new();
+        for merkmal in kontext_held
+            .vorteile
+            .iter()
+            .chain(kontext_held.nachteile.iter())
+            .flatten()
+        {
+            if let Some(definition) =
+                heldenreferenz_id(&merkmal.katalog).and_then(|id| paket.kataloge.merkmal.get(id))
+            {
+                let kontext = Auswertungskontext {
+                    held: &kontext_held,
+                    gewaehlt: ausgewaehlte_ids(&kontext_held),
+                    magiestatus: magiestatus(paket, &kontext_held),
+                };
+                if definition
+                    .voraussetzungen
+                    .iter()
+                    .all(|b| matches!(pruefe_bedingung(b, &kontext), Ok(true)))
+                {
+                    for wirkung in &definition.wirkungen {
+                        if let Merkmalswirkung::MerkmalErsetzen { merkmal } = wirkung {
+                            ersetzte_merkmale.insert(merkmal.clone());
+                        }
+                    }
+                }
+            }
+        }
         let listen = [
             (true, self.held.vorteile.take()),
             (false, self.held.nachteile.take()),
@@ -2215,6 +2522,9 @@ impl Auswertung {
                 let Some(definition) = paket.kataloge.merkmal.get(&id) else {
                     continue;
                 };
+                if wahl.automatisch && ersetzte_merkmale.contains(&id) {
+                    continue;
+                }
                 let kontext = Auswertungskontext {
                     held: &kontext_held,
                     gewaehlt: ausgewaehlte_ids(&kontext_held),
@@ -2261,6 +2571,14 @@ impl Auswertung {
                     }
                 }
                 wahl.voraussetzungen_erfuellt = voraussetzungen_erfuellt;
+                if !voraussetzungen_erfuellt {
+                    self.fehler(
+                        MERKMAL_REGEL,
+                        "MERKMAL_VORAUSSETZUNG_NICHT_ERFUELLT",
+                        &pfad,
+                        "Die Voraussetzungen des gewählten Merkmals sind nicht erfüllt.",
+                    );
+                }
                 wahl.gp_wert_effektiv = gp.abs();
                 wahl.marker = merkmalsmarker(&definition.marker);
                 wahl.zaehlt_zum_nachteil_limit = !ist_vorteil && !wahl.automatisch;
@@ -2270,6 +2588,16 @@ impl Auswertung {
                     kontext
                         .gewaehlt
                         .contains(&(Katalogart::Merkmal, unvereinbar.clone()))
+                        && !(ersetzte_merkmale.contains(unvereinbar)
+                            && kontext_held
+                                .vorteile
+                                .iter()
+                                .chain(kontext_held.nachteile.iter())
+                                .flatten()
+                                .any(|m| {
+                                    m.automatisch
+                                        && heldenreferenz_id(&m.katalog) == Some(unvereinbar)
+                                }))
                 }) {
                     self.fehler(
                         MERKMAL_REGEL,
@@ -2280,6 +2608,44 @@ impl Auswertung {
                 }
                 for wirkung in &definition.wirkungen {
                     match wirkung {
+                        Merkmalswirkung::SonderfertigkeitEnthalten { sonderfertigkeit }
+                            if voraussetzungen_erfuellt =>
+                        {
+                            self.fuege_automatische_sf_hinzu(
+                                sonderfertigkeit,
+                                Sonderfertigkeitsherkunft::Ersatzwahl,
+                                paket,
+                            );
+                        }
+                        Merkmalswirkung::Talentmodifikation {
+                            fertigkeiten,
+                            wert,
+                            spaltenverschiebung,
+                        } if voraussetzungen_erfuellt => {
+                            for referenz in fertigkeiten {
+                                if let Some(id) = regeldatenreferenz_id(referenz) {
+                                    self.fuege_fertigkeitswert_hinzu(
+                                        id,
+                                        i32::from(*wert),
+                                        false,
+                                        paket,
+                                    );
+                                    if let Some(modifikator) = self.talentmodifikatoren.get_mut(id)
+                                    {
+                                        *modifikator += i32::from(*wert);
+                                    }
+                                    if let Some(talent) =
+                                        self.held.talente.as_mut().and_then(|t| t.get_mut(id))
+                                    {
+                                        talent.steigerungsspalte =
+                                            sonderfertigkeiten::verschiebe_spalte(
+                                                talent.steigerungsspalte,
+                                                *spaltenverschiebung,
+                                            );
+                                    }
+                                }
+                            }
+                        }
                         Merkmalswirkung::StartapProGp { faktor } => self.ap_buchung(
                             AP_REGEL,
                             id.as_str(),
@@ -2330,7 +2696,13 @@ impl Auswertung {
                         Merkmalswirkung::FertigkeitsmaximumBonus { .. }
                         | Merkmalswirkung::WeitereProfession { .. }
                         | Merkmalswirkung::FreieWahlVerboten
-                        | Merkmalswirkung::Paketgebunden => {}
+                        | Merkmalswirkung::Paketgebunden
+                        | Merkmalswirkung::MagiestatusSetzen { .. }
+                        | Merkmalswirkung::SonderfertigkeitEnthalten { .. }
+                        | Merkmalswirkung::Talentmodifikation { .. }
+                        | Merkmalswirkung::ProbenErleichterung { .. }
+                        | Merkmalswirkung::Kurzregel { .. } => {}
+                        Merkmalswirkung::MerkmalErsetzen { .. } => {}
                     }
                 }
                 if !wahl.automatisch {
@@ -2350,6 +2722,13 @@ impl Auswertung {
                         }
                     }
                 }
+            }
+            if let Some(liste) = werte.as_mut() {
+                liste.retain(|m| {
+                    !m.automatisch
+                        || !heldenreferenz_id(&m.katalog)
+                            .is_some_and(|id| ersetzte_merkmale.contains(id))
+                });
             }
             if ist_vorteil {
                 self.held.vorteile = werte;
@@ -2376,18 +2755,157 @@ impl Auswertung {
     }
 
     fn werte_sonderfertigkeiten_aus(&mut self, paket: &Regelpaket) {
-        let kontext_held = self.held.clone();
+        self.rekonstruiere_paket_sf_eingaben(paket);
+        let mut kontext_held = self.held.clone();
+        for sf in &mut kontext_held.sonderfertigkeiten {
+            if self.ungueltige_paket_sf.contains(sf.instanz_id.as_str()) {
+                sf.erworben = false;
+            }
+        }
+        let einsetzbar = (0..kontext_held.sonderfertigkeiten.len())
+            .map(|i| {
+                sonderfertigkeiten::ist_einsetzbar(i, &kontext_held, paket, &mut Default::default())
+            })
+            .collect::<Vec<_>>();
+        for (sf, gueltig) in kontext_held.sonderfertigkeiten.iter_mut().zip(einsetzbar) {
+            sf.einsetzbar = gueltig;
+        }
+        let mut gesehen = std::collections::BTreeSet::new();
+        let mut staffel = std::collections::BTreeSet::new();
+        let mut enthaltene = std::collections::BTreeSet::new();
+        // Enthaltene Kenntnisse bestehen bereits vor den freien Käufen.
+        for sf in &kontext_held.sonderfertigkeiten {
+            if sf.erworben
+                && sf.zahlungswaehrung == Zahlungswaehrung::Enthalten
+                && sf.variante.is_some()
+            {
+                if let Some(id) = heldenreferenz_id(&sf.katalog) {
+                    staffel.insert(id.clone());
+                    enthaltene.insert((
+                        id.clone(),
+                        sf.variante.as_ref().and_then(heldenreferenz_id).cloned(),
+                    ));
+                }
+            }
+        }
         let mut sonderfertigkeiten = std::mem::take(&mut self.held.sonderfertigkeiten);
         for (ordinal, sf) in sonderfertigkeiten.iter_mut().enumerate() {
+            if self.ungueltige_paket_sf.contains(sf.instanz_id.as_str()) {
+                continue;
+            }
             let Some(id) = heldenreferenz_id(&sf.katalog).cloned() else {
                 continue;
             };
             let Some(definition) = paket.kataloge.sonderfertigkeit.get(&id) else {
                 continue;
             };
+            let variante = sf.variante.as_ref().and_then(heldenreferenz_id);
+            let variantenprofil =
+                variante.and_then(|id| definition.varianten.iter().find(|v| &v.id == id));
+            if !sonderfertigkeiten::variantenreferenz_genuegt(sf, paket) {
+                sf.einsetzbar = false;
+                self.fehler(
+                    SF_REGEL,
+                    "SF_VARIANTENREFERENZ_UNGUELTIG",
+                    &format!("/sonderfertigkeiten/{ordinal}/variante"),
+                    "Die Variantenreferenz besitzt eine falsche Katalogart oder Paketversion.",
+                );
+                continue;
+            }
+            if sf.erworben
+                && (!definition.varianten.is_empty()
+                    && (definition.aufenthalt_monate.is_some()
+                        || definition.kosten.erwerbsstaffel.is_some())
+                    && variantenprofil.is_none()
+                    || variante.is_some() && variantenprofil.is_none())
+            {
+                sf.einsetzbar = false;
+                self.fehler(
+                    SF_REGEL,
+                    "SF_VARIANTE_UNGUELTIG",
+                    &format!("/sonderfertigkeiten/{ordinal}/variante"),
+                    "Eine gültige Variante der Sonderfertigkeit ist erforderlich.",
+                );
+                continue;
+            }
+            let schluessel = (id.clone(), variante.cloned());
+            if sf.erworben
+                && sf.zahlungswaehrung == Zahlungswaehrung::Enthalten
+                && !gesehen.insert(schluessel.clone())
+            {
+                // Mehrere Paketquellen sind mehrere Belege derselben Kenntnis.
+                sf.einsetzbar = kontext_held.sonderfertigkeiten[ordinal].einsetzbar;
+                sf.voraussetzungen_erfuellt = sf.einsetzbar;
+                sf.effektive_gp_kosten = Some(0);
+                continue;
+            }
+            if sf.erworben
+                && sf.zahlungswaehrung != Zahlungswaehrung::Enthalten
+                && (enthaltene.contains(&schluessel) || !gesehen.insert(schluessel))
+            {
+                sf.einsetzbar = false;
+                self.fehler(
+                    SF_REGEL,
+                    "SF_DOPPELT",
+                    &format!("/sonderfertigkeiten/{ordinal}"),
+                    "Dieselbe Sonderfertigkeit mit derselben Variante wurde mehrfach erworben.",
+                );
+                continue;
+            }
+            let kosten = variantenprofil
+                .and_then(|v| v.kosten.as_ref())
+                .unwrap_or(&definition.kosten);
+            let weitere = kosten
+                .erwerbsstaffel
+                .as_ref()
+                .filter(|_| sf.erworben && staffel.contains(&id));
+            if sf.erworben {
+                staffel.insert(id.clone());
+            }
+            let paket_rabattquellen = kontext_held
+                .sonderfertigkeiten
+                .iter()
+                .filter(|s| {
+                    heldenreferenz_id(&s.katalog) == Some(&id)
+                        && (!s.erworben
+                            || self
+                                .paket_sf_bindungen
+                                .get(s.instanz_id.as_str())
+                                .is_some_and(|(vergabe, _)| {
+                                    *vergabe == Sonderfertigkeitsvergabeart::Verbilligt
+                                }))
+                        && !self.ungueltige_paket_sf.contains(s.instanz_id.as_str())
+                        && s.herkunft != Sonderfertigkeitsherkunft::Gekauft
+                        && s.variante.as_ref().and_then(heldenreferenz_id) == variante
+                        && s.rabattquellen
+                            .iter()
+                            .any(|r| r.as_str() == "paketverbilligung")
+                })
+                .collect::<Vec<_>>();
+            let paket_rabatte = paket_rabattquellen.len();
+            if sf.erworben
+                && variante.is_some()
+                && kontext_held.sonderfertigkeiten.iter().any(|s| {
+                    heldenreferenz_id(&s.katalog) == Some(&id)
+                        && !s.erworben
+                        && s.variante.is_none()
+                        && s.herkunft != Sonderfertigkeitsherkunft::Gekauft
+                })
+            {
+                self.fehler(SF_REGEL, "SF_RABATTVARIANTE_FEHLT", &format!("/sonderfertigkeiten/{ordinal}/variante"), "Das parametrisierte Paketangebot besitzt keine belegte Zuordnung zur erworbenen Variante.");
+            }
+            let paketverbilligt = paket_rabatte > 0;
+            sf.rabattquellen
+                .retain(|r| r.as_str() != "paketverbilligung");
+            for quelle in paket_rabattquellen {
+                sf.rabattquellen.push(
+                    Rabattbeleg::neu(format!("paketverbilligung:{}", quelle.instanz_id.as_str()))
+                        .unwrap(),
+                );
+            }
             let kontext = Auswertungskontext {
                 held: &kontext_held,
-                gewaehlt: ausgewaehlte_ids(&kontext_held),
+                gewaehlt: sonderfertigkeiten::einsetzbare_auswahl(&kontext_held),
                 magiestatus: magiestatus(paket, &kontext_held),
             };
             let mut voraussetzungen = true;
@@ -2404,7 +2922,17 @@ impl Auswertung {
                     }
                 }
             }
-            let listenpreis = match werte_ausdruck_aus(&definition.kosten.ap_berechnung, &kontext) {
+            voraussetzungen &= kontext_held.sonderfertigkeiten[ordinal].einsetzbar || !sf.erworben;
+            if sf.erworben
+                && definition.aufenthalt_monate.is_some()
+                && !sonderfertigkeiten::lernbeleg_genuegt(sf, definition)
+            {
+                self.fehler(SF_REGEL, "SF_AUFENTHALT_NICHT_BELEGT", &format!("/sonderfertigkeiten/{ordinal}/lernbeleg"), "Der erforderliche Aufenthalt ist nicht ausreichend belegt oder anerkannte längere Unterbrechungen sind nicht begründet.");
+            }
+            let listenpreis = match weitere
+                .map(|s| Ok(Ausdruckswert::Zahl(f64::from(s.weitere_ap))))
+                .unwrap_or_else(|| werte_ausdruck_aus(&kosten.ap_berechnung, &kontext))
+            {
                 Ok(Ausdruckswert::Zahl(wert)) => wert,
                 Ok(_) => {
                     self.fehler(
@@ -2424,8 +2952,8 @@ impl Auswertung {
                     continue;
                 }
             };
-            let mut effektiv = listenpreis;
-            for rabatt in &definition.kosten.rabattregeln {
+            let mut effektiv = listenpreis * 0.5_f64.powi(paket_rabatte as i32);
+            for rabatt in &kosten.rabattregeln {
                 match pruefe_bedingung(&rabatt.wenn, &kontext) {
                     Ok(true) => match werte_ausdruck_aus(&rabatt.faktor, &kontext) {
                         Ok(Ausdruckswert::Zahl(faktor)) => {
@@ -2457,15 +2985,15 @@ impl Auswertung {
             }
             sf.listenpreis_ap = Some(ListenpreisAp::Fest(listenpreis.round() as i32));
             sf.effektive_ap_kosten = effektiv.round() as i32;
-            sf.effektive_gp_kosten =
-                match werte_ausdruck_aus(&definition.kosten.gp_bei_generierung, &kontext) {
-                    Ok(Ausdruckswert::Zahl(wert))
-                        if (effektiv - listenpreis).abs() < f64::EPSILON =>
-                    {
-                        Some(wert.round().max(1.0) as i32)
-                    }
-                    _ => Some(((effektiv / 50.0) + 0.5).floor().max(1.0) as i32),
-                };
+            sf.effektive_gp_kosten = match weitere
+                .map(|s| Ok(Ausdruckswert::Zahl(f64::from(s.weitere_gp))))
+                .unwrap_or_else(|| werte_ausdruck_aus(&kosten.gp_bei_generierung, &kontext))
+            {
+                Ok(Ausdruckswert::Zahl(wert)) if (effektiv - listenpreis).abs() < f64::EPSILON => {
+                    Some(wert.round().max(1.0) as i32)
+                }
+                _ => Some(((effektiv / 50.0) + 0.5).floor().max(1.0) as i32),
+            };
             sf.voraussetzungen_erfuellt = voraussetzungen;
             sf.einsetzbar = sf.erworben && voraussetzungen;
             if let Some(wert) = verbreitung(&definition.verbreitung) {
@@ -2481,12 +3009,13 @@ impl Auswertung {
                 Regelverbreitung::Bereich { maximum, .. } => maximum >= 4,
                 Regelverbreitung::Variantenabhaengig | Regelverbreitung::Speziell { .. } => false,
             };
-            let paketverbilligt =
-                sf.herkunft != Sonderfertigkeitsherkunft::Gekauft || !sf.rabattquellen.is_empty();
+            let paketberechtigt =
+                paketverbilligt || sf.herkunft != Sonderfertigkeitsherkunft::Gekauft;
             if sf.erworben
-                && (!definition.bei_generierung_waehlbar
-                    || (!verbreitung_genuegt && !paketverbilligt))
+                && ((!definition.bei_generierung_waehlbar || !verbreitung_genuegt)
+                    && !paketberechtigt)
             {
+                sf.einsetzbar = false;
                 self.fehler(
                     SF_REGEL,
                     "SF_NICHT_VERFUEGBAR",
@@ -2497,8 +3026,13 @@ impl Auswertung {
             if sf.erworben && !voraussetzungen {
                 self.hinweis(SF_REGEL, "SF_NICHT_EINSETZBAR", &format!("/sonderfertigkeiten/{ordinal}/einsetzbar"), "Die Sonderfertigkeit ist erworben, aber wegen fehlender Voraussetzungen nicht einsetzbar.");
             }
+            let enthalten = sf.zahlungswaehrung == Zahlungswaehrung::Enthalten;
+            if enthalten {
+                sf.effektive_ap_kosten = 0;
+                sf.effektive_gp_kosten = Some(0);
+            }
             match sf.zahlungswaehrung {
-                Zahlungswaehrung::Gp if sf.erworben => self.gp_buchung(
+                Zahlungswaehrung::Gp if sf.erworben && !enthalten => self.gp_buchung(
                     SF_REGEL,
                     id.as_str(),
                     -sf.effektive_gp_kosten.unwrap_or(0),
@@ -2506,7 +3040,7 @@ impl Auswertung {
                     &definition.quelle,
                     None,
                 ),
-                Zahlungswaehrung::Ap if sf.erworben => self.ap_buchung(
+                Zahlungswaehrung::Ap if sf.erworben && !enthalten => self.ap_buchung(
                     SF_REGEL,
                     id.as_str(),
                     -sf.effektive_ap_kosten,
@@ -2606,10 +3140,6 @@ impl Auswertung {
         let mut ausgaben = Vec::new();
         if let Some(talente) = &mut self.held.talente {
             for (id, talent) in talente {
-                if let Some(modifikation) = self.talentmodifikatoren.get(id) {
-                    talent.startwert_aus_paketen = Some(*modifikation);
-                    talent.endwert = *modifikation;
-                }
                 berechne_steigerungen(
                     id,
                     talent,
@@ -2834,62 +3364,6 @@ impl Auswertung {
         self.berechnet.insert("abgeleitete_werte");
     }
 
-    fn werte_kampf_aus(&mut self) {
-        let Some(abgeleitet) = &self.held.abgeleitete_werte else {
-            return;
-        };
-        let at_basis = abgeleitet.at_basis.endwert.wert().round() as i32;
-        let pa_basis = abgeleitet.pa_basis.endwert.wert().round() as i32;
-        let fk_basis = abgeleitet.fk_basis.endwert.wert().round() as i32;
-        let Some(kampfwerte) = &mut self.held.kampfwerte else {
-            return;
-        };
-        let mut fehler = Vec::new();
-        for (ordinal, wert) in kampfwerte.iter_mut().enumerate() {
-            match wert.modus {
-                Kampfmodus::Nahkampf => {
-                    let at = wert.at_anteil.unwrap_or(0);
-                    let pa = wert.pa_anteil.unwrap_or(0);
-                    wert.attacke = Some(at_basis + at);
-                    wert.parade = Some(pa_basis + pa);
-                    wert.fernkampf = None;
-                    if at + pa != wert.talentwert {
-                        fehler.push((
-                            ordinal,
-                            "AT_PA_SUMME_FALSCH",
-                            "AT- und PA-Anteil ergeben nicht den Talentwert.",
-                        ));
-                    }
-                    if (at - pa).abs() > 5 {
-                        fehler.push((
-                            ordinal,
-                            "AT_PA_DIFFERENZ_UEBER_5",
-                            "AT- und PA-Anteil unterscheiden sich um mehr als fünf Punkte.",
-                        ));
-                    }
-                }
-                Kampfmodus::Fernkampf => {
-                    wert.attacke = None;
-                    wert.parade = None;
-                    wert.fernkampf = Some(fk_basis + wert.talentwert);
-                }
-                Kampfmodus::ReineAttacke => {
-                    wert.attacke = Some(at_basis + wert.talentwert);
-                    wert.parade = None;
-                    wert.fernkampf = None;
-                }
-            }
-        }
-        for (ordinal, code, meldung) in fehler {
-            self.fehler(
-                KAMPF_REGEL,
-                code,
-                &format!("/kampfwerte/{ordinal}"),
-                meldung,
-            );
-        }
-    }
-
     fn werte_alter_und_ausruestung_aus(&mut self, paket: &Regelpaket) {
         if let Some(mut alter) = self.held.alter.take() {
             let grundalter = match &alter.wahl {
@@ -2986,6 +3460,26 @@ impl Auswertung {
                     .iter()
                     .any(|wert| matches!(wert, BesondererBesitz::Bargeld { .. }))
             });
+        let kauefe_ohne_preis = self
+            .held
+            .ausruestung
+            .iter()
+            .flat_map(|a| a.kauefe.iter().enumerate())
+            .filter(|(_, kauf)| {
+                heldenreferenz_id(&kauf.katalog)
+                    .and_then(|id| paket.kataloge.ausruestung.get(id))
+                    .is_some_and(|gegenstand| gegenstand.preis_silbertaler.is_none())
+            })
+            .map(|(ordinal, _)| ordinal)
+            .collect::<Vec<_>>();
+        for ordinal in kauefe_ohne_preis {
+            self.fehler(
+                AUSRUESTUNG_REGEL,
+                "AUSRUESTUNG_KAUFPREIS_UNBEKANNT",
+                &format!("/ausruestung/kauefe/{ordinal}"),
+                "Für diesen Gegenstand ist kein Kaufpreis belegt. Er kann nur als ausdrücklich enthaltene Paketausrüstung vergeben werden.",
+            );
+        }
         if let Some(ausruestung) = &mut self.held.ausruestung {
             if self.held.sozialstatus.is_some() {
                 self.berechnet.insert("ausruestung");
@@ -3059,15 +3553,13 @@ impl Auswertung {
     fn leite_status_ab(&mut self) {
         let vollstaendig = self.ist_vollstaendig();
         let mut verwendet = false;
-        let entscheidungen = self.held.entscheidungen.clone();
-        let profil = self.held.regelprofil.spielleiterentscheidungen.clone();
+        let vorher = self.held.clone();
         for ergebnis in &mut self.held.pruefergebnisse {
             if ergebnis.schweregrad == Pruefschweregrad::FreigabeErforderlich {
-                let akzeptiert = entscheidungen.iter().any(|entscheidung| {
-                    entscheidung.regel_id == ergebnis.regel_id
-                        && entscheidung.entscheidung == Entscheidungswert::Akzeptiert
-                        && profil.contains(&entscheidung.id)
-                });
+                let akzeptiert = vorher
+                    .entscheidungen
+                    .iter()
+                    .any(|entscheidung| entscheidung_gilt(&vorher, entscheidung, ergebnis));
                 if akzeptiert {
                     ergebnis.schweregrad = Pruefschweregrad::Hinweis;
                     ergebnis.meldung = format!("Akzeptierte SL-Entscheidung: {}", ergebnis.meldung);
@@ -3484,134 +3976,34 @@ impl Auswertung {
         eintrag: &Professionseintrag,
         paket: &Regelpaket,
     ) {
-        let kontext = self.kontext(paket);
-        let mut ergebnisse = Vec::new();
-        for voraussetzung in &eintrag.voraussetzungen {
-            let sollwert = werte_ausdruck_aus(&voraussetzung.sollwert, &kontext);
-            let erfuellt = match (voraussetzung.art, sollwert) {
-                (VoraussetzungArt::Eigenschaft, Ok(Ausdruckswert::Zahl(soll))) => voraussetzung
-                    .eigenschaft
-                    .map(regel_eigenschaft)
-                    .and_then(|eigenschaft| {
-                        self.voraussetzungs_eigenschaftswert(eigenschaft, paket)
-                    })
-                    .is_some_and(|wert| vergleiche_zahl(wert, soll, voraussetzung.operator)),
-                (VoraussetzungArt::Sozialstatus, Ok(Ausdruckswert::Zahl(soll))) => {
-                    self.held.sozialstatus.as_ref().is_some_and(|so| {
-                        vergleiche_zahl(f64::from(so.gewaehlt), soll, voraussetzung.operator)
-                    })
-                }
-                (VoraussetzungArt::Geschlecht, Ok(Ausdruckswert::Text(soll))) => self
-                    .held
-                    .geschlecht
-                    .is_some_and(|geschlecht| format!("{geschlecht:?}").to_lowercase() == soll),
-                (_, Ok(_)) => true,
-                (_, Err(fehler)) => {
-                    ergebnisse.push(Err(fehler));
-                    false
-                }
-            };
-            if !erfuellt {
-                ergebnisse.push(Ok(false));
-            }
-        }
-        drop(kontext);
-        for ergebnis in ergebnisse {
-            match ergebnis {
-                Ok(false) => {
-                    self.fehler(
-                        PROFESSION_REGEL,
-                        "PROFESSIONSVORAUSSETZUNG_NICHT_ERFUELLT",
-                        "/auswahlen/profession",
-                        "Eine Professionsvoraussetzung ist nicht erfüllt.",
-                    );
-                    self.fehler(
-                        PROFESSION_REGEL,
-                        "PROFESSION_VORAUSSETZUNG_NICHT_ERFUELLT",
-                        "/auswahlen/profession",
-                        "Eine Professionsvoraussetzung ist nicht erfüllt.",
-                    );
-                }
-                Err(fehler) => {
-                    self.ausdrucksfehler(PROFESSION_REGEL, "/auswahlen/profession", fehler)
-                }
-                Ok(true) => {}
-            }
-        }
-    }
-
-    fn voraussetzungs_eigenschaftswert(
-        &self,
-        eigenschaft: Eigenschaft,
-        paket: &Regelpaket,
-    ) -> Option<f64> {
-        let basis = self
-            .held
-            .eigenschaften
-            .as_ref()?
-            .get(&eigenschaft)?
-            .basiswert
-            .wert();
-        let regel_eigenschaft = alle_eigenschaften()
-            .into_iter()
-            .find(|wert| *wert == eigenschaft)
-            .map(|wert| match wert {
-                Eigenschaft::Mut => RegelEigenschaft::Mu,
-                Eigenschaft::Klugheit => RegelEigenschaft::Kl,
-                Eigenschaft::Intuition => RegelEigenschaft::In,
-                Eigenschaft::Charisma => RegelEigenschaft::Ch,
-                Eigenschaft::Fingerfertigkeit => RegelEigenschaft::Ff,
-                Eigenschaft::Gewandtheit => RegelEigenschaft::Ge,
-                Eigenschaft::Konstitution => RegelEigenschaft::Ko,
-                Eigenschaft::Koerperkraft => RegelEigenschaft::Kk,
-            })?;
-        let mut modifikation = 0_i32;
-        if let Some(auswahlen) = &self.held.auswahlen {
-            if let Some(rasse) = auswahlen
-                .rasse
-                .as_ref()
-                .and_then(heldenreferenz_id)
-                .and_then(|id| paket.kataloge.rasse.get(id))
-            {
-                modifikation = i32::from(
-                    *rasse
-                        .eigenschaftsmodifikatoren
-                        .get(&regel_eigenschaft)
-                        .unwrap_or(&0),
+        let vorher = match voraussetzungen::zustand_vor_profession_geprueft(&self.held, paket) {
+            Ok(vorher) => vorher,
+            Err(fehler) => {
+                self.fehler(
+                    PROFESSION_REGEL,
+                    "VORAUSSETZUNGSZUSTAND_UNGUELTIG",
+                    "/auswahlen/profession",
+                    &fehler.to_string(),
                 );
+                return;
             }
-            for variante in auswahlen.rassenvarianten.iter().filter_map(|referenz| {
-                heldenreferenz_id(referenz).and_then(|id| paket.kataloge.rassenvariante.get(id))
-            }) {
-                for operation in &variante.operationen {
-                    match operation {
-                        Paketoperation::EigenschaftsmodifikatorenErsetzen { werte } => {
-                            modifikation = i32::from(*werte.get(&regel_eigenschaft).unwrap_or(&0));
-                        }
-                        Paketoperation::WertAddieren {
-                            ziel,
-                            wert: Wertausdruck::Ganzzahl { wert },
-                        } if ziel.art == Wertzielart::Eigenschaft
-                            && ziel.eigenschaft == Some(regel_eigenschaft) =>
-                        {
-                            modifikation += *wert;
-                        }
-                        Paketoperation::WertErsetzen {
-                            ziel,
-                            wert: Wertausdruck::Ganzzahl { wert },
-                        } if ziel.art == Wertzielart::Eigenschaft
-                            && ziel.eigenschaft == Some(regel_eigenschaft) =>
-                        {
-                            modifikation = *wert;
-                        }
-                        _ => {}
-                    }
+        };
+        for anforderung in professionsanforderungen(&vorher, paket, eintrag) {
+            if anforderung.status != Anforderungsstatus::Erfuellt {
+                for code in [
+                    "PROFESSIONSVORAUSSETZUNG_NICHT_ERFUELLT",
+                    "PROFESSION_VORAUSSETZUNG_NICHT_ERFUELLT",
+                ] {
+                    self.fehler(
+                        PROFESSION_REGEL,
+                        code,
+                        "/auswahlen/profession",
+                        &anforderung.meldung,
+                    );
                 }
             }
         }
-        Some(basis + f64::from(modifikation))
     }
-
     fn pruefe_magie_liturgie_ritualpakete(
         &mut self,
         eintrag: &Professionseintrag,
@@ -4176,19 +4568,76 @@ fn ausgewaehlte_ids(held: &Heldenentwurf) -> std::collections::BTreeSet<(Katalog
 }
 
 fn magiestatus(paket: &Regelpaket, held: &Heldenentwurf) -> Option<Magiestatus> {
-    let id = held
-        .auswahlen
-        .as_ref()?
-        .profession
-        .as_ref()
-        .and_then(heldenreferenz_id)?;
-    paket
-        .kataloge
-        .profession
-        .get(id)?
-        .magiepaket
-        .as_ref()?
-        .magiestatus
+    let mut stati = Vec::new();
+    let mut merkmale = held
+        .vorteile
+        .iter()
+        .flatten()
+        .chain(held.nachteile.iter().flatten())
+        .filter_map(|m| heldenreferenz_id(&m.katalog))
+        .cloned()
+        .collect::<Vec<_>>();
+    if let Some(a) = &held.auswahlen {
+        if let Some(rasse) = a
+            .rasse
+            .as_ref()
+            .and_then(heldenreferenz_id)
+            .and_then(|id| paket.kataloge.rasse.get(id))
+        {
+            merkmale.extend(
+                rasse
+                    .automatische_vorteile
+                    .iter()
+                    .chain(&rasse.automatische_nachteile)
+                    .filter_map(regeldatenreferenz_id)
+                    .cloned(),
+            );
+        }
+        if let Some(kultur) = a
+            .kultur
+            .as_ref()
+            .and_then(heldenreferenz_id)
+            .and_then(|id| paket.kataloge.kultur.get(id))
+        {
+            merkmale.extend(
+                kultur
+                    .automatische_merkmale
+                    .iter()
+                    .filter_map(regeldatenreferenz_id)
+                    .cloned(),
+            );
+        }
+        for p in a
+            .profession
+            .iter()
+            .chain(&a.professionsvarianten)
+            .filter_map(heldenreferenz_id)
+            .filter_map(|id| {
+                paket
+                    .kataloge
+                    .profession
+                    .get(id)
+                    .or_else(|| paket.kataloge.professionsvariante.get(id))
+            })
+        {
+            stati.extend(p.magiepaket.as_ref().and_then(|m| m.magiestatus));
+        }
+    }
+    for m in merkmale
+        .iter()
+        .filter_map(|id| paket.kataloge.merkmal.get(id))
+    {
+        for w in &m.wirkungen {
+            if let Merkmalswirkung::MagiestatusSetzen { status } = w {
+                stati.push(*status);
+            }
+        }
+    }
+    stati.into_iter().max_by_key(|s| match s {
+        Magiestatus::Vollzauberer => 3,
+        Magiestatus::Halbzauberer => 2,
+        Magiestatus::Viertelzauberer => 1,
+    })
 }
 
 fn vollstaendige_gp_eingaben(held: &Heldenentwurf) -> bool {

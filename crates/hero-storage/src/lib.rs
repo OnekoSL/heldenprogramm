@@ -44,6 +44,7 @@ pub enum Heldenspeicherfehler {
     EndungUngueltig,
     ElternverzeichnisFehlt,
     DateiFehlt,
+    ZielExistiert,
     KeineRegulaereDatei,
     DateiZuGross { groesse: u64, maximum: u64 },
     Lesen(io::Error),
@@ -68,6 +69,9 @@ impl fmt::Display for Heldenspeicherfehler {
                 formatter.write_str("Elternverzeichnis der Heldendatei existiert nicht")
             }
             Self::DateiFehlt => formatter.write_str("Heldendatei existiert nicht"),
+            Self::ZielExistiert => {
+                formatter.write_str("Für den Regelpaketwechsel ist eine neue Datei erforderlich")
+            }
             Self::KeineRegulaereDatei => {
                 formatter.write_str("Heldendateipfad verweist nicht auf eine reguläre Datei")
             }
@@ -180,6 +184,43 @@ pub fn speichere_heldendatei_atomar(
     erwarteter_fingerabdruck: Option<&Dateifingerabdruck>,
 ) -> Result<GespeicherteHeldendatei, Heldenspeicherfehler> {
     speichere_mit_hook(pfad, dokument, erwarteter_fingerabdruck, |_| Ok(()))
+}
+
+/// Veröffentlicht eine neue Datei atomar, ohne ein inzwischen entstandenes
+/// Speicherziel zu überschreiben. Ein vorheriges exists() genügt dafür nicht.
+pub fn speichere_neue_heldendatei_atomar(
+    pfad: &Path,
+    dokument: &Heldendatei,
+) -> Result<GespeicherteHeldendatei, Heldenspeicherfehler> {
+    pruefe_heldendateipfad(pfad)?;
+    let parent = pfad
+        .parent()
+        .filter(|p| p.is_dir())
+        .ok_or(Heldenspeicherfehler::ElternverzeichnisFehlt)?;
+    let bytes = serialisiere_heldendatei(dokument).map_err(Heldenspeicherfehler::Serialisierung)?;
+    let mut temporaer = Builder::new()
+        .prefix(".heldenprogramm-")
+        .suffix(".held.json.tmp")
+        .tempfile_in(parent)
+        .map_err(Heldenspeicherfehler::Temporaerdatei)?;
+    temporaer
+        .write_all(&bytes)
+        .map_err(Heldenspeicherfehler::Schreiben)?;
+    temporaer
+        .as_file()
+        .sync_all()
+        .map_err(Heldenspeicherfehler::Synchronisieren)?;
+    temporaer.persist_noclobber(pfad).map_err(|error| {
+        if error.error.kind() == io::ErrorKind::AlreadyExists {
+            Heldenspeicherfehler::ZielExistiert
+        } else {
+            Heldenspeicherfehler::AtomarerAustausch(error.error)
+        }
+    })?;
+    Ok(GespeicherteHeldendatei {
+        fingerabdruck: Dateifingerabdruck::aus_bytes(&bytes),
+        sicherung_angelegt: false,
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -346,6 +387,31 @@ mod tests {
         let loaded = lade_heldendatei_von_pfad(&path).unwrap();
         assert_eq!(loaded.fingerabdruck, result.fingerabdruck);
         assert_eq!(loaded.geladen.dokument, dokument());
+    }
+
+    #[test]
+    fn neue_datei_ueberschreibt_weder_held_noch_fremde_datei() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("Paketwechsel.held.json");
+        let dokument = dokument();
+        let ergebnis = speichere_neue_heldendatei_atomar(&path, &dokument).unwrap();
+        assert_eq!(
+            lade_heldendatei_von_pfad(&path).unwrap().fingerabdruck,
+            ergebnis.fingerabdruck
+        );
+        let original = fs::read(&path).unwrap();
+        assert!(matches!(
+            speichere_neue_heldendatei_atomar(&path, &dokument),
+            Err(Heldenspeicherfehler::ZielExistiert)
+        ));
+        assert_eq!(fs::read(&path).unwrap(), original);
+        fs::write(&path, b"fremde datei").unwrap();
+        assert!(matches!(
+            speichere_neue_heldendatei_atomar(&path, &dokument),
+            Err(Heldenspeicherfehler::ZielExistiert)
+        ));
+        assert_eq!(fs::read(&path).unwrap(), b"fremde datei");
+        assert!(!sicherungspfad(&path).exists());
     }
 
     #[test]

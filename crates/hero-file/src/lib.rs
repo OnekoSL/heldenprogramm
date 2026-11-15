@@ -3,7 +3,7 @@ use std::{collections::BTreeMap, fmt, str};
 use heldenprogramm_domain::*;
 use heldenprogramm_hld_import::HldAltbestand;
 use heldenprogramm_rule_data::{Regelpaketmanifest, Regelpaketpruefsumme, Regelpaketversion};
-use serde::{de::IgnoredAny, Deserialize, Serialize};
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
@@ -11,7 +11,7 @@ use ts_rs::TS;
 pub struct Heldendateiformatversion(u16);
 
 impl Heldendateiformatversion {
-    pub const V4: Self = Self(4);
+    pub const V6: Self = Self(6);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -24,8 +24,8 @@ impl<'de> Deserialize<'de> for Heldendateiformatversion {
         D: serde::Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            4 => Ok(Self::V4),
-            _ => Err(serde::de::Error::custom("format_version muss 4 sein")),
+            6 => Ok(Self::V6),
+            _ => Err(serde::de::Error::custom("format_version muss 6 sein")),
         }
     }
 }
@@ -120,7 +120,7 @@ impl Heldendatei {
         manifest: &Regelpaketmanifest,
     ) -> Result<Self, Heldendateifehler> {
         let datei = Self {
-            format_version: Heldendateiformatversion::V4,
+            format_version: Heldendateiformatversion::V6,
             inhalt: Heldendateiinhalt::Heldenentwurf {
                 regelpaket: Regelpaketreferenz::aus_manifest(manifest),
                 heldenentwurf: Box::new(heldenentwurf),
@@ -146,7 +146,7 @@ impl Heldendatei {
 
     pub fn aus_hld_altbestand(altbestand: HldAltbestand) -> Self {
         Self {
-            format_version: Heldendateiformatversion::V4,
+            format_version: Heldendateiformatversion::V6,
             inhalt: Heldendateiinhalt::HldAltbestand {
                 altbestand: Box::new(altbestand),
             },
@@ -255,6 +255,14 @@ struct HeldendateiV3 {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct HeldendateiV4 {
+    #[serde(rename = "format_version")]
+    _format_version: u16,
+    inhalt: Heldendateiinhalt,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct AuswahlenV2 {
     #[serde(deserialize_with = "heldenprogramm_domain::deserialize_required_option")]
     rasse: Option<Katalogreferenz>,
@@ -276,6 +284,7 @@ impl From<AuswahlenV2> for Auswahlen {
             kulturvarianten: alt.kulturvarianten,
             profession: alt.profession,
             professionsvarianten: alt.professionsvarianten,
+            professionshauptvariante: None,
             weitere_professionen: Vec::new(),
             paketwahlen: Vec::new(),
         }
@@ -603,9 +612,63 @@ impl Dreiversion {
     }
 }
 
+// Die JSON-Vormigration darf doppelte Felder nicht stillschweigend auflösen.
+struct EindeutigesJson;
+
+impl<'de> Deserialize<'de> for EindeutigesJson {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Besucher;
+        impl<'de> serde::de::Visitor<'de> for Besucher {
+            type Value = EindeutigesJson;
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("JSON ohne doppelte Felder")
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> Result<Self::Value, A::Error> {
+                let mut gesehen = std::collections::BTreeSet::new();
+                while let Some(schluessel) = map.next_key::<String>()? {
+                    if !gesehen.insert(schluessel) {
+                        return Err(serde::de::Error::custom("Doppeltes JSON-Feld"));
+                    }
+                    map.next_value::<EindeutigesJson>()?;
+                }
+                Ok(EindeutigesJson)
+            }
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                mut seq: A,
+            ) -> Result<Self::Value, A::Error> {
+                while seq.next_element::<EindeutigesJson>()?.is_some() {}
+                Ok(EindeutigesJson)
+            }
+            fn visit_bool<E: serde::de::Error>(self, _: bool) -> Result<Self::Value, E> {
+                Ok(EindeutigesJson)
+            }
+            fn visit_i64<E: serde::de::Error>(self, _: i64) -> Result<Self::Value, E> {
+                Ok(EindeutigesJson)
+            }
+            fn visit_u64<E: serde::de::Error>(self, _: u64) -> Result<Self::Value, E> {
+                Ok(EindeutigesJson)
+            }
+            fn visit_f64<E: serde::de::Error>(self, _: f64) -> Result<Self::Value, E> {
+                Ok(EindeutigesJson)
+            }
+            fn visit_str<E: serde::de::Error>(self, _: &str) -> Result<Self::Value, E> {
+                Ok(EindeutigesJson)
+            }
+            fn visit_unit<E: serde::de::Error>(self) -> Result<Self::Value, E> {
+                Ok(EindeutigesJson)
+            }
+        }
+        deserializer.deserialize_any(Besucher)
+    }
+}
+
 pub fn lade_heldendatei(bytes: &[u8]) -> Result<GeladeneHeldendatei, Heldendateifehler> {
     let source = str::from_utf8(bytes).map_err(|_| Heldendateifehler::UngueltigesUtf8)?;
-    serde_json::from_str::<IgnoredAny>(source)
+    serde_json::from_str::<EindeutigesJson>(source)
         .map_err(|error| Heldendateifehler::UngueltigesJson(error.to_string()))?;
     let kopf = serde_json::from_str::<Versionskopf>(source)
         .map_err(|error| Heldendateifehler::UngueltigeFormatversion(error.to_string()))?;
@@ -613,22 +676,82 @@ pub fn lade_heldendatei(bytes: &[u8]) -> Result<GeladeneHeldendatei, Heldendatei
         .format_version
         .ok_or(Heldendateifehler::FehlendeFormatversion)?;
 
-    let geladen = match format_version {
+    // Alte Dateien haben keinen Aufenthaltsbeleg. Die Migration ergänzt nur
+    // unbekannt (null); sie erfindet keine Monate und keine Anerkennung.
+    let migrationsquelle;
+    let source = if format_version < 6 {
+        let mut json: serde_json::Value = serde_json::from_str(source)
+            .map_err(|error| Heldendateifehler::UngueltigesJson(error.to_string()))?;
+        let held = if json.get("inhalt").is_some() {
+            json.get_mut("inhalt")
+                .and_then(|inhalt| inhalt.get_mut("heldenentwurf"))
+        } else {
+            json.get_mut("heldenentwurf")
+        };
+        if let Some(werte) = held
+            .and_then(|held| held.get_mut("sonderfertigkeiten"))
+            .and_then(|sf| sf.as_array_mut())
+        {
+            for sf in werte {
+                if let Some(objekt) = sf.as_object_mut() {
+                    if objekt.contains_key("lernbeleg") {
+                        return Err(Heldendateifehler::UngueltigesJson(
+                            "Historische Sonderfertigkeit darf keinen Lernbeleg enthalten".into(),
+                        ));
+                    }
+                    objekt.insert("lernbeleg".into(), serde_json::Value::Null);
+                }
+            }
+        }
+        if format_version == 5 {
+            json["format_version"] = serde_json::json!(6);
+        }
+        migrationsquelle = serde_json::to_string(&json).expect("JSON-Wert");
+        migrationsquelle.as_str()
+    } else {
+        source
+    };
+    let mut geladen = match format_version {
         0 => migriere_v0(parse_version::<HeldendateiV0>(source, 0)?)?,
         1 => migriere_v1(parse_version::<HeldendateiV1>(source, 1)?)?,
         2 => migriere_v2(parse_version::<HeldendateiV2>(source, 2)?)?,
         3 => migriere_v3(parse_version::<HeldendateiV3>(source, 3)?)?,
         4 => GeladeneHeldendatei {
-            dokument: parse_version::<Heldendatei>(source, 4)?,
+            dokument: Heldendatei {
+                format_version: Heldendateiformatversion::V6,
+                inhalt: parse_version::<HeldendateiV4>(source, 4)?.inhalt,
+            },
+            migrationen: Vec::new(),
+        },
+        5 | 6 => GeladeneHeldendatei {
+            dokument: parse_version::<Heldendatei>(source, 6)?,
             migrationen: Vec::new(),
         },
         gefunden => {
             return Err(Heldendateifehler::NichtUnterstuetzteFormatversion {
                 gefunden,
-                aktuell: Heldendateiformatversion::V4.wert(),
+                aktuell: Heldendateiformatversion::V6.wert(),
             });
         }
     };
+    if format_version < 5 {
+        if let Some(held) = geladen.dokument.heldenentwurf_mut() {
+            // Ohne beweisbaren Anlass darf eine historische Freigabe nicht
+            // übernommen werden. Die ursprünglichen Angaben bleiben lesbar.
+            held.regelprofil.spielleiterentscheidungen.clear();
+            for entscheidung in &mut held.entscheidungen {
+                entscheidung.kontext = None;
+            }
+        }
+        geladen
+            .migrationen
+            .push(Migrationsschritt { von: 4, nach: 5 });
+    }
+    if format_version < 6 {
+        geladen
+            .migrationen
+            .push(Migrationsschritt { von: 5, nach: 6 });
+    }
     geladen.dokument.pruefe_konsistenz()?;
     Ok(geladen)
 }
@@ -709,7 +832,7 @@ fn heldenentwurf_dokument(
     heldenentwurf: Heldenentwurf,
 ) -> Heldendatei {
     Heldendatei {
-        format_version: Heldendateiformatversion::V4,
+        format_version: Heldendateiformatversion::V6,
         inhalt: Heldendateiinhalt::Heldenentwurf {
             regelpaket,
             heldenentwurf: Box::new(heldenentwurf),

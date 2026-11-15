@@ -563,25 +563,49 @@ pub(crate) fn aufbauen_auswahl(
             .cloned()
             .collect();
         s.blocks.push(b.werte("Basiswerte", &basis));
-        s.blocks.push(table(
-            "Talentkampfwerte",
-            &["Talent", "TaW", "AT-Anteil", "PA-Anteil", "AT", "PA", "FK"],
-            &[32, 13, 15, 15, 14, 14, 14],
-            d.kampf
+        for (modus, titel, spalten, breiten) in [
+            (
+                Kampfmodus::Nahkampf,
+                "Talentkampfwerte: Nahkampf",
+                &["Talent", "TaW", "AT-Anteil", "PA-Anteil", "AT", "PA"][..],
+                &[38, 10, 13, 13, 13, 13][..],
+            ),
+            (
+                Kampfmodus::Fernkampf,
+                "Talentkampfwerte: Fernkampf",
+                &["Talent", "TaW", "FK"][..],
+                &[70, 15, 15][..],
+            ),
+            (
+                Kampfmodus::ReineAttacke,
+                "Talentkampfwerte: Reine Attacke",
+                &["Talent", "TaW", "AT"][..],
+                &[70, 15, 15][..],
+            ),
+        ] {
+            let zeilen = d
+                .kampf
                 .iter()
+                .filter(|k| k.modus == modus)
                 .map(|k| {
-                    vec![
-                        b.field(&k.id, &k.name),
-                        b.field(&k.id, &k.talentwert),
-                        b.field(&k.id, &k.at_anteil),
-                        b.field(&k.id, &k.pa_anteil),
-                        b.field(&k.id, &k.attacke),
-                        b.field(&k.id, &k.parade),
-                        b.field(&k.id, &k.fernkampf),
-                    ]
+                    let mut zeile = vec![b.field(&k.id, &k.name), b.field(&k.id, &k.talentwert)];
+                    match modus {
+                        Kampfmodus::Nahkampf => zeile.extend([
+                            b.field(&k.id, &k.at_anteil),
+                            b.field(&k.id, &k.pa_anteil),
+                            b.field(&k.id, &k.attacke),
+                            b.field(&k.id, &k.parade),
+                        ]),
+                        Kampfmodus::Fernkampf => zeile.push(b.field(&k.id, &k.fernkampf)),
+                        Kampfmodus::ReineAttacke => zeile.push(b.field(&k.id, &k.attacke)),
+                    }
+                    zeile
                 })
-                .collect(),
-        ));
+                .collect::<Vec<_>>();
+            if modus != Kampfmodus::ReineAttacke || !zeilen.is_empty() {
+                s.blocks.push(table(titel, spalten, breiten, zeilen));
+            }
+        }
         s.blocks.push(writing("Waffen, Rüstung und tatsächliche Behinderung","Handschriftliche Einträge. Individuelle Ausrüstungszustände sind noch nicht erfasst; die Talentkampfwerte ersetzen keine Waffenwerte.",4));
         s.blocks.push(writing("Aktuelle Ressourcen und Kampfnotizen","Aktuelle Lebens-, Ausdauer-, Astral- und Karmapunkte sind nicht erfasst. Die Stammdaten nennen ausschließlich Maxima.",3));
         sections.push(s);

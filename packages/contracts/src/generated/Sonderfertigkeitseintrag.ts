@@ -7,5 +7,6 @@ import type { Sonderfertigkeitskategorie } from "./Sonderfertigkeitskategorie";
 import type { Sonderfertigkeitskosten } from "./Sonderfertigkeitskosten";
 import type { Sonderfertigkeitsmarker } from "./Sonderfertigkeitsmarker";
 import type { Sonderfertigkeitsvariante } from "./Sonderfertigkeitsvariante";
+import type { Sonderfertigkeitswirkung } from "./Sonderfertigkeitswirkung";
 
-export type Sonderfertigkeitseintrag = { id: KatalogId, anzeig_name: string, kategorie: Sonderfertigkeitskategorie, marker: Array<Sonderfertigkeitsmarker>, voraussetzungen: Array<Bedingung>, verbreitung: Regelverbreitung, kosten: Sonderfertigkeitskosten, varianten: Array<Sonderfertigkeitsvariante>, bei_generierung_waehlbar: boolean, ersatzverbilligung_uebertragbar: boolean, quelle: Quellenreferenz, };
+export type Sonderfertigkeitseintrag = { id: KatalogId, anzeig_name: string, kategorie: Sonderfertigkeitskategorie, marker: Array<Sonderfertigkeitsmarker>, voraussetzungen: Array<Bedingung>, verbreitung: Regelverbreitung, kosten: Sonderfertigkeitskosten, varianten: Array<Sonderfertigkeitsvariante>, bei_generierung_waehlbar: boolean, ersatzverbilligung_uebertragbar: boolean, wirkungen?: Array<Sonderfertigkeitswirkung>, aufenthalt_monate?: number | null, quelle: Quellenreferenz, };

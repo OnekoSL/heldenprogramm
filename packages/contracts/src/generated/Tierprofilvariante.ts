@@ -5,7 +5,7 @@ import type { RegeldatenKatalogreferenz } from "./RegeldatenKatalogreferenz";
 import type { Tierkurzregel } from "./Tierkurzregel";
 import type { Tierwertaenderung } from "./Tierwertaenderung";
 
-export type Tierprofilvariante = { id: KatalogId, anzeig_name: string, bedingungen: Array<Tierkurzregel>, aenderungen: Array<Tierwertaenderung>, 
+export type Tierprofilvariante = { id: KatalogId, anzeig_name: string, bedingungen: Array<Tierkurzregel>, aenderungen: Array<Tierwertaenderung>,
 /**
  * Resolved profiles or abilities specific to this variant, not implied acquisitions.
  */

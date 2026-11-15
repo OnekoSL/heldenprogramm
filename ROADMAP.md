@@ -91,6 +91,23 @@ reproduzierbare Entwicklungsbasis.
 - Der Referenzheld durchläuft alle zwölf Schritte und wird regelkonform
   abgeschlossen.
 
+Mit `UI-004` umgesetzt und geprüft: neue Eigenschaftsfelder mit dem
+Mindestwert vorbelegen und per Pfeilen den vollständigen zulässigen Bereich
+erreichbar machen. Eigenschafts- und SO-Grenzen werden getrennt behandelt;
+vorhandene Eingaben bleiben erhalten. Die konkreten Abnahmekriterien stehen
+in [TODO.md](TODO.md#bedienkorrektur-eigenschaften-ui-004).
+
+Die priorisierte Fehlerkorrektur `UI-005` ist implementiert: Das Programm
+muss über X und Alt+F4 zuverlässig schließen und dabei offene Eingaben sowie
+ungespeicherte Heldendaten schützen. Die Windows-Tastaturprobe ist erfolgreich; die direkte Maus-/Dateidialogabnahme
+bleibt technisch eingeschränkt. Details stehen in
+[TODO.md](TODO.md#fehlerkorrektur-programm-schließen-ui-005).
+
+Die Nachbesserung `UI-006` ergänzt Augenfarbe, Haarfarbe und Größe direkt bei den
+jeweiligen Würfelfeldern. Die Ergebnisanzeige verwendet die aktuelle
+Rust-Vorschau und blendet überholte Ergebnisse bei Änderungen aus. Prüfstand:
+[TODO.md](TODO.md#ergebnisanzeige-bei-aussehenswürfen-ui-006).
+
 ## M4 – Lokale Daten und Altimport
 
 **Status:** abgeschlossen.
@@ -206,6 +223,13 @@ verbindlich zu M7: Als Nächstes liefern DOC-005/006 die gemeinsamen Zustände,
 CORE-004/UI-003 ergänzen Verwaltung und DOC-008 die Bögen. QA-004 nimmt auch
 Begleiter ab; M7 und die Papierabnahme bleiben offen.
 
+`DATA-007` ergänzt als eigenen, begrenzten Katalogschritt die erste Gruppe von
+sechs Sonderfertigkeiten und fünf erforderlichen Abhängigkeiten. Schema 9 und
+Heldendatei 6 tragen die tatsächlich ausgeführte Erwerbs- und Wirkungsmechanik;
+der private Integrationsnachweis benennt verbleibende Parameterbindungen und
+beschreibende Spielregeln. Dies ist keine vollständige Freigabe des
+Sonderfertigkeits- oder RKP-Katalogs. Der operative Prüfstand steht in der TODO.
+
 ## Spätere Meilensteine
 
 - Weitere Rassen-, Kultur- und Professionspfade
@@ -220,3 +244,54 @@ Begleiter ab; M7 und die Papierabnahme bleiben offen.
 - Kampf- oder Spielsitzungsfunktionen
 - Kompatibilität mit den historischen Plugin-Schnittstellen
 - Öffentliche Verteilung der aus DSA-Publikationen abgeleiteten Regeldaten
+
+## Freie Auswahl von Rasse, Kultur und Profession
+
+Der [RKP-Umsetzungsplan](docs/plans/freie-rkp-auswahl.md) erweitert den bisherigen
+Referenzpfad auf das vollständige WdH3-Angebot. Er umfasst Varianten,
+Pflichtprofile, Paketentscheidungen, Magie und Weihen sowie konkrete
+Spielleiterfreigaben. Die Abnahme verlangt vollständige private Regeldaten und
+je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein reichen
+nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
+spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
+
+Die begrenzte Geländekunde-Fortsetzung `DATA-008` ist am 2026-11-05 abgenommen:
+Schema 10 bindet 95 automatische oder verbilligte Vergaben in 76 bestehenden
+RKP-Profilen. Variantenbezogene Rabatte, Mehrfachbesitz und Erwerbsreihenfolge
+werden im Rust-Kern geprüft; Heldendatei 6 bleibt erhalten. Beide Gesamtchecks
+und die gezielten 52 Fachprüfungen bestehen. Der private Variantenbindungsnachweis
+grenzt 32 noch nicht ausführbare Pakete konkret ab. Eine vollständige RKP-Freigabe
+oder die Behebung der fünf bekannten Referenzheldenfehler folgt daraus nicht.
+
+Der begrenzte Handwerker-Referenzpfad ist am 2026-11-06 als Schreiner/Tischler
+mit expliziten Pflichtwahlen vervollständigt. Abschluss, echte Dateispeicherung
+und Wiederöffnung, stabile Druckprojektion sowie Windows-Oberfläche und
+PDF-Ausgabe sind geprüft. Schema 11 und ein separates alpha.9-Regelpaket
+erhalten historische Pakete und Heldendatei v6. Die allgemeine RKP-Abnahme
+bleibt unter CORE-005 offen; der aktuelle Prüfstand steht in der TODO.
+
+Am 2026-11-07 ergänzt [ADR 0034](docs/adr/0034-talentkampfwerte-und-aufteilung.md)
+die tatsächliche AT-/PA-Eingabe mit Rust-Prüfung und getrennten Drucktabellen
+für Nahkampf, Fernkampf und reine Attacketechniken. Vorhandene Dateiformate
+und das private alpha.9-Paket bleiben erhalten.
+
+Am 2026-11-07 ergänzt [ADR 0035](docs/adr/0035-quelllokale-paket-sf-aenderungen.md)
+quelllokale Ersetzungen und Entfernungen für 18 Basis-/Variantenpakete in einem
+separaten alpha.10-Arbeitsstand mit Schema 12. Eigene Erwerbe, andere Quellen
+und historische Pakete bleiben erhalten. Kontextabhängig passende Geländearten
+und die weitere vollständige RKP-Abnahme bleiben unter CORE-005 offen.
+
+## Ergänzung: lokale KI-Steuerung
+
+Am 2026-11-09 ergänzt [ADR 0036](docs/adr/0036-lokale-mcp-steuerung.md)
+die MCP-Werkzeuge Held lesen, Änderung prüfen und Änderung übernehmen an
+derselben laufenden Heldensitzung. Vorschauen bleiben ohne Mutation; einmalige
+Prüfungs-IDs und die Sitzungsrevision binden die Übernahme an den geprüften
+Stand. Die Oberfläche zeigt KI-Änderungen und erhält offene Formulareingaben.
+Aktivieren und Trennen erfolgen in der Anwendung; Dateiwechsel beenden die
+Verbindung. Die vorhandene Fachabdeckung bleibt maßgeblich.
+
+Der offizielle MCP-SDK-Client und der vollständige Windows-Ablauf sind geprüft.
+Die [Abnahme](docs/qa/mcp-steuerung.md) dokumentiert Voraussetzungen und Grenzen.
+Diese Ergänzung verändert weder die verbleibende CORE-005-Abnahme noch die
+Reihenfolge des Heldendokuments und der Tierbegleiter.

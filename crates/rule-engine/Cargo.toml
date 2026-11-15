@@ -8,8 +8,8 @@ description = "Reine deterministische Auswertung von Heldenentwürfen"
 heldenprogramm-domain.workspace = true
 heldenprogramm-rule-data.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 ts-rs.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
-serde_json.workspace = true

@@ -5,7 +5,7 @@ import type { Tierkurzregel } from "./Tierkurzregel";
 import type { Tierregelwert } from "./Tierregelwert";
 import type { Tierwertziel } from "./Tierwertziel";
 
-export type Tierwertaenderung = { ziel: Tierwertziel, operation: Tieraenderungsart, wert: Tierregelwert, bezug: Tieraenderungsbezug, 
+export type Tierwertaenderung = { ziel: Tierwertziel, operation: Tieraenderungsart, wert: Tierregelwert, bezug: Tieraenderungsbezug,
 /**
  * Documentary statement, not an instruction to apply this contribution again.
  */

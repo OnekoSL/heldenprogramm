@@ -193,7 +193,7 @@ impl Default for HeldenId {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
 pub struct Zeitstempel(String);
 
@@ -220,7 +220,7 @@ impl<'de> Deserialize<'de> for Zeitstempel {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Serialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
 pub struct Fachzahl(f64);
 

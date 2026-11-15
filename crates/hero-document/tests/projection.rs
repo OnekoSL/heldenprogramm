@@ -219,6 +219,7 @@ fn basistalent_null_wird_ergaenzt_ohne_inaktive_spezialtalente_zu_erwerben() {
         p.referenzindex.fertigkeit.insert(
             d.id().clone(),
             Katalogindexeintrag {
+                ursprungs_schema_version: None,
                 anzeig_name: id.into(),
                 katalogversion: p
                     .referenzindex
@@ -265,12 +266,44 @@ fn basistalent_null_wird_ergaenzt_ohne_inaktive_spezialtalente_zu_erwerben() {
 
 #[test]
 fn kampfmodi_und_fehlende_verteilung_bleiben_unterscheidbar() {
-    let p = paket();
     for modus in [
         Kampfmodus::Nahkampf,
         Kampfmodus::Fernkampf,
         Kampfmodus::ReineAttacke,
     ] {
+        let mut p = paket();
+        let id = KatalogId::neu("neutrales-talent").unwrap();
+        let Fertigkeitseintrag::Talent {
+            gruppe,
+            probe,
+            aktivierung,
+            ..
+        } = p.kataloge.fertigkeit.get_mut(&id).unwrap()
+        else {
+            panic!("Talentfixture")
+        };
+        *gruppe = Talentgruppe::Kampf;
+        *aktivierung = Talentaktivierung::Basis;
+        *probe = Talentprobe::Kampftechnik {
+            kampfart: match modus {
+                Kampfmodus::Nahkampf => Kampftalentart::BewaffneterNahkampf,
+                Kampfmodus::Fernkampf => Kampftalentart::Fernkampf,
+                Kampfmodus::ReineAttacke => Kampftalentart::ReineAttacketechnik,
+            },
+        };
+        p.kataloge
+            .profession
+            .get_mut(&KatalogId::neu("neutrale-profession").unwrap())
+            .unwrap()
+            .operationen
+            .push(Paketoperation::WertAddieren {
+                ziel: Wertziel {
+                    art: Wertzielart::Talentwert,
+                    id: Some(id),
+                    eigenschaft: None,
+                },
+                wert: Wertausdruck::Ganzzahl { wert: 3 },
+            });
         let mut h = vollstaendiger_held(&p);
         h.kampfwerte = Some(vec![Kampfwert {
             talent: referenz(&p, Katalogart::Fertigkeit, "neutrales-talent"),
@@ -284,6 +317,15 @@ fn kampfmodi_und_fehlende_verteilung_bleiben_unterscheidbar() {
         }]);
         let d = projiziere(h, &p);
         let k = &d.kampf[0];
+        assert_eq!(k.modus, modus);
+        if modus == Kampfmodus::Nahkampf {
+            assert!(matches!(
+                k.talentwert.wert,
+                DruckwertDto::Vorlaeufig { wert: 3, .. }
+            ));
+        } else {
+            assert_eq!(*bekannt(&k.talentwert.wert), 3);
+        }
         match modus {
             Kampfmodus::Nahkampf => {
                 assert!(matches!(k.attacke.wert, DruckwertDto::Unbekannt { .. }))
@@ -310,6 +352,50 @@ fn typisierte_zustaende_verhindern_verdeckte_nullwerte() {
         serde_json::from_value::<DruckwertDto<i32>>(serde_json::json!({"status":"bekannt"}))
             .is_err()
     );
+}
+
+#[test]
+fn kampftalent_aus_weiteren_fertigkeiten_erhaelt_echten_fernkampfwert() {
+    let mut p = paket();
+    let id = KatalogId::neu("neutrales-talent").unwrap();
+    let definition = p.kataloge.fertigkeit.get_mut(&id).unwrap();
+    let Fertigkeitseintrag::Talent {
+        gruppe,
+        probe,
+        aktivierung,
+        ..
+    } = definition
+    else {
+        panic!("Talentfixture")
+    };
+    *gruppe = Talentgruppe::Kampf;
+    *aktivierung = Talentaktivierung::Basis;
+    *probe = Talentprobe::Kampftechnik {
+        kampfart: Kampftalentart::Fernkampf,
+    };
+    let mut h = vollstaendiger_held(&p);
+    h.talente.as_mut().unwrap().remove(&id);
+    h.weitere_fertigkeiten.push(Fertigkeitszustand {
+        katalog: referenz(&p, Katalogart::Fertigkeit, "neutrales-talent"),
+        art: Fertigkeitsart::Talent,
+        basis_talent: true,
+        aktiviert: true,
+        startwert_aus_paketen: None,
+        steigerungen: vec![],
+        endwert: 999,
+        steigerungsspalte: Steigerungsspalte::B,
+        eigenschaftsprobe: vec![],
+        begabung: false,
+    });
+    h.kampfwerte = Some(vec![]);
+    let dokument = projiziere(h, &p);
+    let kampf = &dokument.kampf[0];
+    assert_eq!(*bekannt(&kampf.talentwert.wert), 0);
+    assert_eq!(*bekannt(&kampf.fernkampf.wert), 8);
+    assert!(matches!(
+        kampf.attacke.wert,
+        DruckwertDto::NichtAnwendbar { .. }
+    ));
 }
 
 #[test]
@@ -342,6 +428,7 @@ fn doc002_gaben_und_aktivierte_spezialtalente() {
     p.referenzindex.fertigkeit.insert(
         id.clone(),
         Katalogindexeintrag {
+            ursprungs_schema_version: None,
             anzeig_name: "Neutrale Gabe".into(),
             katalogversion: p
                 .referenzindex
@@ -400,6 +487,7 @@ fn nicht_erworbene_sonderfertigkeit_wird_nicht_gedruckt() {
         },
         instanz_id: InstanzId::neu("nicht-erworben").unwrap(),
         variante: None,
+        lernbeleg: None,
         herkunft: Sonderfertigkeitsherkunft::Gekauft,
         zahlungswaehrung: Zahlungswaehrung::Ap,
         listenpreis_ap: None,
