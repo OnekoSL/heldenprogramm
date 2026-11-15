@@ -9,7 +9,7 @@ use std::{
         Arc, Mutex,
     },
     thread::{self, JoinHandle},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use heldenprogramm_contracts::{
@@ -274,7 +274,29 @@ fn verbindung_bearbeiten(
         fehler("anfrage-ungueltig", "Die lokale Anfrage ist ungültig.")
     };
     serde_json::to_writer(&mut stream, &antwort)?;
-    stream.write_all(b"\n")
+    stream.write_all(b"\n")?;
+    stream.shutdown(std::net::Shutdown::Write)?;
+
+    // Unread oversized input can otherwise reset the Windows socket and truncate
+    // the response. Drain after sending FIN, bounded by both bytes and time.
+    let ende = Instant::now() + Duration::from_secs(1);
+    let mut verbleibend = MAX_REQUEST_BYTES as usize;
+    let mut rest = [0_u8; 8192];
+    while verbleibend > 0 {
+        let wartezeit = ende.saturating_duration_since(Instant::now());
+        if wartezeit.is_zero() {
+            break;
+        }
+        stream.set_read_timeout(Some(wartezeit))?;
+        let laenge = verbleibend.min(rest.len());
+        match stream.read(&mut rest[..laenge]) {
+            Ok(0) => break,
+            Ok(gelesen) => verbleibend -= gelesen,
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        }
+    }
+    Ok(())
 }
 
 impl Verbindung {

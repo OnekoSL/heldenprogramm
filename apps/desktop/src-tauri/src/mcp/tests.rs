@@ -140,8 +140,7 @@ fn netzanfrage(bytes: Vec<u8>, verbindung: Verbindung) -> Value {
     client.write_all(&bytes).unwrap();
     client.shutdown(std::net::Shutdown::Write).unwrap();
     let mut antwort = Vec::new();
-    // An oversize request can leave unread bytes and cause a connection reset after the response.
-    let _ = client.read_to_end(&mut antwort);
+    client.read_to_end(&mut antwort).unwrap();
     server.join().unwrap();
     serde_json::from_slice(&antwort).unwrap()
 }
@@ -161,11 +160,22 @@ fn mcp_lokale_verbindung_prueft_token_widerruf_und_groesse() {
     let beendet = Verbindung::default();
     beendet.beendet.store(true, Ordering::Release);
     assert_eq!(netzanfrage(request("richtig"), beendet)["isError"], true);
+
+    let mut grenzanfrage = request("richtig");
+    grenzanfrage.pop();
+    grenzanfrage.resize(MAX_REQUEST_BYTES as usize - 1, b' ');
+    grenzanfrage.push(b'\n');
     assert_eq!(
-        netzanfrage(
-            vec![b' '; MAX_REQUEST_BYTES as usize + 2],
-            Verbindung::default()
-        )["isError"],
+        netzanfrage(grenzanfrage, Verbindung::default())["berechtigt"],
         true
     );
+    for ueberhang in [1, 2, 8192] {
+        assert_eq!(
+            netzanfrage(
+                vec![b' '; MAX_REQUEST_BYTES as usize + ueberhang],
+                Verbindung::default()
+            )["isError"],
+            true
+        );
+    }
 }
