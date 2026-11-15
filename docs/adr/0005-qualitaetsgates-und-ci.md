@@ -31,3 +31,15 @@ Lokale und automatisierte Prüfung können nicht still auseinanderlaufen. Neue
 Schemas müssen Positiv- und Negativbeispiele mitbringen. Der Windows-Gesamtjob
 ist langsamer als getrennte Plattformjobs, bildet aber die einzige derzeit
 unterstützte Zielplattform vollständig ab.
+
+## Ergänzung vom 2026-11-15: Lokale Windows-Runner
+
+Die Windows-Jobs beider Repositories verwenden jeweils einen eigenen
+Self-hosted Runner in einer angemeldeten Windows-Sitzung. GitHub verwaltet
+Auslösung, Commit-Zuordnung und Ergebnisse weiterhin. Die Linux-Prüfungen des
+Regelwerks bleiben auf GitHub-gehosteten Ubuntu-Runnern.
+
+Getrennte CI-Checkouts und Build-Caches erhalten die Repository-Grenzen.
+Der Windows-Gesamtcheck erhält 90 Minuten, die private Windows-Abnahme
+120 Minuten und die Linux-Fachkonformität 90 Minuten. Der Prüfumfang bleibt
+unverändert. Betriebsdetails stehen im [Runner-Handbuch](../windows-runner.md).

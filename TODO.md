@@ -14,6 +14,13 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 
 ## Aufgaben
 
+CI-Betrieb ab 2026-11-15: Die Windows-Jobs verwenden getrennte lokale Runner
+und persistente Build-Caches; die Linux-Jobs bleiben bei GitHub.
+Die Zeitlimits betragen 90 Minuten für den Code-Gesamtcheck, 120 Minuten für
+die private Windows-Abnahme und 90 Minuten für die Linux-Fachkonformität.
+Der vollständige Prüfumfang bleibt verbindlich. Einrichtung und Betrieb sind
+im [Windows-Runner-Handbuch](docs/windows-runner.md) dokumentiert.
+
 | ID          | Status    | Prio | Meilenstein | Repository | Abhängigkeiten                                        | Aufgabe und Akzeptanzkriterium                                                                                                                                                                                                                                              |
 | ----------- | --------- | ---: | ----------- | ---------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FND-001`   | `done`    |   P0 | M0          | beide      | –                                                     | Code- und Regel-Repository initialisieren und Ignore-Regeln setzen. Erfüllt, wenn beide Git-Wurzeln getrennt sind und PDFs, HLD-Dateien, Buildartefakte sowie generierte Regelpakete ignoriert werden.                                                                      |

@@ -16,22 +16,32 @@ concurrency:
 jobs:
   windows:
     name: Quality / windows
-    runs-on: windows-latest
-    timeout-minutes: 45
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Windows, X64, helden-windows]
+    timeout-minutes: 90
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: "true"
 
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - name: pnpm einrichten
-        uses: pnpm/action-setup@v6
+      - name: Lokalen Windows-Runner vorbereiten
+        run: ./scripts/prepare-windows-ci.ps1
 
       - name: Node.js einrichten
         uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+
+      - name: pnpm einrichten
+        uses: pnpm/action-setup@v6
+        with:
+          dest: ${{ runner.temp }}/pnpm
 
       - name: Rust-Toolchain aktivieren
         run: rustup show active-toolchain
@@ -39,14 +49,9 @@ jobs:
       - name: Abhängigkeiten installieren
         run: pnpm install --frozen-lockfile
 
-      - name: Python für die PDF-Abnahme
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
       - name: PDF-Prüfwerkzeuge und Renderer vorbereiten
         run: |
-          python -m pip install PyMuPDF==2.0
+          & $env:HELDENPROGRAMM_PDF_PYTHON -m pip install --disable-pip-version-check PyMuPDF==2.0
           pnpm docs:pdf:prepare
 
       - name: Qualitätsgates ausführen

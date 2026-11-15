@@ -497,10 +497,16 @@ erklärt. Fachlich falsche, aber weiterhin zugeordnete Eingaben bleiben zur
 Korrektur lesbar.
 
 Der private Workflow `Quality / windows` läuft bei Änderungen an `main`, bei
-Pull Requests und manuell. Er liest ausschließlich dieses Code-Repository und
-lädt weder die erzeugte EXE noch private Regeldaten als Artefakt hoch. Bei einem
-Fehler sollte zuerst das im Workflow genannte Einzelgate lokal mit Node 24.19 und
-den festgeschriebenen Lockfiles wiederholt werden.
+Pull Requests aus demselben Repository und manuell. Er nutzt einen lokalen
+Windows-Runner mit den Labels `self-hosted`, `Windows`, `X64`, `helden-windows`
+und einem Zeitlimit von 90 Minuten. Der Runner verwendet einen eigenen Checkout
+und persistente Build-Caches außerhalb der Entwicklungsverzeichnisse.
+Einrichtung, Voraussetzungen, Start und Stopp stehen im
+[Windows-Runner-Handbuch](docs/windows-runner.md).
+Der Workflow liest ausschließlich dieses Code-Repository und lädt weder die
+erzeugte EXE noch private Regeldaten als Artefakt hoch. Bei einem Fehler sollte
+zuerst das im Workflow genannte Einzelgate lokal mit Node 24.19 und den
+festgeschriebenen Lockfiles wiederholt werden.
 
 ## Repository-Grenzen
 
