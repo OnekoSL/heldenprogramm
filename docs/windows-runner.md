@@ -70,6 +70,11 @@ Der normale Checkout-Cleanup entfernt die Junction, erhält aber den externen
 Cache. Dieses Verhalten wurde mit Git auf dem eingerichteten Rechner geprüft.
 Ein unerwartetes vorhandenes `target`-Verzeichnis wird nicht überschrieben.
 
+Der Code-Cache `J:\gh-runners\cache\heldenprogramm` ist wegen seines
+Platzbedarfs zusätzlich auf
+`C:\Users\nukun\AppData\Local\HeldenprogrammCI\cache\heldenprogramm`
+verknüpft. Die privaten Abnahme-Caches liegen weiterhin auf `J:`.
+
 Die private Abnahme besitzt eigene Caches für Code und Fachtests. Sie verwendet
 weiterhin genau den Code-SHA aus `regelwerk/qa/upstream-code.json` und den
 bestehenden GitHub-Leseschlüssel. Private Pakete und Heldendateien bleiben lokal;
