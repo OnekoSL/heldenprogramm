@@ -140,6 +140,16 @@ pub struct WizardSonderfertigkeitswahlDto {
     pub aktuelle_variante: Option<KatalogId>,
     pub aufenthalt_minimum_monate: Option<u16>,
     pub aktueller_lernbeleg: Option<Sonderfertigkeitslernbeleg>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kontext: Option<WizardSonderfertigkeitskontextDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardSonderfertigkeitskontextDto {
+    pub beschreibung: String,
+    pub optionen: Vec<WizardKatalogoptionDto>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]

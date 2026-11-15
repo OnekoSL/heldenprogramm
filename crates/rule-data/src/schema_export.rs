@@ -172,7 +172,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
             .expect("Wurzelschema ist ein Objekt")
             .insert(
                 "$id".to_owned(),
-                Value::String(format!("urn:heldenprogramm:regeldaten:v12:{id}")),
+                Value::String(format!("urn:heldenprogramm:regeldaten:v13:{id}")),
             );
         let bytes = serialisiere(&kanonisch(schema))?;
         pruefsummen.insert(datei.to_owned(), format!("{:x}", Sha256::digest(&bytes)));
@@ -180,7 +180,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
     }
 
     let manifest = Schemamanifest {
-        schema_version: 12,
+        schema_version: 13,
         generator_version: env!("CARGO_PKG_VERSION"),
         dateien: pruefsummen,
     };
@@ -225,7 +225,7 @@ fn pruefe_ziel(ziel: &Path) -> Result<(), Schemafehler> {
         .take(3)
         .map(|teil| teil.as_os_str().to_string_lossy().into_owned())
         .collect::<Vec<_>>();
-    if teile == ["v12", "regeldaten", "schemas"] {
+    if teile == ["v13", "regeldaten", "schemas"] {
         Ok(())
     } else {
         Err(Schemafehler::UnsicheresZiel(ziel.into()))
@@ -324,7 +324,7 @@ mod tests {
         ] {
             assert!(pruefe_ziel(Path::new(&format!("schemas/regeldaten/{version}"))).is_err());
         }
-        assert!(pruefe_ziel(Path::new("schemas/regeldaten/v12")).is_ok());
+        assert!(pruefe_ziel(Path::new("schemas/regeldaten/v13")).is_ok());
     }
 
     #[test]

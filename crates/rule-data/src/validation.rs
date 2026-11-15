@@ -205,6 +205,19 @@ pub(crate) fn pruefe_sf_vergaben<'a>(
             definition.is_some_and(|sf| sf.varianten.iter().any(|v| &v.id == id))
         };
         let gueltig = match bindung {
+            Sonderfertigkeitsparameterbindung::Kontextauswahl {
+                beschreibung,
+                optionen,
+            } => {
+                let mut varianten = BTreeSet::new();
+                !beschreibung.trim().is_empty()
+                    && !optionen.is_empty()
+                    && optionen.iter().all(|o| {
+                        kennt(&o.variante)
+                            && varianten.insert(&o.variante)
+                            && !o.bezeichnung.trim().is_empty()
+                    })
+            }
             Sonderfertigkeitsparameterbindung::Ausstehend { detail, .. } => {
                 definition.is_some() && !detail.trim().is_empty()
             }

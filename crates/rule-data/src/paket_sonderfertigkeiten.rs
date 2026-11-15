@@ -178,6 +178,31 @@ pub(crate) fn pruefe_ersetzungen(
         let mut ziele = BTreeSet::new();
         for operation in &ursprung.operationen {
             if let Paketoperation::SonderfertigkeitVergeben {
+                variante: Sonderfertigkeitsparameterbindung::Kontextauswahl { .. },
+                quelle,
+                ..
+            }
+            | Paketoperation::SonderfertigkeitErsetzen {
+                variante: Sonderfertigkeitsparameterbindung::Kontextauswahl { .. },
+                quelle,
+                ..
+            } = operation
+            {
+                if ursprung.schema_version.is_none_or(|v| v.wert() < 13)
+                    || paket.manifest.schema_version.wert() < 13
+                {
+                    probleme.push(crate::validation::Regeldatenproblem {
+                        code: heldenprogramm_domain::Pruefcode::neu("SF_KONTEXT_SCHEMA_UNGUELTIG")
+                            .unwrap(),
+                        pfad: heldenprogramm_domain::Pruefpfad::neu(pfad.clone()).unwrap(),
+                        quelle: quelle.clone(),
+                        meldung:
+                            "Eine SF-Kontextauswahl benötigt Schema 13 im Quelldokument und Paket."
+                                .into(),
+                    });
+                }
+            }
+            if let Paketoperation::SonderfertigkeitVergeben {
                 variante: Sonderfertigkeitsparameterbindung::Ausstehend { .. },
                 quelle,
                 ..

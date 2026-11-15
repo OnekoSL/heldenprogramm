@@ -498,6 +498,62 @@ describe("freie Paketauswahl", () => {
     });
   });
 
+  it("zeigt Kontext und Quellen getrennt vom Lernbeleg und bewahrt veraltete Auswahlen sichtbar", () => {
+    const f = formular();
+    f.aktuelle_auswahl.eintrag = f.optionen[0].schluessel;
+    const instanz = "paket-sf:profession:neutral:kontext";
+    f.sonderfertigkeitswahlen = [
+      {
+        instanz_id: instanz,
+        titel: "Neutrale Kenntnis",
+        bindung_fest: false,
+        vergabe: "verbilligt",
+        erworben: false,
+        optionen: [{ id: "ort-a", anzeig_name: "Ort A", quelle }],
+        aktuelle_variante: "ort-alt",
+        aufenthalt_minimum_monate: 12,
+        aktueller_lernbeleg: {
+          monate: 12,
+          laengere_unterbrechungen: false,
+          anerkannt: false,
+          begruendung: "Alter Kontext",
+        },
+        kontext: {
+          beschreibung: "Nur belegte Kontexte.",
+          optionen: [{ id: "ort-a", anzeig_name: "Kontext A", quelle }],
+        },
+      },
+    ];
+    const onChange = vi.fn();
+    render(
+      <PaketwahlForm
+        formular={f}
+        auswahl={f.aktuelle_auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+    const select = screen.getByRole("combobox", { name: "Kontext" });
+    expect(select).toHaveValue("ort-alt");
+    expect(screen.getByRole("alert")).toHaveTextContent("passt nicht mehr");
+    expect(
+      screen.getByRole("option", { name: "Kontext A – Ort A" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("spinbutton", {
+        name: "Aufenthaltsmonate (mindestens 12)",
+      }),
+    ).toHaveValue(12);
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.change(select, { target: { value: "ort-a" } });
+    expect(onChange.mock.lastCall![0].sonderfertigkeitswahlen).toEqual({
+      [instanz]: "ort-a",
+    });
+    expect(onChange.mock.lastCall![0].sonderfertigkeitsbelege).toEqual({
+      [instanz]: null,
+    });
+  });
+
   it("bewahrt beim Ändern von Aufenthaltsmonaten Unterbrechungsanerkennung und Begründung", () => {
     const f = formular();
     f.aktuelle_auswahl.eintrag = f.optionen[0].schluessel;

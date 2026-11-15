@@ -22,6 +22,9 @@ mod paket_sonderfertigkeiten;
 #[path = "paket_sf_ersetzungen_tests.rs"]
 mod paket_sf_ersetzungen;
 
+#[path = "paket_sf_kontext_tests.rs"]
+mod paket_sf_kontext;
+
 fn paket() -> Regelpaket {
     serde_json::from_slice(include_bytes!("../tests/fixtures/neutral.rulepack.json")).unwrap()
 }

@@ -5,6 +5,7 @@ pub struct Paketsonderfertigkeitswahl {
     pub optionen: Vec<KatalogId>,
     pub bindung_fest: bool,
     pub vergabe: Sonderfertigkeitsvergabeart,
+    pub kontext: Option<(String, Vec<Sonderfertigkeitskontextoption>)>,
 }
 
 /// Auswahlen und belegpflichtige feste Bindungen kommen aus den tatsächlich
@@ -15,6 +16,7 @@ pub fn paketsonderfertigkeitswahlen(
     paket: &Regelpaket,
 ) -> Result<Vec<Paketsonderfertigkeitswahl>, Regelenginefehler> {
     let auswertung = werte_geprueftes_paket_aus(held, paket, false)?;
+    let kontext_held = &auswertung.held.clone();
     Ok(auswertung
         .held
         .sonderfertigkeiten
@@ -30,6 +32,20 @@ pub fn paketsonderfertigkeitswahlen(
                         optionen: optionen.iter().cloned().collect(),
                         bindung_fest: false,
                         vergabe: *vergabe,
+                        kontext: None,
+                    })
+                }
+                Sonderfertigkeitsparameterbindung::Kontextauswahl {
+                    beschreibung,
+                    optionen,
+                } => {
+                    let optionen = passende_kontextoptionen(kontext_held, paket, optionen);
+                    Some(Paketsonderfertigkeitswahl {
+                        zustand,
+                        optionen: optionen.iter().map(|o| o.variante.clone()).collect(),
+                        bindung_fest: false,
+                        vergabe: *vergabe,
+                        kontext: Some((beschreibung.clone(), optionen)),
                     })
                 }
                 Sonderfertigkeitsparameterbindung::Fest { id }
@@ -42,12 +58,34 @@ pub fn paketsonderfertigkeitswahlen(
                         optionen: vec![id.clone()],
                         bindung_fest: true,
                         vergabe: *vergabe,
+                        kontext: None,
                     })
                 }
                 _ => None,
             }
         })
         .collect())
+}
+
+fn passende_kontextoptionen(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    optionen: &[Sonderfertigkeitskontextoption],
+) -> Vec<Sonderfertigkeitskontextoption> {
+    let kontext = Auswertungskontext {
+        held,
+        gewaehlt: ausgewaehlte_ids(held),
+        magiestatus: magiestatus(paket, held),
+    };
+    optionen
+        .iter()
+        .filter(|o| {
+            o.voraussetzungen
+                .iter()
+                .all(|b| matches!(pruefe_bedingung(b, &kontext), Ok(true)))
+        })
+        .cloned()
+        .collect()
 }
 
 pub(super) fn slot_id(art: Katalogart, ursprung: &str, id: &KatalogId) -> String {
@@ -110,7 +148,8 @@ impl Auswertung {
         };
         let variante = match bindung {
             Sonderfertigkeitsparameterbindung::Fest { id } => variantenreferenz(paket, parent, id),
-            Sonderfertigkeitsparameterbindung::Auswahl { .. } => None,
+            Sonderfertigkeitsparameterbindung::Auswahl { .. }
+            | Sonderfertigkeitsparameterbindung::Kontextauswahl { .. } => None,
             Sonderfertigkeitsparameterbindung::Ausstehend { .. } => unreachable!("oben blockiert"),
         };
         let automatisch = vergabe == Sonderfertigkeitsvergabeart::Automatisch;
@@ -262,6 +301,11 @@ impl Auswertung {
                 definition.is_some_and(|sf| sf.varianten.iter().any(|v| &v.id == id))
             };
             let gueltig = match bindung {
+                Sonderfertigkeitsparameterbindung::Kontextauswahl { optionen, .. } => {
+                    passende_kontextoptionen(&self.held, paket, optionen)
+                        .iter()
+                        .any(|o| bekannte_variante(&o.variante) && variante == Some(&o.variante))
+                }
                 Sonderfertigkeitsparameterbindung::Ausstehend { .. } => false,
                 Sonderfertigkeitsparameterbindung::Fest { id } => {
                     bekannte_variante(id) && variante == Some(id)

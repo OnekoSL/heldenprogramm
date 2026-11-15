@@ -246,6 +246,14 @@ export function PaketwahlForm({
               const bindungWiderspruechlich = Boolean(
                 wahl.bindung_fest && variante !== festeOption?.id,
               );
+              const kontextoption = wahl.kontext?.optionen.find(
+                (option) => option.id === variante,
+              );
+              const auswahlVeraltet = Boolean(
+                !wahl.bindung_fest &&
+                variante &&
+                !wahl.optionen.some((option) => option.id === variante),
+              );
               return (
                 <fieldset
                   key={wahl.instanz_id}
@@ -260,6 +268,20 @@ export function PaketwahlForm({
                         ? "Über das verbilligte Paketangebot erworben."
                         : "Verbilligtes Paketangebot; noch nicht erworben."}
                   </p>
+                  {wahl.kontext && <p>{wahl.kontext.beschreibung}</p>}
+                  {wahl.kontext && wahl.optionen.length === 0 && (
+                    <p role="alert">
+                      Für die aktuelle Paketauswahl ist noch kein belegter
+                      Kontext verfügbar.
+                    </p>
+                  )}
+                  {auswahlVeraltet && (
+                    <p role="alert">
+                      Die gespeicherte Auswahl passt nicht mehr zum aktuellen
+                      Angebot. Auswahl und Lernbeleg bleiben bis zur Korrektur
+                      erhalten.
+                    </p>
+                  )}
                   {wahl.bindung_fest ? (
                     <div>
                       <p>
@@ -299,7 +321,7 @@ export function PaketwahlForm({
                     </div>
                   ) : (
                     <label>
-                      Ausprägung
+                      {wahl.kontext ? "Kontext" : "Ausprägung"}
                       <select
                         value={variante ?? ""}
                         onChange={(event) =>
@@ -321,14 +343,26 @@ export function PaketwahlForm({
                         }
                       >
                         <option value="">Bitte wählen</option>
+                        {auswahlVeraltet && (
+                          <option value={variante ?? ""}>
+                            Bisherige Auswahl: {variante}
+                          </option>
+                        )}
                         {wahl.optionen.map((option) => (
                           <option key={option.id} value={option.id}>
+                            {
+                              wahl.kontext?.optionen.find(
+                                (o) => o.id === option.id,
+                              )?.anzeig_name
+                            }
+                            {wahl.kontext ? " – " : ""}
                             {option.anzeig_name}
                           </option>
                         ))}
                       </select>
                     </label>
                   )}
+                  {kontextoption && renderSource(kontextoption.quelle)}
                   {wahl.aufenthalt_minimum_monate !== null && (
                     <>
                       <label>

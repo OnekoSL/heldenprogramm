@@ -5,7 +5,8 @@
 - `contracts` bündelt öffentliche Transporttypen und erzeugt daraus die
   versionierten TypeScript-Verträge.
 - `rule-data` definiert Regeldaten- und Regelpaketverträge sowie die daraus
-  erzeugten JSON-Schemas. Der aktuelle Snapshot v12 ergänzt quelllokale
+  erzeugten JSON-Schemas. Der aktuelle Snapshot v13 ergänzt quellengebundene
+  Kontextoptionen für parametrisierte Paketangebote. Snapshot v12 ergänzt quelllokale
   SF-Ersetzungen und Entfernungen mit exakten Vorfahrenzielen. Schema v11 enthält
   den Handwerker-Teilpfad und Wahlgruppenausschlüsse; v10 bindet parametrisierte
   Paketvergaben an stabile lokale IDs und Ausschlussbezüge. Schema v9 enthält

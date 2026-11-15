@@ -55,7 +55,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 12))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 13))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -64,6 +64,7 @@ impl Schemaversion {
     pub const V10: Self = Self(10);
     pub const V11: Self = Self(11);
     pub const V12: Self = Self(12);
+    pub const V13: Self = Self(13);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -82,7 +83,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
             10 => Ok(Self::V10),
             11 => Ok(Self::V11),
             12 => Ok(Self::V12),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 12 sein")),
+            13 => Ok(Self::V13),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 13 sein")),
         }
     }
 }
@@ -367,6 +369,12 @@ pub struct Paketsonderfertigkeitsziel {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Sonderfertigkeitsparameterbindung {
+    Kontextauswahl {
+        #[schemars(length(min = 1))]
+        beschreibung: String,
+        #[schemars(length(min = 1))]
+        optionen: Vec<Sonderfertigkeitskontextoption>,
+    },
     Ausstehend {
         grund: OffenerGrund,
         #[schemars(length(min = 1))]
@@ -383,6 +391,17 @@ pub enum Sonderfertigkeitsparameterbindung {
         ausschluss_slots: Vec<KatalogId>,
     },
 }
+
+datenstruktur! {
+/// Ein Kontext bestimmt genau eine Ausprägung. Ihre ID speichert zugleich die
+/// ausdrückliche Kontextwahl; Lernbelege bleiben separat.
+pub struct Sonderfertigkeitskontextoption {
+    pub variante: KatalogId,
+    #[schemars(length(min = 1))]
+    pub bezeichnung: String,
+    pub voraussetzungen: Vec<Bedingung>,
+    pub quelle: Quellenreferenz,
+} }
 
 aufzaehlung! { pub enum Katalogauswahlstatus { Standard, Optional, Spielleiterentscheid, Spielleiterfreigabe, Ausstehend } }
 aufzaehlung! { pub enum Kostenart { Gesamt, Aufschlag, Profilabhaengig } }
@@ -1384,7 +1403,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v12() {
+    fn schema_version_akzeptiert_v7_bis_v13() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1409,7 +1428,11 @@ mod tests {
             serde_json::from_str::<Schemaversion>("12").unwrap(),
             Schemaversion::V12
         );
-        assert!(serde_json::from_str::<Schemaversion>("13").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("13").unwrap(),
+            Schemaversion::V13
+        );
+        assert!(serde_json::from_str::<Schemaversion>("14").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

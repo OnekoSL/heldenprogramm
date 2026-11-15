@@ -37,3 +37,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0034](0034-talentkampfwerte-und-aufteilung.md)          | akzeptiert | Explizite AT-/PA-Aufteilung und getrennte Kampftabellen                   |
 | [0035](0035-quelllokale-paket-sf-aenderungen.md)         | akzeptiert | Quelllokale SF-Ersetzungen und Entfernungen mit Schema 12                 |
 | [0036](0036-lokale-mcp-steuerung.md)                     | akzeptiert | Lokale MCP-Werkzeuge an derselben Heldensitzung mit Vorschau und Revision |
+| [0037](0037-kontextgebundene-paket-sf-auswahl.md)        | akzeptiert | Quellengebundene Kontextwahl für Paket-SF mit Schema 13                   |

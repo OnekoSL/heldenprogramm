@@ -19,6 +19,11 @@ fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der begrenzte
 Handwerkerpfad und die lokale MCP-Steuerung sind abgenommen. Der aktuelle
 Prüfstand und die nächsten Teilaufgaben stehen in der TODO-Liste.
 
+Der begrenzte Hirten-/Geländekunde-Arbeitsstand verwendet Schema 13 / alpha.11.
+Nach Programm- und privatem Regelpaketbau startet
+`RKP-Hirten starten.bat` diese geprüfte Kontextauswahl. Die übrigen offenen
+Hirtenregeln bleiben als solche sichtbar.
+
 Das druckbare Heldendokument entsteht in M7. Der
 [Druckplan](docs/plans/heldendokument.md) beschreibt Vorlagenabgleich,
 tintensparende A4-Bögen, Datenbedarf, PDF/Vorschau/Druck und Abnahme.
@@ -61,8 +66,8 @@ nicht ersetzt. Einzelheiten stehen in [ADR 0033](docs/adr/0033-handwerker-refere
 Die quelllokalen Ersetzungen und Entfernungen der 18 betroffenen RKP-Pakete
 stehen separat in `0.2.0-alpha.10` bereit.
 `RKP-Ersetzungen starten.bat` startet diesen Arbeitsstand. Schema 12 ergänzt
-die gezielten Quellenänderungen; bisherige Pakete bleiben lesbar. Die passende
-Geländeart des Hirten bleibt ausdrücklich ungeklärt. Einzelheiten stehen in
+die gezielten Quellenänderungen; bisherige Pakete bleiben lesbar. In diesem
+Schema-12-Stand bleibt die passende Geländeart des Hirten ungeklärt. Einzelheiten stehen in
 [ADR 0035](docs/adr/0035-quelllokale-paket-sf-aenderungen.md).
 
 ## KI-Steuerung über MCP

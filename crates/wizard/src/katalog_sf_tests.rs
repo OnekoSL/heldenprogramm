@@ -147,6 +147,157 @@ fn uebernehmen(
         .map(|e| e.heldenentwurf)
 }
 
+fn kontextfall() -> (Regelpaket, Heldenentwurf) {
+    use heldenprogramm_rule_data::{
+        Paketoperation, Schemaversion, Sonderfertigkeitskontextoption,
+        Sonderfertigkeitsparameterbindung,
+    };
+    let (mut paket, mut held) = testfall();
+    paket.manifest.schema_version = Schemaversion::V13;
+    paket
+        .referenzindex
+        .kultur
+        .get_mut(&katalog_id("neutrale-kultur"))
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V13);
+    let Paketoperation::SonderfertigkeitVergeben {
+        variante: bindung,
+        quelle,
+        ..
+    } = &mut paket
+        .kataloge
+        .kultur
+        .get_mut(&katalog_id("neutrale-kultur"))
+        .unwrap()
+        .modifikationen[2]
+    else {
+        panic!()
+    };
+    *bindung = Sonderfertigkeitsparameterbindung::Kontextauswahl {
+        beschreibung: "Nur belegte Kontexte.".into(),
+        optionen: ["ort-a", "ort-b"]
+            .map(|id| Sonderfertigkeitskontextoption {
+                variante: katalog_id(id),
+                bezeichnung: format!("Kontext {id}"),
+                voraussetzungen: vec![],
+                quelle: quelle.clone(),
+            })
+            .to_vec(),
+    };
+    sf_mut(&mut held, WAHL).variante = Some(variante(&paket, "ort-a"));
+    (paket, held)
+}
+
+#[test]
+fn kontextformular_projeziert_quelle_und_leert_beleg_beim_bewussten_wechsel() {
+    let (paket, held) = kontextfall();
+    let form = formular(&held, &paket, WizardPaketbereich::Kultur);
+    let w = form
+        .sonderfertigkeitswahlen
+        .iter()
+        .find(|w| w.instanz_id.as_str() == WAHL)
+        .unwrap();
+    assert_eq!(
+        w.kontext.as_ref().unwrap().optionen[0].anzeig_name,
+        "Kontext ort-a"
+    );
+    assert_eq!(w.optionen[0].anzeig_name, "ort-a");
+    let mut a = form.aktuelle_auswahl;
+    a.sonderfertigkeitswahlen
+        .insert(InstanzId::neu(WAHL).unwrap(), Some(katalog_id("ort-b")));
+    a.sonderfertigkeitsbelege
+        .remove(&InstanzId::neu(WAHL).unwrap());
+    let neu = uebernehmen(&held, &paket, a).unwrap();
+    assert!(sf(&neu, WAHL).lernbeleg.is_none());
+    assert_eq!(sf(&neu, FEST_A).lernbeleg, sf(&held, FEST_A).lernbeleg);
+}
+
+#[test]
+fn kontextprofilwechsel_akzeptiert_formular_altwerte_als_unwirksamen_konflikt() {
+    use heldenprogramm_rule_data::{
+        Bedingung, Paketoperation, RegeldatenKatalogreferenz, Sonderfertigkeitsparameterbindung,
+        Sonderfertigkeitsvergabeart,
+    };
+    let (mut paket, mut held) = kontextfall();
+    let Paketoperation::SonderfertigkeitVergeben {
+        variante: Sonderfertigkeitsparameterbindung::Kontextauswahl { optionen, .. },
+        vergabe,
+        ..
+    } = &mut paket
+        .kataloge
+        .kultur
+        .get_mut(&katalog_id("neutrale-kultur"))
+        .unwrap()
+        .modifikationen[2]
+    else {
+        panic!()
+    };
+    *vergabe = Sonderfertigkeitsvergabeart::Verbilligt;
+    for (option, gewaehlt) in optionen.iter_mut().zip([false, true]) {
+        option.voraussetzungen = vec![Bedingung::Katalogauswahl {
+            referenz: RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Kulturvariante,
+                id: katalog_id("neutrale-kulturvariante"),
+            },
+            gewaehlt,
+        }];
+    }
+    for erworben in [false, true] {
+        sf_mut(&mut held, WAHL).erworben = erworben;
+        let vorher = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        let mut a = aktueller_entwurf(&vorher, &paket, WizardPaketbereich::Kultur);
+        a.varianten.push(schluessel(
+            Katalogart::Kulturvariante,
+            &katalog_id("neutrale-kulturvariante"),
+        ));
+        let neu = uebernehmen(&vorher, &paket, a.clone()).unwrap();
+        assert_eq!(sf(&neu, WAHL).variante, sf(&vorher, WAHL).variante);
+        assert_eq!(sf(&neu, WAHL).lernbeleg, sf(&vorher, WAHL).lernbeleg);
+        assert_eq!(sf(&neu, WAHL).erworben, erworben);
+        assert!(!sf(&neu, WAHL).einsetzbar);
+        let form = formular(&neu, &paket, WizardPaketbereich::Kultur);
+        let wahl = form
+            .sonderfertigkeitswahlen
+            .iter()
+            .find(|w| w.instanz_id.as_str() == WAHL)
+            .unwrap();
+        assert_eq!(
+            wahl.optionen
+                .iter()
+                .map(|o| o.id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["ort-b"]
+        );
+        assert_eq!(
+            uebernehmen(&neu, &paket, form.aktuelle_auswahl).unwrap(),
+            neu
+        );
+        a.sonderfertigkeitswahlen
+            .insert(InstanzId::neu(WAHL).unwrap(), Some(katalog_id("ort-d")));
+        assert!(uebernehmen(&vorher, &paket, a).is_err());
+    }
+    // Auch noch nicht übernommene, zuvor angebotene Eingaben sind zulässig.
+    let mut ohne_altwert = held.clone();
+    sf_mut(&mut ohne_altwert, WAHL).variante = None;
+    sf_mut(&mut ohne_altwert, WAHL).lernbeleg = None;
+    let mut a = aktueller_entwurf(&ohne_altwert, &paket, WizardPaketbereich::Kultur);
+    a.varianten.push(schluessel(
+        Katalogart::Kulturvariante,
+        &katalog_id("neutrale-kulturvariante"),
+    ));
+    a.sonderfertigkeitswahlen
+        .insert(InstanzId::neu(WAHL).unwrap(), Some(katalog_id("ort-a")));
+    a.sonderfertigkeitsbelege
+        .insert(InstanzId::neu(WAHL).unwrap(), Some(beleg(18)));
+    let neu = uebernehmen(&ohne_altwert, &paket, a).unwrap();
+    assert_eq!(
+        sf(&neu, WAHL).variante.as_ref().and_then(referenz_id),
+        Some("ort-a")
+    );
+    assert_eq!(sf(&neu, WAHL).lernbeleg, Some(beleg(18)));
+    assert!(!sf(&neu, WAHL).einsetzbar);
+}
+
 #[test]
 fn feste_sf_zeigen_kanonische_bindung_und_nur_belegpflichtige_slots_erhalten_belegmaps() {
     let (paket, held) = testfall();

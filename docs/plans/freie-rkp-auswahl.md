@@ -14,12 +14,12 @@ Ersetzungen/Entfernungen sind unten gesondert beschrieben.
 
 Das bedeutet noch keine vollständige freie RKP-Auswahl:
 
-| Bereich            | Vorhanden                                                                                                               | Noch offen                                                                                                                                                                                                           |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                         | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                               |
-| Fachkern           | Allgemeine Paketauflösung, Kontextregeln und quelllokale SF-Änderungen in Schema 12, Pflichtwahlen und Konfliktabgleich | Weitere Sonderwahlformen, kontextabhängig passende Geländearten und noch offene Wirkungen der vorhandenen Pakete.                                                                                                    |
-| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                           | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                      |
-| Abnahme            | Alle 539 technischen Professionspfade werden ausgewertet; vollständiger Handwerker-Datei-/PDF-/Windows-Rundlauf         | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Der alte Verweis auf sechs Gruppen benennt noch keine sechs konkret belegten Szenarien. |
+| Bereich            | Vorhanden                                                                                                                        | Noch offen                                                                                                                                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                  | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                               |
+| Fachkern           | Allgemeine Paketauflösung, quelllokale SF-Änderungen und belegte Kontextauswahl in Schema 13, Pflichtwahlen und Konfliktabgleich | Weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                                           |
+| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                    | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                      |
+| Abnahme            | Alle 539 technischen Professionspfade werden ausgewertet; vollständiger Handwerker-Datei-/PDF-/Windows-Rundlauf                  | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Der alte Verweis auf sechs Gruppen benennt noch keine sechs konkret belegten Szenarien. |
 
 Die 539 technischen Pfade umfassen die 538 Quellprofile und den zusätzlichen
 Schreiner-Teilpfad. Eine erfolgreiche Auswertung ist keine Vollständigkeitsfreigabe
@@ -69,7 +69,7 @@ werden für alle 18 Paketpfade geprüft; gleichnamige fremde Quellen und eigene
 Erwerbe sind dabei ausdrücklich abgedeckt. [ADR 0035](../adr/0035-quelllokale-paket-sf-aenderungen.md)
 beschreibt Modell und Grenzen.
 
-Beim Hirten bleibt die kontextabhängig passende Geländeart ausdrücklich offen.
+Im Schema-12-Stand blieb die kontextabhängig passende Hirten-Geländeart offen.
 Sein benannter offener Vergabeslot lässt sich beim Kleintierzüchter gezielt
 entfernen, ohne eine beliebige Geländeart zu erfinden. Dieser Mechanikabschluss
 ist keine Vollständigkeitsfreigabe der Hirtenprofession.
@@ -92,9 +92,16 @@ der bisherige Handwerker-Starter bleibt bei alpha.9.
 
 ## Nächste gemeinsame Regellücke
 
-Kontextabhängig passende Geländearten und die Alternative
-Geländekunde/Ortskenntnis bleiben als nächste gemeinsame Aufgaben offen.
-Die passende Hirten-Grundwahl gehört weiterhin dazu. Beim Novadi fehlt die
+Der begrenzte Hirten-Teilauftrag ist mit Schema 13 / alpha.11 umgesetzt:
+quellengebundene Kontextangebote, getrennte Lernbelege, Rust-Auswertung,
+Wizard sowie private Quellen-/Fallmatrix mit 16 Fachfällen. Auch eine einzelne
+Kontextoption erfordert eine ausdrückliche Wahl. Nicht belegte Zuordnungen und
+andere offene Hirtenregeln bleiben ungeklärt. [ADR 0037](../adr/0037-kontextgebundene-paket-sf-auswahl.md)
+beschreibt den Vertrag; eine allgemeine Professionsfreigabe folgt daraus nicht.
+
+Als nächster begrenzter Teilauftrag folgt die Alternative
+Geländekunde/Ortskenntnis beim Fernhändler. Weitere kontextabhängig passende
+Geländearten bleiben gesondert abzugleichen. Beim Novadi fehlt die
 Formalisierung seines historischen Schema-7-Kulturprofils; die allgemeine
 Auswertung freigegebener Kultur-Kontextregeln ist seit Schema 11 vorhanden.
 Alte Kontextblöcke werden durch einen neuen Paketcontainer nicht aktiviert.

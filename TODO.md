@@ -189,9 +189,10 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 ## Nächster Eintrag
 
 Stand: 2026-11-15. `CORE-005` bleibt die einzige Aufgabe mit Status
-`in-progress` und Priorität P0. Der nächste fachliche Teilauftrag behandelt
-kontextabhängig passende Geländearten einschließlich Hirte sowie die Alternative
-Geländekunde/Ortskenntnis beim Fernhändler. Beim Novadi besteht die allgemeine
+`in-progress` und Priorität P0. Der begrenzte Hirten-/Geländekunde-Teilauftrag
+ist umgesetzt; weitere Hirtenkontexte bleiben ausdrücklich offen. Der nächste
+fachliche Teilauftrag ist die Alternative Geländekunde/Ortskenntnis beim
+Fernhändler einschließlich eigener Quellen- und Fallmatrix. Beim Novadi besteht die allgemeine
 Kultur-Kontextauswertung seit Schema 11; sein historisches Schema-7-Profil ist
 weiterhin nicht entsprechend formalisiert und freigegeben. Maßgeblich ist der
 [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md).
@@ -342,7 +343,7 @@ bleiben sichtbar und blockieren als Konflikt. Abbrechen erhält auch lokal
 geänderte Belege. Historische Schemas 1–11 und alpha.9 bleiben bytegleich;
 Heldendateiformat 6 und Druckvertrag 1 bleiben erhalten.
 
-Beim Hirten bleibt die passende Geländeart kontextabhängig und ausdrücklich
+Im damaligen Schema-12-Stand blieb die passende Hirten-Geländeart ausdrücklich
 ungeklärt. Die Variante Kleintierzüchter entfernt genau diesen benannten Slot.
 Eine beliebige freie Geländeauswahl wird daraus nicht abgeleitet. Die
 [Modellentscheidung](docs/adr/0035-quelllokale-paket-sf-aenderungen.md) und der
@@ -367,6 +368,43 @@ der bisherige Handwerker-Starter bleibt bei alpha.9.
 Kontextabhängig passende Geländearten, SF-übergreifende Alternativen, weitere
 Paketwirkungen und die vollständige RKP-/Windows-Abnahme bleiben offen.
 CORE-005 bleibt `in-progress`.
+
+### Begrenzte Hirten-Kontextwahl (2026-11-15)
+
+Der abgegrenzte Teilauftrag umfasst Quellen-/Fallmatrix, reproduzierbare private
+Regeldaten, Rust-Auswertung, Wizard und Tests. Schema 13 / Arbeitsstand alpha.11
+ergänzt quellengebundene Kontextoptionen mit Voraussetzungen. Der Wizard zeigt
+die tatsächlich passenden Angebote; auch eine einzelne Option wird nicht
+vorausgewählt. Kontext, Aufenthaltsbeleg und Erwerb bleiben getrennte Eingaben.
+
+Ein bewusster Kontextwechsel leert den alten Beleg. Unpassende gespeicherte
+Wahlen und bezahlte Altangebote bleiben als unwirksame Konflikte erhalten.
+Kleintierzüchter entfernt weiterhin nur den Hirtenplatz. Fremde Paketquellen
+und eigene Käufe bleiben erhalten. Wasserbüffelhirte erhält keine unbelegte
+pauschale Geländezuordnung. Andere offene Professionsregeln bleiben sichtbar.
+
+Die private Quellen-/Fallmatrix liegt unter `qa/hirte-gelaendekunde.md` und
+`qa/hirte-gelaendekunde-faelle.json`; der neue Audit schützt den Übergang aus
+dem unveränderten Schema-12-Nachweis. Alle 16 neuen Fachfälle und die 21
+bisherigen Ersetzungsfälle bestehen. [ADR 0037](docs/adr/0037-kontextgebundene-paket-sf-auswahl.md)
+beschreibt den generischen Vertrag. Heldendateiformat 6, historische Schemas
+und Regelpakete bleiben erhalten.
+
+Abnahme: Beide `pnpm check` bestehen, einschließlich 64 Oberflächen- und
+294 privaten Node-Prüfungen sowie normalem Windows-Build. Die private
+Rust-Gesamtsuite besteht mit 285 Prüfungen ohne ignorierte Fälle; nach der
+Korrektur des Profilwechsel-Abgleichs bestehen die 16 Hirten- und 21
+Ersetzungsfälle erneut. Der Windows-Rundlauf prüft Wald-/Gebirgswahl,
+getrennte Lernbelege, den Wechsel zum Rinderhirten und unverändertes
+Speichern/Wiederöffnen. Er ist in die bestehende Windows-Abnahme eingebunden.
+Die 57 privaten PDF-Seiten wurden erneut geprüft: 50 pixelgleich, sieben
+ausschließlich mit aktualisiertem Dokumentstand alpha.11; die fachlichen
+Druckwerte bleiben unverändert. `RKP-Hirten starten.bat` öffnet den separaten
+Arbeitsstand.
+
+Die strenge RKP-Abnahme meldet weiterhin 0 fehlende und 724 nicht vollständig
+freigegebene Quellpakete. Dieser Teilabschluss ist keine vollständige
+Hirtenprofession und keine allgemeine CORE-005-Freigabe.
 
 ## Erste Sonderfertigkeitsgruppe (`DATA-007`)
 

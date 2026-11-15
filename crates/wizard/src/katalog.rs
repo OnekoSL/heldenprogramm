@@ -91,6 +91,19 @@ fn sf_wahlformular(
                 instanz_id: w.zustand.instanz_id,
                 titel: definition.anzeig_name.clone(),
                 bindung_fest: w.bindung_fest,
+                kontext: w.kontext.map(|(beschreibung, optionen)| {
+                    WizardSonderfertigkeitskontextDto {
+                        beschreibung,
+                        optionen: optionen
+                            .into_iter()
+                            .map(|o| WizardKatalogoptionDto {
+                                id: o.variante,
+                                anzeig_name: o.bezeichnung,
+                                quelle: o.quelle,
+                            })
+                            .collect(),
+                    }
+                }),
                 vergabe: w.vergabe,
                 erworben: w.zustand.erworben,
                 aufenthalt_minimum_monate: definition.aufenthalt_monate,
@@ -980,28 +993,48 @@ pub(super) fn anwenden(
             }
         }
         let referenz = if let Some(id) = variante {
-            let Some(option) = angebot.optionen.iter().find(|o| o.id == id) else {
+            let option = angebot.optionen.iter().find(|o| o.id == id).or_else(|| {
+                // Beim Profilwechsel trägt das Formular noch den zuvor
+                // angebotenen Kontext. Die Engine erhält ihn als Konflikt,
+                // bis der Nutzer bewusst eine passende Ausprägung wählt.
+                angebot.kontext.as_ref().and_then(|_| {
+                    alte_sf_angebote
+                        .iter()
+                        .find(|w| w.instanz_id == instanz && w.kontext.is_some())
+                        .and_then(|w| w.optionen.iter().find(|o| o.id == id))
+                })
+            });
+            if let Some(option) = option {
+                let sf = ausgewertet
+                    .sonderfertigkeiten
+                    .iter()
+                    .find(|sf| sf.instanz_id == instanz)
+                    .expect("projizierte Vergabe");
+                let version = match &sf.katalog {
+                    Katalogreferenz::Aufgeloest { katalogversion, .. } => katalogversion.clone(),
+                    _ => unreachable!(),
+                };
+                Some(Katalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Sonderfertigkeit,
+                    id,
+                    anzeig_name: option.anzeig_name.clone(),
+                    katalogversion: version,
+                    quelle: option.quelle.clone(),
+                })
+            } else if let Some(alt) = alte_sf_zustaende
+                .get(&instanz)
+                .and_then(|s| s.variante.as_ref())
+                .filter(|v| angebot.kontext.is_some() && referenz_id(v) == Some(id.as_str()))
+            {
+                // Auch ein bereits gespeicherter Konflikt muss erneut
+                // projizierbar bleiben; neue unangebotene IDs bleiben verboten.
+                Some(alt.clone())
+            } else {
                 return Err(eingabefehler(
                     "Die Variante gehört nicht zur angebotenen Sonderfertigkeitswahl.",
                     "/sonderfertigkeiten",
                 ));
-            };
-            let sf = ausgewertet
-                .sonderfertigkeiten
-                .iter()
-                .find(|sf| sf.instanz_id == instanz)
-                .expect("projizierte Vergabe");
-            let version = match &sf.katalog {
-                Katalogreferenz::Aufgeloest { katalogversion, .. } => katalogversion.clone(),
-                _ => unreachable!(),
-            };
-            Some(Katalogreferenz::Aufgeloest {
-                katalogart: Katalogart::Sonderfertigkeit,
-                id,
-                anzeig_name: option.anzeig_name.clone(),
-                katalogversion: version,
-                quelle: option.quelle.clone(),
-            })
+            }
         } else {
             None
         };
