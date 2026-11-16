@@ -529,6 +529,9 @@ pub enum Verbreitung {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Sonderfertigkeitszustand {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub freie_auspraegung: Option<String>,
     pub katalog: Katalogreferenz,
     pub instanz_id: InstanzId,
     #[serde(deserialize_with = "crate::deserialize_required_option")]
@@ -552,6 +555,9 @@ pub struct Sonderfertigkeitszustand {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Sonderfertigkeitslernbeleg {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<_>", optional)]
+    pub reisebeleg: bool,
     pub monate: u16,
     pub laengere_unterbrechungen: bool,
     pub anerkannt: bool,

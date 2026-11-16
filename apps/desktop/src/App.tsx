@@ -1737,9 +1737,12 @@ function WizardShell({
               renderSource={(source) => <SourceReference source={source} />}
               vorherigeSfInstanzen={
                 activeStep.formular.typ === "paketauswahl"
-                  ? (
-                      activeStep.formular.formular.sonderfertigkeitswahlen ?? []
-                    ).map((w) => w.instanz_id)
+                  ? [
+                      ...(activeStep.formular.formular
+                        .sonderfertigkeitswahlen ?? []),
+                      ...(activeStep.formular.formular
+                        .sonderfertigkeitsalternativen ?? []),
+                    ].map((w) => w.instanz_id)
                   : []
               }
             />

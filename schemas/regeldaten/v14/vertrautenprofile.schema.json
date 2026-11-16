@@ -1,0 +1,1333 @@
+{
+  "$defs": {
+    "AusstehenderReferenzgrund": {
+      "enum": [
+        "katalogeintrag-fehlt",
+        "katalogtyp-noch-nicht-formalisiert",
+        "externe-quelle-nicht-verfuegbar",
+        "importwert-nicht-zugeordnet"
+      ],
+      "type": "string"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "Katalogart": {
+      "enum": [
+        "rasse",
+        "rassenvariante",
+        "kultur",
+        "kulturvariante",
+        "profession",
+        "professionsvariante",
+        "professionsgruppe",
+        "merkmal",
+        "sonderfertigkeit",
+        "fertigkeit",
+        "zauber",
+        "repraesentation",
+        "liturgie",
+        "ritual",
+        "tradition",
+        "weihe",
+        "altersgrundgruppe",
+        "ausruestung",
+        "tier",
+        "tierausbildung",
+        "tierfaehigkeit",
+        "vertrautenprofil",
+        "tierregel"
+      ],
+      "type": "string"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "RegelEigenschaft": {
+      "enum": [
+        "mu",
+        "kl",
+        "in",
+        "ch",
+        "ff",
+        "ge",
+        "ko",
+        "kk"
+      ],
+      "type": "string"
+    },
+    "RegeldatenKatalogreferenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "status": {
+              "const": "aufgeloest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "erwartete_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KatalogId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grund": {
+              "$ref": "#/$defs/AusstehenderReferenzgrund"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "quelle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quellenreferenz"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "anzeig_name",
+            "grund"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 14,
+      "minimum": 7,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    },
+    "Steigerungsspalte": {
+      "enum": [
+        "a-plus",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ],
+      "type": "string"
+    },
+    "Tieraenderungsart": {
+      "enum": [
+        "addieren",
+        "ersetzen",
+        "multiplizieren"
+      ],
+      "type": "string"
+    },
+    "Tieraenderungsbezug": {
+      "enum": [
+        "grundprofil",
+        "ausbildung",
+        "vertrautengenerierung"
+      ],
+      "type": "string"
+    },
+    "Tierangriff": {
+      "additionalProperties": false,
+      "properties": {
+        "anzeig_name": {
+          "type": "string"
+        },
+        "attacke": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "distanzklassen": {
+          "items": {
+            "$ref": "#/$defs/Tierdistanzklasse"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "modus": {
+          "$ref": "#/$defs/Tierkampfmodus"
+        },
+        "schaden": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "schadensart": {
+          "$ref": "#/$defs/Tierschadensart"
+        },
+        "zusatzregeln": {
+          "items": {
+            "$ref": "#/$defs/Tierkurzregel"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "modus",
+        "distanzklassen",
+        "attacke",
+        "schaden",
+        "schadensart",
+        "zusatzregeln"
+      ],
+      "type": "object"
+    },
+    "Tierausfuehrender": {
+      "enum": [
+        "held",
+        "tier"
+      ],
+      "type": "string"
+    },
+    "Tierbewegung": {
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "$ref": "#/$defs/Tierbewegungsart"
+        },
+        "ausdauerzeit": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "gangart": {
+          "$ref": "#/$defs/Tiergangart"
+        },
+        "geschwindigkeit": {
+          "$ref": "#/$defs/Tierregelwert"
+        }
+      },
+      "required": [
+        "art",
+        "gangart",
+        "geschwindigkeit",
+        "ausdauerzeit"
+      ],
+      "type": "object"
+    },
+    "Tierbewegungsart": {
+      "enum": [
+        "boden",
+        "flug",
+        "schwimmen",
+        "tauchen",
+        "klettern",
+        "graben"
+      ],
+      "type": "string"
+    },
+    "Tierbindungsart": {
+      "enum": [
+        "gewoehnlich",
+        "magischer-vertrauter",
+        "elfischer-tierbegleiter"
+      ],
+      "type": "string"
+    },
+    "Tierdistanzklasse": {
+      "enum": [
+        "h",
+        "n",
+        "s",
+        "p"
+      ],
+      "type": "string"
+    },
+    "Tiereinheit": {
+      "enum": [
+        "punkte",
+        "lep",
+        "asp",
+        "aup",
+        "ap",
+        "gp",
+        "tap-stern",
+        "schritt-pro-sekunde",
+        "meilen-pro-stunde",
+        "schritt",
+        "meilen",
+        "mass",
+        "finger",
+        "spann",
+        "stein",
+        "unzen",
+        "dukaten",
+        "silbertaler",
+        "heller",
+        "aktionen",
+        "kampfrunden",
+        "spielrunden",
+        "zeiteinheiten",
+        "minuten",
+        "stunden",
+        "tage",
+        "wochen",
+        "monate",
+        "jahre",
+        "prozent",
+        "faktor",
+        "stufen",
+        "proben"
+      ],
+      "type": "string"
+    },
+    "Tiergangart": {
+      "enum": [
+        "allgemein",
+        "schritt",
+        "trab",
+        "galopp",
+        "sprint",
+        "pass",
+        "trendeln"
+      ],
+      "type": "string"
+    },
+    "Tierkampfmodus": {
+      "enum": [
+        "allgemein",
+        "boden",
+        "luft",
+        "wasser"
+      ],
+      "type": "string"
+    },
+    "Tierkosten": {
+      "additionalProperties": false,
+      "properties": {
+        "anlass": {
+          "$ref": "#/$defs/Tierkostenanlass"
+        },
+        "regel": {
+          "$ref": "#/$defs/Tierkurzregel"
+        },
+        "traeger": {
+          "$ref": "#/$defs/Tierkostentraeger"
+        },
+        "wert": {
+          "$ref": "#/$defs/Tierregelwert"
+        }
+      },
+      "required": [
+        "anlass",
+        "traeger",
+        "wert",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Tierkostenanlass": {
+      "enum": [
+        "erwerb",
+        "bindung",
+        "generierung",
+        "ausbildung",
+        "steigerung",
+        "uebertragung",
+        "unterhalt",
+        "vereinigung"
+      ],
+      "type": "string"
+    },
+    "Tierkostentraeger": {
+      "enum": [
+        "held",
+        "tier"
+      ],
+      "type": "string"
+    },
+    "Tierkurzregel": {
+      "additionalProperties": false,
+      "properties": {
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Tierloyalitaet": {
+      "additionalProperties": false,
+      "properties": {
+        "ausbildung": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "erziehung": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "freie_haltung": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "maximum": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "regeln": {
+          "items": {
+            "$ref": "#/$defs/Tierkurzregel"
+          },
+          "type": "array"
+        },
+        "start": {
+          "$ref": "#/$defs/Tierregelwert"
+        }
+      },
+      "required": [
+        "start",
+        "erziehung",
+        "freie_haltung",
+        "ausbildung",
+        "maximum",
+        "regeln"
+      ],
+      "type": "object"
+    },
+    "Tiermagieresistenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "einheitlich",
+              "type": "string"
+            },
+            "wert": {
+              "$ref": "#/$defs/Tierregelwert"
+            }
+          },
+          "required": [
+            "art",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "geteilt",
+              "type": "string"
+            },
+            "geist": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "koerper": {
+              "$ref": "#/$defs/Tierregelwert"
+            }
+          },
+          "required": [
+            "art",
+            "geist",
+            "koerper"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Tierparade": {
+      "additionalProperties": false,
+      "properties": {
+        "modus": {
+          "$ref": "#/$defs/Tierkampfmodus"
+        },
+        "wert": {
+          "$ref": "#/$defs/Tierregelwert"
+        }
+      },
+      "required": [
+        "modus",
+        "wert"
+      ],
+      "type": "object"
+    },
+    "Tierprofilvariante": {
+      "additionalProperties": false,
+      "properties": {
+        "aenderungen": {
+          "items": {
+            "$ref": "#/$defs/Tierwertaenderung"
+          },
+          "type": "array"
+        },
+        "anzeig_name": {
+          "type": "string"
+        },
+        "bedingungen": {
+          "items": {
+            "$ref": "#/$defs/Tierkurzregel"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "referenzen": {
+          "description": "Resolved profiles or abilities specific to this variant, not implied acquisitions.",
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "regeln": {
+          "items": {
+            "$ref": "#/$defs/Tierkurzregel"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "bedingungen",
+        "aenderungen",
+        "referenzen",
+        "regeln",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Tierprofilwerte": {
+      "additionalProperties": false,
+      "properties": {
+        "angriffe": {
+          "items": {
+            "$ref": "#/$defs/Tierangriff"
+          },
+          "type": "array"
+        },
+        "astralenergie": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "ausdauerpunkte": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "bewegung": {
+          "items": {
+            "$ref": "#/$defs/Tierbewegung"
+          },
+          "type": "array"
+        },
+        "eigenschaften": {
+          "additionalProperties": false,
+          "description": "Only attributes actually provided by the source. Missing keys are not zero.",
+          "properties": {
+            "ch": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "ff": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "ge": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "in": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "kk": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "kl": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "ko": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "mu": {
+              "$ref": "#/$defs/Tierregelwert"
+            }
+          },
+          "type": "object"
+        },
+        "faehrtensuchen": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "gefahrenwert": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "initiative": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "lebensenergie": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "loyalitaet": {
+          "$ref": "#/$defs/Tierloyalitaet"
+        },
+        "magieresistenz": {
+          "$ref": "#/$defs/Tiermagieresistenz"
+        },
+        "paraden": {
+          "items": {
+            "$ref": "#/$defs/Tierparade"
+          },
+          "type": "array"
+        },
+        "ruestungsschutz": {
+          "items": {
+            "$ref": "#/$defs/Tierruestung"
+          },
+          "type": "array"
+        },
+        "tragkraft": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "zugkraft": {
+          "$ref": "#/$defs/Tierregelwert"
+        }
+      },
+      "required": [
+        "eigenschaften",
+        "lebensenergie",
+        "astralenergie",
+        "ausdauerpunkte",
+        "initiative",
+        "angriffe",
+        "paraden",
+        "ruestungsschutz",
+        "bewegung",
+        "magieresistenz",
+        "loyalitaet",
+        "faehrtensuchen",
+        "gefahrenwert",
+        "tragkraft",
+        "zugkraft"
+      ],
+      "type": "object"
+    },
+    "Tierquellenluecke": {
+      "additionalProperties": false,
+      "properties": {
+        "feld": {
+          "description": "Relative JSON pointer within the entry.",
+          "type": "string"
+        },
+        "regel": {
+          "$ref": "#/$defs/Tierkurzregel"
+        }
+      },
+      "required": [
+        "feld",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Tierregelwert": {
+      "description": "A range describes variation, never generation start and maximum.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "fest",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Tiereinheit"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "wert": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "art",
+            "wert",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "intervall",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Tiereinheit"
+            },
+            "maximum": {
+              "format": "double",
+              "type": "number"
+            },
+            "minimum": {
+              "format": "double",
+              "type": "number"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            }
+          },
+          "required": [
+            "art",
+            "minimum",
+            "maximum",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzahl": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "art": {
+              "const": "wuerfel",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Tiereinheit"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "seiten": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "zuschlag": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "art",
+            "anzahl",
+            "seiten",
+            "zuschlag",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "formel",
+              "type": "string"
+            },
+            "ausdruck": {
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Tiereinheit"
+            },
+            "regel": {
+              "$ref": "#/$defs/Tierkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "ausdruck",
+            "einheit",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "meisterentscheid",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Tierkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "nicht-angegeben",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Tierkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "nicht-anwendbar",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Tierkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "gemeinsame-regel",
+              "type": "string"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "regel": {
+              "$ref": "#/$defs/Tierkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "referenz",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "ungeklaert",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Tierkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Tierressource": {
+      "enum": [
+        "lebensenergie",
+        "astralenergie",
+        "ausdauerpunkte"
+      ],
+      "type": "string"
+    },
+    "Tierruestung": {
+      "additionalProperties": false,
+      "properties": {
+        "wert": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "zone",
+        "wert"
+      ],
+      "type": "object"
+    },
+    "Tierschadensart": {
+      "enum": [
+        "tp",
+        "sp",
+        "tp-ausdauer"
+      ],
+      "type": "string"
+    },
+    "Tierwertaenderung": {
+      "additionalProperties": false,
+      "properties": {
+        "bereits_enthalten": {
+          "description": "Documentary statement, not an instruction to apply this contribution again.",
+          "type": "boolean"
+        },
+        "bezug": {
+          "$ref": "#/$defs/Tieraenderungsbezug"
+        },
+        "operation": {
+          "$ref": "#/$defs/Tieraenderungsart"
+        },
+        "regel": {
+          "$ref": "#/$defs/Tierkurzregel"
+        },
+        "wert": {
+          "$ref": "#/$defs/Tierregelwert"
+        },
+        "ziel": {
+          "$ref": "#/$defs/Tierwertziel"
+        }
+      },
+      "required": [
+        "ziel",
+        "operation",
+        "wert",
+        "bezug",
+        "bereits_enthalten",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Tierwertart": {
+      "enum": [
+        "initiative",
+        "attacke",
+        "parade",
+        "trefferpunkte",
+        "ruestungsschutz",
+        "geschwindigkeit",
+        "ausdauerzeit",
+        "magieresistenz-geist",
+        "magieresistenz-koerper",
+        "loyalitaet",
+        "faehrtensuchen",
+        "gefahrenwert",
+        "tragkraft",
+        "zugkraft",
+        "probenmodifikator"
+      ],
+      "type": "string"
+    },
+    "Tierwertziel": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "eigenschaft",
+              "type": "string"
+            },
+            "eigenschaft": {
+              "$ref": "#/$defs/RegelEigenschaft"
+            }
+          },
+          "required": [
+            "art",
+            "eigenschaft"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "ressource",
+              "type": "string"
+            },
+            "ressource": {
+              "$ref": "#/$defs/Tierressource"
+            }
+          },
+          "required": [
+            "art",
+            "ressource"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "wert",
+              "type": "string"
+            },
+            "kontext": {
+              "type": "string"
+            },
+            "wert": {
+              "$ref": "#/$defs/Tierwertart"
+            }
+          },
+          "required": [
+            "art",
+            "wert",
+            "kontext"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Tierzugang": {
+      "additionalProperties": false,
+      "properties": {
+        "beschraenkungen": {
+          "items": {
+            "$ref": "#/$defs/Tierkurzregel"
+          },
+          "type": "array"
+        },
+        "tiere": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "traditionen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "voraussetzungen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tiere",
+        "traditionen",
+        "voraussetzungen",
+        "beschraenkungen"
+      ],
+      "type": "object"
+    },
+    "Vertrautenprofileintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "aliasnamen": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "bindung": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "bindungsart": {
+          "$ref": "#/$defs/Tierbindungsart"
+        },
+        "entwicklung": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "errata": {
+          "items": {
+            "$ref": "#/$defs/Tierkurzregel"
+          },
+          "type": "array"
+        },
+        "faehigkeitsausfuehrender": {
+          "$ref": "#/$defs/Tierausfuehrender"
+        },
+        "generierung": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "generierungsmaxima": {
+          "additionalProperties": false,
+          "properties": {
+            "ch": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "ff": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "ge": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "in": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "kk": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "kl": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "ko": {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            "mu": {
+              "$ref": "#/$defs/Tierregelwert"
+            }
+          },
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "kenntnis": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "kosten": {
+          "items": {
+            "$ref": "#/$defs/Tierkosten"
+          },
+          "type": "array"
+        },
+        "machtvolle_formen": {
+          "items": {
+            "$ref": "#/$defs/Tierprofilvariante"
+          },
+          "type": "array"
+        },
+        "offene_angaben": {
+          "items": {
+            "$ref": "#/$defs/Tierquellenluecke"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "referenzen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "regeln": {
+          "items": {
+            "$ref": "#/$defs/Tierkurzregel"
+          },
+          "type": "array"
+        },
+        "startvergaben": {
+          "items": {
+            "$ref": "#/$defs/Vertrautenstartvergabe"
+          },
+          "type": "array"
+        },
+        "steigerungsspalte": {
+          "$ref": "#/$defs/Steigerungsspalte"
+        },
+        "varianten": {
+          "items": {
+            "$ref": "#/$defs/Tierprofilvariante"
+          },
+          "type": "array"
+        },
+        "werte": {
+          "$ref": "#/$defs/Tierprofilwerte"
+        },
+        "zugang": {
+          "$ref": "#/$defs/Tierzugang"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "aliasnamen",
+        "zugang",
+        "bindungsart",
+        "faehigkeitsausfuehrender",
+        "werte",
+        "generierungsmaxima",
+        "bindung",
+        "kenntnis",
+        "steigerungsspalte",
+        "startvergaben",
+        "kosten",
+        "generierung",
+        "entwicklung",
+        "machtvolle_formen",
+        "varianten",
+        "regeln",
+        "referenzen",
+        "offene_angaben",
+        "quelle",
+        "errata"
+      ],
+      "type": "object"
+    },
+    "Vertrautenstartvergabe": {
+      "additionalProperties": false,
+      "properties": {
+        "bedingungen": {
+          "items": {
+            "$ref": "#/$defs/Tierkurzregel"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "referenz": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "wert": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tierregelwert"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "referenz",
+        "bedingungen",
+        "quelle"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v14:vertrautenprofile",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Vertrautenprofileintrag"
+        },
+        "katalogart": {
+          "const": "vertrautenprofil",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Vertrautenprofildokument"
+}

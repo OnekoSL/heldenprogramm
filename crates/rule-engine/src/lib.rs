@@ -11,7 +11,13 @@ mod professionspfad;
 pub use professionspfad::professionspaketpfad;
 mod paketwechsel;
 pub use paketwechsel::berechne_regelpaketwechsel;
+mod paket_sf_alternativen;
 mod paket_sf_aufloesung;
+use heldenprogramm_rule_data::Sonderfertigkeitsalternative;
+pub use paket_sf_alternativen::{
+    paketsonderfertigkeitsalternativen, waehle_paketsonderfertigkeitsalternative,
+    Paketsonderfertigkeitsalternative,
+};
 mod paket_sonderfertigkeiten;
 pub use paket_sonderfertigkeiten::{paketsonderfertigkeitswahlen, Paketsonderfertigkeitswahl};
 mod reconciliation;
@@ -186,6 +192,7 @@ struct Auswertung {
     berechnet: std::collections::BTreeSet<&'static str>,
     held: Heldenentwurf,
     paket_sf_eingaben: Vec<Sonderfertigkeitszustand>,
+    paket_sf_alternativen: BTreeMap<String, Paketsonderfertigkeitsalternative>,
     sf_eingabereihenfolge: BTreeMap<String, usize>,
     paket_sf_bindungen: BTreeMap<
         String,
@@ -196,6 +203,7 @@ struct Auswertung {
     >,
     ungueltige_paket_sf: std::collections::BTreeSet<String>,
     paket_sf_aufhebbar: BTreeMap<String, paket_sf_aufloesung::PaketSfVergabe>,
+    paket_sf_kontextableitungen: BTreeMap<String, paket_sf_aufloesung::PaketSfVergabe>,
     gp_buchungen: Vec<Buchung>,
     ap_buchungen: Vec<Buchung>,
     buchungsordinal: usize,
@@ -238,8 +246,10 @@ impl Auswertung {
                 .map(|(i, sf)| (sf.instanz_id.as_str().to_owned(), i))
                 .collect(),
             paket_sf_bindungen: BTreeMap::new(),
+            paket_sf_alternativen: BTreeMap::new(),
             ungueltige_paket_sf: Default::default(),
             paket_sf_aufhebbar: BTreeMap::new(),
+            paket_sf_kontextableitungen: BTreeMap::new(),
             held,
             gp_buchungen: Vec::new(),
             ap_buchungen: Vec::new(),
@@ -1449,6 +1459,7 @@ impl Auswertung {
             return;
         }
         self.held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+            freie_auspraegung: None,
             katalog,
             instanz_id: InstanzId::neu(format!("paket-sf:{}", id.as_str())).unwrap(),
             variante: None,
@@ -1480,6 +1491,7 @@ impl Auswertung {
             return;
         };
         self.held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+            freie_auspraegung: None,
             katalog,
             instanz_id: InstanzId::neu(format!("paket-rabatt:{}", id.as_str())).unwrap(),
             variante: None,
@@ -2141,6 +2153,7 @@ impl Auswertung {
                 }
                 match operation {
                     Paketoperation::SonderfertigkeitVergeben { .. }
+                    | Paketoperation::SonderfertigkeitAlternative { .. }
                     | Paketoperation::SonderfertigkeitErsetzen { .. }
                     | Paketoperation::SonderfertigkeitEntfernen { .. } => {}
                     Paketoperation::WertAddieren { ziel, wert }
@@ -2777,13 +2790,18 @@ impl Auswertung {
         for sf in &kontext_held.sonderfertigkeiten {
             if sf.erworben
                 && sf.zahlungswaehrung == Zahlungswaehrung::Enthalten
-                && sf.variante.is_some()
+                && (sf.variante.is_some() || sf.freie_auspraegung.is_some())
             {
                 if let Some(id) = heldenreferenz_id(&sf.katalog) {
                     staffel.insert(id.clone());
                     enthaltene.insert((
                         id.clone(),
-                        sf.variante.as_ref().and_then(heldenreferenz_id).cloned(),
+                        paket
+                            .kataloge
+                            .sonderfertigkeit
+                            .get(id)
+                            .map(|d| sonderfertigkeiten::auspraegungsschluessel(sf, d))
+                            .unwrap_or_default(),
                     ));
                 }
             }
@@ -2812,13 +2830,7 @@ impl Auswertung {
                 );
                 continue;
             }
-            if sf.erworben
-                && (!definition.varianten.is_empty()
-                    && (definition.aufenthalt_monate.is_some()
-                        || definition.kosten.erwerbsstaffel.is_some())
-                    && variantenprofil.is_none()
-                    || variante.is_some() && variantenprofil.is_none())
-            {
+            if sf.erworben && !sonderfertigkeiten::auspraegung_genuegt(sf, definition) {
                 sf.einsetzbar = false;
                 self.fehler(
                     SF_REGEL,
@@ -2828,7 +2840,8 @@ impl Auswertung {
                 );
                 continue;
             }
-            let schluessel = (id.clone(), variante.cloned());
+            let auspraegung = sonderfertigkeiten::auspraegungsschluessel(sf, definition);
+            let schluessel = (id.clone(), auspraegung.clone());
             if sf.erworben
                 && sf.zahlungswaehrung == Zahlungswaehrung::Enthalten
                 && !gesehen.insert(schluessel.clone())
@@ -2876,7 +2889,7 @@ impl Auswertung {
                                 }))
                         && !self.ungueltige_paket_sf.contains(s.instanz_id.as_str())
                         && s.herkunft != Sonderfertigkeitsherkunft::Gekauft
-                        && s.variante.as_ref().and_then(heldenreferenz_id) == variante
+                        && sonderfertigkeiten::auspraegungsschluessel(s, definition) == auspraegung
                         && s.rabattquellen
                             .iter()
                             .any(|r| r.as_str() == "paketverbilligung")
@@ -2884,11 +2897,12 @@ impl Auswertung {
                 .collect::<Vec<_>>();
             let paket_rabatte = paket_rabattquellen.len();
             if sf.erworben
-                && variante.is_some()
+                && (variante.is_some() || sf.freie_auspraegung.is_some())
                 && kontext_held.sonderfertigkeiten.iter().any(|s| {
                     heldenreferenz_id(&s.katalog) == Some(&id)
                         && !s.erworben
                         && s.variante.is_none()
+                        && s.freie_auspraegung.is_none()
                         && s.herkunft != Sonderfertigkeitsherkunft::Gekauft
                 })
             {

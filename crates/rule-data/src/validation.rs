@@ -172,6 +172,54 @@ pub(crate) fn pruefe_sf_vergaben<'a>(
     probleme: &mut Vec<Regeldatenproblem>,
 ) {
     use crate::Sonderfertigkeitsparameterbindung;
+    let operationen = operationen.into_iter().collect::<Vec<_>>();
+    let mut lokale_ids = BTreeSet::new();
+    for operation in &operationen {
+        let (Paketoperation::SonderfertigkeitVergeben { id, quelle, .. }
+        | Paketoperation::SonderfertigkeitErsetzen { id, quelle, .. }
+        | Paketoperation::SonderfertigkeitAlternative { id, quelle, .. }) = operation
+        else {
+            continue;
+        };
+        if !lokale_ids.insert(id) {
+            problem(
+                probleme,
+                "SF_VERGABE_DOPPELT",
+                pfad,
+                quelle,
+                "Paketplätze und SF-Alternativen benötigen eindeutige lokale IDs.",
+            );
+        }
+        if let Paketoperation::SonderfertigkeitAlternative {
+            beschreibung,
+            vergabe,
+            optionen,
+            ..
+        } = operation
+        {
+            let mut option_ids = BTreeSet::new();
+            let mut familien = BTreeSet::new();
+            if beschreibung.trim().is_empty() || optionen.len() < 2 || !optionen.iter().all(|o| {
+                let ref_ok = matches!(&o.sonderfertigkeit, RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Sonderfertigkeit, id,
+                } if familien.insert(id));
+                option_ids.insert(&o.id) && ref_ok && !matches!(&o.variante,
+                    Sonderfertigkeitsparameterbindung::Auswahl { ausschluss_slots, .. } if !ausschluss_slots.is_empty())
+            }) {
+                problem(probleme, "SF_ALTERNATIVE_UNGUELTIG", pfad, quelle, "Eine Alternative benötigt mindestens zwei eindeutige SF-Zweige und eine Beschreibung; die Varianten eines Zweigs bleiben innerhalb dieses Zweigs.");
+            }
+            for option in optionen {
+                let op = Paketoperation::SonderfertigkeitVergeben {
+                    id: option.id.clone(),
+                    sonderfertigkeit: option.sonderfertigkeit.clone(),
+                    vergabe: *vergabe,
+                    variante: option.variante.clone(),
+                    quelle: (*quelle).clone(),
+                };
+                pruefe_sf_vergaben([&op], pfad, paket, probleme);
+            }
+        }
+    }
     let vergaben = operationen
         .into_iter()
         .filter_map(|operation| match operation {
@@ -205,6 +253,11 @@ pub(crate) fn pruefe_sf_vergaben<'a>(
             definition.is_some_and(|sf| sf.varianten.iter().any(|v| &v.id == id))
         };
         let gueltig = match bindung {
+            Sonderfertigkeitsparameterbindung::Benannt => definition.is_some_and(|sf| {
+                sf.freie_auspraegung
+                    .as_ref()
+                    .is_some_and(|s| !s.trim().is_empty())
+            }),
             Sonderfertigkeitsparameterbindung::Kontextauswahl {
                 beschreibung,
                 optionen,

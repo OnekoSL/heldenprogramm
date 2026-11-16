@@ -25,6 +25,12 @@ mod paket_sf_ersetzungen;
 #[path = "paket_sf_kontext_tests.rs"]
 mod paket_sf_kontext;
 
+#[path = "paket_sf_alternativen_tests.rs"]
+mod paket_sf_alternativen;
+
+#[path = "kulturkontext_sf_tests.rs"]
+mod kulturkontext_sf;
+
 fn paket() -> Regelpaket {
     serde_json::from_slice(include_bytes!("../tests/fixtures/neutral.rulepack.json")).unwrap()
 }
@@ -75,6 +81,7 @@ fn parameterreferenz(paket: &Regelpaket, parameter: &str) -> Katalogreferenz {
 
 fn parameterkauf(paket: &Regelpaket, parameter: &str) -> Sonderfertigkeitszustand {
     Sonderfertigkeitszustand {
+        freie_auspraegung: None,
         katalog: referenz(
             paket,
             Katalogart::Sonderfertigkeit,
@@ -220,6 +227,7 @@ fn paketparameter_erhalten_eingaben_und_deduplizieren_automatischen_besitz() {
         erste.sonderfertigkeiten[2].instanz_id
     );
     let beleg = Sonderfertigkeitslernbeleg {
+        reisebeleg: false,
         monate: 6,
         laengere_unterbrechungen: false,
         anerkannt: false,
@@ -1997,6 +2005,7 @@ fn weitere_profession_und_falsche_sf_variante_verlieren_ihren_ursprung() {
             grund: WeitereProfessionsgrund::Veteran,
         });
     held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+        freie_auspraegung: None,
         katalog: referenz(
             &paket,
             Katalogart::Sonderfertigkeit,
@@ -2009,6 +2018,7 @@ fn weitere_profession_und_falsche_sf_variante_verlieren_ihren_ursprung() {
             "neutrales-werkzeug",
         )),
         lernbeleg: Some(Sonderfertigkeitslernbeleg {
+            reisebeleg: false,
             monate: 6,
             laengere_unterbrechungen: false,
             anerkannt: false,

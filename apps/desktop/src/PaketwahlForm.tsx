@@ -89,6 +89,20 @@ export function PaketwahlForm({
                         onChange({
                           ...auswahl,
                           eintrag: o.schluessel,
+                          sonderfertigkeitsalternativen: Object.fromEntries(
+                            Object.entries(
+                              auswahl.sonderfertigkeitsalternativen ?? {},
+                            ).filter(([id]) =>
+                              vorherigeSfInstanzen.includes(id),
+                            ),
+                          ),
+                          sonderfertigkeitsbenennungen: Object.fromEntries(
+                            Object.entries(
+                              auswahl.sonderfertigkeitsbenennungen ?? {},
+                            ).filter(([id]) =>
+                              vorherigeSfInstanzen.includes(id),
+                            ),
+                          ),
                           sonderfertigkeitswahlen: Object.fromEntries(
                             Object.entries(
                               auswahl.sonderfertigkeitswahlen ?? {},
@@ -199,6 +213,32 @@ export function PaketwahlForm({
                                     ),
                                 ),
                               ),
+                          sonderfertigkeitsalternativen: e.target.checked
+                            ? auswahl.sonderfertigkeitsalternativen
+                            : Object.fromEntries(
+                                Object.entries(
+                                  auswahl.sonderfertigkeitsalternativen ?? {},
+                                ).filter(
+                                  ([id]) =>
+                                    vorherigeSfInstanzen.includes(id) ||
+                                    !id.startsWith(
+                                      `paket-sf:${v.schluessel.katalogart}:${v.schluessel.id}:`,
+                                    ),
+                                ),
+                              ),
+                          sonderfertigkeitsbenennungen: e.target.checked
+                            ? auswahl.sonderfertigkeitsbenennungen
+                            : Object.fromEntries(
+                                Object.entries(
+                                  auswahl.sonderfertigkeitsbenennungen ?? {},
+                                ).filter(
+                                  ([id]) =>
+                                    vorherigeSfInstanzen.includes(id) ||
+                                    !id.startsWith(
+                                      `paket-sf:${v.schluessel.katalogart}:${v.schluessel.id}:`,
+                                    ),
+                                ),
+                              ),
                           sonderfertigkeitsbelege: e.target.checked
                             ? auswahl.sonderfertigkeitsbelege
                             : Object.fromEntries(
@@ -223,6 +263,62 @@ export function PaketwahlForm({
                 ))}
               </fieldset>
             )}
+            {formular.sonderfertigkeitsalternativen?.map((wahl) => {
+              const aktuell =
+                auswahl.sonderfertigkeitsalternativen &&
+                wahl.instanz_id in auswahl.sonderfertigkeitsalternativen
+                  ? auswahl.sonderfertigkeitsalternativen[wahl.instanz_id]
+                  : wahl.aktuelle_wahl;
+              return (
+                <fieldset
+                  className="paket-sf-alternative"
+                  data-instanz={wahl.instanz_id}
+                  key={wahl.instanz_id}
+                >
+                  <legend>Sonderfertigkeitsalternative</legend>
+                  <p>{wahl.beschreibung}</p>
+                  <label>
+                    Sonderfertigkeit
+                    <select
+                      value={aktuell ?? ""}
+                      disabled={wahl.erworben}
+                      onChange={(event) =>
+                        onChange({
+                          ...auswahl,
+                          sonderfertigkeitsalternativen: {
+                            ...auswahl.sonderfertigkeitsalternativen,
+                            [wahl.instanz_id]: event.target.value || null,
+                          },
+                          sonderfertigkeitswahlen: {
+                            ...auswahl.sonderfertigkeitswahlen,
+                            [wahl.instanz_id]: null,
+                          },
+                          sonderfertigkeitsbenennungen: {
+                            ...auswahl.sonderfertigkeitsbenennungen,
+                            [wahl.instanz_id]: null,
+                          },
+                          sonderfertigkeitsbelege: {
+                            ...auswahl.sonderfertigkeitsbelege,
+                            [wahl.instanz_id]: null,
+                          },
+                        })
+                      }
+                    >
+                      <option value="">Bitte wählen</option>
+                      {wahl.optionen.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.anzeig_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {wahl.erworben && (
+                    <p>Die erworbene Auswahl bleibt gebunden.</p>
+                  )}
+                  {renderSource(wahl.quelle)}
+                </fieldset>
+              );
+            })}
             {formular.sonderfertigkeitswahlen?.map((wahl) => {
               const variante =
                 auswahl.sonderfertigkeitswahlen &&
@@ -282,7 +378,39 @@ export function PaketwahlForm({
                       erhalten.
                     </p>
                   )}
-                  {wahl.bindung_fest ? (
+                  {wahl.freie_auspraegung ? (
+                    <label>
+                      Benannte Ausprägung
+                      <input
+                        type="text"
+                        maxLength={200}
+                        disabled={wahl.erworben}
+                        value={
+                          auswahl.sonderfertigkeitsbenennungen &&
+                          wahl.instanz_id in
+                            auswahl.sonderfertigkeitsbenennungen
+                            ? (auswahl.sonderfertigkeitsbenennungen[
+                                wahl.instanz_id
+                              ] ?? "")
+                            : (wahl.aktuelle_benennung ?? "")
+                        }
+                        onChange={(event) =>
+                          onChange({
+                            ...auswahl,
+                            sonderfertigkeitsbenennungen: {
+                              ...auswahl.sonderfertigkeitsbenennungen,
+                              [wahl.instanz_id]: event.target.value || null,
+                            },
+                            sonderfertigkeitsbelege: {
+                              ...auswahl.sonderfertigkeitsbelege,
+                              [wahl.instanz_id]: null,
+                            },
+                          })
+                        }
+                      />
+                      <span>{wahl.freie_auspraegung}</span>
+                    </label>
+                  ) : wahl.bindung_fest ? (
                     <div>
                       <p>
                         Fest vorgegeben:{" "}
@@ -324,6 +452,12 @@ export function PaketwahlForm({
                       {wahl.kontext ? "Kontext" : "Ausprägung"}
                       <select
                         value={variante ?? ""}
+                        disabled={
+                          wahl.erworben &&
+                          formular.sonderfertigkeitsalternativen?.some(
+                            (a) => a.instanz_id === wahl.instanz_id,
+                          )
+                        }
                         onChange={(event) =>
                           onChange({
                             ...auswahl,
@@ -365,12 +499,32 @@ export function PaketwahlForm({
                   {kontextoption && renderSource(kontextoption.quelle)}
                   {wahl.aufenthalt_minimum_monate !== null && (
                     <>
+                      {wahl.reisebeleg_erlaubt && (
+                        <label className="checkbox-label">
+                          <input
+                            type="checkbox"
+                            checked={beleg?.reisebeleg ?? false}
+                            onChange={(event) =>
+                              setBeleg({
+                                monate: 0,
+                                laengere_unterbrechungen: false,
+                                anerkannt: false,
+                                begruendung: "",
+                                reisebeleg: event.target.checked,
+                              })
+                            }
+                          />
+                          Beleg durch häufigere Reisen (Spielleiterentscheid)
+                        </label>
+                      )}
                       <label>
                         Aufenthaltsmonate (mindestens{" "}
                         {wahl.aufenthalt_minimum_monate})
                         <input
                           type="number"
-                          disabled={bindungWiderspruechlich}
+                          disabled={
+                            bindungWiderspruechlich || beleg?.reisebeleg
+                          }
                           min={0}
                           max={65535}
                           step={1}
@@ -392,22 +546,25 @@ export function PaketwahlForm({
                       </label>
                       {beleg && (
                         <>
-                          <label className="checkbox-label">
-                            <input
-                              type="checkbox"
-                              disabled={bindungWiderspruechlich}
-                              checked={beleg.laengere_unterbrechungen}
-                              onChange={(event) =>
-                                setBeleg({
-                                  ...beleg,
-                                  laengere_unterbrechungen:
-                                    event.target.checked,
-                                })
-                              }
-                            />
-                            Längere Unterbrechungen
-                          </label>
-                          {beleg.laengere_unterbrechungen && (
+                          {!beleg.reisebeleg && (
+                            <label className="checkbox-label">
+                              <input
+                                type="checkbox"
+                                disabled={bindungWiderspruechlich}
+                                checked={beleg.laengere_unterbrechungen}
+                                onChange={(event) =>
+                                  setBeleg({
+                                    ...beleg,
+                                    laengere_unterbrechungen:
+                                      event.target.checked,
+                                  })
+                                }
+                              />
+                              Längere Unterbrechungen
+                            </label>
+                          )}
+                          {(beleg.laengere_unterbrechungen ||
+                            beleg.reisebeleg) && (
                             <>
                               <label className="checkbox-label">
                                 <input
@@ -421,7 +578,9 @@ export function PaketwahlForm({
                                     })
                                   }
                                 />
-                                Aufenthalt trotz Unterbrechungen anerkannt
+                                {beleg.reisebeleg
+                                  ? "Reisebeleg durch Spielleitung anerkannt"
+                                  : "Aufenthalt trotz Unterbrechungen anerkannt"}
                               </label>
                               <label>
                                 Begründung

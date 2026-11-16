@@ -949,6 +949,8 @@ pub(crate) mod tests {
         let vorher = sitzung.zustand.lock().unwrap().as_ref().unwrap().clone();
         let aenderung = WizardAenderungDto::Paketauswahl {
             auswahl: WizardPaketaenderungDto {
+                sonderfertigkeitsalternativen: Default::default(),
+                sonderfertigkeitsbenennungen: Default::default(),
                 bereich: WizardPaketbereich::Rasse,
                 eintrag: Some(WizardKatalogschluesselDto {
                     katalogart: heldenprogramm_domain::Katalogart::Rasse,

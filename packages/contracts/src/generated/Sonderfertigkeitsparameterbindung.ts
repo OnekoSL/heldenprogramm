@@ -6,7 +6,7 @@ import type { Sonderfertigkeitskontextoption } from "./Sonderfertigkeitskontexto
 /**
  * Die Parameter gehören zur einzelnen Paketvergabe, nicht zur Identität der SF.
  */
-export type Sonderfertigkeitsparameterbindung = { "art": "kontextauswahl", beschreibung: string, optionen: Array<Sonderfertigkeitskontextoption>, } | { "art": "ausstehend", grund: OffenerGrund, detail: string, } | { "art": "fest", id: KatalogId, } | { "art": "auswahl", optionen: Array<KatalogId>,
+export type Sonderfertigkeitsparameterbindung = { "art": "benannt" } | { "art": "kontextauswahl", beschreibung: string, optionen: Array<Sonderfertigkeitskontextoption>, } | { "art": "ausstehend", grund: OffenerGrund, detail: string, } | { "art": "fest", id: KatalogId, } | { "art": "auswahl", optionen: Array<KatalogId>,
 /**
  * Lokale Vergabe-IDs desselben Ursprungspakets; keine Auswertungsreihenfolge.
  */

@@ -6,7 +6,8 @@ import type { WizardPaketaenderungDto } from "./WizardPaketaenderungDto";
 import type { WizardPaketbereich } from "./WizardPaketbereich";
 import type { WizardPaketoptionDto } from "./WizardPaketoptionDto";
 import type { WizardPaketwahlgruppeDto } from "./WizardPaketwahlgruppeDto";
+import type { WizardSonderfertigkeitsalternativeDto } from "./WizardSonderfertigkeitsalternativeDto";
 import type { WizardSonderfertigkeitswahlDto } from "./WizardSonderfertigkeitswahlDto";
 import type { WizardWurfanforderungDto } from "./WizardWurfanforderungDto";
 
-export type WizardPaketformularDto = { kataloghinweis: string | null, bereich: WizardPaketbereich, optionen: Array<WizardPaketoptionDto>, varianten: Array<WizardPaketoptionDto>, gebundene_varianten: Array<WizardKatalogschluesselDto>, wahlgruppen: Array<WizardPaketwahlgruppeDto>, wuerfe: Array<WizardWurfanforderungDto>, sonderfertigkeitswahlen?: Array<WizardSonderfertigkeitswahlDto>, voraussetzungen: Array<Professionsanforderung>, wirkungen: Array<string>, gp_kosten: number | null, aktuelle_auswahl: WizardPaketaenderungDto, freigaben: Array<WizardFreigabeanlassDto>, };
+export type WizardPaketformularDto = { sonderfertigkeitsalternativen?: Array<WizardSonderfertigkeitsalternativeDto>, kataloghinweis: string | null, bereich: WizardPaketbereich, optionen: Array<WizardPaketoptionDto>, varianten: Array<WizardPaketoptionDto>, gebundene_varianten: Array<WizardKatalogschluesselDto>, wahlgruppen: Array<WizardPaketwahlgruppeDto>, wuerfe: Array<WizardWurfanforderungDto>, sonderfertigkeitswahlen?: Array<WizardSonderfertigkeitswahlDto>, voraussetzungen: Array<Professionsanforderung>, wirkungen: Array<string>, gp_kosten: number | null, aktuelle_auswahl: WizardPaketaenderungDto, freigaben: Array<WizardFreigabeanlassDto>, };

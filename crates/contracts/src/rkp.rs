@@ -77,6 +77,12 @@ pub struct WizardPaketwahlgruppeDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WizardPaketaenderungDto {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub sonderfertigkeitsalternativen: BTreeMap<InstanzId, Option<KatalogId>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub sonderfertigkeitsbenennungen: BTreeMap<InstanzId, Option<String>>,
     pub bereich: WizardPaketbereich,
     pub eintrag: Option<WizardKatalogschluesselDto>,
     pub varianten: Vec<WizardKatalogschluesselDto>,
@@ -112,6 +118,9 @@ pub struct WizardFreigabeanlassDto {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct WizardPaketformularDto {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub sonderfertigkeitsalternativen: Vec<WizardSonderfertigkeitsalternativeDto>,
     pub kataloghinweis: Option<String>,
     pub bereich: WizardPaketbereich,
     pub optionen: Vec<WizardPaketoptionDto>,
@@ -131,6 +140,15 @@ pub struct WizardPaketformularDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct WizardSonderfertigkeitswahlDto {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub freie_auspraegung: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub aktuelle_benennung: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<_>", optional)]
+    pub reisebeleg_erlaubt: bool,
     pub instanz_id: InstanzId,
     pub titel: String,
     pub bindung_fest: bool,
@@ -143,6 +161,17 @@ pub struct WizardSonderfertigkeitswahlDto {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub kontext: Option<WizardSonderfertigkeitskontextDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardSonderfertigkeitsalternativeDto {
+    pub instanz_id: InstanzId,
+    pub beschreibung: String,
+    pub optionen: Vec<WizardKatalogoptionDto>,
+    pub aktuelle_wahl: Option<KatalogId>,
+    pub erworben: bool,
+    pub quelle: Quellenreferenz,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

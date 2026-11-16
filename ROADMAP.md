@@ -263,6 +263,11 @@ und die gezielten 52 Fachprüfungen bestehen. Der private Variantenbindungsnachw
 grenzt 32 noch nicht ausführbare Pakete konkret ab. Eine vollständige RKP-Freigabe
 oder die Behebung der fünf bekannten Referenzheldenfehler folgt daraus nicht.
 
+Der Novadi-Teilauftrag vom 2026-11-16 ergänzt in alpha.13 die automatische
+Wüstenkunde für beide belegten Geschlechtskontexte und ihre Oasenvarianten.
+Der bestehende Schema-14-Vertrag und feste Lernbelege reichen dafür aus;
+Vollprofilregeln und die allgemeine CORE-005-Freigabe bleiben offen.
+
 Der begrenzte Handwerker-Referenzpfad ist am 2026-11-06 als Schreiner/Tischler
 mit expliziten Pflichtwahlen vervollständigt. Abschluss, echte Dateispeicherung
 und Wiederöffnung, stabile Druckprojektion sowie Windows-Oberfläche und

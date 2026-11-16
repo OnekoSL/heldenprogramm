@@ -1,6 +1,6 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Stand: 2026-11-15; Umsetzung begonnen am 2026-10-21, vollständige Abnahme offen.
+Stand: 2026-11-16; Umsetzung begonnen am 2026-10-21, vollständige Abnahme offen.
 
 ## Aktueller Abgleich
 
@@ -14,16 +14,32 @@ Ersetzungen/Entfernungen sind unten gesondert beschrieben.
 
 Das bedeutet noch keine vollständige freie RKP-Auswahl:
 
-| Bereich            | Vorhanden                                                                                                                        | Noch offen                                                                                                                                                                                                           |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                  | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                               |
-| Fachkern           | Allgemeine Paketauflösung, quelllokale SF-Änderungen und belegte Kontextauswahl in Schema 13, Pflichtwahlen und Konfliktabgleich | Weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                                           |
-| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                    | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                      |
-| Abnahme            | Alle 539 technischen Professionspfade werden ausgewertet; vollständiger Handwerker-Datei-/PDF-/Windows-Rundlauf                  | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Der alte Verweis auf sechs Gruppen benennt noch keine sechs konkret belegten Szenarien. |
+| Bereich            | Vorhanden                                                                                                                                                      | Noch offen                                                                                                                                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                               |
+| Fachkern           | Allgemeine Paketauflösung, quelllokale SF-Änderungen und belegte Kontextauswahl sowie alternative SF-Angebote in Schema 14, Pflichtwahlen und Konfliktabgleich | Weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                                           |
+| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                  | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                      |
+| Abnahme            | Alle 539 technischen Professionspfade werden ausgewertet; vollständiger Handwerker-Datei-/PDF-/Windows-Rundlauf                                                | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Der alte Verweis auf sechs Gruppen benennt noch keine sechs konkret belegten Szenarien. |
 
 Die 539 technischen Pfade umfassen die 538 Quellprofile und den zusätzlichen
 Schreiner-Teilpfad. Eine erfolgreiche Auswertung ist keine Vollständigkeitsfreigabe
 eines Helden mit allen notwendigen Entscheidungen.
+
+## Begrenzter Novadi-Geländekundekontext, alpha.13
+
+WdH3 S.54–55 gewährt beiden belegten Geschlechtskontexten automatisch
+Wüstenkunde; die Oasenvarianten ändern diese SF nicht. Eine separate aufgelöste
+Kulturregel bindet deshalb genau einen festen Platz an diese Kontexte.
+Die bisherigen drei Vollprofilregeln bleiben ausstehend. Die Zuordnung eines
+vollständigen historischen Profils unabhängig vom Geschlecht ist weiterhin offen.
+
+Schema 14 reicht aus: zwölf Monate Aufenthalt, Unterbrechungsentscheidung und
+Begründung werden über den bestehenden Wizard eingegeben, niemals angenommen.
+Kontextverlust entfernt nur einen rein automatisch erzeugten Eintrag; ein eigener
+Beleg bleibt als unwirksamer Konflikt erhalten. Bereichsgrenzen, Fremdherkunft,
+Kostenstaffel, historische Quellversion und Dateiroundtrip sind in 20 privaten
+Fällen registriert. Die Windows-Matrix ergänzt einen Novadi-/Oasen-Rundlauf.
+Aktueller Abschluss- und Prüfstand: [TODO](../../TODO.md).
 
 ## Abgeschlossener Folgeschritt: feste Paketbelege
 
@@ -99,11 +115,16 @@ Kontextoption erfordert eine ausdrückliche Wahl. Nicht belegte Zuordnungen und
 andere offene Hirtenregeln bleiben ungeklärt. [ADR 0037](../adr/0037-kontextgebundene-paket-sf-auswahl.md)
 beschreibt den Vertrag; eine allgemeine Professionsfreigabe folgt daraus nicht.
 
-Als nächster begrenzter Teilauftrag folgt die Alternative
-Geländekunde/Ortskenntnis beim Fernhändler. Weitere kontextabhängig passende
-Geländearten bleiben gesondert abzugleichen. Beim Novadi fehlt die
-Formalisierung seines historischen Schema-7-Kulturprofils; die allgemeine
-Auswertung freigegebener Kultur-Kontextregeln ist seit Schema 11 vorhanden.
+Die begrenzte Fernhändler-Alternative Geländekunde/Ortskenntnis ist mit
+Schema 14 / alpha.12 umgesetzt: genau ein Rabattplatz, getrennte Ausprägung,
+Aufenthalts- oder zugelassene Reisebelege, Kauffahrer-Vererbung und eigene
+Quellen-/Fallmatrix. Kommerzielles Interesse und weitere offene
+Fernhändlerregeln bleiben gesonderte Aufträge. [ADR 0038](../adr/0038-alternative-paket-sf-und-benannte-auspraegungen.md)
+beschreibt den Vertrag. Der anschließende Novadi-Geländekunde-Kontext ist mit
+alpha.13 umgesetzt; sein begrenzter Umfang ist oben beschrieben.
+Weitere Hirtenkontexte bleiben separat abzugleichen. Beim Novadi fehlt weiterhin
+die vollständige Formalisierung seines historischen Schema-7-Kulturprofils;
+die allgemeine Auswertung freigegebener Kultur-Kontextregeln ist seit Schema 11 vorhanden.
 Alte Kontextblöcke werden durch einen neuen Paketcontainer nicht aktiviert.
 Die historischen Einzelberichte bleiben erhalten; aktuelle Fortschritte werden
 ergänzt, statt frühere Prüfstände umzudeuten.

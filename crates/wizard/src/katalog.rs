@@ -88,6 +88,12 @@ fn sf_wahlformular(
             let parent = referenz_id(&w.zustand.katalog)?;
             let definition = paket.kataloge.sonderfertigkeit.get(&katalog_id(parent))?;
             Some(WizardSonderfertigkeitswahlDto {
+                freie_auspraegung: w
+                    .benannt
+                    .then(|| definition.freie_auspraegung.clone())
+                    .flatten(),
+                aktuelle_benennung: w.zustand.freie_auspraegung.clone(),
+                reisebeleg_erlaubt: definition.reisebeleg_erlaubt,
                 instanz_id: w.zustand.instanz_id,
                 titel: definition.anzeig_name.clone(),
                 bindung_fest: w.bindung_fest,
@@ -125,6 +131,42 @@ fn sf_wahlformular(
                     })
                     .collect(),
             })
+        })
+        .collect()
+}
+
+fn sf_alternativenformular(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    bereich: WizardPaketbereich,
+) -> Vec<WizardSonderfertigkeitsalternativeDto> {
+    heldenprogramm_rule_engine::paketsonderfertigkeitsalternativen(held, paket)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|w| match bereich {
+            WizardPaketbereich::Rasse => w.herkunft == Sonderfertigkeitsherkunft::Rasse,
+            WizardPaketbereich::Kultur => w.herkunft == Sonderfertigkeitsherkunft::Kultur,
+            WizardPaketbereich::Profession => w.herkunft == Sonderfertigkeitsherkunft::Profession,
+        })
+        .map(|w| WizardSonderfertigkeitsalternativeDto {
+            instanz_id: w.instanz_id,
+            beschreibung: w.beschreibung,
+            aktuelle_wahl: w.aktuelle_wahl,
+            erworben: w.erworben,
+            quelle: w.quelle.clone(),
+            optionen: w
+                .optionen
+                .into_iter()
+                .filter_map(|o| {
+                    let key = daten_schluessel(&o.sonderfertigkeit)?;
+                    let sf = paket.kataloge.sonderfertigkeit.get(&key.id)?;
+                    Some(WizardKatalogoptionDto {
+                        id: o.id,
+                        anzeig_name: sf.anzeig_name.clone(),
+                        quelle: w.quelle.clone(),
+                    })
+                })
+                .collect(),
         })
         .collect()
 }
@@ -186,15 +228,28 @@ pub(super) fn aktueller_entwurf(
             }
         }
     }
+    let sf_angebote = sf_wahlformular(held, paket, bereich);
     WizardPaketaenderungDto {
-        sonderfertigkeitsbelege: sf_wahlformular(held, paket, bereich)
+        sonderfertigkeitsalternativen: sf_alternativenformular(held, paket, bereich)
+            .into_iter()
+            .map(|w| (w.instanz_id, w.aktuelle_wahl))
+            .collect(),
+        sonderfertigkeitsbenennungen: sf_angebote
+            .clone()
+            .into_iter()
+            .filter(|w| w.freie_auspraegung.is_some())
+            .map(|w| (w.instanz_id, w.aktuelle_benennung))
+            .collect(),
+        sonderfertigkeitsbelege: sf_angebote
+            .clone()
             .into_iter()
             .filter(|w| w.aufenthalt_minimum_monate.is_some())
             .map(|w| (w.instanz_id, w.aktueller_lernbeleg))
             .collect(),
-        sonderfertigkeitswahlen: sf_wahlformular(held, paket, bereich)
+        sonderfertigkeitswahlen: sf_angebote
+            .clone()
             .into_iter()
-            .filter(|w| !w.bindung_fest)
+            .filter(|w| !w.bindung_fest && w.freie_auspraegung.is_none())
             .map(|w| (w.instanz_id, w.aktuelle_variante))
             .collect(),
         bereich,
@@ -730,6 +785,7 @@ pub(super) fn formular(
         })
         .unwrap_or_default();
     WizardPaketformularDto {
+        sonderfertigkeitsalternativen: sf_alternativenformular(held, paket, bereich),
         sonderfertigkeitswahlen: sf_wahlformular(held, paket, bereich),
         kataloghinweis: (paket.manifest.schema_version.wert() < 8).then(|| "Dieses Regelpaket enthält bisher nur einen Ausschnitt der Rassen, Kulturen und Professionen. Auch die vorhandenen Paketwirkungen sind noch nicht vollständig übertragen.".into()),
         bereich,
@@ -749,12 +805,13 @@ pub(super) fn formular(
 pub(super) fn anwenden(
     held: &mut Heldenentwurf,
     paket: &Regelpaket,
-    a: WizardPaketaenderungDto,
+    mut a: WizardPaketaenderungDto,
 ) -> Result<(), WizardAenderungsfehler> {
     // Ein regulärer Profilwechsel sendet noch Eingaben der vorherigen Slots.
     // Nur diese tatsächlich angebotenen Ursprünge dürfen dem anschließenden
     // strukturierten Abgleich zur Bestätigung vorgelegt werden.
     let alte_sf_angebote = sf_wahlformular(held, paket, a.bereich);
+    let alte_alternativen = sf_alternativenformular(held, paket, a.bereich);
     let alte_sf_zustaende = heldenprogramm_rule_engine::paketsonderfertigkeitswahlen(held, paket)
         .map_err(enginefehler)?
         .into_iter()
@@ -960,10 +1017,49 @@ pub(super) fn anwenden(
             gewicht_stein: None,
         });
     }
+    let alternativen = sf_alternativenformular(held, paket, a.bereich);
+    for (instanz, wahl) in &a.sonderfertigkeitsalternativen {
+        let alt = alte_alternativen.iter().find(|w| &w.instanz_id == instanz);
+        if !alternativen.iter().any(|w| &w.instanz_id == instanz) {
+            if alt.is_some_and(|w| &w.aktuelle_wahl == wahl) {
+                continue;
+            }
+            return Err(eingabefehler(
+                "Die SF-Alternative gehört nicht zu diesem Paketbereich.",
+                "/sonderfertigkeiten",
+            ));
+        }
+        heldenprogramm_rule_engine::waehle_paketsonderfertigkeitsalternative(
+            held,
+            paket,
+            instanz,
+            wahl.as_ref(),
+        )
+        .map_err(|e| eingabefehler(&e, "/sonderfertigkeiten"))?;
+        if alt.is_some_and(|w| &w.aktuelle_wahl != wahl && w.aktuelle_wahl.is_some()) {
+            if let Some(alt) = alte_sf_angebote.iter().find(|s| &s.instanz_id == instanz) {
+                if a.sonderfertigkeitswahlen.get(instanz) == Some(&alt.aktuelle_variante) {
+                    a.sonderfertigkeitswahlen.remove(instanz);
+                }
+                if a.sonderfertigkeitsbenennungen.get(instanz) == Some(&alt.aktuelle_benennung) {
+                    a.sonderfertigkeitsbenennungen.remove(instanz);
+                }
+                if a.sonderfertigkeitsbelege.get(instanz) == Some(&alt.aktueller_lernbeleg) {
+                    a.sonderfertigkeitsbelege.remove(instanz);
+                }
+            }
+        }
+    }
     let angebote = sf_wahlformular(held, paket, a.bereich);
     let mut ausgewertet =
         heldenprogramm_rule_engine::werte_heldenentwurf_aus(held, paket).map_err(enginefehler)?;
     for (instanz, variante) in a.sonderfertigkeitswahlen {
+        if variante.is_none()
+            && alternativen.iter().any(|w| w.instanz_id == instanz)
+            && !angebote.iter().any(|w| w.instanz_id == instanz)
+        {
+            continue;
+        }
         let Some(angebot) = angebote
             .iter()
             .chain(&alte_sf_angebote)
@@ -977,6 +1073,15 @@ pub(super) fn anwenden(
         if angebot.bindung_fest && variante.is_none() {
             return Err(eingabefehler(
                 "Die feste Ausprägung der Paketvergabe darf nicht gelöscht werden.",
+                "/sonderfertigkeiten",
+            ));
+        }
+        if angebot.freie_auspraegung.is_some() {
+            if variante.is_none() {
+                continue;
+            }
+            return Err(eingabefehler(
+                "Diese Auswahl verlangt eine benannte Ausprägung.",
                 "/sonderfertigkeiten",
             ));
         }
@@ -1043,6 +1148,16 @@ pub(super) fn anwenden(
             .iter_mut()
             .find(|sf| sf.instanz_id == instanz)
             .expect("projizierte Vergabe");
+        if alternativen.iter().any(|w| w.instanz_id == instanz)
+            && sf.erworben
+            && sf.zahlungswaehrung != Zahlungswaehrung::Enthalten
+            && sf.variante.as_ref().and_then(referenz_id) != referenz.as_ref().and_then(referenz_id)
+        {
+            return Err(eingabefehler(
+                "Eine erworbene Ausprägung dieses Angebots kann nicht umgewählt werden.",
+                "/sonderfertigkeiten",
+            ));
+        }
         if sf.variante.as_ref().and_then(referenz_id) != referenz.as_ref().and_then(referenz_id)
             && !a.sonderfertigkeitsbelege.contains_key(&instanz)
         {
@@ -1052,7 +1167,69 @@ pub(super) fn anwenden(
         }
         sf.variante = referenz;
     }
+    for (instanz, name) in a.sonderfertigkeitsbenennungen {
+        if name.is_none()
+            && alternativen.iter().any(|w| w.instanz_id == instanz)
+            && !angebote
+                .iter()
+                .any(|w| w.instanz_id == instanz && w.freie_auspraegung.is_some())
+        {
+            continue;
+        }
+        let angebot = angebote
+            .iter()
+            .chain(&alte_sf_angebote)
+            .find(|w| w.instanz_id == instanz && w.freie_auspraegung.is_some())
+            .ok_or_else(|| {
+                eingabefehler(
+                    "Die benannte Ausprägung gehört nicht zu diesem Paketplatz.",
+                    "/sonderfertigkeiten",
+                )
+            })?;
+        let name = name.map(|s| s.trim().to_owned()).filter(|s| !s.is_empty());
+        if name
+            .as_ref()
+            .is_some_and(|s| s.chars().count() > 200 || s.chars().any(char::is_control))
+        {
+            return Err(eingabefehler(
+                "Die Ausprägung benötigt einen Namen mit höchstens 200 Zeichen ohne Steuerzeichen.",
+                "/sonderfertigkeiten",
+            ));
+        }
+        let Some(sf) = ausgewertet
+            .sonderfertigkeiten
+            .iter_mut()
+            .find(|s| s.instanz_id == instanz)
+        else {
+            if name.is_none() {
+                continue;
+            }
+            return Err(eingabefehler(
+                "Der Paketplatz ist nicht mehr wirksam.",
+                "/sonderfertigkeiten",
+            ));
+        };
+        if sf.freie_auspraegung != name {
+            if sf.erworben && sf.zahlungswaehrung != Zahlungswaehrung::Enthalten {
+                return Err(eingabefehler(
+                    "Eine erworbene Ortsausprägung kann nicht umbenannt werden.",
+                    "/sonderfertigkeiten",
+                ));
+            }
+            sf.lernbeleg = None;
+            if a.sonderfertigkeitsbelege.get(&instanz) == Some(&angebot.aktueller_lernbeleg) {
+                a.sonderfertigkeitsbelege.remove(&instanz);
+            }
+            sf.freie_auspraegung = name;
+        }
+    }
     for (instanz, beleg) in a.sonderfertigkeitsbelege {
+        if beleg.is_none()
+            && alternativen.iter().any(|w| w.instanz_id == instanz)
+            && !angebote.iter().any(|w| w.instanz_id == instanz)
+        {
+            continue;
+        }
         if !angebote
             .iter()
             .chain(&alte_sf_angebote)

@@ -9,4 +9,8 @@ import type { Sonderfertigkeitsmarker } from "./Sonderfertigkeitsmarker";
 import type { Sonderfertigkeitsvariante } from "./Sonderfertigkeitsvariante";
 import type { Sonderfertigkeitswirkung } from "./Sonderfertigkeitswirkung";
 
-export type Sonderfertigkeitseintrag = { id: KatalogId, anzeig_name: string, kategorie: Sonderfertigkeitskategorie, marker: Array<Sonderfertigkeitsmarker>, voraussetzungen: Array<Bedingung>, verbreitung: Regelverbreitung, kosten: Sonderfertigkeitskosten, varianten: Array<Sonderfertigkeitsvariante>, bei_generierung_waehlbar: boolean, ersatzverbilligung_uebertragbar: boolean, wirkungen?: Array<Sonderfertigkeitswirkung>, aufenthalt_monate?: number | null, quelle: Quellenreferenz, };
+export type Sonderfertigkeitseintrag = { id: KatalogId, anzeig_name: string, kategorie: Sonderfertigkeitskategorie, marker: Array<Sonderfertigkeitsmarker>, voraussetzungen: Array<Bedingung>, verbreitung: Regelverbreitung, kosten: Sonderfertigkeitskosten, varianten: Array<Sonderfertigkeitsvariante>,
+/**
+ * Beschreibung einer ausdrücklich benannten, nicht katalogisierten Ausprägung.
+ */
+freie_auspraegung?: string | null, reisebeleg_erlaubt?: boolean, bei_generierung_waehlbar: boolean, ersatzverbilligung_uebertragbar: boolean, wirkungen?: Array<Sonderfertigkeitswirkung>, aufenthalt_monate?: number | null, quelle: Quellenreferenz, };

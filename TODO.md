@@ -188,19 +188,23 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-11-15. `CORE-005` bleibt die einzige Aufgabe mit Status
-`in-progress` und Priorität P0. Der begrenzte Hirten-/Geländekunde-Teilauftrag
-ist umgesetzt; weitere Hirtenkontexte bleiben ausdrücklich offen. Der nächste
-fachliche Teilauftrag ist die Alternative Geländekunde/Ortskenntnis beim
-Fernhändler einschließlich eigener Quellen- und Fallmatrix. Beim Novadi besteht die allgemeine
-Kultur-Kontextauswertung seit Schema 11; sein historisches Schema-7-Profil ist
-weiterhin nicht entsprechend formalisiert und freigegeben. Maßgeblich ist der
+Stand: 2026-11-16. `CORE-005` bleibt die einzige Aufgabe mit Status
+`in-progress` und Priorität P0. Nach Hirte und Fernhändler ist der begrenzte
+Novadi-Geländekunde-Kontext umgesetzt (bestehendes Schema 14 / alpha.13).
+Beide belegten Geschlechtskontexte erhalten automatische Wüstenkunde mit eigenem
+Aufenthaltsbeleg; ihre Oasenvarianten erben denselben Platz. Die übrigen
+Novadi-Vollprofilregeln bleiben offen. Der Fernhändler-/Novadi-Stand wird als
+gemeinsame Code- und Datenbasis konsolidiert und über den privaten CI-Verweis
+zusammen geprüft. Für den nächsten fachlichen Teilauftrag sind die
+verbleibenden Klauseln gesondert abzugrenzen, insbesondere Kommerzielles Interesse
+beim Fernhändler oder noch unbelegte Hirtenkontexte. Maßgeblich ist der
 [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md).
 
 Die Konsolidierung des vorhandenen Code- und Datenstands ergänzt keine neue
 Regelmechanik und erteilt keine weitere RKP-Freigabe. Beide `pnpm check` sind am
-2026-11-15 bestanden, einschließlich 63 Oberflächenprüfungen, 289 privaten
-Node-Prüfungen und normalem Windows-Build. Das gesonderte RKP-Vollständigkeitsgate
+2026-11-16 bestanden, einschließlich 66 Oberflächenprüfungen, 303 privaten
+Node-Prüfungen und normalem Windows-Build. Auch die 325 privaten Rust-Tests und
+alle 13 Windows-Szenarien bestehen. Das gesonderte RKP-Vollständigkeitsgate
 meldet weiterhin 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.
 Die 539 technischen Professionspfade belegen Erreichbarkeit und Auswertung;
 vollständig gewählte Helden je eigenständig wählbarem Profil bleiben Teil der
@@ -405,6 +409,94 @@ Arbeitsstand.
 Die strenge RKP-Abnahme meldet weiterhin 0 fehlende und 724 nicht vollständig
 freigegebene Quellpakete. Dieser Teilabschluss ist keine vollständige
 Hirtenprofession und keine allgemeine CORE-005-Freigabe.
+
+### Begrenzte Fernhändler-Alternative (2026-11-15)
+
+Umgesetzt mit Schema 14 / Arbeitsstand alpha.12: genau ein quellengebundener
+Rabattplatz für Geländekunde **oder** Ortskenntnis. Kauffahrer erbt denselben
+Platz unverändert. Die private Quellenmatrix bindet WdH3 S.124–125/276–277
+an Original-PDF, Vollseiten und Textbelege; die Fallmatrix umfasst 20 Rust-Fälle.
+[ADR 0038](docs/adr/0038-alternative-paket-sf-und-benannte-auspraegungen.md)
+dokumentiert den neutralen Vertrag.
+
+Geländeauswahl bzw. benannte Örtlichkeit, Lernbeleg und Erwerb sind getrennt.
+Es gibt keine Vorauswahl und keinen automatischen Erwerb. Geländekunde verlangt
+zwölf Monate; Ortskenntnis sechs Monate oder ausdrücklich von der Spielleitung
+anerkannte und begründete häufige Reisen. Räumliche Grenzen bleiben eine
+begründete Benutzer-/Spielleiterangabe. Der Zweigwechsel betrifft nur den eigenen
+unbezahlten Platz; bezahlte Zweige und Ausprägungen sind nicht umdeutbar. Fremde
+Paketquellen und eigene Käufe bleiben erhalten. Staffel, Duplikatprüfung,
+Speichern/Laden und Druckprojektion berücksichtigen benannte Ausprägungen.
+
+Die bislang zusammengeklebte SF-/Kommerzielles-Interesse-Klausel ist getrennt.
+Die Talentwahl und Umverteilung, restliche Ausrüstung/Referenzen und die
+vollständige Professionsabnahme bleiben offen. Freie Zusatzkäufe erhalten keine
+neue Generierungsfreigabe. Historische Schema-Snapshots bleiben unverändert;
+ein gebundener Fortsetzungsnachweis sichert den reproduzierbaren Transfer.
+`RKP-Fernhaendler starten.bat` öffnet alpha.12; bestehende Starter bleiben erhalten.
+
+Prüfstand 2026-11-16: `pnpm check` in beiden Repositories bestanden, einschließlich 66 UI-
+und 299 Node-Tests. Die vollständige private Rust-Konformität besteht mit
+305 Tests, darunter alle 20 Fernhändler-Fälle; kein Fall ist übersprungen.
+Alle zwölf Windows-Szenarien sind abgenommen: elf Bestandsszenarien im gesamten
+Lauf und der neue Fernhändlerfall im gezielten Abschlusslauf nach Korrektur eines
+über den Dateiwechsel hinweg gehaltenen WebDriver-Elements. Wahl, Reisebeleg,
+Kauffahrer sowie Speichern/Wiederöffnen sind dabei über die echte Oberfläche geprüft.
+Quellenprüfung, vollständiger RKP-Transfer und zwei bytegleiche Paketbauten sind
+grün. Alle 57 privaten PDF-Seiten sind technisch geprüft; 14 geänderte Seiten
+(elf verschiedene Rasterbilder) zusätzlich visuell, 43 Seiten pixelgleich zur
+bisherigen Freigabe. Die strenge RKP-Abnahme bleibt erwartungsgemäß bei
+0 fehlenden und 724 nicht vollständig freigegebenen Quellpaketen.
+Die gemeinsame Konsolidierung mit Novadi ist im folgenden Abschnitt dokumentiert.
+CORE-005 bleibt `in-progress`; keine vollständige Fernhändler- oder RKP-Freigabe.
+
+### Begrenzter Novadi-Geländekundekontext (2026-11-16)
+
+Umgesetzt im bestehenden Schema 14 / Arbeitsstand alpha.13. Die Quellenmatrix
+bindet WdH3 S.54–55/276 an visuell geprüfte Vollseiten und Textbelege; 20 private
+Rust-Fälle sichern beide Geschlechtskontexte, beide Oasen, Belege, Bereichsgrenzen,
+Kontextwechsel, alte Quellversion, Fremdherkunft, Fernhändler-Kostenstaffel,
+Duplikate und echte Dateispeicherung ab.
+
+Ein fester Kulturplatz vergibt Wüstenkunde automatisch und enthalten. Zwölf
+Monate Aufenthalt bleiben eine eigene Eingabe; Reisen ersetzen sie nicht.
+Bei längeren Unterbrechungen sind Anerkennung und Begründung erforderlich.
+Männlich/weiblich und die passende Oasenvariante erhalten Platz und Beleg.
+Fehlender oder nicht formalisiert zugeordneter Kontext erzeugt keine neue
+Vergabe. Ein entfallener rein abgeleiteter Eintrag wird entfernt, eigene Belege
+bleiben als unwirksamer Konflikt erhalten; fremde Vergaben und Käufe bleiben
+unangetastet. Der Wizard nutzt die vorhandene feste Bindung und Belegeingabe.
+
+Die drei historischen Vollprofilregeln werden nicht aktiviert. GP-Angaben,
+Talente, Kulturkunde, Unauer Schule, Professionszugänge, Merkmalswerte und eine
+unabhängige Vollprofilwahl (einschließlich Achmad'Sunni) bleiben ausdrücklich
+außerhalb dieses Teilauftrags. Historische Nachweise bleiben unverändert; die
+neue gebundene Fortsetzung stellt den reproduzierbaren Kulturtransfer sicher.
+`RKP-Novadi starten.bat` öffnet das separate alpha.13-Arbeitsregelpaket.
+
+Prüfstand 2026-11-16: Beide `pnpm check` bestanden, einschließlich 91 Engine-,
+23 Wizard-, 66 UI- und 303 privater Node-Tests. Die vollständige private
+Rust-Konformität besteht mit 325 Tests, darunter alle 20 Novadi-Fälle; kein Fall
+ist übersprungen. Alle 13 Szenarien der Windows-Gesamtabnahme bestehen in einem
+Lauf, einschließlich fester Wüstenkunde, leerem Anfangsbeleg, 11/12 Monaten,
+Oasenvererbung und Speichern/Wiederöffnen des Novadi-Teilentwurfs.
+
+Originalquellen, historische Nachweise und vollständiger Kultur-/RKP-Transfer
+sind geprüft; zwei Paketbauten sind bytegleich. Alle 57 privaten PDF-Seiten sind
+technisch geprüft: 50 Seiten pixelgleich, sieben geänderte Dokumentstand-Seiten
+(sechs unterschiedliche Rasterbilder) visuell geprüft. Die Druckprojektionen
+ändern ausschließlich Paketversion und Prüfsumme, keine Fachwerte. Die
+Git-Zeilenendenprüfung erhält alle 15 gebundenen Textdateien bytegleich.
+Das strenge RKP-Gate meldet weiterhin 0 fehlende und 724 nicht vollständig
+freigegebene Quellpakete.
+
+Der normale Windows-Build ist nach der Abnahme wiederhergestellt; die Grenzen
+für Testinstrumentierung und private Regeldaten sind erneut geprüft.
+Der gemeinsame Fernhändler-/Novadi-Stand wird in beiden Repositories versioniert;
+`qa/upstream-code.json` bindet die private CI an den zugehörigen Code-Commit.
+GitHub prüft den Code-Gesamtcheck, die private Dokumentation, Fachkonformität und
+Windows-Abnahme. CORE-005 bleibt `in-progress`; keine vollständige Novadi- oder
+RKP-Freigabe.
 
 ## Erste Sonderfertigkeitsgruppe (`DATA-007`)
 

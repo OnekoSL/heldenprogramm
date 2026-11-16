@@ -79,6 +79,7 @@ fn kontextwechsel_sperrt_alte_bindung_und_erhaelt_beleg_und_kauf() {
     sf.variante = Some(parameterreferenz(&paket, "parameter-a"));
     sf.erworben = true;
     sf.lernbeleg = Some(Sonderfertigkeitslernbeleg {
+        reisebeleg: false,
         monate: 12,
         laengere_unterbrechungen: false,
         anerkannt: false,

@@ -6,4 +6,4 @@ import type { Sonderfertigkeitsvergabeart } from "./Sonderfertigkeitsvergabeart"
 import type { WizardKatalogoptionDto } from "./WizardKatalogoptionDto";
 import type { WizardSonderfertigkeitskontextDto } from "./WizardSonderfertigkeitskontextDto";
 
-export type WizardSonderfertigkeitswahlDto = { instanz_id: InstanzId, titel: string, bindung_fest: boolean, vergabe: Sonderfertigkeitsvergabeart, erworben: boolean, optionen: Array<WizardKatalogoptionDto>, aktuelle_variante: KatalogId | null, aufenthalt_minimum_monate: number | null, aktueller_lernbeleg: Sonderfertigkeitslernbeleg | null, kontext?: WizardSonderfertigkeitskontextDto, };
+export type WizardSonderfertigkeitswahlDto = { freie_auspraegung?: string, aktuelle_benennung?: string, reisebeleg_erlaubt?: boolean, instanz_id: InstanzId, titel: string, bindung_fest: boolean, vergabe: Sonderfertigkeitsvergabeart, erworben: boolean, optionen: Array<WizardKatalogoptionDto>, aktuelle_variante: KatalogId | null, aufenthalt_minimum_monate: number | null, aktueller_lernbeleg: Sonderfertigkeitslernbeleg | null, kontext?: WizardSonderfertigkeitskontextDto, };

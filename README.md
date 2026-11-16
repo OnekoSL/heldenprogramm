@@ -19,10 +19,12 @@ fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der begrenzte
 Handwerkerpfad und die lokale MCP-Steuerung sind abgenommen. Der aktuelle
 Prüfstand und die nächsten Teilaufgaben stehen in der TODO-Liste.
 
-Der begrenzte Hirten-/Geländekunde-Arbeitsstand verwendet Schema 13 / alpha.11.
-Nach Programm- und privatem Regelpaketbau startet
-`RKP-Hirten starten.bat` diese geprüfte Kontextauswahl. Die übrigen offenen
-Hirtenregeln bleiben als solche sichtbar.
+Der begrenzte Fernhändler-Arbeitsstand verwendet Schema 14 / alpha.12.
+Er ergänzt die ausdrückliche Alternative Geländekunde/Ortskenntnis mit
+getrennten Ausprägungen und Lernbelegen. Nach Programm- und privatem
+Regelpaketbau startet `RKP-Fernhaendler starten.bat` diesen Teilumfang.
+Kommerzielles Interesse und weitere offene Professionsregeln bleiben sichtbar.
+Der bisherige Hirten-Arbeitsstand alpha.11 bleibt separat startbar.
 
 Das druckbare Heldendokument entsteht in M7. Der
 [Druckplan](docs/plans/heldendokument.md) beschreibt Vorlagenabgleich,
@@ -43,6 +45,13 @@ Erstellungsschritte, validiert ihn und speichert ihn als versionierte JSON-Datei
 Der festgelegte Referenzpfad lautet:
 
 `mittellaender` → `mittellaendische-staedte` → `handwerker-handwerkerin`
+
+Der begrenzte Novadi-Geländekunde-Kontext verwendet das Arbeitsregelpaket
+`0.2.0-alpha.13` im bestehenden Schema 14. `RKP-Novadi starten.bat` öffnet diesen
+Prüfstand. Die feste Wüstenkunde benötigt einen eigenen Aufenthaltsbeleg; beide
+belegten Geschlechtskontexte und ihre Oasenvarianten nutzen denselben Kulturplatz.
+Die übrigen Novadi-Regeln bleiben offen. Einzelheiten und Prüfstand stehen in der
+[TODO-Liste](TODO.md).
 
 ## Technischer Rahmen
 

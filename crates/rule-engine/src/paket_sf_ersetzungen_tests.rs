@@ -116,6 +116,7 @@ fn parameter(sf: &Sonderfertigkeitszustand) -> Option<&str> {
 
 fn beleg() -> Sonderfertigkeitslernbeleg {
     Sonderfertigkeitslernbeleg {
+        reisebeleg: false,
         monate: 12,
         laengere_unterbrechungen: false,
         anerkannt: false,

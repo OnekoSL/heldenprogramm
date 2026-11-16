@@ -1,0 +1,31 @@
+{
+  "schema_version": 8,
+  "katalogart": "fertigkeit",
+  "eintrag": {
+    "anzeig_name": "Neutrale Kenntnis",
+    "art": "ritualkenntnis",
+    "basis_talent": false,
+    "id": "neutrale-kenntnis",
+    "probe": {
+      "art": "fest",
+      "eigenschaften": ["mu", "in", "ko"]
+    },
+    "quelle": {
+      "buchseiten": [
+        {
+          "bis": 1,
+          "von": 1
+        }
+      ],
+      "hinweis": null,
+      "pdf_seiten": [
+        {
+          "bis": 2,
+          "von": 2
+        }
+      ],
+      "quelle_id": "neutrale-quelle"
+    },
+    "steigerungsspalte": "e"
+  }
+}

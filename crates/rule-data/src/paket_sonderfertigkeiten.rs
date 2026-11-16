@@ -161,6 +161,32 @@ pub(crate) fn pruefe_ersetzungen(
     paket: &Regelpaket,
     probleme: &mut Vec<crate::validation::Regeldatenproblem>,
 ) {
+    for (id, sf) in &paket.kataloge.sonderfertigkeit {
+        if sf.freie_auspraegung.is_some() || sf.reisebeleg_erlaubt {
+            let quelle = sf.quelle.clone();
+            let pfad = format!("/kataloge/sonderfertigkeit/{}", id.as_str());
+            let version_ok = paket.manifest.schema_version.wert() >= 14
+                && paket
+                    .referenzindex
+                    .sonderfertigkeit
+                    .get(id)
+                    .and_then(|i| i.ursprungs_schema_version)
+                    .is_some_and(|v| v.wert() >= 14);
+            if !version_ok
+                || sf
+                    .freie_auspraegung
+                    .as_ref()
+                    .is_some_and(|s| s.trim().is_empty())
+                || (sf.reisebeleg_erlaubt && sf.aufenthalt_monate.is_none())
+            {
+                probleme.push(crate::validation::Regeldatenproblem {
+                    code: heldenprogramm_domain::Pruefcode::neu("SF_PARAMETERDEFINITION_UNGUELTIG").unwrap(),
+                    pfad: heldenprogramm_domain::Pruefpfad::neu(pfad).unwrap(), quelle,
+                    meldung: "Benannte Ausprägungen und Reisebelege benötigen gültige SF-Daten mit Schema 14.".into(),
+                });
+            }
+        }
+    }
     let urspruenge = paketsonderfertigkeitsurspruenge(paket);
     for ursprung in &urspruenge {
         let art = serde_json::to_value(ursprung.art).expect("Katalogart");
@@ -177,6 +203,28 @@ pub(crate) fn pruefe_ersetzungen(
         );
         let mut ziele = BTreeSet::new();
         for operation in &ursprung.operationen {
+            if let Paketoperation::SonderfertigkeitAlternative { quelle, .. }
+            | Paketoperation::SonderfertigkeitVergeben {
+                variante: Sonderfertigkeitsparameterbindung::Benannt,
+                quelle,
+                ..
+            }
+            | Paketoperation::SonderfertigkeitErsetzen {
+                variante: Sonderfertigkeitsparameterbindung::Benannt,
+                quelle,
+                ..
+            } = operation
+            {
+                if ursprung.schema_version.is_none_or(|v| v.wert() < 14)
+                    || paket.manifest.schema_version.wert() < 14
+                {
+                    probleme.push(crate::validation::Regeldatenproblem {
+                        code: heldenprogramm_domain::Pruefcode::neu("SF_ALTERNATIVE_SCHEMA_UNGUELTIG").unwrap(),
+                        pfad: heldenprogramm_domain::Pruefpfad::neu(pfad.clone()).unwrap(),
+                        quelle: quelle.clone(), meldung: "SF-Alternativen und benannte Bindungen benötigen Schema 14 im Quelldokument und Paket.".into(),
+                    });
+                }
+            }
             if let Paketoperation::SonderfertigkeitVergeben {
                 variante: Sonderfertigkeitsparameterbindung::Kontextauswahl { .. },
                 quelle,

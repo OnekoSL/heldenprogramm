@@ -12,8 +12,88 @@ const WAHL: &str = "paket-sf:kultur:neutrale-kultur:wahl";
 const OHNE_BELEG: &str = "paket-sf:kultur:neutrale-kultur:ohne-beleg";
 const FREMDE_PROFESSION: &str = "paket-sf:profession:neutrale-profession:fest";
 
+#[test]
+fn bedingter_fester_kulturplatz_projiziert_beleg_ohne_zusaetzliche_auswahl() {
+    use heldenprogramm_domain::Geschlecht;
+    use heldenprogramm_rule_data::Schemaversion;
+    let (mut paket, mut held) = testfall();
+    paket.manifest.schema_version = Schemaversion::V14;
+    paket
+        .referenzindex
+        .kultur
+        .get_mut(&katalog_id("neutrale-kultur"))
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V14);
+    let kultur = paket
+        .kataloge
+        .kultur
+        .get_mut(&katalog_id("neutrale-kultur"))
+        .unwrap();
+    let operation = kultur.modifikationen.remove(0);
+    kultur.kontextregeln.push(serde_json::from_value(json!({
+        "regel": { "status": "aufgeloest", "id": "gen-schritt-03-kultur" },
+        "status": "standard", "quelle": kultur.quelle,
+        "wenn": { "typ": "mindestens-eine", "bedingungen": (["maennlich", "weiblich"].map(|wert| json!({
+            "typ": "vergleich", "links": { "typ": "geschlecht" }, "operator": "gleich",
+            "rechts": { "typ": "text", "wert": wert }
+        }))) },
+        "dann": [operation], "sonst": []
+    })).unwrap());
+    held.geschlecht = Some(Geschlecht::Maennlich);
+    sf_mut(&mut held, FEST_A).lernbeleg = None;
+    let held = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    let form = formular(&held, &paket, WizardPaketbereich::Kultur);
+    let w = form
+        .sonderfertigkeitswahlen
+        .iter()
+        .find(|w| w.instanz_id.as_str() == FEST_A)
+        .unwrap();
+    assert!(w.bindung_fest);
+    assert_eq!(w.optionen.len(), 1);
+    assert_eq!(w.aufenthalt_minimum_monate, Some(12));
+    assert!(w.aktueller_lernbeleg.is_none());
+    let mut a = form.aktuelle_auswahl;
+    a.sonderfertigkeitsbelege
+        .insert(InstanzId::neu(FEST_A).unwrap(), Some(beleg(12)));
+    let mit_beleg = uebernehmen(&held, &paket, a).unwrap();
+    let vorher = sf(&mit_beleg, FEST_A).clone();
+    let gewechselt = wende_wizardaenderung_an(
+        &mit_beleg,
+        &paket,
+        WizardAenderungDto::Konzept {
+            rolle: "Kontextwechsel".into(),
+            notizen: None,
+            geschlecht: Geschlecht::Weiblich,
+        },
+    )
+    .unwrap()
+    .heldenentwurf;
+    assert_eq!(sf(&gewechselt, FEST_A), &vorher);
+    let ohne_kontext = wende_wizardaenderung_an(
+        &gewechselt,
+        &paket,
+        WizardAenderungDto::Konzept {
+            rolle: "Offener Kontext".into(),
+            notizen: None,
+            geschlecht: Geschlecht::Divers,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        sf(&ohne_kontext.heldenentwurf, FEST_A).lernbeleg,
+        vorher.lernbeleg
+    );
+    assert!(!sf(&ohne_kontext.heldenentwurf, FEST_A).einsetzbar);
+    assert!(!ohne_kontext
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|v| v.art
+            == heldenprogramm_rule_engine::Folgeentscheidungsart::Sonderfertigkeitslernbeleg));
+}
+
 fn beleg(monate: u16) -> Sonderfertigkeitslernbeleg {
     Sonderfertigkeitslernbeleg {
+        reisebeleg: false,
         monate,
         laengere_unterbrechungen: true,
         anerkannt: true,
@@ -555,4 +635,138 @@ fn profilwechsel_akzeptiert_alte_eigene_maps_und_meldet_belegverlust_statt_scope
         uebernehmen(&held, &paket, a).is_err(),
         "Auch ein entfallender fester Slot darf nicht gefälscht werden"
     );
+}
+
+const ALT_WAHL: &str = "paket-sf:kultur:neutrale-kultur:alternative";
+fn alternativfall() -> (Regelpaket, Heldenentwurf) {
+    let (mut p, h) = testfall();
+    p.manifest.schema_version = heldenprogramm_rule_data::Schemaversion::V14;
+    p.referenzindex
+        .kultur
+        .get_mut(&katalog_id("neutrale-kultur"))
+        .unwrap()
+        .ursprungs_schema_version = Some(heldenprogramm_rule_data::Schemaversion::V14);
+    p.referenzindex
+        .sonderfertigkeit
+        .get_mut(&katalog_id("neutrale-ohne-beleg"))
+        .unwrap()
+        .ursprungs_schema_version = Some(heldenprogramm_rule_data::Schemaversion::V14);
+    let d = p
+        .kataloge
+        .sonderfertigkeit
+        .get_mut(&katalog_id("neutrale-ohne-beleg"))
+        .unwrap();
+    d.freie_auspraegung = Some("Örtlichkeit begrenzen und benennen".into());
+    d.aufenthalt_monate = Some(6);
+    d.reisebeleg_erlaubt = true;
+    let q = d.quelle.clone();
+    p.kataloge.kultur.get_mut(&katalog_id("neutrale-kultur")).unwrap().modifikationen.push(serde_json::from_value(json!({
+      "operation":"sonderfertigkeit-alternative","id":"alternative","beschreibung":"Genau ein Angebot wählen","vergabe":"verbilligt","quelle":q,
+      "optionen":[
+        {"id":"katalog","sonderfertigkeit":{"status":"aufgeloest","katalogart":"sonderfertigkeit","id":"neutrale-sonderfertigkeit"},"variante":{"art":"auswahl","optionen":["ort-a","ort-b"]}},
+        {"id":"benannt","sonderfertigkeit":{"status":"aufgeloest","katalogart":"sonderfertigkeit","id":"neutrale-ohne-beleg"},"variante":{"art":"benannt"}}
+      ]
+    })).unwrap());
+    let h = werte_heldenentwurf_aus(&h, &p).unwrap();
+    (p, h)
+}
+fn alternativwahl(h: &Heldenentwurf, p: &Regelpaket, zweig: &str) -> Heldenentwurf {
+    let mut a = aktueller_entwurf(h, p, WizardPaketbereich::Kultur);
+    a.sonderfertigkeitsalternativen
+        .insert(InstanzId::neu(ALT_WAHL).unwrap(), Some(katalog_id(zweig)));
+    uebernehmen(h, p, a).unwrap()
+}
+#[test]
+fn alternative_projiziert_keine_stille_auswahl_und_keinen_erwerb() {
+    let (p, h) = alternativfall();
+    let f = sf_alternativenformular(&h, &p, WizardPaketbereich::Kultur);
+    assert_eq!(f.len(), 1);
+    assert_eq!(f[0].optionen.len(), 2);
+    assert!(f[0].aktuelle_wahl.is_none());
+    let h = alternativwahl(&h, &p, "benannt");
+    let w = sf_wahlformular(&h, &p, WizardPaketbereich::Kultur)
+        .into_iter()
+        .find(|w| w.instanz_id.as_str() == ALT_WAHL)
+        .unwrap();
+    assert!(w.freie_auspraegung.is_some());
+    assert!(w.reisebeleg_erlaubt);
+    assert!(!w.erworben);
+    assert!(w.aktuelle_benennung.is_none());
+}
+#[test]
+fn alternative_wechselt_nur_eigenen_slot_und_verwirft_alte_formularbelege() {
+    let (p, h) = alternativfall();
+    let mut h = alternativwahl(&h, &p, "katalog");
+    sf_mut(&mut h, ALT_WAHL).variante = Some(variante(&p, "ort-a"));
+    sf_mut(&mut h, ALT_WAHL).lernbeleg = Some(beleg(12));
+    let fremd = sf(&h, FREMDE_PROFESSION).clone();
+    let h = alternativwahl(&h, &p, "benannt");
+    assert!(sf(&h, ALT_WAHL).lernbeleg.is_none());
+    assert!(sf(&h, ALT_WAHL).variante.is_none());
+    assert_eq!(sf(&h, FREMDE_PROFESSION), &fremd);
+    let mut a = aktueller_entwurf(&h, &p, WizardPaketbereich::Kultur);
+    a.sonderfertigkeitsbenennungen
+        .insert(InstanzId::neu(ALT_WAHL).unwrap(), Some("Nordbezirk".into()));
+    a.sonderfertigkeitsbelege
+        .insert(InstanzId::neu(ALT_WAHL).unwrap(), Some(beleg(6)));
+    let h = uebernehmen(&h, &p, a).unwrap();
+    let mut a = aktueller_entwurf(&h, &p, WizardPaketbereich::Kultur);
+    a.sonderfertigkeitsbenennungen
+        .insert(InstanzId::neu(ALT_WAHL).unwrap(), Some("Südbezirk".into()));
+    let h = uebernehmen(&h, &p, a).unwrap();
+    assert!(sf(&h, ALT_WAHL).lernbeleg.is_none());
+}
+#[test]
+fn alternative_nimmt_ui_nullfelder_an_und_weist_fremde_slots_ab() {
+    let (p, h) = alternativfall();
+    let mut a = aktueller_entwurf(&h, &p, WizardPaketbereich::Kultur);
+    let key = InstanzId::neu(ALT_WAHL).unwrap();
+    a.sonderfertigkeitsalternativen
+        .insert(key.clone(), Some(katalog_id("benannt")));
+    a.sonderfertigkeitswahlen.insert(key.clone(), None);
+    a.sonderfertigkeitsbenennungen.insert(key.clone(), None);
+    a.sonderfertigkeitsbelege.insert(key, None);
+    let h = uebernehmen(&h, &p, a).unwrap();
+    for fremd in [FREMDE_PROFESSION, "gekauft", "unbekannt"] {
+        let mut a = aktueller_entwurf(&h, &p, WizardPaketbereich::Kultur);
+        a.sonderfertigkeitsbenennungen
+            .insert(InstanzId::neu(fremd).unwrap(), Some("Nordbezirk".into()));
+        assert!(uebernehmen(&h, &p, a).is_err());
+        let mut a = aktueller_entwurf(&h, &p, WizardPaketbereich::Kultur);
+        a.sonderfertigkeitsalternativen
+            .insert(InstanzId::neu(fremd).unwrap(), Some(katalog_id("benannt")));
+        assert!(uebernehmen(&h, &p, a).is_err());
+    }
+}
+#[test]
+fn alternative_bezahlte_benennung_und_wahl_bleiben_unveraendert() {
+    let (p, h) = alternativfall();
+    let mut h = alternativwahl(&h, &p, "benannt");
+    sf_mut(&mut h, ALT_WAHL).freie_auspraegung = Some("Nordbezirk".into());
+    sf_mut(&mut h, ALT_WAHL).erworben = true;
+    let vorher = h.clone();
+    let mut a = aktueller_entwurf(&h, &p, WizardPaketbereich::Kultur);
+    a.sonderfertigkeitsalternativen.insert(
+        InstanzId::neu(ALT_WAHL).unwrap(),
+        Some(katalog_id("katalog")),
+    );
+    assert!(uebernehmen(&h, &p, a).is_err());
+    let mut a = aktueller_entwurf(&h, &p, WizardPaketbereich::Kultur);
+    a.sonderfertigkeitsbenennungen
+        .insert(InstanzId::neu(ALT_WAHL).unwrap(), Some("Südbezirk".into()));
+    assert!(uebernehmen(&h, &p, a).is_err());
+    assert_eq!(h, vorher);
+}
+
+#[test]
+fn alternative_bezahlte_katalogauspraegung_ist_nicht_umdeutbar() {
+    let (p, h) = alternativfall();
+    let mut h = alternativwahl(&h, &p, "katalog");
+    sf_mut(&mut h, ALT_WAHL).variante = Some(variante(&p, "ort-a"));
+    sf_mut(&mut h, ALT_WAHL).erworben = true;
+    let mut a = aktueller_entwurf(&h, &p, WizardPaketbereich::Kultur);
+    a.sonderfertigkeitswahlen
+        .insert(InstanzId::neu(ALT_WAHL).unwrap(), Some(katalog_id("ort-b")));
+    assert!(uebernehmen(&h, &p, a).is_err());
+    assert_eq!(sf(&h, ALT_WAHL).variante, Some(variante(&p, "ort-a")));
 }

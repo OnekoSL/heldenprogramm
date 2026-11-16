@@ -31,6 +31,7 @@ fn belegpaket() -> Regelpaket {
 
 fn beleg(monate: u16) -> Sonderfertigkeitslernbeleg {
     Sonderfertigkeitslernbeleg {
+        reisebeleg: false,
         monate,
         laengere_unterbrechungen: false,
         anerkannt: false,

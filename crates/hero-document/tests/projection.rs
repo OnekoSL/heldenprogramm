@@ -478,6 +478,7 @@ fn nicht_erworbene_sonderfertigkeit_wird_nicht_gedruckt() {
     let (id, d) = p.kataloge.sonderfertigkeit.iter().next().unwrap();
     let i = &p.referenzindex.sonderfertigkeit[id];
     h.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+        freie_auspraegung: None,
         katalog: Katalogreferenz::Aufgeloest {
             katalogart: Katalogart::Sonderfertigkeit,
             id: id.clone(),
@@ -499,11 +500,21 @@ fn nicht_erworbene_sonderfertigkeit_wird_nicht_gedruckt() {
         erworben: false,
         einsetzbar: true,
     });
-    assert!(!projiziere(h, &p)
+    assert!(!projiziere(h.clone(), &p)
         .stammdaten
         .sonderfertigkeiten
         .iter()
         .any(|s| s.id == "nicht-erworben"));
+    h.sonderfertigkeiten.last_mut().unwrap().erworben = true;
+    h.sonderfertigkeiten.last_mut().unwrap().freie_auspraegung = Some("Nordbezirk".into());
+    let druck = projiziere(h, &p);
+    let sf = druck
+        .stammdaten
+        .sonderfertigkeiten
+        .iter()
+        .find(|s| s.id == "nicht-erworben")
+        .unwrap();
+    assert_eq!(bekannt(&sf.variante.as_ref().unwrap().wert), "Nordbezirk");
 }
 
 #[test]

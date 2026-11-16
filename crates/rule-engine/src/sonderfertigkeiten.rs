@@ -152,6 +152,13 @@ pub(super) fn lernbeleg_genuegt(
     sf: &Sonderfertigkeitszustand,
     definition: &Sonderfertigkeitseintrag,
 ) -> bool {
+    if sf.lernbeleg.as_ref().is_some_and(|b| b.reisebeleg) {
+        return definition.reisebeleg_erlaubt
+            && sf
+                .lernbeleg
+                .as_ref()
+                .is_some_and(|b| b.anerkannt && !b.begruendung.trim().is_empty());
+    }
     definition.aufenthalt_monate.is_none_or(|minimum| {
         sf.lernbeleg.as_ref().is_some_and(|b| {
             b.monate >= minimum
@@ -161,7 +168,64 @@ pub(super) fn lernbeleg_genuegt(
     })
 }
 
+pub(super) fn auspraegung_genuegt(
+    sf: &Sonderfertigkeitszustand,
+    definition: &Sonderfertigkeitseintrag,
+) -> bool {
+    if let Some(text) = &sf.freie_auspraegung {
+        return definition.freie_auspraegung.is_some()
+            && sf.variante.is_none()
+            && !text.trim().is_empty()
+            && text.chars().count() <= 200
+            && !text.chars().any(char::is_control);
+    }
+    if let Some(id) = sf.variante.as_ref().and_then(heldenreferenz_id) {
+        return definition.varianten.iter().any(|v| &v.id == id);
+    }
+    definition.freie_auspraegung.is_none()
+        && (definition.varianten.is_empty()
+            || (definition.aufenthalt_monate.is_none()
+                && definition.kosten.erwerbsstaffel.is_none()))
+}
+
+fn normalisiert(text: &str) -> String {
+    text.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
+}
+
+pub(super) fn auspraegungsschluessel(
+    sf: &Sonderfertigkeitszustand,
+    definition: &Sonderfertigkeitseintrag,
+) -> String {
+    if let Some(text) = &sf.freie_auspraegung {
+        let name = normalisiert(text);
+        if let Some(v) = definition
+            .varianten
+            .iter()
+            .find(|v| normalisiert(&v.anzeig_name) == name)
+        {
+            return format!("variante:{}", v.id.as_str());
+        }
+        return format!("benannt:{name}");
+    }
+    sf.variante
+        .as_ref()
+        .and_then(heldenreferenz_id)
+        .map(|id| format!("variante:{}", id.as_str()))
+        .unwrap_or_default()
+}
+
 pub(super) fn variantenreferenz_genuegt(sf: &Sonderfertigkeitszustand, paket: &Regelpaket) -> bool {
+    if sf.freie_auspraegung.is_some()
+        && (sf.variante.is_some()
+            || heldenreferenz_id(&sf.katalog)
+                .and_then(|id| paket.kataloge.sonderfertigkeit.get(id))
+                .is_none_or(|d| d.freie_auspraegung.is_none()))
+    {
+        return false;
+    }
     sf.variante.as_ref().is_none_or(|variante| {
         matches!(variante, Katalogreferenz::Aufgeloest { katalogart: Katalogart::Sonderfertigkeit, katalogversion, .. }
             if heldenreferenz_id(&sf.katalog).and_then(|id| paket.referenzindex.sonderfertigkeit.get(id))
@@ -187,12 +251,7 @@ pub(super) fn ist_einsetzbar(
         }
         let variante = sf.variante.as_ref().and_then(heldenreferenz_id);
         let profil = variante.and_then(|id| definition.varianten.iter().find(|v| &v.id == id));
-        if variante.is_some() && profil.is_none()
-            || (!definition.varianten.is_empty()
-                && (definition.aufenthalt_monate.is_some()
-                    || definition.kosten.erwerbsstaffel.is_some())
-                && profil.is_none())
-        {
+        if !auspraegung_genuegt(sf, definition) {
             return Some(false);
         }
         if !lernbeleg_genuegt(sf, definition) {

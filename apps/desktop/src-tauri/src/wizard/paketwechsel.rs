@@ -326,6 +326,8 @@ mod tests {
         let antwort = sitzung.aendern(
             WizardAenderungDto::Paketauswahl {
                 auswahl: heldenprogramm_contracts::WizardPaketaenderungDto {
+                    sonderfertigkeitsalternativen: Default::default(),
+                    sonderfertigkeitsbenennungen: Default::default(),
                     bereich: heldenprogramm_contracts::WizardPaketbereich::Rasse,
                     eintrag: Some(heldenprogramm_contracts::WizardKatalogschluesselDto {
                         katalogart: heldenprogramm_domain::Katalogart::Rasse,

@@ -270,6 +270,7 @@ fn migration_v5_erfindet_keinen_lernbeleg_und_v6_verlangt_das_feld() {
     use heldenprogramm_domain::*;
     let mut held = neuer_held("dsa-4.1-wdh3");
     held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+        freie_auspraegung: None,
         katalog: Katalogreferenz::Ausstehend {
             katalogart: Katalogart::Sonderfertigkeit,
             erwartete_id: Some(KatalogId::neu("neutrale-kenntnis").unwrap()),
@@ -292,6 +293,31 @@ fn migration_v5_erfindet_keinen_lernbeleg_und_v6_verlangt_das_feld() {
         erworben: true,
         einsetzbar: false,
     });
+    // Schema-6 files without the optional additions retain their old semantics.
+    let mut benannt = held.clone();
+    benannt.sonderfertigkeiten[0].freie_auspraegung = Some("Nordbezirk".into());
+    benannt.sonderfertigkeiten[0].lernbeleg = Some(Sonderfertigkeitslernbeleg {
+        monate: 0,
+        reisebeleg: true,
+        laengere_unterbrechungen: false,
+        anerkannt: true,
+        begruendung: "Regelmäßige Fahrten bestätigt".into(),
+    });
+    let benannt = Heldendatei::neu(benannt, &manifest()).unwrap();
+    let roundtrip = lade_heldendatei(&serialisiere_heldendatei(&benannt).unwrap()).unwrap();
+    assert_eq!(roundtrip.dokument, benannt);
+    assert!(roundtrip.migrationen.is_empty());
+    let mut alt = serde_json::to_value(&benannt).unwrap();
+    let sf = &mut alt["inhalt"]["heldenentwurf"]["sonderfertigkeiten"][0];
+    sf.as_object_mut().unwrap().remove("freie_auspraegung");
+    sf["lernbeleg"]
+        .as_object_mut()
+        .unwrap()
+        .remove("reisebeleg");
+    let alt = lade_heldendatei(&serde_json::to_vec(&alt).unwrap()).unwrap();
+    let sf = &alt.dokument.heldenentwurf().unwrap().sonderfertigkeiten[0];
+    assert!(sf.freie_auspraegung.is_none());
+    assert!(!sf.lernbeleg.as_ref().unwrap().reisebeleg);
     let aktuell = Heldendatei::neu(held, &manifest()).unwrap();
     let mut json = serde_json::to_value(&aktuell).unwrap();
     json["inhalt"]["heldenentwurf"]["sonderfertigkeiten"][0]

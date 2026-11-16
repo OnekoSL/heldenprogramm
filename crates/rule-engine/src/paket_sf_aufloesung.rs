@@ -147,13 +147,51 @@ impl Auswertung {
             Vec::new()
         };
         self.paket_sf_aufhebbar = beteiligte_vergaben(&urspruenge);
+        // Eine feste automatische Kulturvergabe kann auch durch einen
+        // Kontextwechsel entfallen. Nur ausführbare, belegte Definitionen
+        // identifizieren ihren alten Slot; Lernbelege und Käufe werden durch
+        // rein_abgeleitet weiterhin ausdrücklich vor dem Entfernen geschützt.
+        for (id, kultur) in &paket.kataloge.kultur {
+            if paket
+                .referenzindex
+                .kultur
+                .get(id)
+                .and_then(|i| i.ursprungs_schema_version)
+                .is_none_or(|v| v.wert() < 11)
+            {
+                continue;
+            }
+            for regel in &kultur.kontextregeln {
+                if regel.status != Katalogauswahlstatus::Standard
+                    || !matches!(regel.regel, Regelreferenz::Aufgeloest { .. })
+                {
+                    continue;
+                }
+                for operation in regel.dann.iter().chain(&regel.sonst) {
+                    if matches!(
+                        operation,
+                        Paketoperation::SonderfertigkeitVergeben {
+                            vergabe: Sonderfertigkeitsvergabeart::Automatisch,
+                            variante: Sonderfertigkeitsparameterbindung::Fest { .. },
+                            ..
+                        }
+                    ) {
+                        if let Some(v) = vergabe(operation, Katalogart::Kultur, id) {
+                            self.paket_sf_kontextableitungen.insert(v.instanz(), v);
+                        }
+                    }
+                }
+            }
+        }
         let mut vergaben = Vec::new();
         let mut aenderungen = BTreeMap::<String, Vec<(usize, Option<String>)>>::new();
         let mut doppelt = std::collections::BTreeSet::new();
         let mut vorhanden = std::collections::BTreeSet::new();
         for (ordinal, (operation, ursprung, _, art)) in operationen.iter().enumerate() {
             let ursprung = KatalogId::neu(ursprung.clone()).expect("Paketursprung");
-            if let Some(vergabe) = vergabe(operation, *art, &ursprung) {
+            if let Some(vergabe) = vergabe(operation, *art, &ursprung)
+                .or_else(|| self.alternative_vergabe(operation, *art, &ursprung))
+            {
                 if !vorhanden.insert(vergabe.instanz()) {
                     doppelt.insert(vergabe.instanz());
                 }

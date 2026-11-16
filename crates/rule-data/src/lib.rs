@@ -55,7 +55,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 13))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 14))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -65,6 +65,7 @@ impl Schemaversion {
     pub const V11: Self = Self(11);
     pub const V12: Self = Self(12);
     pub const V13: Self = Self(13);
+    pub const V14: Self = Self(14);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -84,7 +85,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
             11 => Ok(Self::V11),
             12 => Ok(Self::V12),
             13 => Ok(Self::V13),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 13 sein")),
+            14 => Ok(Self::V14),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 14 sein")),
         }
     }
 }
@@ -280,6 +282,13 @@ aufzaehlung! { pub enum Sammlungsziel {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "operation", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Paketoperation {
+    SonderfertigkeitAlternative {
+        id: KatalogId,
+        beschreibung: String,
+        vergabe: Sonderfertigkeitsvergabeart,
+        optionen: Vec<Sonderfertigkeitsalternative>,
+        quelle: Quellenreferenz,
+    },
     SonderfertigkeitVergeben {
         id: KatalogId,
         sonderfertigkeit: RegeldatenKatalogreferenz,
@@ -369,6 +378,7 @@ pub struct Paketsonderfertigkeitsziel {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Sonderfertigkeitsparameterbindung {
+    Benannt,
     Kontextauswahl {
         #[schemars(length(min = 1))]
         beschreibung: String,
@@ -391,6 +401,12 @@ pub enum Sonderfertigkeitsparameterbindung {
         ausschluss_slots: Vec<KatalogId>,
     },
 }
+
+datenstruktur! { pub struct Sonderfertigkeitsalternative {
+    pub id: KatalogId,
+    pub sonderfertigkeit: RegeldatenKatalogreferenz,
+    pub variante: Sonderfertigkeitsparameterbindung,
+} }
 
 datenstruktur! {
 /// Ein Kontext bestimmt genau eine Ausprägung. Ihre ID speichert zugleich die
@@ -925,6 +941,11 @@ datenstruktur! { pub struct Sonderfertigkeitseintrag {
     pub verbreitung: Regelverbreitung,
     pub kosten: Sonderfertigkeitskosten,
     pub varianten: Vec<Sonderfertigkeitsvariante>,
+    /// Beschreibung einer ausdrücklich benannten, nicht katalogisierten Ausprägung.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub freie_auspraegung: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reisebeleg_erlaubt: bool,
     pub bei_generierung_waehlbar: bool,
     pub ersatzverbilligung_uebertragbar: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1403,7 +1424,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v13() {
+    fn schema_version_akzeptiert_v7_bis_v14() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1432,7 +1453,11 @@ mod tests {
             serde_json::from_str::<Schemaversion>("13").unwrap(),
             Schemaversion::V13
         );
-        assert!(serde_json::from_str::<Schemaversion>("14").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("14").unwrap(),
+            Schemaversion::V14
+        );
+        assert!(serde_json::from_str::<Schemaversion>("15").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

@@ -1,6 +1,7 @@
 use super::*;
 
 pub struct Paketsonderfertigkeitswahl {
+    pub benannt: bool,
     pub zustand: Sonderfertigkeitszustand,
     pub optionen: Vec<KatalogId>,
     pub bindung_fest: bool,
@@ -26,8 +27,17 @@ pub fn paketsonderfertigkeitswahlen(
                 .paket_sf_bindungen
                 .get(zustand.instanz_id.as_str())?;
             match bindung {
+                Sonderfertigkeitsparameterbindung::Benannt => Some(Paketsonderfertigkeitswahl {
+                    benannt: true,
+                    zustand,
+                    optionen: Vec::new(),
+                    bindung_fest: false,
+                    vergabe: *vergabe,
+                    kontext: None,
+                }),
                 Sonderfertigkeitsparameterbindung::Auswahl { optionen, .. } => {
                     Some(Paketsonderfertigkeitswahl {
+                        benannt: false,
                         zustand,
                         optionen: optionen.iter().cloned().collect(),
                         bindung_fest: false,
@@ -41,6 +51,7 @@ pub fn paketsonderfertigkeitswahlen(
                 } => {
                     let optionen = passende_kontextoptionen(kontext_held, paket, optionen);
                     Some(Paketsonderfertigkeitswahl {
+                        benannt: false,
                         zustand,
                         optionen: optionen.iter().map(|o| o.variante.clone()).collect(),
                         bindung_fest: false,
@@ -54,6 +65,7 @@ pub fn paketsonderfertigkeitswahlen(
                         .is_some_and(|sf| sf.aufenthalt_monate.is_some()) =>
                 {
                     Some(Paketsonderfertigkeitswahl {
+                        benannt: false,
                         zustand,
                         optionen: vec![id.clone()],
                         bindung_fest: true,
@@ -147,6 +159,7 @@ impl Auswertung {
             return;
         };
         let variante = match bindung {
+            Sonderfertigkeitsparameterbindung::Benannt => None,
             Sonderfertigkeitsparameterbindung::Fest { id } => variantenreferenz(paket, parent, id),
             Sonderfertigkeitsparameterbindung::Auswahl { .. }
             | Sonderfertigkeitsparameterbindung::Kontextauswahl { .. } => None,
@@ -154,6 +167,7 @@ impl Auswertung {
         };
         let automatisch = vergabe == Sonderfertigkeitsvergabeart::Automatisch;
         self.held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+            freie_auspraegung: None,
             katalog,
             instanz_id: InstanzId::neu(instanz).expect("stabile Vergabe-ID"),
             variante,
@@ -233,6 +247,7 @@ impl Auswertung {
                     sf.variante = None;
                 }
                 sf.lernbeleg = alt.lernbeleg.clone();
+                sf.freie_auspraegung = alt.freie_auspraegung.clone();
                 // Auch ein unzulässiger Wechsel der Vergabeart erhält die
                 // frühere Kaufentscheidung sichtbar. Die Bindungsprüfung
                 // sperrt den Zustand, statt ihn in einen Gratiserwerb umzudeuten.
@@ -249,7 +264,12 @@ impl Auswertung {
                     .paket_sf_aufhebbar
                     .get(alt.instanz_id.as_str())
                     .is_some_and(|v| v.rein_abgeleitet(&alt))
+                || self
+                    .paket_sf_kontextableitungen
+                    .get(alt.instanz_id.as_str())
+                    .is_some_and(|v| v.rein_abgeleitet(&alt))
                 || (alt.variante.is_none()
+                    && alt.freie_auspraegung.is_none()
                     && alt.lernbeleg.is_none()
                     && (!alt.erworben || alt.zahlungswaehrung == Zahlungswaehrung::Enthalten))
             {
@@ -301,6 +321,11 @@ impl Auswertung {
                 definition.is_some_and(|sf| sf.varianten.iter().any(|v| &v.id == id))
             };
             let gueltig = match bindung {
+                Sonderfertigkeitsparameterbindung::Benannt => definition.is_some_and(|d| {
+                    sf.variante.is_none()
+                        && sf.freie_auspraegung.is_some()
+                        && sonderfertigkeiten::auspraegung_genuegt(sf, d)
+                }),
                 Sonderfertigkeitsparameterbindung::Kontextauswahl { optionen, .. } => {
                     passende_kontextoptionen(&self.held, paket, optionen)
                         .iter()
@@ -344,7 +369,10 @@ impl Auswertung {
                     sf.zahlungswaehrung != Zahlungswaehrung::Enthalten
                 }
             };
-            if !gueltig || !bezahlung_gueltig {
+            if !gueltig
+                || !bezahlung_gueltig
+                || !sonderfertigkeiten::variantenreferenz_genuegt(sf, paket)
+            {
                 self.ungueltige_paket_sf.insert(instanz.to_owned());
                 self.fehler(SF_REGEL, "SF_VERGABEBINDUNG_UNGUELTIG", &format!("/sonderfertigkeiten/{ordinal}/variante"), "Die Variante oder Zahlungsweise erfüllt die Paketvergabe nicht; Auswahl und Lernbeleg bleiben zur Korrektur erhalten.");
             }

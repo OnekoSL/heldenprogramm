@@ -714,3 +714,129 @@ describe("freie Paketauswahl", () => {
     expect(onChange.mock.lastCall?.[0].wuerfe).toEqual({ groesse: [4] });
   });
 });
+
+describe("Sonderfertigkeitsalternative und benannte Ausprägung", () => {
+  const slot = "paket-sf:profession:zulaessig:alternative";
+  const beleg = {
+    monate: 6,
+    laengere_unterbrechungen: false,
+    anerkannt: false,
+    begruendung: "Wohnbiografie",
+  };
+  const fall = (): WizardPaketformularDto => {
+    const f = formular();
+    f.aktuelle_auswahl.eintrag = f.optionen[0].schluessel;
+    f.sonderfertigkeitsalternativen = [
+      {
+        instanz_id: slot,
+        beschreibung: "Genau ein Angebot",
+        aktuelle_wahl: null,
+        erworben: false,
+        quelle,
+        optionen: [
+          { id: "katalog", anzeig_name: "Katalogkenntnis", quelle },
+          { id: "benannt", anzeig_name: "Benannte Kenntnis", quelle },
+        ],
+      },
+    ];
+    return f;
+  };
+  it("wählt nichts vor und setzt beim Zweigwechsel nur eigene Folgefelder zurück", () => {
+    const f = fall();
+    f.aktuelle_auswahl.sonderfertigkeitswahlen = {
+      [slot]: "alt",
+      fremd: "bleibt",
+    };
+    f.aktuelle_auswahl.sonderfertigkeitsbelege = {
+      [slot]: beleg,
+      fremd: beleg,
+    };
+    const onChange = vi.fn();
+    render(
+      <PaketwahlForm
+        formular={f}
+        auswahl={f.aktuelle_auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Sonderfertigkeit" }),
+    ).toHaveValue("");
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Sonderfertigkeit" }),
+      { target: { value: "benannt" } },
+    );
+    const a = onChange.mock.lastCall?.[0];
+    expect(a.sonderfertigkeitsalternativen[slot]).toBe("benannt");
+    expect(a.sonderfertigkeitswahlen).toEqual({
+      [slot]: null,
+      fremd: "bleibt",
+    });
+    expect(a.sonderfertigkeitsbelege).toEqual({ [slot]: null, fremd: beleg });
+  });
+  it("bindet Ortsbenennung und Reisebeleg getrennt und schützt bezahlte Entscheidungen", () => {
+    const f = fall();
+    f.sonderfertigkeitsalternativen![0].aktuelle_wahl = "benannt";
+    f.sonderfertigkeitswahlen = [
+      {
+        instanz_id: slot,
+        titel: "Benannte Kenntnis",
+        bindung_fest: false,
+        vergabe: "verbilligt",
+        erworben: false,
+        optionen: [],
+        aktuelle_variante: null,
+        aktueller_lernbeleg: beleg,
+        aufenthalt_minimum_monate: 6,
+        freie_auspraegung: "Örtlichkeit begrenzen",
+        aktuelle_benennung: "Nordbezirk",
+        reisebeleg_erlaubt: true,
+      },
+    ];
+    const onChange = vi.fn();
+    const view = render(
+      <PaketwahlForm
+        formular={f}
+        auswahl={f.aktuelle_auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: /Benannte Ausprägung/ }),
+      { target: { value: "Südbezirk" } },
+    );
+    expect(onChange.mock.lastCall?.[0].sonderfertigkeitsbenennungen[slot]).toBe(
+      "Südbezirk",
+    );
+    expect(
+      onChange.mock.lastCall?.[0].sonderfertigkeitsbelege[slot],
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: /häufigere Reisen/ }));
+    expect(onChange.mock.lastCall?.[0].sonderfertigkeitsbelege[slot]).toEqual({
+      monate: 0,
+      laengere_unterbrechungen: false,
+      anerkannt: false,
+      begruendung: "",
+      reisebeleg: true,
+    });
+    f.sonderfertigkeitsalternativen![0].erworben = true;
+    f.sonderfertigkeitswahlen![0].erworben = true;
+    view.rerender(
+      <PaketwahlForm
+        formular={f}
+        auswahl={f.aktuelle_auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Sonderfertigkeit" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("textbox", { name: /Benannte Ausprägung/ }),
+    ).toBeDisabled();
+  });
+});

@@ -247,17 +247,30 @@ impl Kontext<'_> {
                 Some(Sonderfertigkeitskategorie::Magisch) => "magische-sf",
                 _ => "allgemeine-sf",
             };
-            let variante = s.variante.as_ref().map(|r| {
-                let d = definition
-                    .and_then(|d| d.varianten.iter().find(|v| Some(&v.id) == referenz_id(r)));
-                let f = self.direkt(
-                    &format!("{prefix}.variante"),
-                    "Variante",
-                    d.map(|v| v.anzeig_name.clone()),
-                    &format!("/sonderfertigkeiten/{n}/variante"),
-                );
-                d.map_or_else(|| f.clone(), |d| quelle(f.clone(), &d.quelle))
-            });
+            let variante = s
+                .variante
+                .as_ref()
+                .map(|r| {
+                    let d = definition
+                        .and_then(|d| d.varianten.iter().find(|v| Some(&v.id) == referenz_id(r)));
+                    let f = self.direkt(
+                        &format!("{prefix}.variante"),
+                        "Variante",
+                        d.map(|v| v.anzeig_name.clone()),
+                        &format!("/sonderfertigkeiten/{n}/variante"),
+                    );
+                    d.map_or_else(|| f.clone(), |d| quelle(f.clone(), &d.quelle))
+                })
+                .or_else(|| {
+                    s.freie_auspraegung.as_ref().map(|text| {
+                        self.direkt(
+                            &format!("{prefix}.variante"),
+                            "Benannte Ausprägung",
+                            Some(text.clone()),
+                            &format!("/sonderfertigkeiten/{n}/freie_auspraegung"),
+                        )
+                    })
+                });
             zeilen.push(DrucksonderfertigkeitDto {
                 id: s.instanz_id.as_str().into(),
                 name: self.katalog(
