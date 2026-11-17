@@ -15,12 +15,14 @@ mod liturgies;
 mod liturgy_validation;
 mod package_verification;
 mod paket_sonderfertigkeiten;
+mod punktmerkmale;
 mod ritual_validation;
 mod rituals;
 mod rule_package;
 pub mod schema_export;
 mod spell_validation;
 mod spells;
+mod talentumverteilung;
 mod validation;
 
 pub use animals::*;
@@ -30,9 +32,11 @@ pub use paket_sonderfertigkeiten::{
     paketsonderfertigkeitsurspruenge, paketsonderfertigkeitsvorgaenger,
     Paketsonderfertigkeitsursprung,
 };
+pub use punktmerkmale::{merkmalsvergabe_gueltig, punktmerkmal_gueltig};
 pub use rituals::*;
 pub use rule_package::*;
 pub use spells::*;
+pub use talentumverteilung::talentumverteilung_gueltig;
 pub use validation::*;
 
 macro_rules! datenstruktur {
@@ -55,7 +59,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 14))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 16))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -66,6 +70,8 @@ impl Schemaversion {
     pub const V12: Self = Self(12);
     pub const V13: Self = Self(13);
     pub const V14: Self = Self(14);
+    pub const V15: Self = Self(15);
+    pub const V16: Self = Self(16);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -86,7 +92,9 @@ impl<'de> Deserialize<'de> for Schemaversion {
             12 => Ok(Self::V12),
             13 => Ok(Self::V13),
             14 => Ok(Self::V14),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 14 sein")),
+            15 => Ok(Self::V15),
+            16 => Ok(Self::V16),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 16 sein")),
         }
     }
 }
@@ -282,6 +290,12 @@ aufzaehlung! { pub enum Sammlungsziel {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "operation", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Paketoperation {
+    MerkmalVergeben {
+        definition: Merkmalsvergabe,
+    },
+    TalentwahlUmverteilung {
+        definition: Talentumverteilung,
+    },
     SonderfertigkeitAlternative {
         id: KatalogId,
         beschreibung: String,
@@ -364,6 +378,33 @@ pub enum Paketoperation {
 }
 
 aufzaehlung! { pub enum Sonderfertigkeitsvergabeart { Automatisch, Verbilligt } }
+
+datenstruktur! {
+/// Gekoppelte Talentwahl mit ausdrücklich verschobenen, quellgebundenen Boni.
+pub struct Talentumverteilung {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub beschreibung: String,
+    #[schemars(length(min = 1))]
+    pub stufen: Vec<Talentwahlstufe>,
+    #[schemars(length(min = 2))]
+    pub talente: BTreeSet<KatalogId>,
+    pub quellboni: Vec<Pakettalentbonus>,
+    pub quelle: Quellenreferenz,
+} }
+datenstruktur! { pub struct Talentwahlstufe {
+    pub id: KatalogId,
+    #[schemars(range(min = 1))]
+    pub anzahl: u16,
+    #[schemars(range(min = 1))]
+    pub bonus: i16,
+} }
+datenstruktur! { pub struct Pakettalentbonus {
+    pub ursprung: RegeldatenKatalogreferenz,
+    pub talent: KatalogId,
+    #[schemars(range(min = 1))]
+    pub bonus: i16,
+} }
 
 /// Identifiziert ausschließlich eine Vergabe eines geerbten Ursprungspakets.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS, JsonSchema)]
@@ -789,12 +830,39 @@ datenstruktur! { pub struct Merkmalsdefinitionsmarker {
     pub schlechte_eigenschaft: bool,
     pub gabe: bool,
 } }
+datenstruktur! { pub struct Punktebereich {
+    pub minimum: i16,
+    pub maximum: i16,
+} }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Merkmalsauswahl {
+    Fest {
+        merkmal: RegeldatenKatalogreferenz,
+    },
+    Wahl {
+        optionen: Vec<RegeldatenKatalogreferenz>,
+    },
+}
+
+datenstruktur! { pub struct Merkmalsvergabe {
+    pub id: KatalogId,
+    pub beschreibung: String,
+    pub auswahl: Merkmalsauswahl,
+    pub wert: i16,
+    pub quelle: Quellenreferenz,
+} }
+
 datenstruktur! { pub struct Merkmalseintrag {
     pub id: KatalogId,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
     pub art: Merkmalsart,
     pub auspraegung: Merkmalsdefinitionauspraegung,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub punktebereich: Option<Punktebereich>,
     pub auswahlstatus: Katalogauswahlstatus,
     pub gp_berechnung: Wertausdruck,
     pub marker: Merkmalsdefinitionsmarker,
@@ -1424,7 +1492,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v14() {
+    fn schema_version_akzeptiert_v7_bis_v15() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1457,7 +1525,15 @@ mod tests {
             serde_json::from_str::<Schemaversion>("14").unwrap(),
             Schemaversion::V14
         );
-        assert!(serde_json::from_str::<Schemaversion>("15").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("15").unwrap(),
+            Schemaversion::V15
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("16").unwrap(),
+            Schemaversion::V16
+        );
+        assert!(serde_json::from_str::<Schemaversion>("17").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

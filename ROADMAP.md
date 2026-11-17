@@ -300,3 +300,22 @@ Der offizielle MCP-SDK-Client und der vollständige Windows-Ablauf sind geprüft
 Die [Abnahme](docs/qa/mcp-steuerung.md) dokumentiert Voraussetzungen und Grenzen.
 Diese Ergänzung verändert weder die verbleibende CORE-005-Abnahme noch die
 Reihenfolge des Heldendokuments und der Tierbegleiter.
+
+Der begrenzte Fernhändler-/Kauffahrer-Teilauftrag „Kommerzielles Interesse“
+(2026-11-16, Schema 15 / alpha.14) ergänzt vier verschiedene Talentwahlen und
+quellgebundene Umverteilungen ursprünglicher Paketboni. Quellen-/Fallmatrix,
+Rust-Kern, Wizard und Speichern/Wiederöffnen gehören zum Teilumfang;
+Sprach-/Schriftklauseln, Merkmalsalternativen, Ausrüstung und Besitz bleiben offen.
+CORE-005 bleibt `in-progress`; der aktuelle Prüfstand steht in der TODO-Liste.
+
+Die anschließende Quellenabgrenzung der Fernhändler-Restregeln ist abgeschlossen:
+32 offene Stellen wurden fünf Teilaufträgen zugeordnet. Die automatische Wahl
+Neugier 5 oder Goldgier 5 einschließlich Kauffahrer ist jetzt in Schema 16 / alpha.15
+implementiert. Rust trennt automatische und freiwillige Punkte, begrenzt ihre GP
+und meldet entfallene Beiträge. Der Wizard zeigt die Aufteilung; Datei und
+Druckprojektion bewahren den Gesamtwert. Die 21 Abnahmefälle stehen im privaten
+Regelwerk; aktueller Prüfstand in der TODO-Liste.
+
+31 offene Pfade bleiben. Nächster begrenzter Auftrag sind Sprach-/Schriftvergaben;
+Grundausrüstung, Besonderer Besitz und Empfehlungen/ungeeignete Merkmale folgen
+getrennt. Begabung (Sprachen) bleibt eine Empfehlung. CORE-005 bleibt `in-progress`.

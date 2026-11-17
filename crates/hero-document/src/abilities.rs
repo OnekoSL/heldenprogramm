@@ -206,6 +206,24 @@ impl Kontext<'_> {
         ] {
             for (n, w) in werte.iter().flatten().enumerate() {
                 let d = referenz_id(&w.katalog).and_then(|id| self.paket.kataloge.merkmal.get(id));
+                let mut auspraegung = w.auspraegung.clone();
+                if d.is_some_and(|d| d.punktebereich.is_some()) {
+                    let gleich =
+                        |m: &&Merkmalswahl| referenz_id(&m.katalog) == referenz_id(&w.katalog);
+                    if werte.iter().flatten().take(n).any(|m| gleich(&m)) {
+                        continue;
+                    }
+                    let summe = werte
+                        .iter()
+                        .flatten()
+                        .filter(gleich)
+                        .filter_map(|m| match m.auspraegung {
+                            Merkmalsauspraegung::Integer(n) => Some(n),
+                            _ => None,
+                        })
+                        .fold(0_i32, i32::saturating_add);
+                    auspraegung = Merkmalsauspraegung::Integer(summe);
+                }
                 ergebnis.push(DruckmerkmalDto {
                     id: w.instanz_id.as_str().into(),
                     name: self.katalog(
@@ -214,7 +232,7 @@ impl Kontext<'_> {
                         Some(&w.katalog),
                         &format!("/{prefix}/{n}"),
                     ),
-                    auspraegung: w.auspraegung.clone(),
+                    auspraegung,
                     art,
                     magisch: d.is_some_and(|d| d.marker.magisch),
                 });

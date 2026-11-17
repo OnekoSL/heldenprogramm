@@ -33,6 +33,7 @@ pub enum Folgeentscheidungsart {
     Paketwahl,
     Paketwahloption,
     Aussehenswurf,
+    AutomatischesMerkmal,
     Sonderfertigkeitsvariante,
     Sonderfertigkeitslernbeleg,
     Kampfwert,
@@ -143,6 +144,27 @@ fn bereinige_strukturelle_folgeentscheidungen(
     bereinige_sonderfertigkeitsvarianten(held, paket, &mut verworfen);
 
     let kanonisch = werte_intern(held, paket, false)?;
+    if let Some(werte) = &mut held.nachteile {
+        let mut behalten = Vec::new();
+        for (ordinal, w) in werte.drain(..).enumerate() {
+            if w.automatisch
+                && w.instanz_id.as_str().starts_with("auto-punkte:")
+                && !kanonisch.held.nachteile.iter().flatten().any(|n| {
+                    n.instanz_id == w.instanz_id
+                        && heldenreferenz_id(&n.katalog) == heldenreferenz_id(&w.katalog)
+                        && n.auspraegung == w.auspraegung
+                })
+            {
+                verworfen.push(verwerfung_fuer_referenz(
+                    Erstellungsschritt::VorNachteileUndSonderfertigkeiten, Folgeentscheidungsart::AutomatischesMerkmal,
+                    Verwerfungsgrund::UrsprungEntfallen, &format!("/nachteile/{ordinal}"), &w.katalog, MERKMAL_REGEL,
+                    "Der automatische Punkteanteil ist entfallen; eigene Punkte und andere Paketanteile bleiben erhalten."));
+            } else {
+                behalten.push(w);
+            }
+        }
+        *werte = behalten;
+    }
     bereinige_aufgehobene_paket_sf(held, &kanonisch, &mut verworfen);
     bereinige_kampfwerte(held, &kanonisch.held, paket, &mut verworfen);
     Ok(verworfen)
@@ -427,6 +449,7 @@ struct AktiveWahlgruppe {
 pub struct Paketwahlangebot {
     pub ursprung: Katalogreferenz,
     pub gruppe: Wahlgruppe,
+    pub titel: Option<String>,
 }
 
 pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Paketwahlangebot> {
@@ -470,8 +493,11 @@ pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<
         ergebnis.extend(gruppen.into_values().map(|wahl| Paketwahlangebot {
             ursprung: ursprung.clone(),
             gruppe: wahl.gruppe,
+            titel: None,
         }));
     }
+    ergebnis.extend(super::talentumverteilung::angebote(held, paket));
+    ergebnis.extend(super::punktmerkmale::angebote(held, paket));
     ergebnis
 }
 
@@ -521,6 +547,14 @@ fn sammle_aktive_wahlgruppen(
             if let Some(eintrag) = eintrag {
                 sammle_professionswahlgruppen(id, eintrag, &kontext, &mut gruppen);
             }
+        }
+    }
+    for angebot in super::talentumverteilung::angebote(held, paket)
+        .into_iter()
+        .chain(super::punktmerkmale::angebote(held, paket))
+    {
+        if let Some(id) = heldenreferenz_id(&angebot.ursprung) {
+            fuege_wahlgruppe_hinzu(id, &angebot.gruppe, &mut gruppen);
         }
     }
     gruppen

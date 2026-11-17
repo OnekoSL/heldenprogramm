@@ -119,6 +119,7 @@ function formular(schritt: Erstellungsschritt): WizardFormularDto {
     case "vor-nachteile-und-sonderfertigkeiten":
       return {
         typ: "vor-nachteile-und-sonderfertigkeiten",
+        punktnachteile: [],
         veteran: false,
         gebildet: null,
         veteran_option: { ...option, id: "veteran", anzeig_name: "Veteran" },

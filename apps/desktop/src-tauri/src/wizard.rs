@@ -1233,6 +1233,7 @@ pub(crate) mod tests {
         anwenden(WizardAenderungDto::VorNachteileUndSonderfertigkeiten {
             veteran: true,
             gebildet: Some(6),
+            punkte_nachteile: Default::default(),
         });
         anwenden(WizardAenderungDto::StartApFertigkeitenZauberUndAlter {
             alterswahl: Alterswahl::Frei {

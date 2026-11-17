@@ -59,20 +59,39 @@ impl Auswertungskontext<'_> {
 
     fn merkmalswert(&self, referenz: &RegeldatenKatalogreferenz) -> Result<f64, Ausdrucksfehler> {
         let id = referenz_id(referenz)?;
-        self.held
+        let werte = self
+            .held
             .vorteile
             .iter()
             .chain(self.held.nachteile.iter())
             .flatten()
-            .find(|wahl| heldenreferenz_id(&wahl.katalog) == Some(id))
-            .map(|wahl| match &wahl.auspraegung {
-                Merkmalsauspraegung::Boolean(wert) => f64::from(*wert as u8),
-                Merkmalsauspraegung::Integer(wert) | Merkmalsauspraegung::Stufe(wert) => {
-                    f64::from(*wert)
-                }
-                Merkmalsauspraegung::Spezialisierung(_) => 1.0,
-            })
-            .ok_or(Ausdrucksfehler::FehlenderWert("Merkmal"))
+            .filter(|wahl| heldenreferenz_id(&wahl.katalog) == Some(id))
+            .collect::<Vec<_>>();
+        let Some(erster) = werte.first() else {
+            return Err(Ausdrucksfehler::FehlenderWert("Merkmal"));
+        };
+        if werte
+            .iter()
+            .any(|w| w.automatisch && w.instanz_id.as_str().starts_with("auto-punkte:"))
+            && werte
+                .iter()
+                .all(|w| matches!(w.auspraegung, Merkmalsauspraegung::Integer(_)))
+        {
+            return Ok(werte
+                .iter()
+                .map(|w| match w.auspraegung {
+                    Merkmalsauspraegung::Integer(n) => f64::from(n),
+                    _ => 0.0,
+                })
+                .sum());
+        }
+        Ok(match &erster.auspraegung {
+            Merkmalsauspraegung::Boolean(wert) => f64::from(*wert as u8),
+            Merkmalsauspraegung::Integer(wert) | Merkmalsauspraegung::Stufe(wert) => {
+                f64::from(*wert)
+            }
+            Merkmalsauspraegung::Spezialisierung(_) => 1.0,
+        })
     }
 
     fn fertigkeitswert(

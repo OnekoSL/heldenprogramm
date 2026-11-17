@@ -1,0 +1,94 @@
+{
+  "schema_version": 17,
+  "katalogart": "kultur",
+  "eintrag": {
+    "id": "neutrale-kultur",
+    "anzeig_name": "Neutrale Kultur",
+    "auswahlstatus": "standard",
+    "gp_kosten": {
+      "art": "fest",
+      "wert": 0
+    },
+    "modifikationen": [
+      {
+        "operation": "sonderfertigkeit-vergeben",
+        "id": "kontext",
+        "sonderfertigkeit": {
+          "status": "aufgeloest",
+          "katalogart": "sonderfertigkeit",
+          "id": "neutrale-sonderfertigkeit"
+        },
+        "vergabe": "verbilligt",
+        "variante": {
+          "art": "kontextauswahl",
+          "beschreibung": "Belegten Kontext ausdrücklich wählen.",
+          "optionen": [
+            {
+              "variante": "parameter-a",
+              "bezeichnung": "Kontext A",
+              "voraussetzungen": [],
+              "quelle": {
+                "quelle_id": "wdh3",
+                "buchseiten": [
+                  {
+                    "von": 1,
+                    "bis": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "von": 2,
+                    "bis": 2
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "quelle": {
+          "quelle_id": "wdh3",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ]
+        }
+      }
+    ],
+    "automatische_merkmale": [],
+    "empfohlene_merkmale": [],
+    "ungeeignete_merkmale": [],
+    "professionzugaenge": [],
+    "talentwerte": [],
+    "sprachwerte": [],
+    "sonderfertigkeiten": [],
+    "verbilligte_sonderfertigkeiten": [],
+    "ausruestung": [],
+    "besonderer_besitz": [],
+    "varianten": [],
+    "variantenwahlgruppen": [],
+    "kontextregeln": [],
+    "quelle": {
+      "quelle_id": "wdh3",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ]
+    }
+  }
+}

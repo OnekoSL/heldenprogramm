@@ -54,6 +54,54 @@ const formular = (): WizardPaketformularDto => ({
 });
 
 describe("freie Paketauswahl", () => {
+  it("zeigt gekoppelte Talentfelder und sendet die Zielwahl ohne eigene Punkteberechnung", () => {
+    const f = formular();
+    const ursprung = f.optionen[0].schluessel;
+    f.aktuelle_auswahl.eintrag = ursprung;
+    const talent: WizardPaketoptionDto = {
+      ...option("talent-b"),
+      schluessel: { katalogart: "fertigkeit", id: "talent-b" },
+    };
+    const wahl = {
+      ursprung,
+      wahlgruppen_id: "neutrale-wahl-umverteilung-talent-a",
+      gewaehlt: [],
+      punkteverteilung: null,
+    };
+    f.wahlgruppen = [
+      {
+        ursprung,
+        id: wahl.wahlgruppen_id,
+        titel:
+          "Neutrale Talentwahl: vorhandene +2 aus Talent A auf ein anderes Talent verschieben",
+        minimum: 1,
+        maximum: 1,
+        verschieden: true,
+        punktebudget: null,
+        maximum_pro_option: null,
+        optionen: [talent],
+        aktuelle_wahl: wahl,
+      },
+    ];
+    const onChange = vi.fn();
+    render(
+      <PaketwahlForm
+        formular={f}
+        auswahl={f.aktuelle_auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+    const field = screen.getByRole("group", {
+      name: /vorhandene \+2 aus Talent A/,
+    });
+    expect(within(field).getByRole("checkbox")).not.toBeChecked();
+    expect(within(field).queryByRole("spinbutton")).toBeNull();
+    fireEvent.click(within(field).getByRole("checkbox"));
+    expect(onChange.mock.lastCall![0].paketwahlen).toEqual([
+      { ...wahl, gewaehlt: [talent.schluessel] },
+    ]);
+  });
   it("bewahrt geänderte Eingaben bisher aktiver Vergaben bis zum bestätigten Profilabgleich", () => {
     const f = formular();
     f.aktuelle_auswahl.eintrag = f.optionen[0].schluessel;

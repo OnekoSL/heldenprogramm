@@ -20,9 +20,11 @@ pub use paket_sf_alternativen::{
 };
 mod paket_sonderfertigkeiten;
 pub use paket_sonderfertigkeiten::{paketsonderfertigkeitswahlen, Paketsonderfertigkeitswahl};
+mod punktmerkmale;
 mod reconciliation;
 mod sonderfertigkeiten;
 mod talentkosten;
+mod talentumverteilung;
 mod voraussetzungen;
 mod zugang;
 pub use output::{werte_heldenentwurf_mit_nachweis_aus, Ausgabenachweis, Nachweisstatus};
@@ -174,6 +176,7 @@ fn werte_geprueftes_paket_aus(
     auswertung.werte_pakete_aus(regelpaket)?;
     auswertung.werte_kataloginhalte_aus(regelpaket);
     auswertung.wende_talentmodifikatoren_an(regelpaket);
+    auswertung.werte_talentumverteilungen_aus(regelpaket);
     auswertung.werte_aussehen_aus(regelpaket);
     auswertung.werte_merkmale_aus(regelpaket);
     auswertung.werte_abgeleitete_werte_aus();
@@ -2131,6 +2134,7 @@ impl Auswertung {
         paket: &Regelpaket,
     ) -> Result<(), Regelenginefehler> {
         self.loese_paket_sf_operationen_auf(operationen, paket);
+        self.vergebe_punktmerkmale(operationen, paket);
         let mut ersetzungen = BTreeMap::<String, String>::new();
         for ersetzend in [true, false] {
             for (operation, ursprung, quelle, _) in operationen {
@@ -2152,7 +2156,9 @@ impl Auswertung {
                     continue;
                 }
                 match operation {
-                    Paketoperation::SonderfertigkeitVergeben { .. }
+                    Paketoperation::MerkmalVergeben { .. }
+                    | Paketoperation::TalentwahlUmverteilung { .. }
+                    | Paketoperation::SonderfertigkeitVergeben { .. }
                     | Paketoperation::SonderfertigkeitAlternative { .. }
                     | Paketoperation::SonderfertigkeitErsetzen { .. }
                     | Paketoperation::SonderfertigkeitEntfernen { .. } => {}
@@ -2543,30 +2549,61 @@ impl Auswertung {
                     gewaehlt: ausgewaehlte_ids(&kontext_held),
                     magiestatus: magiestatus(paket, &kontext_held),
                 };
-                let gp = match werte_ausdruck_aus(&definition.gp_berechnung, &kontext) {
-                    Ok(Ausdruckswert::Zahl(wert)) if wert.is_finite() => wert.round() as i32,
-                    Ok(_) => {
-                        self.fehler(
-                            MERKMAL_REGEL,
-                            "MERKMAL_FORMEL_TYPFEHLER",
-                            &format!(
-                                "/{}/{ordinal}",
-                                if ist_vorteil { "vorteile" } else { "nachteile" }
-                            ),
-                            "Die GP-Formel des Merkmals ergibt keine Zahl.",
-                        );
+                // Die GP-Formel sieht bei Punktbeiträgen ausschließlich den
+                // eigenen Anteil, während Voraussetzungen den Gesamtwert sehen.
+                let mut beitragsheld = kontext_held.clone();
+                if definition.punktebereich.is_some() {
+                    wahl.gp_wert_effektiv = 0;
+                    wahl.zaehlt_zum_nachteil_limit = false;
+                    wahl.zaehlt_zum_schlechte_eigenschaft_limit = false;
+                    if ist_vorteil
+                        || !punktmerkmale::freiwilliger_beitrag_gueltig(
+                            &kontext_held,
+                            paket,
+                            wahl,
+                            definition,
+                        )
+                    {
+                        self.fehler(MERKMAL_REGEL, "PUNKTMERKMAL_BEITRAG_UNGUELTIG", &format!("/nachteile/{ordinal}"),
+                            "Die eigenen Punkte müssen mit den Paketanteilen im zulässigen Bereich liegen; automatische Doppelvergaben dürfen darüber liegen.");
+                        wahl.voraussetzungen_erfuellt = false;
                         continue;
                     }
-                    Err(fehler) => {
-                        self.ausdrucksfehler(
-                            MERKMAL_REGEL,
-                            &format!(
-                                "/{}/{ordinal}",
-                                if ist_vorteil { "vorteile" } else { "nachteile" }
-                            ),
-                            fehler,
-                        );
-                        continue;
+                    beitragsheld.nachteile = Some(vec![wahl.clone()]);
+                }
+                let gp_kontext = Auswertungskontext {
+                    held: &beitragsheld,
+                    gewaehlt: kontext.gewaehlt.clone(),
+                    magiestatus: kontext.magiestatus,
+                };
+                let gp = if definition.punktebereich.is_some() && wahl.automatisch {
+                    0
+                } else {
+                    match werte_ausdruck_aus(&definition.gp_berechnung, &gp_kontext) {
+                        Ok(Ausdruckswert::Zahl(wert)) if wert.is_finite() => wert.round() as i32,
+                        Ok(_) => {
+                            self.fehler(
+                                MERKMAL_REGEL,
+                                "MERKMAL_FORMEL_TYPFEHLER",
+                                &format!(
+                                    "/{}/{ordinal}",
+                                    if ist_vorteil { "vorteile" } else { "nachteile" }
+                                ),
+                                "Die GP-Formel des Merkmals ergibt keine Zahl.",
+                            );
+                            continue;
+                        }
+                        Err(fehler) => {
+                            self.ausdrucksfehler(
+                                MERKMAL_REGEL,
+                                &format!(
+                                    "/{}/{ordinal}",
+                                    if ist_vorteil { "vorteile" } else { "nachteile" }
+                                ),
+                                fehler,
+                            );
+                            continue;
+                        }
                     }
                 };
                 let pfad = format!(

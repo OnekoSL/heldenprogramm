@@ -626,7 +626,10 @@ export function PaketwahlForm({
                   ],
                 });
               return (
-                <fieldset key={`${key(gruppe.ursprung)}:${gruppe.id}`}>
+                <fieldset
+                  key={`${key(gruppe.ursprung)}:${gruppe.id}`}
+                  data-wahlgruppe={gruppe.id}
+                >
                   <legend>{gruppe.titel}</legend>
                   <p>
                     {gruppe.minimum} bis {gruppe.maximum} Optionen

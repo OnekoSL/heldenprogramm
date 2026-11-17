@@ -189,27 +189,37 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 ## Nächster Eintrag
 
 Stand: 2026-11-16. `CORE-005` bleibt die einzige Aufgabe mit Status
-`in-progress` und Priorität P0. Nach Hirte und Fernhändler ist der begrenzte
-Novadi-Geländekunde-Kontext umgesetzt (bestehendes Schema 14 / alpha.13).
-Beide belegten Geschlechtskontexte erhalten automatische Wüstenkunde mit eigenem
-Aufenthaltsbeleg; ihre Oasenvarianten erben denselben Platz. Die übrigen
-Novadi-Vollprofilregeln bleiben offen. Der Fernhändler-/Novadi-Stand wird als
-gemeinsame Code- und Datenbasis konsolidiert und über den privaten CI-Verweis
-zusammen geprüft. Für den nächsten fachlichen Teilauftrag sind die
-verbleibenden Klauseln gesondert abzugrenzen, insbesondere Kommerzielles Interesse
-beim Fernhändler oder noch unbelegte Hirtenkontexte. Maßgeblich ist der
-[aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md).
+`in-progress` und Priorität P0. Nach dem Novadi-Geländekunde-Kontext ist der
+begrenzte Fernhändler-/Kauffahrer-Teilauftrag **Kommerzielles Interesse** umgesetzt
+(Schema 15 / alpha.14): Quellen- und Fallmatrix, Talentwahl +4/+2/+1/+1,
+quellgebundene Umverteilung ursprünglicher Professionsboni, Rust-Auswertung,
+Wizard und Regressionstests. Der aktuelle Abnahmestand steht im eigenen
+Abschnitt unten. Die 724 RKP-Pakete erhalten dadurch keine Gesamtfreigabe.
 
-Die Konsolidierung des vorhandenen Code- und Datenstands ergänzt keine neue
-Regelmechanik und erteilt keine weitere RKP-Freigabe. Beide `pnpm check` sind am
+Die anschließende Quellenabgrenzung ist abgeschlossen: Alle 32 offenen Stellen
+von Fernhändler und Kauffahrer sind fünf getrennten Teilaufträgen zugeordnet.
+Begabung (Sprachen) ist eine Empfehlung, keine Pflichtalternative.
+
+Der Teilauftrag **Neugier 5 oder Goldgier 5** ist in Schema 16 / alpha.15
+implementiert: ausdrückliche automatische Wahl einschließlich Kauffahrer,
+quellgebundene Punkteanteile, freiwillige Erhöhungen, GP-/Limits, Wizard,
+Verlustabgleich und Dateirundlauf. Alle 21 Abnahmefälle, beide Gesamtprüfungen
+und die vollständige Windows-Regression bestehen (Prüfstand im Abschnitt unten).
+Als Nächstes folgen die Sprach-/Schriftvergaben aus der Restmatrix; anschließend
+Grundausrüstung, Besonderer Besitz und empfohlene/ungeeignete Merkmale.
+Weitere Hirtenkontexte und vollständige Novadi-Profile bleiben gesondert offen.
+Maßgeblich ist der [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md).
+
+Der zuvor konsolidierte Fernhändler-/Novadi-Stand (alpha.13) ergänzt bei der
+Konsolidierung keine neue Regelmechanik. Für diesen Stand sind beide `pnpm check` am
 2026-11-16 bestanden, einschließlich 66 Oberflächenprüfungen, 303 privaten
 Node-Prüfungen und normalem Windows-Build. Auch die 325 privaten Rust-Tests und
 alle 13 Windows-Szenarien bestehen. Das gesonderte RKP-Vollständigkeitsgate
 meldet weiterhin 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.
 Die 539 technischen Professionspfade belegen Erreichbarkeit und Auswertung;
 vollständig gewählte Helden je eigenständig wählbarem Profil bleiben Teil der
-offenen Abnahme. Die neue gemeinsame Git-Basis wird im privaten Repository über
-`qa/upstream-code.json` an den zugehörigen Code-Commit gebunden.
+offenen Abnahme. Diese gepushte Git-Basis ist im privaten Repository über `qa/upstream-code.json`
+an den zugehörigen Code-Commit gebunden.
 
 `DATA-005D`, M6 sowie `DOC-001` bis `DOC-003` und `DATA-006` sind abgenommen.
 Die anschließende Reihenfolge für das Heldendokument bleibt `DOC-005`/`DOC-006`,
@@ -574,3 +584,130 @@ normale Windows-EXE ohne Testinstrumentierung ist abschließend gebaut.
 [ADR 0036](docs/adr/0036-lokale-mcp-steuerung.md) und das
 [Prüfprotokoll](docs/qa/mcp-steuerung.md) dokumentieren Einrichtung, Grenzen und
 Nachweise. Die bestehende allgemeine RKP- und Papierabnahme bleibt unverändert.
+
+### Begrenztes Kommerzielles Interesse einschließlich Kauffahrer (2026-11-16)
+
+Umgesetzt in beiden Repositories: neutraler Schema-15-Vertrag für gekoppelte
+Talentwahl und quellgebundene Bonusumverteilung, private Regeldaten alpha.14,
+Quellenmatrix WdH3 S.124–125 und 27 registrierte Rust-Fachfälle. Vier verschiedene
+Talente erhalten +4/+2/+1/+1. Bei Überschneidung werden Hauswirtschaft +2 sowie
+beim Kauffahrer Fischen/Angeln +1 und Seefahrt +2 jeweils vollständig auf ein
+anderes Listentalent übertragen. Gleichzeitige Transfers verhindern Kaskaden;
+fremde Rassen-/Kulturboni bleiben erhalten. Unvollständige oder widersprüchliche
+Wahlen vergeben keine Teilboni.
+
+Der Wizard zeigt abhängige Transferfelder ohne Vorauswahl und benennt die
+vorhandenen Quellboni. Hauptwahl und neue Transferziele können gemeinsam
+übernommen werden. Varianten- und Hauptwechsel melden entfallene Entscheidungen;
+Heldendateien behalten die vorhandenen Paketwahl-IDs ohne Formatmigration.
+`RKP-Kommerzielles Interesse starten.bat` öffnet den separaten alpha.14-Stand.
+Historische Schema-Snapshots sowie Fernhändler-/Novadi-Nachweise bleiben erhalten;
+eine geprüfte neue Fortsetzung liefert ihre unveränderten Vorgängerbytes.
+Das Paket umfasst 40.242.146 Byte; seine Manifest-Prüfsumme lautet
+`aa315743bc15285815abe30423f600d49778125caea3a837166a2db3f89d7119`.
+Die vier Druckprofile ändern ausschließlich Paketversion, Prüfsumme und Schema;
+50 von 57 PDF-Seiten sind pixelgleich, die sieben geänderten Dokumentstand-Seiten
+(sechs verschiedene Rasterbilder) sind visuell geprüft.
+
+Prüfstand: Beide `pnpm check` sind bestanden, einschließlich 67 UI- und 309
+privaten Node-Prüfungen. Die vollständige private Rust-Abnahme besteht mit
+352 Tests, darunter die 27 neuen Fachfälle und alle 539 technischen
+Professionspfade; keine Fehler oder übersprungenen Tests. Auch alle 14 Szenarien
+der echten Windows-Abnahme bestehen, einschließlich Umverteilung,
+Variantenwechsel und Dateiroundtrip. Der globale WDIO-Wrapper verwendet dafür
+nun vier Minuten statt zwei. Der historische Schema-12-Hirtentest rekonstruiert
+seinen alten Vertrag ohne spätere Schema-14/15-Operationen. Der normale
+Desktop-Build ist wiederhergestellt; E2E- und Release-Grenzen sind geprüft.
+Das gesonderte RKP-Vollständigkeitsgate meldet weiterhin 0 fehlende und 724
+nicht vollständig freigegebene Quellpakete.
+
+Zum Abschluss dieser Fachumsetzung blieb der private CI-Verweis auf dem zuletzt
+erfolgreichen Code-Stand. Die oben dokumentierten Ergebnisse betreffen die
+lokale Abnahme vor der anschließenden Commit-/Push-Konsolidierung.
+
+CORE-005 bleibt `in-progress`. Insbesondere Merkmalsalternativen,
+Sprach-/Schriftklauseln, Ausrüstung, Besitz und andere offene Fachregeln sind
+nicht Teil dieser Abnahme.
+
+### Quellenabgrenzung der Fernhändler-Restregeln (2026-11-16)
+
+Der nach Kommerziellem Interesse vorgesehene Quellenabgleich ist abgeschlossen.
+Im privaten Repository dokumentieren `qa/fernhaendler-restregeln.md` und
+`qa/fernhaendler-restregeln.json` 13 visuell geprüfte Originalseiten, gebundene
+Quellen-/YAML-Hashes und alle 32 offenen Pfade von Fernhändler und Kauffahrer.
+Die fünf Teilaufträge sind automatische Nachteilswahl (1 Stelle), Sprache/Schrift
+(4), Grundausrüstung (15), Besonderer Besitz (2) und Empfehlungen/ungeeignete
+Merkmale (10).
+
+Die Quellen klären drei bisher irreführende Zuordnungen: Begabung (Sprachen)
+ist eine Empfehlung; die Kauffahrer-Schiffsbeteiligung ist eine Besitzoption;
+Meeresangst ist ein ungeeigneter Nachteil. Die beiden letzten Klauseln sind im
+konservativen Transfer noch fälschlich als SF-Inhalte offen und müssen in den
+zugehörigen Umsetzungsaufträgen korrigiert werden.
+
+Aus diesem Quellenabgleich folgte der inzwischen implementierte Auftrag Neugier 5
+oder Goldgier 5 (siehe folgenden Abschnitt). Die zuvor vorhandene binäre
+Merkmalsvergabe und die als Talentwerte ausgewerteten allgemeinen Wahlgruppen
+reichten dafür nicht aus. Die damals geplanten 21 Abnahmefälle grenzen
+Auswahl, Kauffahrer-Vererbung, Quellenanteile, GP/Limits, Wechsel,
+Historie und Datei-/Windows-Rundlauf ab. Die allgemeine Ersatzwahl bei doppelten
+Schlechten Eigenschaften und der vollständige Merkmalskatalog bleiben separat.
+
+Dieser Quellenabgleich änderte nur Dokumentation und Quellenbelege; Schema 15,
+alpha.14, Regeldaten und vorhandene Laufzeit-Abnahmen blieben unverändert.
+Die Fälle waren in diesem historischen Prüfstand ausdrücklich geplant.
+`CORE-005` bleibt `in-progress`.
+
+Prüfung: Alle 32 offenen Pfade sind genau einmal zugeordnet; Original-PDF,
+26 Text-/Bildbelege und beide YAML-Hashes stimmen überein. Dokumentationsprüfung
+einschließlich privater Quellenlinks, acht bestehende Dokumentationstests und
+Formatprüfung bestehen. Die erweiterte Linkprüfung umfasst 41 Dokumente und
+645 Links. Der Dateivergleich bestätigt den unveränderten vorgefundenen
+Implementierungs-, Daten- und Historienstand.
+
+### Automatische Fernhändler-Nachteilswahl (2026-11-16)
+
+Der begrenzte Teilauftrag umfasst Neugier 5 oder Goldgier 5 einschließlich
+Kauffahrer. Schema 16 ergänzt einen neutralen Punktebereich und eine
+quellgebundene automatische Vergabe mit ausdrücklicher Alternative.
+[ADR 0040](docs/adr/0040-quellgebundene-punktmerkmale.md) beschreibt Speicherung,
+Abrechnung und Verlustabgleich. Bestehende Heldendateien benötigen keine Migration.
+
+Private Regeldaten alpha.15, 13 belegte Quellseiten und die Fallmatrix
+`qa/fernhaendler-nachteilswahl-faelle.json` binden die 21 zuvor geplanten Fälle
+an 20 Rust-Tests und einen echten Windows-Test. Automatische fünf Punkte bringen
+keine zusätzlichen GP; eine Erhöhung auf acht bringt nur drei. Quellanteile
+bleiben getrennt, während der Druckbogen ihren Gesamtwert ausgibt.
+Variantenwechsel bewahren die Basisvergabe; andere Wechsel melden den Verlust
+und erhalten eigene sowie fremde Beiträge. Ungültige Eingaben bringen keine GP.
+
+Die historischen RKP-Transfers bleiben eingefroren: Neue Punktmerkmale lösen
+außerhalb dieses Teilauftrags keine offenen Referenzen auf. Historische Schemas 7–15
+und Auditdateien bleiben erhalten. Der private CI-Verweis wird bei der
+anschließenden Konsolidierung an den neuen vollständigen Code-Commit gebunden.
+`RKP-Nachteilswahl starten.bat` öffnet den separaten alpha.15-Stand.
+
+Abnahme: Alle 21 Fälle der Matrix bestehen: 20 Rust-Fälle und ein echter
+Windows-Fall für Nachteilswahl, Wechsel, freiwillige Punkte und Dateirundlauf.
+Die vollständige Windows-Regression besteht mit 15/15 Szenarien.
+Beide vollständigen `pnpm check`-Läufe bestehen, einschließlich
+315 privater Node-Tests, 68 UI-Tests und der öffentlichen Rust-Prüfungen.
+Die private Rust-Konformitätsprüfung besteht mit 372 Tests ohne Fehler oder
+übersprungene Fälle; darin sind alle 20 Rust-Fälle dieser Matrix enthalten.
+Fünf neutrale Engine-Tests sichern die neue Semantik im öffentlichen Repository.
+Das alpha.15-Paket wurde zweimal bytegleich gebaut. Quellenbindung und sämtliche
+historischen Transfers bestehen. Die PDF-Regression umfasst 57 private Seiten:
+50 sind pixelgleich, sieben unterscheiden sich nur durch die neue Paketkennung
+und sind visuell geprüft. Alle 149 Feldzuordnungen bestehen.
+Der normale Desktop-Build ist wiederhergestellt; E2E-Grenze, Release-Grenze
+und Versionsabgleich bestehen. Der Build enthält keine Testinstrumentierung
+und keine privaten Regeldaten.
+
+Das strenge RKP-Vollständigkeitsgate bleibt erwartungsgemäß gesperrt:
+0 fehlende, aber 724 noch nicht vollständig freigegebene RKP-Pakete.
+31 offene Fernhändler-/Kauffahrer-Pfade bleiben bestehen. Als Nächstes folgt der
+begrenzte Sprach-/Schriftauftrag aus der vorhandenen Quellenmatrix. Danach
+folgen Grundausrüstung, Besonderer Besitz und Empfehlungen/ungeeignete Merkmale.
+Die allgemeine Ersatzwahl bei doppelten schlechten Eigenschaften bleibt separat.
+CORE-005 bleibt `in-progress`. Diese Nachweise dokumentieren die lokale Abnahme;
+die CI prüft anschließend die gepushten Commits und den festgeschriebenen Code-Verweis.

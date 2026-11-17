@@ -3,8 +3,8 @@ mod katalog;
 
 use heldenprogramm_contracts::{
     WizardAenderungDto, WizardAenderungsfehlercode, WizardFormularDto, WizardKampfangebotDto,
-    WizardKatalogoptionDto, WizardPruefergebnisDto, WizardSchrittDto, WizardSchrittstatus,
-    WizardSnapshotDto, WizardWurfanforderungDto,
+    WizardKatalogoptionDto, WizardPruefergebnisDto, WizardPunktnachteilDto, WizardSchrittDto,
+    WizardSchrittstatus, WizardSnapshotDto, WizardWurfanforderungDto,
 };
 use heldenprogramm_domain::{
     AbgeleiteteWerte, Alterswahl, Alterszustand, Ausruestung, Aussehenswurf, Aussehenszustand,
@@ -276,7 +276,11 @@ fn wende_rohe_aenderung_an(
                 gp_kosten: 0,
             });
         }
-        WizardAenderungDto::VorNachteileUndSonderfertigkeiten { veteran, gebildet } => {
+        WizardAenderungDto::VorNachteileUndSonderfertigkeiten {
+            veteran,
+            gebildet,
+            punkte_nachteile,
+        } => {
             if gebildet.is_some_and(|wert| wert <= 0) {
                 return Err(eingabefehler(
                     "Gebildet benötigt einen positiven GP-Wert.",
@@ -300,6 +304,40 @@ fn wende_rohe_aenderung_an(
                 )?);
             }
             held.vorteile = Some(vorteile);
+            for (id, wert) in punkte_nachteile {
+                let d = paket
+                    .kataloge
+                    .merkmal
+                    .get(&id)
+                    .filter(|d| heldenprogramm_rule_data::punktmerkmal_gueltig(paket, d))
+                    .ok_or_else(|| {
+                        eingabefehler("Dieser Punktnachteil ist nicht verfügbar.", "/nachteile")
+                    })?;
+                if wert < 0 || wert > i32::from(d.punktebereich.as_ref().expect("geprüft").maximum)
+                {
+                    return Err(eingabefehler(
+                        "Ungültige zusätzliche Nachteilspunkte.",
+                        "/nachteile",
+                    ));
+                }
+                let werte = held.nachteile.get_or_insert_with(Vec::new);
+                // Einen unveränderten eigenen Eintrag samt Instanz-ID bewahren.
+                let eigene = werte
+                    .iter()
+                    .filter(|m| !m.automatisch && referenz_id(&m.katalog) == Some(id.as_str()))
+                    .collect::<Vec<_>>();
+                if eigene.len() == 1 && eigene[0].auspraegung == Merkmalsauspraegung::Integer(wert)
+                {
+                    continue;
+                }
+                werte.retain(|m| m.automatisch || referenz_id(&m.katalog) != Some(id.as_str()));
+                if wert > 0 {
+                    let mut w = merkmal(paket, id.as_str(), Merkmalsauspraegung::Integer(wert))?;
+                    w.instanz_id = InstanzId::neu(format!("wizard:nachteil:{}", id.as_str()))
+                        .expect("Instanz");
+                    werte.push(w);
+                }
+            }
             held.nachteile.get_or_insert_with(Vec::new);
         }
         WizardAenderungDto::StartApFertigkeitenZauberUndAlter { alterswahl } => {
@@ -661,6 +699,40 @@ fn formular(
                 gebildet,
                 veteran_option: option(paket, Katalogart::Merkmal, VETERAN_ID),
                 gebildet_option: option(paket, Katalogart::Merkmal, GEBILDET_ID),
+                punktnachteile: paket
+                    .kataloge
+                    .merkmal
+                    .values()
+                    .filter(|d| heldenprogramm_rule_data::punktmerkmal_gueltig(paket, d))
+                    .map(|d| {
+                        let mut automatisch = 0_i32;
+                        let mut eigene_punkte = 0_i32;
+                        for w in held
+                            .nachteile
+                            .iter()
+                            .flatten()
+                            .filter(|w| referenz_id(&w.katalog) == Some(d.id.as_str()))
+                        {
+                            if let Merkmalsauspraegung::Integer(n) = w.auspraegung {
+                                if w.automatisch {
+                                    automatisch = automatisch.saturating_add(n);
+                                } else {
+                                    eigene_punkte = eigene_punkte.saturating_add(n);
+                                }
+                            }
+                        }
+                        let b = d.punktebereich.as_ref().expect("geprüft");
+                        WizardPunktnachteilDto {
+                            option: option(paket, Katalogart::Merkmal, d.id.as_str()),
+                            automatisch,
+                            eigene_punkte,
+                            gesamt: automatisch.saturating_add(eigene_punkte),
+                            minimum: i32::from(b.minimum),
+                            maximum: i32::from(b.maximum),
+                            eigene_punkte_maximum: (i32::from(b.maximum) - automatisch).max(0),
+                        }
+                    })
+                    .collect(),
             }
         }
         Erstellungsschritt::StartApFertigkeitenZauberUndAlter => {

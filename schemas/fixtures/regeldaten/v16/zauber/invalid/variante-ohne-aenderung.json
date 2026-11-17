@@ -1,0 +1,367 @@
+{
+  "schema_version": 8,
+  "katalogart": "zauber",
+  "eintrag": {
+    "id": "neutraler-zauber",
+    "anzeig_name": "Neutraler Zauber",
+    "aliasnamen": ["Neutrale Formel"],
+    "komplexitaet": "c",
+    "eigenschaftsprobe": ["mu", "kl", "in"],
+    "probenzuschlaege": [],
+    "magieresistenz": {
+      "art": "keine"
+    },
+    "zaubertechnik": {
+      "text": "Eine neutrale Geste begleitet die Probe.",
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "merkmale": [
+      {
+        "merkmal": "hellsicht",
+        "aspekt": null
+      }
+    ],
+    "verbreitung": [
+      {
+        "tradition": {
+          "status": "aufgeloest",
+          "katalogart": "tradition",
+          "id": "neutrale-tradition"
+        },
+        "repraesentation": {
+          "status": "aufgeloest",
+          "katalogart": "repraesentation",
+          "id": "neutrale-repraesentation"
+        },
+        "grad": 3,
+        "einschraenkungen": [],
+        "quelle": {
+          "quelle_id": "wdh3",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ]
+        }
+      }
+    ],
+    "repraesentationen": [
+      {
+        "status": "aufgeloest",
+        "katalogart": "repraesentation",
+        "id": "neutrale-repraesentation"
+      }
+    ],
+    "zauberdauer": {
+      "art": "fest",
+      "wert": 2,
+      "einheit": "aktion",
+      "hinweis": null,
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "kosten": {
+      "art": "formel",
+      "formel": "2 + ZfP*",
+      "einheit": "asp",
+      "hinweis": "Synthetische Formel für den Vertragsfall.",
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "zielobjekte": {
+      "arten": ["einzelobjekt"],
+      "regel": {
+        "text": "Ein synthetisches Zielobjekt.",
+        "quelle": {
+          "quelle_id": "wdh3",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ]
+        }
+      }
+    },
+    "reichweite": {
+      "art": "fest",
+      "wert": 5,
+      "einheit": "schritt",
+      "hinweis": null,
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "wirkungsdauer": {
+      "art": "fest",
+      "wert": 3,
+      "einheit": "kampfrunde",
+      "hinweis": null,
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "wirkung": {
+      "text": "Ein synthetischer Prüfwert wird sichtbar; dies ist keine reale Spielregel.",
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "spontane_modifikationen": [
+      {
+        "id": "zauberdauer",
+        "regel": {
+          "text": "Die Dauer kann gemäß dem synthetischen Prüfverfahren verändert werden.",
+          "quelle": {
+            "quelle_id": "wdh3",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "varianten": [
+      {
+        "id": "neutrale-variante",
+        "anzeig_name": "Neutrale Variante",
+        "minimum_zfw": 7,
+        "repraesentationen": [
+          {
+            "status": "aufgeloest",
+            "katalogart": "repraesentation",
+            "id": "neutrale-repraesentation"
+          }
+        ],
+        "voraussetzungen": [],
+        "erschwernis": {
+          "art": "fest",
+          "wert": 3,
+          "einheit": "anzahl",
+          "hinweis": null,
+          "quelle": {
+            "quelle_id": "wdh3",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ]
+          }
+        },
+        "kombination": {
+          "text": "Mit weiteren Varianten nicht kombinierbar.",
+          "quelle": {
+            "quelle_id": "wdh3",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ]
+          }
+        },
+        "aenderungen": [],
+        "quelle": {
+          "quelle_id": "wdh3",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ]
+        }
+      }
+    ],
+    "reversalis": {
+      "text": "Die synthetische Anzeige wird umgekehrt.",
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "antimagie": {
+      "text": "Die synthetische Anzeige kann beendet werden.",
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "abhaengige_referenzen": [],
+    "quelle": {
+      "quelle_id": "wdh3",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ]
+    },
+    "errata": [],
+    "ergaenzende_regeln": [],
+    "verbreitungsdetails": {
+      "text": "Der synthetische Zauber ist in der angegebenen Tradition in der getrennt bezeichneten Repräsentation verfügbar.",
+      "quelle": {
+        "quelle_id": "wdh3",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ]
+      }
+    },
+    "offene_angaben": [],
+    "merkmalsvarianten": []
+  }
+}

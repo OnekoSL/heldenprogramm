@@ -13,6 +13,12 @@ mod kampf;
 #[path = "wahlgruppen_tests.rs"]
 mod wahlgruppen;
 
+#[path = "punktmerkmale_tests.rs"]
+mod punktmerkmale;
+
+#[path = "talentumverteilung_tests.rs"]
+mod talentumverteilung;
+
 #[path = "kontext_tests.rs"]
 mod kontext;
 

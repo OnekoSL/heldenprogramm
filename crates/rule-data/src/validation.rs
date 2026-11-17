@@ -22,6 +22,8 @@ pub struct Regeldatenproblem {
 /// bedeutet, dass keine der implementierten Strukturprüfungen verletzt ist.
 pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     let mut probleme = Vec::new();
+    crate::talentumverteilung::pruefe(paket, &mut probleme);
+    crate::punktmerkmale::pruefe(paket, &mut probleme);
     crate::animal_validation::pruefe_tierkataloge(paket, &mut probleme);
     crate::paket_sonderfertigkeiten::pruefe_ersetzungen(paket, &mut probleme);
     for (id, zauber) in &paket.kataloge.zauber {

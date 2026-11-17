@@ -51,6 +51,9 @@ export function erstelleFormularentwurf(
         schritt: "vor-nachteile-und-sonderfertigkeiten",
         veteran: formular.veteran,
         gebildet: formular.gebildet,
+        punkte_nachteile: Object.fromEntries(
+          formular.punktnachteile.map((m) => [m.option.id, m.eigene_punkte]),
+        ),
       };
     case "start-ap-fertigkeiten-zauber-und-alter":
       return {

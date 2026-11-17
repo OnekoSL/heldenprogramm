@@ -50,7 +50,9 @@ export const config = {
   reporters: ["spec"],
   mochaOpts: {
     ui: "bdd",
-    timeout: 120_000,
+    // Der WDIO-Wrapper verwendet diese Grenze auch bei individuellen Mocha-Limits.
+    // Mehrstufige Paketwahlen samt Datei- und Variantenwechsel brauchen mehr Zeit.
+    timeout: 240_000,
     retries: 0,
     grep: process.env.HELDENPROGRAMM_E2E_GREP,
   },

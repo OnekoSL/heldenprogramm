@@ -69,6 +69,18 @@ pub struct WizardKampfangebotDto {
     pub werte: Kampfwert,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPunktnachteilDto {
+    pub option: WizardKatalogoptionDto,
+    pub automatisch: i32,
+    pub eigene_punkte: i32,
+    pub gesamt: i32,
+    pub minimum: i32,
+    pub maximum: i32,
+    pub eigene_punkte_maximum: i32,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WizardKampfaufteilungDto {
@@ -121,6 +133,7 @@ pub enum WizardFormularDto {
         gebildet: Option<i32>,
         veteran_option: WizardKatalogoptionDto,
         gebildet_option: WizardKatalogoptionDto,
+        punktnachteile: Vec<WizardPunktnachteilDto>,
     },
     StartApFertigkeitenZauberUndAlter {
         grundgruppe: WizardKatalogoptionDto,
@@ -212,6 +225,8 @@ pub enum WizardAenderungDto {
     VorNachteileUndSonderfertigkeiten {
         veteran: bool,
         gebildet: Option<i32>,
+        #[serde(default)]
+        punkte_nachteile: BTreeMap<KatalogId, i32>,
     },
     StartApFertigkeitenZauberUndAlter {
         alterswahl: Alterswahl,

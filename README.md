@@ -23,8 +23,17 @@ Der begrenzte Fernhändler-Arbeitsstand verwendet Schema 14 / alpha.12.
 Er ergänzt die ausdrückliche Alternative Geländekunde/Ortskenntnis mit
 getrennten Ausprägungen und Lernbelegen. Nach Programm- und privatem
 Regelpaketbau startet `RKP-Fernhaendler starten.bat` diesen Teilumfang.
-Kommerzielles Interesse und weitere offene Professionsregeln bleiben sichtbar.
+Weitere offene Professionsregeln bleiben sichtbar. Dieser Alpha-12-Stand bleibt
+als historischer Prüfstand startbar.
 Der bisherige Hirten-Arbeitsstand alpha.11 bleibt separat startbar.
+
+Der aktuelle begrenzte Fernhändler-/Kauffahrer-Teilauftrag **Kommerzielles
+Interesse** verwendet Schema 15 / alpha.14. Vier verschiedene Listentalente
+(+4/+2/+1/+1) und die vollständige Umverteilung betroffener ursprünglicher
+Professionsboni werden im Rust-Kern ausgewertet und im Wizard ausdrücklich
+gewählt. `RKP-Kommerzielles Interesse starten.bat` öffnet dieses Arbeitsregelpaket.
+[ADR 0039](docs/adr/0039-talentwahl-und-quellbonus-umverteilung.md) beschreibt den
+Vertrag; die vollständige Freigabe der Profession bleibt offen.
 
 Das druckbare Heldendokument entsteht in M7. Der
 [Druckplan](docs/plans/heldendokument.md) beschreibt Vorlagenabgleich,
@@ -299,12 +308,12 @@ Prüfsummenmanifest werden erzeugt mit:
 pnpm rules:schema:generate
 ```
 
-Neue parametergebundene Paketvergaben verwenden `schema_version: 10`; der Reader akzeptiert
-weiterhin die historischen Versionen 7, 8 und 9. Jede YAML-Datei enthält genau einen Eintrag mit
+Der aktuelle Vertrag verwendet `schema_version: 16`; der Reader akzeptiert
+weiterhin die historischen Versionen 7 bis 15. Jede YAML-Datei enthält genau einen Eintrag mit
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
-`ausstehend`. Die historischen Schema-Snapshots v1 bis v9 bleiben unverändert;
-das private Regel-Repository übernimmt den aktuellen v10-Snapshot bytegleich und
+`ausstehend`. Die historischen Schema-Snapshots v1 bis v15 bleiben unverändert;
+das private Regel-Repository übernimmt den aktuellen v16-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
@@ -547,3 +556,10 @@ Heldendateiformat, generierte TypeScript-Verträge und die reine Regel-Engine si
 vorhanden. Der bearbeitbare Wizard führt den Referenzhelden durch alle zwölf
 Schritte, zeigt Neuberechnung und entfernte Folgeentscheidungen unmittelbar und
 kann Entwürfe atomar speichern, öffnen und aus einer geprüften Sicherung retten.
+
+Der begrenzte Fernhändler-/Kauffahrer-Teilauftrag **Neugier 5 oder Goldgier 5**
+verwendet Schema 16 / alpha.15. Automatische und freiwillige Punkte werden getrennt
+geführt; 5 automatisch plus 3 eigene Punkte ergeben 8 und nur 3 zusätzliche GP.
+Wizard und Verlustabgleich sind in [ADR 0040](docs/adr/0040-quellgebundene-punktmerkmale.md)
+beschrieben. `RKP-Nachteilswahl starten.bat` startet diesen Arbeitsstand;
+der aktuelle Prüfstand steht in der TODO-Liste.

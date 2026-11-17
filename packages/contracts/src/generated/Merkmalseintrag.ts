@@ -6,7 +6,8 @@ import type { Merkmalsart } from "./Merkmalsart";
 import type { Merkmalsdefinitionauspraegung } from "./Merkmalsdefinitionauspraegung";
 import type { Merkmalsdefinitionsmarker } from "./Merkmalsdefinitionsmarker";
 import type { Merkmalswirkung } from "./Merkmalswirkung";
+import type { Punktebereich } from "./Punktebereich";
 import type { Quellenreferenz } from "./Quellenreferenz";
 import type { Wertausdruck } from "./Wertausdruck";
 
-export type Merkmalseintrag = { id: KatalogId, anzeig_name: string, art: Merkmalsart, auspraegung: Merkmalsdefinitionauspraegung, auswahlstatus: Katalogauswahlstatus, gp_berechnung: Wertausdruck, marker: Merkmalsdefinitionsmarker, voraussetzungen: Array<Bedingung>, unvereinbar_mit: Array<KatalogId>, wirkungen: Array<Merkmalswirkung>, quelle: Quellenreferenz, };
+export type Merkmalseintrag = { id: KatalogId, anzeig_name: string, art: Merkmalsart, auspraegung: Merkmalsdefinitionauspraegung, punktebereich?: Punktebereich, auswahlstatus: Katalogauswahlstatus, gp_berechnung: Wertausdruck, marker: Merkmalsdefinitionsmarker, voraussetzungen: Array<Bedingung>, unvereinbar_mit: Array<KatalogId>, wirkungen: Array<Merkmalswirkung>, quelle: Quellenreferenz, };

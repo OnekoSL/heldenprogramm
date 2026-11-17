@@ -377,6 +377,33 @@ export function WizardStepForm({
           {renderSource(formular.veteran_option.quelle)}
           {renderSource(formular.gebildet_option.quelle)}
         </div>
+        {formular.punktnachteile.map((m) => (
+          <label key={m.option.id}>
+            {m.option.anzeig_name}: zusätzliche Punkte
+            <input
+              type="number"
+              min={0}
+              max={m.eigene_punkte_maximum}
+              value={draft.punkte_nachteile[m.option.id] ?? 0}
+              onChange={(e) =>
+                onChange({
+                  ...draft,
+                  punkte_nachteile: {
+                    ...draft.punkte_nachteile,
+                    [m.option.id]: Number(e.target.value),
+                  },
+                })
+              }
+            />
+            <span className="form-help">
+              Automatisch: {m.automatisch}; zuletzt berechneter Gesamtwert:{" "}
+              {m.gesamt}. Freiwilliger Gesamtwert: {m.minimum} bis {m.maximum}.
+              Nur zusätzliche Punkte bringen GP; ohne Paketanteil gilt das
+              Minimum.
+            </span>
+            {renderSource(m.option.quelle)}
+          </label>
+        ))}
         <p className="form-help">
           Automatische Merkmale und Sonderfertigkeiten werden vom Regelpaket
           berechnet.

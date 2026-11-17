@@ -102,3 +102,56 @@ describe("Kampfwertaufteilung", () => {
     });
   });
 });
+
+const punkteformular: WizardFormularDto = {
+  typ: "vor-nachteile-und-sonderfertigkeiten",
+  veteran: false,
+  gebildet: null,
+  veteran_option: angebot("Veteran", "nahkampf", 0, 0).talent,
+  gebildet_option: angebot("Gebildet", "nahkampf", 0, 0).talent,
+  punktnachteile: [
+    {
+      option: angebot("Punktnachteil", "nahkampf", 0, 0).talent,
+      automatisch: 4,
+      eigene_punkte: 3,
+      gesamt: 7,
+      minimum: 4,
+      maximum: 11,
+      eigene_punkte_maximum: 7,
+    },
+  ],
+};
+function Punkteform() {
+  const [draft, setDraft] = useState(erstelleFormularentwurf(punkteformular));
+  return (
+    <>
+      <WizardStepForm
+        formular={punkteformular}
+        entwurf={{} as Heldenentwurf}
+        aussehen={null}
+        draft={draft}
+        onChange={setDraft}
+        renderSource={() => null}
+      />
+      <output data-testid="draft">{JSON.stringify(draft)}</output>
+    </>
+  );
+}
+it("zeigt Paketanteil und Gesamtwert und übermittelt ausschließlich zusätzliche Punkte", () => {
+  render(<Punkteform />);
+  const input = screen.getByRole("spinbutton", {
+    name: /Punktnachteil: zusätzliche Punkte/,
+  });
+  expect(input).toHaveValue(3);
+  expect(input).toHaveAttribute("max", "7");
+  expect(
+    screen.getByText(/Automatisch: 4; zuletzt berechneter Gesamtwert: 7/),
+  ).toBeInTheDocument();
+  fireEvent.change(input, { target: { value: "2" } });
+  expect(
+    JSON.parse(screen.getByTestId("draft").textContent!).punkte_nachteile,
+  ).toEqual({ Punktnachteil: 2 });
+  expect(
+    screen.getByText(/zuletzt berechneter Gesamtwert: 7/),
+  ).toBeInTheDocument();
+});

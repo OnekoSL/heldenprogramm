@@ -678,7 +678,9 @@ pub(super) fn formular(
                     punkteverteilung: gruppe.punktebudget.map(|_| BTreeMap::new()),
                 });
             Some(WizardPaketwahlgruppeDto {
-                titel: gruppe.id.as_str().replace('-', " "),
+                titel: angebot
+                    .titel
+                    .unwrap_or_else(|| gruppe.id.as_str().replace('-', " ")),
                 ursprung,
                 id: gruppe.id,
                 minimum: gruppe.minimum,
@@ -932,7 +934,27 @@ pub(super) fn anwenden(
                 (key.katalogart == Katalogart::Professionsvariante).then(|| key.id.clone());
         }
     }
-    let erlaubte = aktive_paketwahlgruppen(held, paket);
+    // Abhängige Wahlgruppen müssen gegen die gesamte vorgeschlagene Eingabe
+    // geprüft werden, auch wenn Hauptwahl und Umverteilung gemeinsam kommen.
+    let mut wahlkontext = held.clone();
+    let kontextwahlen = &mut wahlkontext.auswahlen.as_mut().expect("gesetzt").paketwahlen;
+    kontextwahlen.retain(|w| {
+        !ref_schluessel(&w.ursprung)
+            .is_some_and(|u| u.katalogart == basisart || u.katalogart == variantenart)
+    });
+    for wahl in &a.paketwahlen {
+        kontextwahlen.push(heldenprogramm_domain::Paketwahl {
+            ursprung: referenz(paket, wahl.ursprung.katalogart, wahl.ursprung.id.as_str())?,
+            wahlgruppen_id: wahl.wahlgruppen_id.clone(),
+            gewaehlt: wahl
+                .gewaehlt
+                .iter()
+                .map(|key| referenz(paket, key.katalogart, key.id.as_str()))
+                .collect::<Result<_, _>>()?,
+            punkteverteilung: wahl.punkteverteilung.clone(),
+        });
+    }
+    let erlaubte = aktive_paketwahlgruppen(&wahlkontext, paket);
     let mut neu = Vec::new();
     let mut gesehen = BTreeSet::new();
     for wahl in a.paketwahlen {
@@ -1380,6 +1402,59 @@ mod sf_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gekoppelte_talentwahl_nimmt_neue_folgeentscheidung_im_selben_aufruf_an() {
+        let paket: Regelpaket = serde_json::from_slice(include_bytes!(
+            "../../rule-engine/tests/fixtures/talentwahl.rulepack.json"
+        ))
+        .unwrap();
+        let mut held = Heldenentwurf::neu(
+            paket.manifest.regelversion.clone(),
+            Regelprofil {
+                id: RegelprofilId::neu("standard").unwrap(),
+                standardregeln_aktiv: true,
+                optionale_regeln: BTreeSet::new(),
+                spielleiterentscheidungen: BTreeSet::new(),
+            },
+        );
+        let mut a = aktueller_entwurf(&held, &paket, WizardPaketbereich::Profession);
+        let ursprung = schluessel(Katalogart::Profession, &katalog_id("neutrale-profession"));
+        a.eintrag = Some(ursprung.clone());
+        a.paketwahlen = [
+            ("vier", vec!["talent-a"]),
+            ("zwei", vec!["talent-b"]),
+            ("eins", vec!["talent-c", "talent-d"]),
+            ("umverteilung-talent-a", vec!["talent-e"]),
+        ]
+        .into_iter()
+        .map(|(g, ts)| WizardPaketentscheidungDto {
+            ursprung: ursprung.clone(),
+            wahlgruppen_id: katalog_id(&format!("neutrale-wahl-{g}")),
+            gewaehlt: ts
+                .into_iter()
+                .map(|t| schluessel(Katalogart::Fertigkeit, &katalog_id(t)))
+                .collect(),
+            punkteverteilung: None,
+        })
+        .collect();
+        anwenden(&mut held, &paket, a.clone()).unwrap();
+        let ausgewertet =
+            heldenprogramm_rule_engine::werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert_eq!(
+            ausgewertet.talente.as_ref().unwrap()[&katalog_id("talent-e")].startwert_aus_paketen,
+            Some(2)
+        );
+        let form = formular(&ausgewertet, &paket, WizardPaketbereich::Profession);
+        assert_eq!(form.wahlgruppen.len(), 4);
+        assert!(form
+            .wahlgruppen
+            .iter()
+            .any(|g| g.titel.contains("vorhandene +2")));
+        assert!(form.wahlgruppen.iter().all(|g| g.punktebudget.is_none()));
+        a.paketwahlen[3].ursprung = schluessel(Katalogart::Kultur, &katalog_id("neutrale-kultur"));
+        assert!(anwenden(&mut held, &paket, a).is_err());
+    }
 
     #[test]
     fn eigenstaendige_variante_wird_inklusive_basis_und_pflichtprofil_gespeichert() {

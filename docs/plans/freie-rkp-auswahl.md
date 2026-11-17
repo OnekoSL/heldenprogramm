@@ -41,6 +41,46 @@ Kostenstaffel, historische Quellversion und Dateiroundtrip sind in 20 privaten
 Fällen registriert. Die Windows-Matrix ergänzt einen Novadi-/Oasen-Rundlauf.
 Aktueller Abschluss- und Prüfstand: [TODO](../../TODO.md).
 
+## Begrenztes Kommerzielles Interesse, alpha.14
+
+WdH3 S.124–125 bindet die Fernhändlerwahl an 25 Talente: vier verschiedene
+Talente mit +4/+2/+1/+1. Die ursprünglichen Boni Hauswirtschaft +2 sowie beim
+Kauffahrer Fischen/Angeln +1 und Seefahrt +2 werden bei Überschneidung jeweils
+vollständig auf genau ein anderes Listentalent übertragen. Hauptziele dürfen
+zugleich Transferziele sein; mehrere Transfers dürfen dasselbe Ziel haben.
+Ein gemeinsamer Ausgangssnapshot verhindert Kaskaden. Fremde Boni und eigene
+Steigerungen werden nicht verschoben. Unvollständige Eingaben vergeben keine
+Teilboni. Bestehende Paketwahl-IDs tragen die Entscheidung auch nach dem
+Speichern; der Wizard meldet entfallene Transfers beim Varianten-/Hauptwechsel.
+
+[ADR 0039](../adr/0039-talentwahl-und-quellbonus-umverteilung.md) beschreibt den
+neutralen Schema-15-Vertrag. Quellen, 27 private Fachfälle und eine echte
+Windows-Abnahme stehen im privaten Schwester-Repository. Historische
+Schema-Snapshots und Novadi-/Fernhändler-Nachweise bleiben unverändert.
+Nachfolgend wurde Neugier/Goldgier umgesetzt; Begabungsempfehlung, Sprache/Schrift, Ausrüstung und Besitz
+sowie die allgemeine RKP-Freigabe bleiben offen. Prüfstand: [TODO](../../TODO.md).
+
+## Abgeschlossene Quellenabgrenzung der Fernhändler-Restregeln
+
+Die private Quellenmatrix `qa/fernhaendler-restregeln.md` / `.json` grenzt im
+alpha.14-Stand alle 32 offenen Stellen von Fernhändler und Kauffahrer ab.
+13 vollständige Originalseiten wurden visuell geprüft; Quellen, Datenstand und
+Pfadzuordnung sind mit Hashes festgehalten. Begabung (Sprachen) ist lediglich
+empfohlen. Die Kauffahrer-Schiffsbeteiligung gehört zur Besitzwahl und Meeresangst
+zu den ungeeigneten Nachteilen; ihre noch offenen SF-Zuordnungen sind Transferfehler.
+
+Die ausdrückliche automatische Wahl **Neugier 5 oder Goldgier 5** einschließlich
+Kauffahrer ist in Schema 16 / alpha.15 implementiert. Die beiden neuen
+Merkmaldefinitionen und die quellgebundene Punktevergabe unterscheiden
+Paketanteile von freiwilligen Erhöhungen. Wizard, Verlustabgleich, Datei und
+Druckprojektion verwenden dieselbe Rust-Auswertung; die 21 Fälle sind konkreten
+Rust- und Windows-Tests zugeordnet. [ADR 0040](../adr/0040-quellgebundene-punktmerkmale.md)
+erklärt den neutralen Vertrag; [TODO](../../TODO.md) nennt den aktuellen Prüfstand.
+
+Als Nächstes folgen Sprache/Schrift, danach Grundausrüstung, Besonderer Besitz
+und empfohlene/ungeeignete Merkmale als getrennte Aufträge. Die allgemeine
+SE-Ersatzwahl und vollständige Freigabe der Profile bleiben offen.
+
 ## Abgeschlossener Folgeschritt: feste Paketbelege
 
 Feste belegpflichtige Paket-Sonderfertigkeiten erhalten denselben ausdrücklichen
@@ -118,8 +158,8 @@ beschreibt den Vertrag; eine allgemeine Professionsfreigabe folgt daraus nicht.
 Die begrenzte Fernhändler-Alternative Geländekunde/Ortskenntnis ist mit
 Schema 14 / alpha.12 umgesetzt: genau ein Rabattplatz, getrennte Ausprägung,
 Aufenthalts- oder zugelassene Reisebelege, Kauffahrer-Vererbung und eigene
-Quellen-/Fallmatrix. Kommerzielles Interesse und weitere offene
-Fernhändlerregeln bleiben gesonderte Aufträge. [ADR 0038](../adr/0038-alternative-paket-sf-und-benannte-auspraegungen.md)
+Quellen-/Fallmatrix. Der folgende Teilauftrag Kommerzielles Interesse ist mit
+Schema 15 / alpha.14 umgesetzt; weitere Fernhändlerregeln bleiben offen. [ADR 0038](../adr/0038-alternative-paket-sf-und-benannte-auspraegungen.md)
 beschreibt den Vertrag. Der anschließende Novadi-Geländekunde-Kontext ist mit
 alpha.13 umgesetzt; sein begrenzter Umfang ist oben beschrieben.
 Weitere Hirtenkontexte bleiben separat abzugleichen. Beim Novadi fehlt weiterhin
