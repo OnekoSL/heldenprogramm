@@ -17,7 +17,8 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 CI-Betrieb ab 2026-11-15: Die Windows-Jobs verwenden getrennte lokale Runner
 und persistente Build-Caches; die Linux-Jobs bleiben bei GitHub.
 Die Zeitlimits betragen 90 Minuten für den Code-Gesamtcheck, 120 Minuten für
-die private Windows-Abnahme und 90 Minuten für die Linux-Fachkonformität.
+die private Windows-Abnahme, 15 Minuten für die Linux-Dokumentation und
+150 Minuten für die Linux-Fachkonformität.
 Der vollständige Prüfumfang bleibt verbindlich. Einrichtung und Betrieb sind
 im [Windows-Runner-Handbuch](docs/windows-runner.md) dokumentiert.
 

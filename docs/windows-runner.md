@@ -10,8 +10,8 @@ Die Ubuntu-Jobs für Dokumentation und Fachkonformität bleiben bei GitHub.
 | ---------------- | ------------------------ | ------------------------------ | ----------- |
 | `heldenprogramm` | `Quality / windows`      | `local-windows-heldenprogramm` | 90 Minuten  |
 | `regelwerk`      | `Acceptance / windows`   | `local-windows-regelwerk`      | 120 Minuten |
-| `regelwerk`      | `Documentation / ubuntu` | `ubuntu-latest`                | 10 Minuten  |
-| `regelwerk`      | `Conformance / ubuntu`   | `ubuntu-latest`                | 90 Minuten  |
+| `regelwerk`      | `Documentation / ubuntu` | `ubuntu-latest`                | 15 Minuten  |
+| `regelwerk`      | `Conformance / ubuntu`   | `ubuntu-latest`                | 150 Minuten |
 
 Beide Windows-Runner tragen `self-hosted`, `Windows`, `X64` und
 `helden-windows`. Sie sind getrennt beim jeweiligen privaten Repository
