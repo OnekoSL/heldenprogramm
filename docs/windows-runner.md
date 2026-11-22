@@ -16,6 +16,8 @@ Die Ubuntu-Jobs für Dokumentation und Fachkonformität bleiben bei GitHub.
 Beide Windows-Runner tragen `self-hosted`, `Windows`, `X64` und
 `helden-windows`. Sie sind getrennt beim jeweiligen privaten Repository
 registriert. Fork-Pull-Requests führen keine lokalen Jobs aus.
+Jeder Windows-Job begrenzt Cargo auf vier parallele Build-Aufgaben, damit
+gleichzeitige Builds den virtuellen Speicher des Rechners weniger belasten.
 Die Fachkonformität prüft weiterhin alle Fälle; die Windows-Abnahme führt
 anschließend ihre vollständigen PDF-, Import- und Desktop-Prüfungen aus.
 
