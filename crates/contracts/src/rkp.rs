@@ -168,6 +168,9 @@ pub struct WizardSonderfertigkeitswahlDto {
 pub struct WizardSonderfertigkeitsalternativeDto {
     pub instanz_id: InstanzId,
     pub beschreibung: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(as = "Option<_>", optional)]
+    pub vergabe: Option<Sonderfertigkeitsvergabeart>,
     pub optionen: Vec<WizardKatalogoptionDto>,
     pub aktuelle_wahl: Option<KatalogId>,
     pub erworben: bool,

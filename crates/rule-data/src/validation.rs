@@ -23,7 +23,13 @@ pub struct Regeldatenproblem {
 pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     let mut probleme = Vec::new();
     crate::talentumverteilung::pruefe(paket, &mut probleme);
+    crate::sprachschriftwahl::pruefe(paket, &mut probleme);
+    crate::regionale_sprachschriftwahl::pruefe(paket, &mut probleme);
+    crate::grundausruestung::pruefe(paket, &mut probleme);
+    crate::besonderer_besitz::pruefe(paket, &mut probleme);
+    crate::sprachbegabung::pruefe(paket, &mut probleme);
     crate::punktmerkmale::pruefe(paket, &mut probleme);
+    crate::weihevergabe::pruefe(paket, &mut probleme);
     crate::animal_validation::pruefe_tierkataloge(paket, &mut probleme);
     crate::paket_sonderfertigkeiten::pruefe_ersetzungen(paket, &mut probleme);
     for (id, zauber) in &paket.kataloge.zauber {

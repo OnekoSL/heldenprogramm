@@ -40,6 +40,78 @@ fn beleg(monate: u16) -> Sonderfertigkeitslernbeleg {
 }
 
 #[test]
+fn berufsprofilwechsel_entfernt_nur_ableitbare_feste_sonderfertigkeiten() {
+    let mut paket = parameterpaket();
+    let profil_id = "neutrale-professionsvariante";
+    let vergabe = parametervergabe(
+        &paket,
+        "profilkenntnis",
+        Sonderfertigkeitsvergabeart::Automatisch,
+        feste_parameterbindung("parameter-a"),
+    );
+    paket
+        .kataloge
+        .professionsvariante
+        .get_mut(&KatalogId::neu(profil_id).unwrap())
+        .unwrap()
+        .operationen
+        .push(vergabe);
+    let mut entwurf = vollstaendiger_held(&paket);
+    entwurf.auswahlen.as_mut().unwrap().professionsvarianten =
+        vec![referenz(&paket, Katalogart::Professionsvariante, profil_id)];
+    let kauf = parameterkauf(&paket, "parameter-b");
+    let kauf_id = kauf.instanz_id.clone();
+    entwurf.sonderfertigkeiten.push(kauf);
+    let mut held = werte_heldenentwurf_aus(&entwurf, &paket).unwrap();
+    let slot = "paket-sf:professionsvariante:neutrale-professionsvariante:profilkenntnis";
+    assert!(held
+        .sonderfertigkeiten
+        .iter()
+        .any(|sf| sf.instanz_id.as_str() == slot && sf.erworben));
+
+    held.auswahlen
+        .as_mut()
+        .unwrap()
+        .professionsvarianten
+        .clear();
+    let abgeglichen =
+        gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Profession)
+            .unwrap()
+            .heldenentwurf;
+    assert!(!abgeglichen
+        .sonderfertigkeiten
+        .iter()
+        .any(|sf| sf.instanz_id.as_str() == slot));
+    assert!(abgeglichen
+        .sonderfertigkeiten
+        .iter()
+        .any(|sf| sf.instanz_id == kauf_id && sf.erworben));
+    assert!(!abgeglichen
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "SF_VERGABE_VERWAIST"));
+
+    let lernbeleg = beleg(12);
+    held.sonderfertigkeiten
+        .iter_mut()
+        .find(|sf| sf.instanz_id.as_str() == slot)
+        .unwrap()
+        .lernbeleg = Some(lernbeleg.clone());
+    let abgeglichen = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    let alte_eingabe = abgeglichen
+        .sonderfertigkeiten
+        .iter()
+        .find(|sf| sf.instanz_id.as_str() == slot)
+        .unwrap();
+    assert_eq!(alte_eingabe.lernbeleg, Some(lernbeleg));
+    assert!(!alte_eingabe.einsetzbar);
+    assert!(abgeglichen
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "SF_VERGABE_VERWAIST"));
+}
+
+#[test]
 fn paketformular_bietet_feste_belegpflichtige_vergabe_mit_kanonischer_option_und_scope_an() {
     let mut paket = belegpaket();
     let rabattangebot = parametervergabe(

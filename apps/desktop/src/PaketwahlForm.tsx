@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import type {
   Quellenreferenz,
+  WizardFreigabeanlassDto,
+  WizardFreigabewahlDto,
   WizardKatalogschluesselDto,
   WizardPaketaenderungDto,
   WizardPaketformularDto,
@@ -19,6 +21,78 @@ const STATUS = {
   "freigabe-erforderlich": "Freigabe erforderlich",
   gesperrt: "Gesperrt",
 };
+
+export function Spielleiterfreigaben({
+  anlaesse,
+  freigaben,
+  onChange,
+}: {
+  anlaesse: WizardFreigabeanlassDto[];
+  freigaben: WizardFreigabewahlDto[];
+  onChange: (freigaben: WizardFreigabewahlDto[]) => void;
+}) {
+  return anlaesse.map((anlass) => {
+    const gleich = (w: WizardFreigabewahlDto) =>
+      w.regel_id === anlass.regel_id &&
+      JSON.stringify(w.kontext) === JSON.stringify(anlass.kontext);
+    const wahl = freigaben.find(gleich) ??
+      anlass.entscheidung ?? {
+        regel_id: anlass.regel_id,
+        kontext: anlass.kontext,
+        akzeptiert: false,
+        begruendung: "",
+        entschieden_von: "",
+        zeitpunkt: new Date().toISOString(),
+      };
+    const aktualisieren = (neu: WizardFreigabewahlDto) =>
+      onChange([
+        ...freigaben.filter((w) => !gleich(w)),
+        { ...neu, zeitpunkt: new Date().toISOString() },
+      ]);
+    return (
+      <fieldset
+        key={`${anlass.regel_id}:${anlass.kontext.code}:${anlass.kontext.pfad}`}
+      >
+        <legend>Spielleiterfreigabe</legend>
+        <p>{anlass.kontext.anlass}</p>
+        <label>
+          Freigebende Person
+          <input
+            value={wahl.entschieden_von}
+            onChange={(e) =>
+              aktualisieren({ ...wahl, entschieden_von: e.target.value })
+            }
+          />
+        </label>
+        <label>
+          Begründung
+          <textarea
+            value={wahl.begruendung}
+            onChange={(e) =>
+              aktualisieren({ ...wahl, begruendung: e.target.value })
+            }
+          />
+        </label>
+        <label className="checkbox-label check-field">
+          <input
+            type="checkbox"
+            checked={wahl.akzeptiert}
+            onChange={(e) =>
+              aktualisieren({ ...wahl, akzeptiert: e.target.checked })
+            }
+          />
+          Freigabe für diese Auswahl bestätigen
+        </label>
+        {anlass.entscheidung && (
+          <p>
+            Bestätigt am{" "}
+            {new Date(anlass.entscheidung.zeitpunkt).toLocaleString("de-DE")}
+          </p>
+        )}
+      </fieldset>
+    );
+  });
+}
 
 export function PaketwahlForm({
   formular,
@@ -264,6 +338,8 @@ export function PaketwahlForm({
               </fieldset>
             )}
             {formular.sonderfertigkeitsalternativen?.map((wahl) => {
+              const automatisch = wahl.vergabe === "automatisch";
+              const gesperrt = wahl.erworben && !automatisch;
               const aktuell =
                 auswahl.sonderfertigkeitsalternativen &&
                 wahl.instanz_id in auswahl.sonderfertigkeitsalternativen
@@ -275,13 +351,17 @@ export function PaketwahlForm({
                   data-instanz={wahl.instanz_id}
                   key={wahl.instanz_id}
                 >
-                  <legend>Sonderfertigkeitsalternative</legend>
+                  <legend>
+                    {automatisch
+                      ? "Automatische Sonderfertigkeit"
+                      : "Sonderfertigkeitsalternative"}
+                  </legend>
                   <p>{wahl.beschreibung}</p>
                   <label>
                     Sonderfertigkeit
                     <select
                       value={aktuell ?? ""}
-                      disabled={wahl.erworben}
+                      disabled={gesperrt}
                       onChange={(event) =>
                         onChange({
                           ...auswahl,
@@ -312,8 +392,9 @@ export function PaketwahlForm({
                       ))}
                     </select>
                   </label>
-                  {wahl.erworben && (
-                    <p>Die erworbene Auswahl bleibt gebunden.</p>
+                  {gesperrt && <p>Die erworbene Auswahl bleibt gebunden.</p>}
+                  {automatisch && aktuell && wahl.erworben && (
+                    <p>Im Paket enthalten.</p>
                   )}
                   {renderSource(wahl.quelle)}
                 </fieldset>
@@ -645,6 +726,17 @@ export function PaketwahlForm({
                           checked={aktuell.gewaehlt.some(
                             (g) => key(g) === key(o.schluessel),
                           )}
+                          disabled={
+                            o.status === "gesperrt" &&
+                            !aktuell.gewaehlt.some(
+                              (g) => key(g) === key(o.schluessel),
+                            )
+                          }
+                          aria-describedby={
+                            o.gruende.length > 0
+                              ? `wahl-${key(gruppe.ursprung)}-${gruppe.id}-${key(o.schluessel)}`
+                              : undefined
+                          }
                           onChange={(e) => {
                             const gewaehlt = e.target.checked
                               ? gruppe.maximum === 1
@@ -672,6 +764,13 @@ export function PaketwahlForm({
                         />
                         {o.anzeig_name}
                       </label>
+                      {o.gruende.length > 0 && (
+                        <span
+                          id={`wahl-${key(gruppe.ursprung)}-${gruppe.id}-${key(o.schluessel)}`}
+                        >
+                          {o.gruende.join(" ")}
+                        </span>
+                      )}
                       {gruppe.punktebudget !== null &&
                         aktuell.gewaehlt.some(
                           (g) => key(g) === key(o.schluessel),
@@ -705,75 +804,11 @@ export function PaketwahlForm({
                 </fieldset>
               );
             })}
-            {formular.freigaben.map((anlass) => {
-              const gleich = (w: { regel_id: string; kontext: unknown }) =>
-                w.regel_id === anlass.regel_id &&
-                JSON.stringify(w.kontext) === JSON.stringify(anlass.kontext);
-              const wahl = auswahl.freigaben.find(gleich) ??
-                anlass.entscheidung ?? {
-                  regel_id: anlass.regel_id,
-                  kontext: anlass.kontext,
-                  akzeptiert: false,
-                  begruendung: "",
-                  entschieden_von: "",
-                  zeitpunkt: new Date().toISOString(),
-                };
-              const aktualisieren = (neu: typeof wahl) =>
-                onChange({
-                  ...auswahl,
-                  freigaben: [
-                    ...auswahl.freigaben.filter((w) => !gleich(w)),
-                    { ...neu, zeitpunkt: new Date().toISOString() },
-                  ],
-                });
-              return (
-                <fieldset
-                  key={`${anlass.regel_id}:${anlass.kontext.code}:${anlass.kontext.pfad}`}
-                >
-                  <legend>Spielleiterfreigabe</legend>
-                  <p>{anlass.kontext.anlass}</p>
-                  <label>
-                    Freigebende Person
-                    <input
-                      value={wahl.entschieden_von}
-                      onChange={(e) =>
-                        aktualisieren({
-                          ...wahl,
-                          entschieden_von: e.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Begründung
-                    <textarea
-                      value={wahl.begruendung}
-                      onChange={(e) =>
-                        aktualisieren({ ...wahl, begruendung: e.target.value })
-                      }
-                    />
-                  </label>
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      checked={wahl.akzeptiert}
-                      onChange={(e) =>
-                        aktualisieren({ ...wahl, akzeptiert: e.target.checked })
-                      }
-                    />
-                    Freigabe für diese Auswahl bestätigen
-                  </label>
-                  {anlass.entscheidung && (
-                    <p>
-                      Bestätigt am{" "}
-                      {new Date(anlass.entscheidung.zeitpunkt).toLocaleString(
-                        "de-DE",
-                      )}
-                    </p>
-                  )}
-                </fieldset>
-              );
-            })}
+            <Spielleiterfreigaben
+              anlaesse={formular.freigaben}
+              freigaben={auswahl.freigaben}
+              onChange={(freigaben) => onChange({ ...auswahl, freigaben })}
+            />
             {formular.voraussetzungen.length > 0 && (
               <div>
                 <h4>Voraussetzungen</h4>

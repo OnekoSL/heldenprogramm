@@ -1,13 +1,17 @@
 import type { ReactNode } from "react";
-import { PaketwahlForm } from "./PaketwahlForm";
+import { PaketwahlForm, Spielleiterfreigaben } from "./PaketwahlForm";
 import type {
   Aussehenszustand,
   Eigenschaft,
   Heldenentwurf,
+  Katalogreferenz,
   Quellenreferenz,
   WizardAenderungDto,
   WizardFormularDto,
   WizardKatalogoptionDto,
+  WizardMerkmalshinweisDto,
+  WizardPaketvergabeDto,
+  WizardPaketvergabenDto,
   WizardWurfanforderungDto,
 } from "@heldenprogramm/contracts";
 
@@ -37,6 +41,138 @@ function CatalogChoice({
       </span>
       {renderSource(option.quelle)}
     </article>
+  );
+}
+
+function Merkmalshinweise({
+  titel,
+  hinweise,
+  renderSource,
+}: {
+  titel: string;
+  hinweise: WizardMerkmalshinweisDto[];
+  renderSource: (source: Quellenreferenz) => ReactNode;
+}) {
+  if (!hinweise.length) return null;
+  return (
+    <section className="wide-field" aria-label={titel}>
+      <h3>{titel}</h3>
+      {titel === "Ungeeignete Merkmale" && (
+        <p className="form-help">
+          Für die Wahl ist die Zustimmung des Spielleiters vorgesehen.
+        </p>
+      )}
+      <ul>
+        {hinweise.map((hinweis) => (
+          <li key={hinweis.id}>
+            {hinweis.anzeig_name}
+            {!hinweis.definition_verfuegbar && " (Regeldaten fehlen)"}{" "}
+            {renderSource(hinweis.quelle)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function AutomatischeMerkmale({
+  entwurf,
+  weihe,
+  renderSource,
+}: {
+  entwurf: Heldenentwurf;
+  weihe?: Katalogreferenz | null;
+  renderSource: (source: Quellenreferenz) => ReactNode;
+}) {
+  const merkmale = [
+    ...(entwurf.vorteile ?? []),
+    ...(entwurf.nachteile ?? []),
+  ].filter((merkmal) => merkmal.automatisch);
+  const weihevergabe = weihe?.status === "aufgeloest" ? weihe : null;
+  if (!weihevergabe && merkmale.length === 0) return null;
+  const titel = weihevergabe
+    ? "Weihe und automatische Merkmale"
+    : "Automatische Merkmale";
+  return (
+    <section className="wide-field" aria-label={titel}>
+      <h3>{titel}</h3>
+      <ul>
+        {weihevergabe && (
+          <li>
+            {weihevergabe.anzeig_name} {renderSource(weihevergabe.quelle)}
+          </li>
+        )}
+        {merkmale.map((merkmal) => (
+          <li key={merkmal.instanz_id}>
+            {merkmal.katalog.anzeig_name}
+            {merkmal.auspraegung.art !== "boolean" &&
+              ` (${merkmal.auspraegung.wert})`}{" "}
+            {renderSource(merkmal.quelle)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Paketvergabeliste({
+  titel,
+  eintraege,
+  renderSource,
+}: {
+  titel: string;
+  eintraege: WizardPaketvergabeDto[];
+  renderSource: (source: Quellenreferenz) => ReactNode;
+}) {
+  if (!eintraege.length) return null;
+  return (
+    <>
+      <h4>{titel}</h4>
+      <ul aria-label={titel}>
+        {eintraege.map(({ katalog, auspraegung, quelle }) => (
+          <li key={`${katalog.anzeig_name}:${auspraegung ?? ""}`}>
+            {katalog.anzeig_name}
+            {auspraegung && ` – ${auspraegung}`} {renderSource(quelle)}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Paketvergaben({
+  vergaben,
+  renderSource,
+}: {
+  vergaben: WizardPaketvergabenDto;
+  renderSource: (source: Quellenreferenz) => ReactNode;
+}) {
+  const kenntnis = vergaben.liturgiekenntnis;
+  return (
+    <section className="wide-field" aria-label="Fertigkeiten aus dem Paket">
+      <h3>Fertigkeiten aus dem Paket</h3>
+      {kenntnis && (
+        <div>
+          {kenntnis.katalog.anzeig_name} {kenntnis.paketwert}{" "}
+          {renderSource(kenntnis.quelle)}
+        </div>
+      )}
+      <Paketvergabeliste
+        titel="Enthaltene Liturgien"
+        eintraege={vergaben.liturgien}
+        renderSource={renderSource}
+      />
+      <Paketvergabeliste
+        titel="Verbilligte Liturgien"
+        eintraege={vergaben.verbilligte_liturgien}
+        renderSource={renderSource}
+      />
+      <Paketvergabeliste
+        titel="Enthaltene Sonderfertigkeiten"
+        eintraege={vergaben.sonderfertigkeiten}
+        renderSource={renderSource}
+      />
+    </section>
   );
 }
 
@@ -377,6 +513,86 @@ export function WizardStepForm({
           {renderSource(formular.veteran_option.quelle)}
           {renderSource(formular.gebildet_option.quelle)}
         </div>
+        <AutomatischeMerkmale
+          entwurf={entwurf}
+          weihe={formular.paketweihe}
+          renderSource={renderSource}
+        />
+        {formular.paketvergaben && (
+          <Paketvergaben
+            vergaben={formular.paketvergaben}
+            renderSource={renderSource}
+          />
+        )}
+        {formular.merkmalsangebot && (
+          <>
+            <Merkmalshinweise
+              titel="Empfohlene Merkmale"
+              hinweise={formular.merkmalsangebot.empfohlen}
+              renderSource={renderSource}
+            />
+            <Merkmalshinweise
+              titel="Ungeeignete Merkmale"
+              hinweise={formular.merkmalsangebot.ungeeignet}
+              renderSource={renderSource}
+            />
+            {formular.merkmalsangebot.sprachbegabung && (
+              <div className="wide-field">
+                <label className="check-field">
+                  <input
+                    type="checkbox"
+                    checked={draft.sprachbegabung ?? false}
+                    onChange={(e) =>
+                      onChange({ ...draft, sprachbegabung: e.target.checked })
+                    }
+                  />
+                  {formular.merkmalsangebot.sprachbegabung.option.anzeig_name} (
+                  {formular.merkmalsangebot.sprachbegabung.gp} GP)
+                </label>
+                <p className="form-help">
+                  Eine günstigere AP-Spalte für Aktivierung und Steigerung von
+                  Sprachen und Schriften.
+                </p>
+                {renderSource(
+                  formular.merkmalsangebot.sprachbegabung.option.quelle,
+                )}
+              </div>
+            )}
+          </>
+        )}
+        {formular.besitzvorteil && (
+          <label className="wide-field">
+            {formular.besitzvorteil.option.anzeig_name}
+            <select
+              value={draft.besonderer_besitz_stufe ?? 0}
+              onChange={(e) =>
+                onChange({
+                  ...draft,
+                  besonderer_besitz_stufe: Number(e.target.value),
+                })
+              }
+            >
+              <option value={0}>Kein Besonderer Besitz</option>
+              {(formular.besitzvorteil.wahl_verfuegbar
+                ? Array.from(
+                    { length: formular.besitzvorteil.maximum },
+                    (_, index) => index + 1,
+                  )
+                : [formular.besitzvorteil.stufe]
+              ).map((stufe) => (
+                <option key={stufe} value={stufe}>
+                  Stufe {stufe}
+                </option>
+              ))}
+            </select>
+            <span className="form-help">
+              {formular.besitzvorteil.wahl_verfuegbar
+                ? "Den Besitz wählst du im Schritt Ausrüstung. Ab Stufe 2 brauchst du die Zustimmung des Spielleiters."
+                : "Hier kannst du den bestehenden Vorteil entfernen."}
+            </span>
+            {renderSource(formular.besitzvorteil.option.quelle)}
+          </label>
+        )}
         {formular.punktnachteile.map((m) => (
           <label key={m.option.id}>
             {m.option.anzeig_name}: zusätzliche Punkte
@@ -638,15 +854,80 @@ export function WizardStepForm({
     "abgeleitete-werte":
       "Abgeleitete Werte aus den bisherigen Angaben neu berechnen.",
     ausruestung:
-      "Professionsausrüstung und Startkapital übernehmen; keine zusätzlichen Käufe.",
+      "Die Grundausrüstung ist im Professionspaket enthalten. Das Startkapital steht zusätzlich zur Verfügung.",
   };
   return (
     <div className="wizard-form confirmation-card">
-      <p>{texte[formular.typ]}</p>
-      <p>
-        Mit „Übernehmen“ wird dieser Schritt bestätigt und vollständig in Rust
-        neu ausgewertet.
+      <p className={formular.typ === "ausruestung" ? "wide-field" : undefined}>
+        {texte[formular.typ]}
       </p>
+      {formular.typ === "ausruestung" &&
+        !!formular.grundausruestung?.length && (
+          <ul className="wide-field" aria-label="Grundausrüstung">
+            {formular.grundausruestung.map(({ katalog, anzahl }, index) => (
+              <li key={index}>
+                {anzahl} × {katalog.anzeig_name}
+              </li>
+            ))}
+          </ul>
+        )}
+      {formular.typ === "ausruestung" &&
+        formular.besitzwahl &&
+        draft.schritt === "ausruestung" &&
+        draft.besitzwahl && (
+          <div className="wide-field">
+            <label>
+              Besonderer Besitz
+              <select
+                value={draft.besitzwahl.gegenstand ?? ""}
+                onChange={(e) =>
+                  onChange({
+                    ...draft,
+                    besitzwahl: {
+                      gegenstand: e.target.value || null,
+                      freigaben: [],
+                    },
+                  })
+                }
+              >
+                <option value="">Besitz wählen</option>
+                {formular.besitzwahl.optionen.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.anzeig_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {formular.besitzwahl.stufe > 1 &&
+              !!draft.besitzwahl.gegenstand &&
+              draft.besitzwahl.gegenstand !== formular.besitzwahl.gewaehlt && (
+                <p className="form-help">
+                  Übernimm die Wahl, um die Spielleiterfreigabe zu erfassen.
+                </p>
+              )}
+            {draft.besitzwahl.gegenstand === formular.besitzwahl.gewaehlt && (
+              <Spielleiterfreigaben
+                anlaesse={formular.besitzwahl.freigaben}
+                freigaben={draft.besitzwahl.freigaben}
+                onChange={(freigaben) =>
+                  onChange({
+                    ...draft,
+                    besitzwahl: {
+                      gegenstand: draft.besitzwahl!.gegenstand,
+                      freigaben,
+                    },
+                  })
+                }
+              />
+            )}
+          </div>
+        )}
+      {formular.typ === "abgeleitete-werte" && (
+        <p>
+          Mit „Übernehmen“ wird dieser Schritt bestätigt und vollständig in Rust
+          neu ausgewertet.
+        </p>
+      )}
     </div>
   );
 }

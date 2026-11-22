@@ -54,6 +54,138 @@ const formular = (): WizardPaketformularDto => ({
 });
 
 describe("freie Paketauswahl", () => {
+  it("sperrt ausgeschlossene Ziele und lässt vorhandene Konflikte abwählen", () => {
+    const f = formular();
+    const kultur: WizardPaketoptionDto = {
+      ...option("landkultur"),
+      schluessel: { katalogart: "kultur", id: "landkultur" },
+    };
+    const talent: WizardPaketoptionDto = {
+      ...option("Handwerk A", "gesperrt"),
+      schluessel: { katalogart: "fertigkeit", id: "handwerk-a" },
+      gruende: ["Bereits in einer anderen Wahlgruppe gewählt."],
+    };
+    const wahl = {
+      ursprung: kultur.schluessel,
+      wahlgruppen_id: "handwerk",
+      gewaehlt: [],
+      punkteverteilung: null,
+    };
+    f.bereich = "kultur";
+    f.optionen = [kultur];
+    f.aktuelle_auswahl = {
+      ...f.aktuelle_auswahl,
+      bereich: "kultur",
+      eintrag: kultur.schluessel,
+    };
+    f.wahlgruppen = [
+      {
+        ursprung: kultur.schluessel,
+        id: wahl.wahlgruppen_id,
+        titel: "Handwerk",
+        minimum: 1,
+        maximum: 1,
+        verschieden: true,
+        punktebudget: null,
+        maximum_pro_option: null,
+        optionen: [talent],
+        aktuelle_wahl: wahl,
+      },
+    ];
+    const onChange = vi.fn();
+    const feld = (auswahl: WizardPaketaenderungDto) => (
+      <PaketwahlForm
+        formular={f}
+        auswahl={auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />
+    );
+    const { rerender } = render(feld(f.aktuelle_auswahl));
+    const checkbox = screen.getByRole("checkbox", { name: "Handwerk A" });
+    expect(checkbox).toBeDisabled();
+    expect(checkbox).toHaveAccessibleDescription(talent.gruende[0]);
+
+    rerender(
+      feld({
+        ...f.aktuelle_auswahl,
+        paketwahlen: [{ ...wahl, gewaehlt: [talent.schluessel] }],
+      }),
+    );
+    expect(checkbox).toBeEnabled();
+    expect(checkbox).toBeChecked();
+    fireEvent.click(checkbox);
+    expect(onChange).toHaveBeenCalledWith({
+      ...f.aktuelle_auswahl,
+      paketwahlen: [wahl],
+    });
+  });
+
+  it("wählt auch eine eindeutige Schrift ausdrücklich und bewahrt entfallene Ziele bis zum Abgleich", () => {
+    const f = formular();
+    const ursprung = f.optionen[0].schluessel;
+    f.aktuelle_auswahl.eintrag = ursprung;
+    const schrift: WizardPaketoptionDto = {
+      ...option("schrift-a"),
+      schluessel: { katalogart: "fertigkeit", id: "schrift-a" },
+    };
+    const wahl = {
+      ursprung,
+      wahlgruppen_id: "neutrale-mutterschrift",
+      gewaehlt: [],
+      punkteverteilung: null,
+    };
+    f.wahlgruppen = [
+      {
+        ursprung,
+        id: wahl.wahlgruppen_id,
+        titel: "Schrift der Muttersprache – ausdrücklich wählen",
+        minimum: 1,
+        maximum: 1,
+        verschieden: true,
+        punktebudget: null,
+        maximum_pro_option: null,
+        optionen: [schrift],
+        aktuelle_wahl: wahl,
+      },
+    ];
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <PaketwahlForm
+        formular={f}
+        auswahl={f.aktuelle_auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+    const field = screen.getByRole("group", {
+      name: /Schrift der Muttersprache/,
+    });
+    expect(within(field).getByRole("checkbox")).not.toBeChecked();
+    fireEvent.click(within(field).getByRole("checkbox"));
+    const auswahl = onChange.mock.lastCall![0] as WizardPaketaenderungDto;
+    expect(auswahl.paketwahlen[0].gewaehlt).toEqual([schrift.schluessel]);
+    f.wahlgruppen[0].optionen = [];
+    f.wahlgruppen[0].titel =
+      "Schrift der Muttersprache – keine belegte Zuordnung verfügbar";
+    onChange.mockClear();
+    rerender(
+      <PaketwahlForm
+        formular={f}
+        auswahl={auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+    expect(screen.getByText(/keine belegte Zuordnung/)).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("group", { name: /Schrift der Muttersprache/ }),
+      ).queryByRole("checkbox"),
+    ).toBeNull();
+    expect(auswahl.paketwahlen[0].gewaehlt).toEqual([schrift.schluessel]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
   it("zeigt gekoppelte Talentfelder und sendet die Zielwahl ohne eigene Punkteberechnung", () => {
     const f = formular();
     const ursprung = f.optionen[0].schluessel;
@@ -824,6 +956,33 @@ describe("Sonderfertigkeitsalternative und benannte Ausprägung", () => {
     });
     expect(a.sonderfertigkeitsbelege).toEqual({ [slot]: null, fremd: beleg });
   });
+  it("zeigt eine automatische Sonderfertigkeit als enthalten und erlaubt die Korrektur der Auswahl", () => {
+    const f = fall();
+    f.sonderfertigkeitsalternativen![0].vergabe = "automatisch";
+    f.sonderfertigkeitsalternativen![0].aktuelle_wahl = "katalog";
+    f.sonderfertigkeitsalternativen![0].erworben = true;
+    const onChange = vi.fn();
+    render(
+      <PaketwahlForm
+        formular={f}
+        auswahl={f.aktuelle_auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+
+    const gruppe = screen.getByRole("group", {
+      name: "Automatische Sonderfertigkeit",
+    });
+    expect(within(gruppe).getByText("Im Paket enthalten.")).toBeVisible();
+    const wahl = within(gruppe).getByRole("combobox");
+    expect(wahl).toBeEnabled();
+    fireEvent.change(wahl, { target: { value: "benannt" } });
+    expect(
+      onChange.mock.lastCall?.[0].sonderfertigkeitsalternativen[slot],
+    ).toBe("benannt");
+  });
+
   it("bindet Ortsbenennung und Reisebeleg getrennt und schützt bezahlte Entscheidungen", () => {
     const f = fall();
     f.sonderfertigkeitsalternativen![0].aktuelle_wahl = "benannt";

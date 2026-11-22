@@ -1,0 +1,466 @@
+{
+  "$defs": {
+    "AusstehenderReferenzgrund": {
+      "enum": [
+        "katalogeintrag-fehlt",
+        "katalogtyp-noch-nicht-formalisiert",
+        "externe-quelle-nicht-verfuegbar",
+        "importwert-nicht-zugeordnet"
+      ],
+      "type": "string"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "Katalogart": {
+      "enum": [
+        "rasse",
+        "rassenvariante",
+        "kultur",
+        "kulturvariante",
+        "profession",
+        "professionsvariante",
+        "professionsgruppe",
+        "merkmal",
+        "sonderfertigkeit",
+        "fertigkeit",
+        "zauber",
+        "repraesentation",
+        "liturgie",
+        "ritual",
+        "tradition",
+        "weihe",
+        "altersgrundgruppe",
+        "ausruestung",
+        "tier",
+        "tierausbildung",
+        "tierfaehigkeit",
+        "vertrautenprofil",
+        "tierregel"
+      ],
+      "type": "string"
+    },
+    "Kultgruppe": {
+      "enum": [
+        "zwoelfgoetter",
+        "universell",
+        "hochschamanen",
+        "hranga"
+      ],
+      "type": "string"
+    },
+    "Liturgiekurzregel": {
+      "additionalProperties": false,
+      "description": "Quellenbelegte Beschreibung; weder Formeln noch Kurzregeln werden ausgeführt.",
+      "properties": {
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Liturgiequellenluecke": {
+      "additionalProperties": false,
+      "properties": {
+        "feld": {
+          "description": "Relativer JSON-Zeiger auf das betroffene Feld, z. B. `kosten/gesamt`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        }
+      },
+      "required": [
+        "feld",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Mirakelziel": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "eigenschaft",
+              "type": "string"
+            },
+            "eigenschaft": {
+              "$ref": "#/$defs/RegelEigenschaft"
+            }
+          },
+          "required": [
+            "art",
+            "eigenschaft"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "fertigkeit",
+              "type": "string"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            }
+          },
+          "required": [
+            "art",
+            "referenz"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "grundwert",
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            }
+          },
+          "required": [
+            "art",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "gruppe",
+              "type": "string"
+            },
+            "bezeichnung": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "art",
+            "bezeichnung"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzahl": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "art": {
+              "const": "auswahl",
+              "type": "string"
+            },
+            "moeglichkeiten": {
+              "items": {
+                "$ref": "#/$defs/Mirakelziel"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "art",
+            "anzahl",
+            "moeglichkeiten"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Mirakelzuordnung": {
+      "additionalProperties": false,
+      "properties": {
+        "regel": {
+          "$ref": "#/$defs/Liturgiekurzregel"
+        },
+        "ziel": {
+          "$ref": "#/$defs/Mirakelziel"
+        }
+      },
+      "required": [
+        "ziel",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "RegelEigenschaft": {
+      "enum": [
+        "mu",
+        "kl",
+        "in",
+        "ch",
+        "ff",
+        "ge",
+        "ko",
+        "kk"
+      ],
+      "type": "string"
+    },
+    "RegeldatenKatalogreferenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "status": {
+              "const": "aufgeloest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "erwartete_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KatalogId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grund": {
+              "$ref": "#/$defs/AusstehenderReferenzgrund"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "quelle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quellenreferenz"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "anzeig_name",
+            "grund"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 19,
+      "minimum": 7,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    },
+    "Weiheeintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "aliasnamen": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ergaenzende_regeln": {
+          "items": {
+            "$ref": "#/$defs/Liturgiekurzregel"
+          },
+          "type": "array"
+        },
+        "gruppen": {
+          "items": {
+            "$ref": "#/$defs/Kultgruppe"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "liturgiekenntnis": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz",
+          "description": "Anwendungskenntnis; Hochschamanen dürfen eine belegte Ritualkenntnis nutzen."
+        },
+        "mirakel_minus": {
+          "items": {
+            "$ref": "#/$defs/Mirakelzuordnung"
+          },
+          "type": "array"
+        },
+        "mirakel_plus": {
+          "items": {
+            "$ref": "#/$defs/Mirakelzuordnung"
+          },
+          "type": "array"
+        },
+        "offene_angaben": {
+          "items": {
+            "$ref": "#/$defs/Liturgiequellenluecke"
+          },
+          "type": "array"
+        },
+        "primaere_segnung": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "aliasnamen",
+        "gruppen",
+        "liturgiekenntnis",
+        "mirakel_plus",
+        "mirakel_minus",
+        "primaere_segnung",
+        "ergaenzende_regeln",
+        "offene_angaben",
+        "quelle"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v19:weihen",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Weiheeintrag"
+        },
+        "katalogart": {
+          "const": "weihe",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Weihedokument"
+}

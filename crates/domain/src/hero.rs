@@ -661,6 +661,20 @@ pub struct Ausruestung {
     pub besonderer_besitz: Vec<BesondererBesitz>,
 }
 
+impl Ausruestung {
+    /// Fasst die aufeinanderfolgenden Stücke einer Paketvergabe für die Anzeige
+    /// zusammen. Die gespeicherte Liste enthält wie bisher eine Referenz je Stück.
+    pub fn paketpositionen(&self) -> impl Iterator<Item = (usize, &Katalogreferenz, u32)> {
+        self.professionspaket
+            .chunk_by(PartialEq::eq)
+            .scan(0, |index, stuecke| {
+                let position = (*index, &stuecke[0].katalog, stuecke.len() as u32);
+                *index += stuecke.len();
+                Some(position)
+            })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Biografie {

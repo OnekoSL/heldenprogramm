@@ -1,7 +1,8 @@
 use super::*;
 use heldenprogramm_contracts::*;
 use heldenprogramm_rule_engine::{
-    aktive_paketwahlgruppen, professionsanforderungen, zustand_vor_profession, Anforderungsstatus,
+    aktive_paketwahlgruppen, ausgeschlossene_paketwahloptionen, professionsanforderungen,
+    zustand_vor_profession, Anforderungsstatus,
 };
 
 fn schluessel(art: Katalogart, id: &KatalogId) -> WizardKatalogschluesselDto {
@@ -151,6 +152,7 @@ fn sf_alternativenformular(
         .map(|w| WizardSonderfertigkeitsalternativeDto {
             instanz_id: w.instanz_id,
             beschreibung: w.beschreibung,
+            vergabe: Some(w.vergabe),
             aktuelle_wahl: w.aktuelle_wahl,
             erworben: w.erworben,
             quelle: w.quelle.clone(),
@@ -194,6 +196,7 @@ pub(super) fn aktueller_entwurf(
     let paketwahlen = auswahlen
         .paketwahlen
         .iter()
+        .filter(|wahl| !heldenprogramm_rule_engine::ist_besitzwahl(wahl))
         .filter_map(|wahl| {
             let ursprung = ref_schluessel(&wahl.ursprung)?;
             urspruenge
@@ -432,25 +435,6 @@ pub(super) fn formular(
                 if aktuell.eintrag.as_ref().is_some_and(|e| e.id == *id) {
                     voraussetzungen.extend(anforderungen);
                 }
-                if let Some(kultur) = held
-                    .auswahlen
-                    .as_ref()
-                    .and_then(|a| a.kultur.as_ref())
-                    .and_then(ref_schluessel)
-                    .and_then(|k| paket.kataloge.kultur.get(&k.id))
-                {
-                    if !kultur.professionzugaenge.is_empty()
-                        && !kultur
-                            .professionzugaenge
-                            .iter()
-                            .any(|z| daten_schluessel(&z.referenz).is_some_and(|k| k.id == *id))
-                    {
-                        o.status = WizardAuswahlstatus::Gesperrt;
-                        o.gruende.push(
-                            "Diese Profession ist der gewählten Kultur nicht zugeordnet.".into(),
-                        );
-                    }
-                }
                 optionen.push(o);
             }
             let grundoptionen = optionen.clone();
@@ -643,8 +627,9 @@ pub(super) fn formular(
         ))
     });
     varianten.sort_by(|a, b| (&a.kategorie, &a.anzeig_name).cmp(&(&b.kategorie, &b.anzeig_name)));
-    let wahlgruppen = aktive_paketwahlgruppen(held, paket)
-        .into_iter()
+    let angebote = aktive_paketwahlgruppen(held, paket);
+    let wahlgruppen = angebote
+        .iter()
         .filter_map(|angebot| {
             let ursprung = ref_schluessel(&angebot.ursprung)?;
             if !aktuell
@@ -665,7 +650,12 @@ pub(super) fn formular(
             {
                 return None;
             }
-            let gruppe = angebot.gruppe;
+            let gruppe = &angebot.gruppe;
+            let gesperrt = if ursprung.katalogart == Katalogart::Kultur {
+                ausgeschlossene_paketwahloptionen(held, &angebote, &ursprung.id, gruppe)
+            } else {
+                BTreeSet::new()
+            };
             let aktuelle_wahl = aktuell
                 .paketwahlen
                 .iter()
@@ -677,12 +667,43 @@ pub(super) fn formular(
                     gewaehlt: Vec::new(),
                     punkteverteilung: gruppe.punktebudget.map(|_| BTreeMap::new()),
                 });
+            let titel = angebot.titel.clone().unwrap_or_else(|| {
+                let handwerkswahl = match ursprung.katalogart {
+                    Katalogart::Kultur => !gruppe.ausschluss_wahlgruppen.is_empty(),
+                    Katalogart::Profession => {
+                        gruppe.minimum == 1
+                            && gruppe.maximum == 1
+                            && gruppe.punktebudget.is_none()
+                            && matches!(gruppe.wert_je_wahl, Wertausdruck::Ganzzahl { wert } if wert > 0)
+                    }
+                    _ => false,
+                };
+                if handwerkswahl
+                    && !gruppe.optionen.is_empty()
+                    && gruppe.optionen.iter().all(|option| {
+                        let Some(key) = daten_schluessel(option) else {
+                            return false;
+                        };
+                        key.katalogart == Katalogart::Fertigkeit
+                            && matches!(
+                                paket.kataloge.fertigkeit.get(&key.id),
+                                Some(Fertigkeitseintrag::Talent {
+                                    gruppe: Talentgruppe::Handwerk,
+                                    ..
+                                })
+                            )
+                    })
+                {
+                    if let Wertausdruck::Ganzzahl { wert } = gruppe.wert_je_wahl {
+                        return format!("Handwerk ({wert:+})");
+                    }
+                }
+                gruppe.id.as_str().replace('-', " ")
+            });
             Some(WizardPaketwahlgruppeDto {
-                titel: angebot
-                    .titel
-                    .unwrap_or_else(|| gruppe.id.as_str().replace('-', " ")),
+                titel,
                 ursprung,
-                id: gruppe.id,
+                id: gruppe.id.clone(),
                 minimum: gruppe.minimum,
                 maximum: gruppe.maximum,
                 verschieden: gruppe.verschieden,
@@ -693,6 +714,23 @@ pub(super) fn formular(
                     .iter()
                     .filter_map(daten_schluessel)
                     .filter_map(|key| grundoption(paket, key))
+                    .map(|mut option| {
+                        if gesperrt.contains(&option.schluessel.id) {
+                            option.status = WizardAuswahlstatus::Gesperrt;
+                            option.gruende.push(
+                                if gruppe
+                                    .ausgeschlossene_optionen
+                                    .contains(&option.schluessel.id)
+                                {
+                                    "Diese Option ist für die Wahl ausgeschlossen."
+                                } else {
+                                    "Bereits in einer anderen Wahlgruppe gewählt."
+                                }
+                                .into(),
+                            );
+                        }
+                        option
+                    })
                     .collect(),
                 aktuelle_wahl,
             })
@@ -994,14 +1032,29 @@ pub(super) fn anwenden(
                 "/auswahlen/paketwahlen",
             ));
         };
-        if wahl.gewaehlt.iter().any(|key| {
-            !angebot
-                .gruppe
-                .optionen
-                .iter()
-                .filter_map(daten_schluessel)
-                .any(|o| o == *key)
-        }) {
+        let unveraendert = alte_paketwahlen.iter().any(|alt| {
+            ref_schluessel(&alt.ursprung).as_ref() == Some(&wahl.ursprung)
+                && alt.wahlgruppen_id == wahl.wahlgruppen_id
+                && alt
+                    .gewaehlt
+                    .iter()
+                    .filter_map(ref_schluessel)
+                    .collect::<Vec<_>>()
+                    == wahl.gewaehlt
+                && alt.punkteverteilung == wahl.punkteverteilung
+        });
+        // Eine zuvor gültige abhängige Schrift darf nach dem Sprachwechsel
+        // zunächst stehen bleiben. Der Abgleich meldet ihren Verlust zur Bestätigung.
+        if !unveraendert
+            && wahl.gewaehlt.iter().any(|key| {
+                !angebot
+                    .gruppe
+                    .optionen
+                    .iter()
+                    .filter_map(daten_schluessel)
+                    .any(|o| o == *key)
+            })
+        {
             return Err(eingabefehler(
                 "Die gewählte Option gehört nicht zur Wahlgruppe.",
                 "/auswahlen/paketwahlen",
@@ -1019,6 +1072,15 @@ pub(super) fn anwenden(
         });
     }
     let auswahlen = held.auswahlen.as_mut().expect("gesetzt");
+    if a.bereich == WizardPaketbereich::Profession {
+        neu.extend(
+            auswahlen
+                .paketwahlen
+                .iter()
+                .filter(|wahl| heldenprogramm_rule_engine::ist_besitzwahl(wahl))
+                .cloned(),
+        );
+    }
     auswahlen.paketwahlen.retain(|wahl| {
         !ref_schluessel(&wahl.ursprung)
             .is_some_and(|u| u.katalogart == basisart || u.katalogart == variantenart)
@@ -1280,8 +1342,16 @@ pub(super) fn anwenden(
     }
     held.sonderfertigkeiten = ausgewertet.sonderfertigkeiten;
     let anlaesse = freigabeanlaesse(held, paket, a.bereich);
+    setze_freigaben(held, &anlaesse, a.freigaben)
+}
+
+pub(super) fn setze_freigaben(
+    held: &mut Heldenentwurf,
+    anlaesse: &[WizardFreigabeanlassDto],
+    freigaben: Vec<WizardFreigabewahlDto>,
+) -> Result<(), WizardAenderungsfehler> {
     let mut gesehen = BTreeSet::new();
-    for wahl in a.freigaben {
+    for wahl in freigaben {
         if !gesehen.insert((
             wahl.regel_id.clone(),
             wahl.kontext.code.clone(),
@@ -1358,15 +1428,23 @@ fn freigabeanlaesse(
     paket: &Regelpaket,
     bereich: WizardPaketbereich,
 ) -> Vec<WizardFreigabeanlassDto> {
-    let mut ohne = held.clone();
-    ohne.regelprofil.spielleiterentscheidungen.clear();
-    let Ok(auswertung) = heldenprogramm_rule_engine::werte_heldenentwurf_aus(&ohne, paket) else {
-        return Vec::new();
-    };
     let prefix = match bereich {
         WizardPaketbereich::Rasse => "/auswahlen/rasse",
         WizardPaketbereich::Kultur => "/auswahlen/kultur",
         WizardPaketbereich::Profession => "/auswahlen/profession",
+    };
+    freigabeanlaesse_mit_pfad(held, paket, prefix)
+}
+
+pub(super) fn freigabeanlaesse_mit_pfad(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    prefix: &str,
+) -> Vec<WizardFreigabeanlassDto> {
+    let mut ohne = held.clone();
+    ohne.regelprofil.spielleiterentscheidungen.clear();
+    let Ok(auswertung) = heldenprogramm_rule_engine::werte_heldenentwurf_aus(&ohne, paket) else {
+        return Vec::new();
     };
     auswertung
         .pruefergebnisse

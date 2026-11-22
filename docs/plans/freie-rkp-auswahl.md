@@ -1,6 +1,6 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Stand: 2026-11-16; Umsetzung begonnen am 2026-10-21, vollständige Abnahme offen.
+Stand 2026-11-18. Umsetzung begonnen am 2026-10-21. Vollständige Abnahme offen.
 
 ## Aktueller Abgleich
 
@@ -14,12 +14,12 @@ Ersetzungen/Entfernungen sind unten gesondert beschrieben.
 
 Das bedeutet noch keine vollständige freie RKP-Auswahl:
 
-| Bereich            | Vorhanden                                                                                                                                                      | Noch offen                                                                                                                                                                                                           |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                               |
-| Fachkern           | Allgemeine Paketauflösung, quelllokale SF-Änderungen und belegte Kontextauswahl sowie alternative SF-Angebote in Schema 14, Pflichtwahlen und Konfliktabgleich | Weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                                           |
-| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                  | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                      |
-| Abnahme            | Alle 539 technischen Professionspfade werden ausgewertet; vollständiger Handwerker-Datei-/PDF-/Windows-Rundlauf                                                | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Der alte Verweis auf sechs Gruppen benennt noch keine sechs konkret belegten Szenarien. |
+| Bereich            | Vorhanden                                                                                                                                | Noch offen                                                                                                                                                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                          | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                               |
+| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Grundausrüstung, Besonderer Besitz und Merkmalshinweise in Schema 20 | Weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                                           |
+| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                            | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                      |
+| Abnahme            | Alle 539 technischen Professionspfade werden ausgewertet; vollständiger Handwerker-Datei-/PDF-/Windows-Rundlauf                          | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Der alte Verweis auf sechs Gruppen benennt noch keine sechs konkret belegten Szenarien. |
 
 Die 539 technischen Pfade umfassen die 538 Quellprofile und den zusätzlichen
 Schreiner-Teilpfad. Eine erfolgreiche Auswertung ist keine Vollständigkeitsfreigabe
@@ -57,7 +57,7 @@ Speichern; der Wizard meldet entfallene Transfers beim Varianten-/Hauptwechsel.
 neutralen Schema-15-Vertrag. Quellen, 27 private Fachfälle und eine echte
 Windows-Abnahme stehen im privaten Schwester-Repository. Historische
 Schema-Snapshots und Novadi-/Fernhändler-Nachweise bleiben unverändert.
-Nachfolgend wurde Neugier/Goldgier umgesetzt; Begabungsempfehlung, Sprache/Schrift, Ausrüstung und Besitz
+Nachfolgend wurden Neugier/Goldgier und Sprache/Schrift umgesetzt; Begabungsempfehlung, Ausrüstung und Besitz
 sowie die allgemeine RKP-Freigabe bleiben offen. Prüfstand: [TODO](../../TODO.md).
 
 ## Abgeschlossene Quellenabgrenzung der Fernhändler-Restregeln
@@ -77,9 +77,238 @@ Druckprojektion verwenden dieselbe Rust-Auswertung; die 21 Fälle sind konkreten
 Rust- und Windows-Tests zugeordnet. [ADR 0040](../adr/0040-quellgebundene-punktmerkmale.md)
 erklärt den neutralen Vertrag; [TODO](../../TODO.md) nennt den aktuellen Prüfstand.
 
-Als Nächstes folgen Sprache/Schrift, danach Grundausrüstung, Besonderer Besitz
-und empfohlene/ungeeignete Merkmale als getrennte Aufträge. Die allgemeine
-SE-Ersatzwahl und vollständige Freigabe der Profile bleiben offen.
+Die allgemeine SE-Ersatzwahl und vollständige Freigabe der Profile bleiben
+offen.
+
+## Begrenzte Fremdsprachen- und Schriftwahl, alpha.16
+
+Der Teilauftrag `fh-rest-02` ersetzt vier offene Fernhändler-Klauseln durch
+eine typisierte Schema-17-Operation. Kauffahrer erbt die Basiswahl genau einmal.
+Vier verschiedene Fremdsprachen erhalten zweimal +6 und zweimal +2; die
+Muttersprache ist ausgeschlossen. Mutterschrift +6 und passende Schrift +4
+werden ausdrücklich gewählt. Einzelsprachliche Quellenbindungen bestimmen die
+Optionen; Schriftlosigkeit und ungeklärte Zuordnungen erzeugen keinen Ersatzbonus.
+Dieselbe passende Schrift darf beide Boni erhalten. Kulturboni und eigene
+Steigerungen bleiben erhalten; Überschreitungen der Komplexität sind Fehler.
+
+Der Rust-Kern projiziert die Wizard-Optionen und vergibt den vollständigen
+Bonusblock atomar. Änderungen an Kultur oder Sprachen melden entfallene
+Entscheidungen vor der Übernahme. Die bestehende Heldendatei speichert alle
+Wahlen ohne Formatmigration. Quellenmatrix und 32 Abnahmefälle stehen unter
+`qa/fernhaendler-sprachen*` im privaten Regelwerk; Vertrag und Prüfstand in
+[ADR 0041](../adr/0041-sprach-und-schriftgebundene-paketwahl.md) und
+[TODO](../../TODO.md).
+
+Allgemeine Sprachlernregeln und die vollständige RKP-Freigabe bleiben separat.
+
+## Begrenzte Grundausrüstung, alpha.17
+
+Der Teilauftrag `fh-rest-03` schließt 15 Fernhändler-/Kauffahrer-Pfade.
+Schema 18 bindet den festen Bestand mit Mengen, eine Mantelwahl und die
+vom Kampftalent abhängige Waffenwahl an die Basisprofession. Kauffahrer erbt
+den Bestand einmal. Eigene Käufe und Startkapital sind getrennt vom
+Paketbestand. Die bestehende Heldendatei 6 trägt die Wahl-IDs und den Bestand.
+Wizard und Druck zeigen die zusammengefasste Papiermenge.
+
+[ADR 0042](../adr/0042-grundausruestung-mit-mengen-und-wahlen.md) beschreibt
+den Vertrag. Die private Quellen- und Fallmatrix steht unter
+`qa/fernhaendler-ausruestung*`. Aktueller Prüfstand: [TODO](../../TODO.md).
+Auf die Grundausrüstung folgte die Besitzwahl.
+
+## Begrenzter Besonderer Besitz, alpha.18
+
+`fh-rest-04` schließt zwei Fernhändler-/Kauffahrer-Pfade. Eine gemeinsame
+Besitzwahl wird durch den Vorteil aktiviert und um die Kauffahrer-Option
+erweitert. Die Freigabe höherer Stufen trägt die konkrete Wahl.
+[ADR 0043](../adr/0043-besitzwahl-mit-vorteil.md) beschreibt den Vertrag.
+
+## Begrenzte Merkmalshinweise, alpha.19
+
+`fh-rest-05` macht die sechs Empfehlungen und die ungeeigneten Merkmale
+für Fernhändler und Kauffahrer sichtbar. Der Kauffahrer ergänzt Meeresangst.
+Die Begabung für Sprachen und Schriften wird freiwillig für 10 GP gewählt.
+Sie verbilligt Aktivierung und Steigerung der betroffenen Fertigkeiten,
+unter Beachtung ihrer Komplexität und der beteiligten Eigenschaften.
+Die private Quellen- und Fallmatrix steht unter `qa/fernhaendler-merkmale*`.
+
+## Referenzabnahme für Fernhändler und Kauffahrer
+
+Beide Pfade sind mit demselben Schema-20-Paket über Mittelländer und
+Mittelländische Landbevölkerung geprüft. Die Entscheidungen greifen bis zur
+Abschlussprüfung und zum Dateirundlauf ineinander. Der Status beider
+Entwürfe lautet `pruefbar`. Die verbleibenden 21 Abschlussmeldungen stammen
+aus dem gemeinsamen Kulturpaket. Die acht beziehungsweise neun offenen
+Hinweisreferenzen der Professionen wirken sich auf diesen Abschluss nicht
+aus. Quelle, Lückenpfade und ausführbare Fälle stehen im privaten
+`qa/fernhaendler-referenz.md`.
+
+## Handwerkswahlen der Mittelländischen Landbevölkerung, alpha.20
+
+Aus derselben Liste von 13 Handwerken werden zwei verschiedene gewählt.
+Die Kultur gibt +2 und +1. Der Wizard zeigt beide Bonusstufen und sperrt
+das gewählte Handwerk in der jeweils anderen Gruppe. Die Auswahl und
+gleichzeitige Professionsboni sind in beiden Referenzpfaden geprüft.
+Vierzehn offene Handwerksfragmente entfallen. Quellen- und Fallmatrix
+stehen im privaten `qa/landbevoelkerung-handwerkswahlen.md`.
+
+## Kulturkunde der Heimatregion, alpha.21
+
+WdH3 Buchseiten 39, 41–42 und 276 binden die kostenlose Kulturkunde
+an die Heimat. Die Regionalvarianten Weiden und Greifenfurt, Jilaskan
+und borbaradianisch besetzte Gebiete legen sie fest. In den übrigen
+Fällen gibt die Person ihre Heimatregion im Kulturschritt an. Die
+verfügbare Kulturkunde wird in Rust vergeben. Quellen- und Fallmatrix
+stehen im privaten `qa/landbevoelkerung-kulturkunde.md`.
+
+## Reisende Professionen der Mittelländischen Landbevölkerung, alpha.22
+
+WdH3 Buchseite 41 erlaubt die gemeinsame Gruppe der reisenden und
+Wildnis-Professionen. Der Kulturdatensatz erfasst 18 Grundprofessionen.
+Ihre 41 Varianten und Pflichtprofile erben den Zugang, einschließlich
+Kauffahrer über Fernhändler. Die gemeinsame Rust-Auswertung zeigt ihn
+im Wizard und weist bei einer Auswahl aus einer anderen Gruppe auf die
+offene Formalisierung hin. Beide Referenzpfade sind nach den
+Pflichtwahlen regelkonform.
+
+Quellen- und Fallmatrix stehen im privaten `qa/landbevoelkerung-reisende.md`.
+
+## Kriegerische Professionen der Mittelländischen Landbevölkerung, alpha.23
+
+Die Klausel auf WdH3 Buchseite 41 bestätigt 16 kriegerische
+Grundprofessionen. Ihre 55 Varianten und Pflichtprofile erben den
+Zugang. Die drei benannten Ausnahmen sperren zwölf Grundprofessionen
+und ihre 17 abgeleiteten Pfade. Dazu gehören Schaukämpfer über die
+Gladiatorenbasis und Novadische Wüstenkrieger über den Abschnitt
+Stammeskrieger. Der Wizard und die Prüfung gespeicherter Haupt- und
+Zusatzprofessionen verwenden dieselbe Rust-Auswertung.
+
+Quellen- und Fallmatrix stehen im privaten `qa/landbevoelkerung-kriegerisch.md`.
+
+## Gesellschaftliche Professionen der Mittelländischen Landbevölkerung, alpha.24
+
+Die Klausel auf WdH3 Buchseite 41 erfasst 18 Grundprofessionen und
+ihre 34 Varianten und Pflichtprofile. Bettler, Einbrecher, Spitzel
+und Taugenichts sind mit ihren abgeleiteten Pfaden ausgeschlossen.
+Hofkünstler, Höfling, Schriftsteller und Privatlehrer setzen die
+ausdrücklich gewählte Kulturangabe **Adelshof (Berufsumfeld)** voraus.
+Sie kostet 0 GP. Die Rust-Auswertung prüft den Zugang auch bei
+Zusatzprofessionen und nach dem Öffnen einer Heldendatei.
+
+Quellen- und Fallmatrix stehen im privaten `qa/landbevoelkerung-gesellschaftlich.md`.
+
+## Handwerkliche Professionen der Mittelländischen Landbevölkerung, alpha.25
+
+Neun Grundprofessionen und ihre 37 abgeleiteten Pfade erhalten Zugang
+nach WdH3 S. 41 und 144–154. Gelehrte, Edelhandwerker und ihre 18
+abgeleiteten Profile sind ausgeschlossen. Domestik und seine sechs
+Pflichtprofile verwenden dieselbe kostenfreie **Adelshof (Berufsumfeld)**-Angabe
+wie die gesellschaftlichen Hofberufe. Die Rust-Wertung erfasst Haupt- und
+Zusatzprofessionen. Nach Abwahl des Adelshofs bleibt der Berufsweg
+ausgewählt und der Wizard meldet den Konflikt.
+
+Quellen- und Fallmatrix stehen im privaten `qa/landbevoelkerung-handwerklich.md`.
+Dort ist die Kataloglücke beim Mawdli und die für die Landbevölkerung
+noch ausstehende Ausarbeitung des Schreinerprofils dokumentiert.
+
+## Magische Professionen der Mittelländischen Landbevölkerung, alpha.26
+
+Die sechs Gruppen aus WdH3 S. 41 entsprechen sieben Grundprofessionen
+und 104 kulturell zugänglichen Varianten und Pflichtprofilen. Der
+Konzilsdruide hat einen eigenen Basiseintrag. `druide-sumupriester`
+ist am Druidenpfad als Ausschluss eingetragen. Zwölf weitere
+Grundprofessionen des Magiekapitels und 31 abgeleitete Pfade sind
+ausgeschlossen.
+
+Quellen- und Fallmatrix stehen im privaten `qa/landbevoelkerung-magisch.md`.
+
+## Priesterliche Professionen der Mittelländischen Landbevölkerung, alpha.27
+
+WdH3 S. 41 erlaubt Geweihte des Zwölfgötterkults. 15 Grundprofessionen
+und 31 abgeleitete Profile erfüllen die Klausel. Bannstrahler und
+Golgariten benötigen das jeweilige geweihte Pflichtprofil. Für alle
+135 Grundprofessionen gibt es damit eine kulturelle Zuordnung.
+
+Rust prüft erfasste Bedingungen und Ausschlüsse für Breitgefächerte
+Bildung und Veteran auch bei geschlossenen Gruppen. Ältere Pakete mit
+lückenhaften Listen behalten ihre Behandlung unzugeordneter Zusatzpfade.
+Die Wizard-Projektion meldet erfüllte Zugänge auch nach der letzten
+Gruppenauflösung.
+
+Quellen- und Fallmatrix stehen im privaten `qa/landbevoelkerung-priesterlich.md`.
+
+## Referenzpfad Peraine mit ländlichem Noviziat, alpha.27
+
+Mittelländische Landbevölkerung, Peraine, ländliches Noviziat und
+Viehzucht sind bis zur Abschlussprüfung und zur wieder geöffneten
+Heldendatei abgenommen. Der Entwurf hat bei 0 GP den Status
+`pruefbar` mit 63 blockierenden Berufsmeldungen. Die falsche
+Zuordnung von Therbûniten- und Ingerimm-Abschnitten betrifft auch
+bereits berechnete Werte, darunter die Karmaenergie.
+
+Die Befunde und Abnahmefälle stehen im privaten `qa/peraine-referenz.md`.
+
+## Quellenkorrektur für Peraine mit ländlichem Noviziat, alpha.28
+
+Die Basis und das ländliche Profil sind auf WdH3 S. 222 begrenzt. Die
+Basis prüft CH 12, vergibt 24 KaP und MR +1 und verwendet SO 7–11.
+Das Pflichtprofil vergibt die eigenen Talentboni und kostet 11 GP.
+Die korrigierten Startwerte und 31 offene Berufsmeldungen sind in der
+fortgeschriebenen Referenzabnahme festgehalten.
+
+## Peraine-Weihe und automatische Merkmale, alpha.29
+
+Die Grundprofession bindet die Katalogweihe Peraine mit Geweiht,
+Moralkodex 6 und Verpflichtungen. Beide Noviziate erben die Vergabe.
+Der Wizard zeigt die Einträge im Schritt für Vor- und Nachteile an.
+Das Dateiformat 6 erhält die Professionswahl und die Merkmale. Die
+Weiheanzeige wird aus der gespeicherten Auswahl erneut abgeleitet.
+Die Quellen- und Fallmatrix steht in `regelwerk/qa/peraine-weihe.md`.
+
+## Berufsgebundene Fremdsprache und Mutterschrift, alpha.30
+
+Beide Peraine-Noviziate erben zwei eigene Wahlgruppen aus der Basis.
+Rust ermittelt die regionalen Fremdsprachen aus dem belegten kulturellen
+Kontext und die Schrift aus der kulturgebundenen Muttersprache. Der Wizard
+nutzt dieselbe Optionsberechnung und speichert die Entscheidungen als
+Paketwahlen im Format 6. Die Quellen- und Fallmatrix unter
+`regelwerk/qa/peraine-sprachen.md` führt den belegten Referenzpfad und
+offene Regionalbindungen auf.
+
+## Peraine-Handwerkswahl, alpha.31
+
+Die Peraine-Basis führt eine Pflichtwahl aus Fahrzeug Lenken,
+Lederarbeiten, Schneidern und Töpfern. Der ausgewählte Fertigkeitswert
+erhält +2. Beide Noviziate verwenden denselben Paketursprung. Im
+ländlichen Profil wird weiterhin separat Viehzucht oder Winzer gewählt.
+Die Quellen- und Fallmatrix steht in `regelwerk/qa/peraine-handwerk.md`.
+
+## Zusätzliche Sprachboni des städtischen Noviziats, alpha.32
+
+Die städtische Variante bietet eine zweite Fremdsprache +3 an, sobald
+die erste Fremdsprache gültig gewählt ist. Der Mutterschriftbonus +2
+gehört zur bereits gewählten Schrift. Die Heldendatei speichert nur
+die zweite Sprache als neue Variantenwahl. Beim Profilwechsel bleiben
+die Wahlen der Grundprofession erhalten. Die Quellen- und Fallmatrix
+steht in `regelwerk/qa/peraine-stadtsprachen.md`.
+
+## Peraine-Merkmalshinweise, alpha.33
+
+Beide Noviziate zeigen die acht empfohlenen und zwölf ungeeigneten
+Merkmale aus der Grundprofession. Vier Hinweise verweisen auf
+Katalogeinträge. Die übrigen 16 erscheinen mit dem Quellenbeleg und
+dem Vermerk, dass die Regeldaten fehlen. Die Quellen- und Fallmatrix
+steht in `regelwerk/qa/peraine-merkmale.md`.
+
+## Berufsregeln der Peraine-Noviziate, alpha.34
+
+Karmalqueste, Liturgiekenntnis Peraine 7, Basisliturgien und
+Verbilligungen, Grundausrüstung und die Wahl bei Besonderem Besitz
+gelten für beide Pflichtprofile. Land und Stadt erhalten ihre
+eigenen Liturgien. Stadt erhält zusätzlich eine Liturgieverbilligung
+und die Sonderfertigkeit Kochen (Tränke). Alle sieben offenen
+Berufsmeldungen im Land-Noviziat und alle neun im Stadt-Noviziat
+sind formalisiert. Die Quellen- und Fallmatrix steht in
+`regelwerk/qa/peraine-berufsabschluss.md`.
 
 ## Abgeschlossener Folgeschritt: feste Paketbelege
 

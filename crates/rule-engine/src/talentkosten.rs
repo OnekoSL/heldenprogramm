@@ -25,7 +25,7 @@ pub const TALENTKOSTEN: [[i32; 9]; 20] = [
     [27, 29, 58, 85, 115, 145, 220, 290, 580],
 ];
 
-const fn spaltenindex(spalte: Steigerungsspalte) -> usize {
+pub(super) const fn spaltenindex(spalte: Steigerungsspalte) -> usize {
     match spalte {
         Steigerungsspalte::APlus => 0,
         Steigerungsspalte::A => 1,

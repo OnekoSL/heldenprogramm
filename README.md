@@ -298,22 +298,22 @@ werden nicht manuell bearbeitet.
 ## Regeldatenschemas
 
 `heldenprogramm-rule-data` ist die kanonische Quelle für die YAML-Verträge der
-22 formalisierten Katalogarten und ihrer Referenzen. Das aktuelle Schema v9 umfasst neben
+22 formalisierten Katalogarten und ihrer Referenzen. Der Vertrag umfasst neben
 Rassen, Kulturen, Professionen, Merkmalen und Sonderfertigkeiten auch
 Fertigkeiten, Zauber, Repräsentationen, Liturgien, Rituale, Traditionen, Weihen,
-Altersgrundgruppen und Ausrüstung. Die 21 Draft-2020-12-Schemas und ihr
+Altersgrundgruppen, Ausrüstung und Tierdaten. Die 21 Draft-2020-12-Schemas und ihr
 Prüfsummenmanifest werden erzeugt mit:
 
 ```powershell
 pnpm rules:schema:generate
 ```
 
-Der aktuelle Vertrag verwendet `schema_version: 16`; der Reader akzeptiert
-weiterhin die historischen Versionen 7 bis 15. Jede YAML-Datei enthält genau einen Eintrag mit
+Der aktuelle Vertrag verwendet `schema_version: 23`. Der Reader akzeptiert
+die historischen Versionen 7 bis 22. Jede YAML-Datei enthält genau einen Eintrag mit
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
-`ausstehend`. Die historischen Schema-Snapshots v1 bis v15 bleiben unverändert;
-das private Regel-Repository übernimmt den aktuellen v16-Snapshot bytegleich und
+`ausstehend`. Das Repository enthält auch die historischen Schema-Snapshots v1
+bis v22. Das private Regel-Repository übernimmt den aktuellen v23-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
@@ -563,3 +563,32 @@ geführt; 5 automatisch plus 3 eigene Punkte ergeben 8 und nur 3 zusätzliche GP
 Wizard und Verlustabgleich sind in [ADR 0040](docs/adr/0040-quellgebundene-punktmerkmale.md)
 beschrieben. `RKP-Nachteilswahl starten.bat` startet diesen Arbeitsstand;
 der aktuelle Prüfstand steht in der TODO-Liste.
+
+Der anschließende Teilauftrag **Fremdsprachen und Schriften** ergänzt Schema 17 /
+alpha.16: vier verschiedene Fremdsprachen, eine ausdrücklich gewählte
+Mutterschrift und eine passende Schrift. Rust prüft Zuordnungen, additive Boni,
+Komplexitätsgrenzen und entfallene Entscheidungen; Kauffahrer erbt die Wahl.
+[ADR 0041](docs/adr/0041-sprach-und-schriftgebundene-paketwahl.md) beschreibt
+den neutralen Vertrag. `RKP-Sprachen und Schriften starten.bat` startet diesen
+Arbeitsstand. Die allgemeine RKP-Freigabe bleibt offen.
+
+Die **Grundausrüstung einschließlich Kauffahrer** verwendet Schema 18 und
+das private Arbeitsregelpaket `0.2.0-alpha.17`. Der Wizard zeigt feste
+Mengen, Mantelwahl und Waffenangebot nach Kampftalent. Eigene Käufe bleiben
+beim Neubewerten erhalten. [ADR 0042](docs/adr/0042-grundausruestung-mit-mengen-und-wahlen.md)
+beschreibt den neutralen Vertrag.
+
+**Besonderer Besitz einschließlich Kauffahrer** ergänzt in Schema 19 /
+alpha.18 eine gemeinsame Besitzwahl aus Basis und Variante. Der Vorteil
+schaltet das Angebot im Schritt Ausrüstung frei. [ADR 0043](docs/adr/0043-besitzwahl-mit-vorteil.md)
+beschreibt Datenbindung und Freigabe höherer Stufen.
+
+**Merkmalshinweise für Fernhändler und Kauffahrer** schließen zehn
+Quellenstellen in Schema 20 / alpha.19. Der Wizard zeigt beide Hinweiskategorien
+und die freiwillige Begabung für Sprachen und Schriften. Die Rust-Auswertung
+berechnet ihren GP-Preis und die günstigere AP-Spalte.
+
+Das private Arbeitsregelpaket `0.2.0-alpha.34` schließt die offenen
+Berufsregeln beider Peraine-Noviziate. Der Wizard zeigt enthaltene und
+verbilligte Liturgien sowie automatische Berufs-Sonderfertigkeiten.
+Beide Referenzpfade sind bis zur wieder geöffneten Heldendatei abgenommen.

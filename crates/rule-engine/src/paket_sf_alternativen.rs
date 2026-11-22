@@ -140,14 +140,8 @@ impl Auswertung {
                 "Für diesen Paketplatz ist genau eine ausdrücklich gewählte Sonderfertigkeit erforderlich. Das Angebot bewirkt keinen automatischen Erwerb.");
             return None;
         };
-        Some(paket_sf_aufloesung::PaketSfVergabe {
-            art,
-            ursprung: ursprung.clone(),
-            id: id.clone(),
-            referenz: option.sonderfertigkeit.clone(),
-            vergabe: *vergabe,
-            bindung: option.variante.clone(),
-            quelle: quelle.clone(),
-        })
+        Some(paket_sf_aufloesung::PaketSfVergabe::aus_option(
+            art, ursprung, id, option, *vergabe, quelle,
+        ))
     }
 }

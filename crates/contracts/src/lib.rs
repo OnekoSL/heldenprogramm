@@ -69,6 +69,89 @@ pub struct WizardKampfangebotDto {
     pub werte: Kampfwert,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardGrundausruestungDto {
+    pub katalog: Katalogreferenz,
+    pub anzahl: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardMerkmalshinweisDto {
+    pub id: KatalogId,
+    pub anzeig_name: String,
+    pub definition_verfuegbar: bool,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardSprachbegabungDto {
+    pub option: WizardKatalogoptionDto,
+    pub gp: i32,
+    pub gewaehlt: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardMerkmalsangebotDto {
+    pub empfohlen: Vec<WizardMerkmalshinweisDto>,
+    pub ungeeignet: Vec<WizardMerkmalshinweisDto>,
+    pub sprachbegabung: Option<WizardSprachbegabungDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPaketkenntnisDto {
+    pub katalog: Katalogreferenz,
+    pub paketwert: i32,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPaketvergabeDto {
+    pub katalog: Katalogreferenz,
+    pub auspraegung: Option<String>,
+    pub quelle: Quellenreferenz,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardPaketvergabenDto {
+    pub liturgiekenntnis: Option<WizardPaketkenntnisDto>,
+    pub liturgien: Vec<WizardPaketvergabeDto>,
+    pub verbilligte_liturgien: Vec<WizardPaketvergabeDto>,
+    pub sonderfertigkeiten: Vec<WizardPaketvergabeDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardBesitzvorteilDto {
+    pub option: WizardKatalogoptionDto,
+    pub stufe: i32,
+    pub maximum: i32,
+    pub wahl_verfuegbar: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardBesitzwahlDto {
+    pub stufe: i32,
+    pub optionen: Vec<WizardKatalogoptionDto>,
+    pub gewaehlt: Option<KatalogId>,
+    pub freigaben: Vec<WizardFreigabeanlassDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WizardBesitzwahlaenderungDto {
+    pub gegenstand: Option<KatalogId>,
+    #[serde(default)]
+    pub freigaben: Vec<WizardFreigabewahlDto>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct WizardPunktnachteilDto {
@@ -134,6 +217,18 @@ pub enum WizardFormularDto {
         veteran_option: WizardKatalogoptionDto,
         gebildet_option: WizardKatalogoptionDto,
         punktnachteile: Vec<WizardPunktnachteilDto>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        paketweihe: Option<Box<Katalogreferenz>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        besitzvorteil: Option<Box<WizardBesitzvorteilDto>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        merkmalsangebot: Option<Box<WizardMerkmalsangebotDto>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        paketvergaben: Option<Box<WizardPaketvergabenDto>>,
     },
     StartApFertigkeitenZauberUndAlter {
         grundgruppe: WizardKatalogoptionDto,
@@ -151,6 +246,12 @@ pub enum WizardFormularDto {
     },
     Ausruestung {
         bestaetigt: bool,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<_>", optional)]
+        grundausruestung: Vec<WizardGrundausruestungDto>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        besitzwahl: Option<WizardBesitzwahlDto>,
     },
     Persoenlichkeit {
         name: String,
@@ -227,6 +328,12 @@ pub enum WizardAenderungDto {
         gebildet: Option<i32>,
         #[serde(default)]
         punkte_nachteile: BTreeMap<KatalogId, i32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        besonderer_besitz_stufe: Option<i32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        sprachbegabung: Option<bool>,
     },
     StartApFertigkeitenZauberUndAlter {
         alterswahl: Alterswahl,
@@ -236,7 +343,11 @@ pub enum WizardAenderungDto {
     Kampfwertaufteilung {
         aufteilungen: Vec<WizardKampfaufteilungDto>,
     },
-    Ausruestung,
+    Ausruestung {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        besitzwahl: Option<WizardBesitzwahlaenderungDto>,
+    },
     Persoenlichkeit {
         name: String,
         aussehen: Option<String>,
@@ -264,7 +375,7 @@ impl WizardAenderungDto {
             }
             Self::AbgeleiteteWerte => Erstellungsschritt::AbgeleiteteWerte,
             Self::Kampfwerte | Self::Kampfwertaufteilung { .. } => Erstellungsschritt::Kampfwerte,
-            Self::Ausruestung => Erstellungsschritt::Ausruestung,
+            Self::Ausruestung { .. } => Erstellungsschritt::Ausruestung,
             Self::Persoenlichkeit { .. } => Erstellungsschritt::Persoenlichkeit,
         }
     }

@@ -316,6 +316,52 @@ und meldet entfallene Beiträge. Der Wizard zeigt die Aufteilung; Datei und
 Druckprojektion bewahren den Gesamtwert. Die 21 Abnahmefälle stehen im privaten
 Regelwerk; aktueller Prüfstand in der TODO-Liste.
 
-31 offene Pfade bleiben. Nächster begrenzter Auftrag sind Sprach-/Schriftvergaben;
-Grundausrüstung, Besonderer Besitz und Empfehlungen/ungeeignete Merkmale folgen
-getrennt. Begabung (Sprachen) bleibt eine Empfehlung. CORE-005 bleibt `in-progress`.
+Die anschließende Sprach-/Schriftwahl einschließlich Kauffahrer ist in Schema 17 /
+alpha.16 implementiert: vier verschiedene Fremdsprachen, belegte Schriftbindungen,
+ausdrückliche Pflichtwahlen, additive Boni und Komplexitätsprüfung. Quellenmatrix,
+31 Rust-Abnahmefälle und ein Windows-Fall decken auch Verlustabgleich und
+Dateiroundtrip ab; aktueller Prüfstand in der TODO-Liste.
+
+Die Grundausrüstung einschließlich Kauffahrer ist in Schema 18 / alpha.17
+umgesetzt. Feste Mengen, die Mantelalternative und die Abhängigkeit der
+Waffenwahl vom Kampftalent schließen 15 Pfade. Der Wizard zeigt den Bestand,
+und entfallene Waffenwahlen benötigen Bestätigung. Schema 19 / alpha.18
+schließt anschließend die beiden Pfade zum Besonderen Besitz. Der Vorteil
+schaltet eine Einzelwahl frei, Kauffahrer erweitert sie um die Beteiligung.
+Schema 20 / alpha.19 ordnet die zehn empfohlenen und ungeeigneten Merkmale
+einschließlich Kauffahrer zu. Die freiwillige Sprach- und Schriftbegabung
+ist mit GP- und AP-Auswertung angebunden. Die Referenzabnahme führt beide
+Profile über die Mittelländische Landbevölkerung bis zur gespeicherten
+und wieder geöffneten Heldendatei. In alpha.20 schließen zwei verschiedene
+Handwerkswahlen mit +2 und +1 insgesamt 14 Kulturmeldungen. Alpha.21
+vergibt die passende Kulturkunde automatisch und lässt bei offener
+Heimatregion eine Angabe zu. Alpha.22 formalisiert den kulturellen Zugang
+zur Gruppe der reisenden und Wildnis-Professionen mit 18 Grundprofessionen
+und 41 Varianten und Pflichtprofilen. Beide Fernhändler-Referenzpfade
+werden regelkonform.
+Alpha.23 bestätigt den Zugang zu 16 kriegerischen Grundprofessionen
+und 55 abgeleiteten Pfaden. Gladiator, Schwertgeselle und Stammeskrieger
+sind mit zwölf Grundprofessionen und 17 abgeleiteten Pfaden ausdrücklich
+ausgeschlossen. Alpha.24 ergänzt die gesellschaftlichen Professionen.
+Zehn Grundprofessionen haben kulturellen Zugang, vier setzen einen
+Adelshof voraus und vier sind ausdrücklich ausgeschlossen. Varianten
+und Pflichtprofile folgen dem jeweiligen Basispfad. Alpha.25 ersetzt
+die offene Handwerksgruppe durch zwölf Zugangsregeln. Gelehrte und
+Edelhandwerker sind ausgeschlossen. Domestik und seine sechs Profile
+setzen die bestehende Adelshof-Angabe voraus. Alpha.26 erfasst sieben
+magische Grundprofessionen und 104 zugängliche Profile mit einem
+variantengenauen Ausschluss für Sumupriester. Alpha.27 schließt die
+Professionsgruppen mit dem Zugang zum Zwölfgötterkult und prüft
+Zusatzprofessionen auch bei geschlossener Liste. Alpha.28 korrigiert
+die Peraine-Basis und das ländliche Noviziat auf WdH3 S. 222. Der
+Referenzpfad enthält die belegten Voraussetzungen, 24 KaP und SO 7–11.
+Alpha.29 vergibt die Peraine-Weihe, Geweiht, Moralkodex 6 und Verpflichtungen
+für beide Noviziate. Alpha.30 ergänzt die regional gebundene Fremdsprache +6
+und die Mutterschrift +4 der Peraine-Basis. Alpha.31 bindet die Handwerkswahl
++2 für beide Noviziate. Alpha.32 ergänzt die zweite Fremdsprache +3 und
+den Mutterschriftbonus +2 des städtischen Profils. Alpha.33 zeigt die
+empfohlenen und ungeeigneten Merkmale beider Noviziate. Alpha.34
+schließt die offenen Berufsmeldungen beider Noviziate einschließlich
+Karmalqueste, Liturgien, Ausrüstung, Besonderem Besitz und der
+städtischen Talentspezialisierung ab.
+CORE-005 bleibt `in-progress`.

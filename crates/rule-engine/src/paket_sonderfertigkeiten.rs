@@ -9,9 +9,8 @@ pub struct Paketsonderfertigkeitswahl {
     pub kontext: Option<(String, Vec<Sonderfertigkeitskontextoption>)>,
 }
 
-/// Auswahlen und belegpflichtige feste Bindungen kommen aus den tatsächlich
-/// wirksamen Vergaben, auch bei Varianten und bedingten Regeln. Die Oberfläche
-/// erhält keine zweite Paketauflösung.
+/// Auswahlen, belegpflichtige Bindungen und feste Kulturkontextvergaben
+/// kommen aus den tatsächlich wirksamen Paketen.
 pub fn paketsonderfertigkeitswahlen(
     held: &Heldenentwurf,
     paket: &Regelpaket,
@@ -62,7 +61,13 @@ pub fn paketsonderfertigkeitswahlen(
                 Sonderfertigkeitsparameterbindung::Fest { id }
                     if heldenreferenz_id(&zustand.katalog)
                         .and_then(|parent| paket.kataloge.sonderfertigkeit.get(parent))
-                        .is_some_and(|sf| sf.aufenthalt_monate.is_some()) =>
+                        .is_some_and(|sf| sf.aufenthalt_monate.is_some())
+                        || (auswertung
+                            .paket_sf_kontextableitungen
+                            .contains_key(zustand.instanz_id.as_str())
+                            && !auswertung
+                                .paket_sf_alternativen
+                                .contains_key(zustand.instanz_id.as_str())) =>
                 {
                     Some(Paketsonderfertigkeitswahl {
                         benannt: false,
@@ -267,7 +272,11 @@ impl Auswertung {
                 || self
                     .paket_sf_kontextableitungen
                     .get(alt.instanz_id.as_str())
-                    .is_some_and(|v| v.rein_abgeleitet(&alt))
+                    .is_some_and(|vergaben| vergaben.iter().any(|v| v.rein_abgeleitet(&alt)))
+                || (!self
+                    .paket_sf_bindungen
+                    .contains_key(alt.instanz_id.as_str())
+                    && paket_sf_aufloesung::feste_berufsableitung(paket, &alt))
                 || (alt.variante.is_none()
                     && alt.freie_auspraegung.is_none()
                     && alt.lernbeleg.is_none()

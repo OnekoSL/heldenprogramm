@@ -5,7 +5,15 @@
 - `contracts` bündelt öffentliche Transporttypen und erzeugt daraus die
   versionierten TypeScript-Verträge.
 - `rule-data` definiert Regeldaten- und Regelpaketverträge sowie die daraus
-  erzeugten JSON-Schemas. Der aktuelle Snapshot v16 ergänzt quellgebundene Punktmerkmale und automatische
+  erzeugten JSON-Schemas. Snapshot v23 bindet die zweite Fremdsprache und
+  den zusätzlichen Mutterschriftbonus eines Pflichtprofils an die Basiswahlen.
+  Snapshot v22 ergänzt regionale Sprachauswahl und
+  unabhängige Mutterschrift. Snapshot v21 bindet die Weihe und ihre drei
+  automatischen Merkmale an den gemeinsamen Grundberuf. Snapshot v20 bindet Merkmalshinweise und
+  Sprachbegabung an ihre Katalogdefinitionen. Snapshot v19 bindet Besonderen Besitz
+  an einen gestuften Vorteil und eine gemeinsame Professionswahl. Snapshot v18 ergänzt Grundausrüstung
+  mit Mengen und abhängigen Gegenstandswahlen. Snapshot v17 ergänzt quellgebundene
+  Fremdsprachen- und Schriftwahlen. Snapshot v16 ergänzt Punktmerkmale und automatische
   Merkmalsalternativen; v15 enthält Talentwahl und Quellbonusumverteilung.
   Snapshot v14 ergänzt alternative SF-Angebote, benannte
   Ausprägungen und Reisebelege. Snapshot v13 enthält quellengebundene
@@ -14,7 +22,7 @@
   den Handwerker-Teilpfad und Wahlgruppenausschlüsse; v10 bindet parametrisierte
   Paketvergaben an stabile lokale IDs und Ausschlussbezüge. Schema v9 enthält
   SF-Wirkungen, Erwerbsstaffeln und explizite Aufenthaltsvoraussetzungen. Die
-  Versionen 7 bis 15 bleiben lesbar. Schema v7 umfasst auch Tier-, Ausbildungs-, Fähigkeits-,
+  Versionen 7 bis 22 bleiben lesbar. Schema v7 umfasst auch Tier-, Ausbildungs-, Fähigkeits-,
   Vertrauten- und gemeinsame Tierregelverträge; individuelle Begleiter folgen CORE-004.
 - `rule-engine` wertet einen Heldenentwurf rein und deterministisch gegen ein
   unveränderliches Regelpaket aus. Es erzeugt kanonische Berechnungen,

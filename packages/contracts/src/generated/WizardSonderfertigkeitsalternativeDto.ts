@@ -2,6 +2,7 @@
 import type { InstanzId } from "./InstanzId";
 import type { KatalogId } from "./KatalogId";
 import type { Quellenreferenz } from "./Quellenreferenz";
+import type { Sonderfertigkeitsvergabeart } from "./Sonderfertigkeitsvergabeart";
 import type { WizardKatalogoptionDto } from "./WizardKatalogoptionDto";
 
-export type WizardSonderfertigkeitsalternativeDto = { instanz_id: InstanzId, beschreibung: string, optionen: Array<WizardKatalogoptionDto>, aktuelle_wahl: KatalogId | null, erworben: boolean, quelle: Quellenreferenz, };
+export type WizardSonderfertigkeitsalternativeDto = { instanz_id: InstanzId, beschreibung: string, vergabe?: Sonderfertigkeitsvergabeart | null, optionen: Array<WizardKatalogoptionDto>, aktuelle_wahl: KatalogId | null, erworben: boolean, quelle: Quellenreferenz, };

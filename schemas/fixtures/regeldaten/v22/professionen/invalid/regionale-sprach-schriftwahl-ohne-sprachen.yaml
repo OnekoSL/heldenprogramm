@@ -1,0 +1,39 @@
+schema_version: 22
+katalogart: profession
+eintrag:
+  id: neutrale-profession
+  anzeig_name: Neutrale Profession
+  auswahlstatus: standard
+  gp_angabe: { art: fest, wert: 0 }
+  paketrolle: eigenstaendig
+  kostenart: gesamt
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]
+  operationen:
+    - operation: regionale-sprach-schriftwahl
+      definition:
+        id: neutrale-sprachwahl
+        fremdsprache: { id: neutrale-sprachwahl-fremdsprache, bonus: 6 }
+        mutterschrift: { id: neutrale-sprachwahl-mutterschrift, bonus: 4 }
+        regionen:
+          neutrale-kulturkunde:
+            kultur: neutrale-kultur
+            sprachen: []
+            ausgeschlossene_kulturvarianten: [neutrale-kulturvariante]
+            quelle: *quelle
+        schriftbindungen:
+          neutrale-sprache-b:
+            status: belegt
+            schriften: [neutrale-schrift]
+            quelle: *quelle
+        quelle: *quelle
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz: []

@@ -54,6 +54,12 @@ export function erstelleFormularentwurf(
         punkte_nachteile: Object.fromEntries(
           formular.punktnachteile.map((m) => [m.option.id, m.eigene_punkte]),
         ),
+        ...(formular.besitzvorteil && {
+          besonderer_besitz_stufe: formular.besitzvorteil.stufe,
+        }),
+        ...(formular.merkmalsangebot?.sprachbegabung && {
+          sprachbegabung: formular.merkmalsangebot.sprachbegabung.gewaehlt,
+        }),
       };
     case "start-ap-fertigkeiten-zauber-und-alter":
       return {
@@ -77,7 +83,15 @@ export function erstelleFormularentwurf(
           })),
       };
     case "ausruestung":
-      return { schritt: "ausruestung" };
+      return {
+        schritt: "ausruestung",
+        ...(formular.besitzwahl && {
+          besitzwahl: {
+            gegenstand: formular.besitzwahl.gewaehlt,
+            freigaben: [],
+          },
+        }),
+      };
     case "persoenlichkeit":
       return {
         schritt: "persoenlichkeit",

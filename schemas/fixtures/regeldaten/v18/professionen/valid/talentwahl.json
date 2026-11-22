@@ -1,0 +1,165 @@
+{
+  "schema_version": 15,
+  "katalogart": "profession",
+  "eintrag": {
+    "anzeig_name": "Neutrale Profession",
+    "ausruestung": [],
+    "auswahlstatus": "standard",
+    "besonderer_besitz": [],
+    "gp_angabe": {
+      "art": "fest",
+      "wert": 0
+    },
+    "id": "neutrale-profession",
+    "kontextregeln": [],
+    "kostenart": "gesamt",
+    "operationen": [
+      {
+        "operation": "talentwahl-umverteilung",
+        "definition": {
+          "id": "neutrale-wahl",
+          "beschreibung": "Neutrale Talentwahl",
+          "stufen": [
+            {
+              "id": "neutrale-wahl-vier",
+              "anzahl": 1,
+              "bonus": 4
+            },
+            {
+              "id": "neutrale-wahl-zwei",
+              "anzahl": 1,
+              "bonus": 2
+            },
+            {
+              "id": "neutrale-wahl-eins",
+              "anzahl": 2,
+              "bonus": 1
+            }
+          ],
+          "talente": [
+            "talent-a",
+            "talent-b",
+            "talent-c",
+            "talent-d",
+            "talent-e",
+            "talent-f"
+          ],
+          "quellboni": [
+            {
+              "ursprung": {
+                "status": "aufgeloest",
+                "katalogart": "profession",
+                "id": "neutrale-profession"
+              },
+              "talent": "talent-a",
+              "bonus": 2
+            },
+            {
+              "ursprung": {
+                "status": "aufgeloest",
+                "katalogart": "professionsvariante",
+                "id": "neutrale-professionsvariante"
+              },
+              "talent": "talent-b",
+              "bonus": 1
+            }
+          ],
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        }
+      }
+    ],
+    "paketrolle": "eigenstaendig",
+    "quelle": {
+      "buchseiten": [
+        {
+          "bis": 1,
+          "von": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "bis": 2,
+          "von": 2
+        }
+      ],
+      "quelle_id": "wdh3"
+    },
+    "variantenwahlgruppen": [],
+    "voraussetzungen": [],
+    "wahlgruppen": [],
+    "zeitaufwandsgrund": [],
+    "zeitaufwendig": false,
+    "ritualpaket": {
+      "tradition": {
+        "status": "aufgeloest",
+        "katalogart": "tradition",
+        "id": "neutrale-tradition"
+      },
+      "ritualkenntnisse": [
+        {
+          "referenz": {
+            "status": "aufgeloest",
+            "katalogart": "fertigkeit",
+            "id": "kenntnis-1"
+          },
+          "wert": {
+            "typ": "ganzzahl",
+            "wert": 3
+          }
+        },
+        {
+          "referenz": {
+            "status": "aufgeloest",
+            "katalogart": "fertigkeit",
+            "id": "kenntnis-2"
+          },
+          "wert": {
+            "typ": "ganzzahl",
+            "wert": 3
+          }
+        },
+        {
+          "referenz": {
+            "status": "aufgeloest",
+            "katalogart": "fertigkeit",
+            "id": "kenntnis-3"
+          },
+          "wert": {
+            "typ": "ganzzahl",
+            "wert": 3
+          }
+        },
+        {
+          "referenz": {
+            "status": "aufgeloest",
+            "katalogart": "fertigkeit",
+            "id": "kenntnis-4"
+          },
+          "wert": {
+            "typ": "ganzzahl",
+            "wert": 3
+          }
+        }
+      ],
+      "rituale": [],
+      "verbilligte_rituale": [],
+      "bedingte_rituale": [],
+      "ritualgegenstaende": [],
+      "bedingungen": []
+    }
+  }
+}

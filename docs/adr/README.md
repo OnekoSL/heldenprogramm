@@ -38,3 +38,6 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0035](0035-quelllokale-paket-sf-aenderungen.md)         | akzeptiert | Quelllokale SF-Ersetzungen und Entfernungen mit Schema 12                 |
 | [0036](0036-lokale-mcp-steuerung.md)                     | akzeptiert | Lokale MCP-Werkzeuge an derselben Heldensitzung mit Vorschau und Revision |
 | [0037](0037-kontextgebundene-paket-sf-auswahl.md)        | akzeptiert | Quellengebundene Kontextwahl für Paket-SF mit Schema 13                   |
+| [0041](0041-sprach-und-schriftgebundene-paketwahl.md)    | akzeptiert | Quellgebundene Fremdsprachen und abhängige Schriftwahlen mit Schema 17    |
+| [0042](0042-grundausruestung-mit-mengen-und-wahlen.md)   | akzeptiert | Paketgrundausrüstung mit Mengen und abhängigen Wahlen in Schema 18        |
+| [0043](0043-besitzwahl-mit-vorteil.md)                   | akzeptiert | Vorteilsgebundene Besitzwahl mit Variantenerweiterung und Freigabe        |

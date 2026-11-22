@@ -1,0 +1,48 @@
+schema_version: 18
+katalogart: profession
+eintrag:
+  id: neutrale-profession
+  anzeig_name: Neutrale Profession
+  auswahlstatus: standard
+  gp_angabe: { art: fest, wert: 0 }
+  paketrolle: eigenstaendig
+  kostenart: gesamt
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  quelle: &quelle
+    quelle_id: testquelle
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]
+  operationen:
+    - operation: grundausruestung
+      definition:
+        gegenstaende:
+          - anzahl: 20
+            gegenstand:
+              { status: aufgeloest, katalogart: ausruestung, id: gegenstand-a }
+        wahlen:
+          - id: gegenstandswahl
+            titel: Neutrale Grundausrüstung
+            talentwahl: null
+            optionen:
+              - kampftalent: null
+                gegenstand:
+                  {
+                    status: aufgeloest,
+                    katalogart: ausruestung,
+                    id: gegenstand-b,
+                  }
+              - kampftalent: null
+                gegenstand:
+                  {
+                    status: aufgeloest,
+                    katalogart: ausruestung,
+                    id: gegenstand-c,
+                  }
+        quelle: *quelle
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz: []

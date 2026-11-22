@@ -1,0 +1,143 @@
+{
+  "$defs": {
+    "Ausruestungsart": {
+      "enum": [
+        "gegenstand",
+        "bargeld"
+      ],
+      "type": "string"
+    },
+    "Ausruestungseintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "als_besonderer_besitz_zulaessig": {
+          "type": "boolean"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "art": {
+          "$ref": "#/$defs/Ausruestungsart"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "preis_silbertaler": {
+          "description": "`null` für quellenbelegte Gegenstandstypen ohne allgemeinen Kaufpreis.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "art",
+        "preis_silbertaler",
+        "als_besonderer_besitz_zulaessig",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 20,
+      "minimum": 7,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v20:ausruestung",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Ausruestungseintrag"
+        },
+        "katalogart": {
+          "const": "ausruestung",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Ausruestungsdokument"
+}

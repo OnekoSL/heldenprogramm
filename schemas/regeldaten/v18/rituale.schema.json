@@ -1,0 +1,2004 @@
+{
+  "$defs": {
+    "AusstehenderReferenzgrund": {
+      "enum": [
+        "katalogeintrag-fehlt",
+        "katalogtyp-noch-nicht-formalisiert",
+        "externe-quelle-nicht-verfuegbar",
+        "importwert-nicht-zugeordnet"
+      ],
+      "type": "string"
+    },
+    "Bedingung": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bedingungen": {
+              "items": {
+                "$ref": "#/$defs/Bedingung"
+              },
+              "type": "array"
+            },
+            "typ": {
+              "const": "alle",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "bedingungen"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bedingungen": {
+              "items": {
+                "$ref": "#/$defs/Bedingung"
+              },
+              "type": "array"
+            },
+            "typ": {
+              "const": "mindestens-eine",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "bedingungen"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bedingung": {
+              "$ref": "#/$defs/Bedingung"
+            },
+            "typ": {
+              "const": "nicht",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "bedingung"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "links": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "operator": {
+              "$ref": "#/$defs/Vergleichsoperator"
+            },
+            "rechts": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "typ": {
+              "const": "vergleich",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "links",
+            "operator",
+            "rechts"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "gewaehlt": {
+              "type": "boolean"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "katalogauswahl",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "referenz",
+            "gewaehlt"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "herkuenfte": {
+              "items": {
+                "$ref": "#/$defs/Sonderfertigkeitsquelle"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "nur_paketherkunft": {
+              "type": "boolean"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "sonderfertigkeitsbesitz",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "referenz",
+            "nur_paketherkunft"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nur_paketherkunft": {
+              "type": "boolean"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "merkmalsbesitz",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "referenz",
+            "nur_paketherkunft"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "gewaehlt": {
+              "type": "boolean"
+            },
+            "merkmal": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "typ": {
+              "const": "merkmalsparameter",
+              "type": "string"
+            },
+            "wert": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "merkmal",
+            "wert",
+            "gewaehlt"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "grund": {
+              "$ref": "#/$defs/OffenerGrund"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "typ": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "grund",
+            "detail",
+            "quelle"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "Katalogart": {
+      "enum": [
+        "rasse",
+        "rassenvariante",
+        "kultur",
+        "kulturvariante",
+        "profession",
+        "professionsvariante",
+        "professionsgruppe",
+        "merkmal",
+        "sonderfertigkeit",
+        "fertigkeit",
+        "zauber",
+        "repraesentation",
+        "liturgie",
+        "ritual",
+        "tradition",
+        "weihe",
+        "altersgrundgruppe",
+        "ausruestung",
+        "tier",
+        "tierausbildung",
+        "tierfaehigkeit",
+        "vertrautenprofil",
+        "tierregel"
+      ],
+      "type": "string"
+    },
+    "OffenerGrund": {
+      "enum": [
+        "nicht-formalisiert",
+        "quelltext-mehrdeutig",
+        "katalog-fehlt"
+      ],
+      "type": "string"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "RegelEigenschaft": {
+      "enum": [
+        "mu",
+        "kl",
+        "in",
+        "ch",
+        "ff",
+        "ge",
+        "ko",
+        "kk"
+      ],
+      "type": "string"
+    },
+    "RegeldatenKatalogreferenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "status": {
+              "const": "aufgeloest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "erwartete_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KatalogId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grund": {
+              "$ref": "#/$defs/AusstehenderReferenzgrund"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "quelle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quellenreferenz"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "anzeig_name",
+            "grund"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Ritualart": {
+      "enum": [
+        "objekt",
+        "hexenfluch",
+        "vertrautenzauber",
+        "elfenlied",
+        "magischer-tanz",
+        "schamanenritual",
+        "arkanoglyphe",
+        "zusatzzeichen",
+        "bannkreis",
+        "schutzkreis",
+        "rune",
+        "sonstiges"
+      ],
+      "type": "string"
+    },
+    "Ritualaufstufung": {
+      "additionalProperties": false,
+      "properties": {
+        "ausnahmen": {
+          "items": {
+            "$ref": "#/$defs/Ritualkurzregel"
+          },
+          "type": "array"
+        },
+        "erlaubt": {
+          "type": "boolean"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        }
+      },
+      "required": [
+        "erlaubt",
+        "regel",
+        "ausnahmen"
+      ],
+      "type": "object"
+    },
+    "Ritualausfuehrender": {
+      "enum": [
+        "zaubernder",
+        "vertrautentier",
+        "gruppe"
+      ],
+      "type": "string"
+    },
+    "Ritualeinheit": {
+      "enum": [
+        "aktionen",
+        "kampfrunden",
+        "spielrunden",
+        "zeiteinheiten",
+        "sekunden",
+        "minuten",
+        "stunden",
+        "tage",
+        "wochen",
+        "monate",
+        "jahre",
+        "schritt",
+        "meilen",
+        "asp",
+        "lep",
+        "aup",
+        "ap",
+        "punkte",
+        "personen",
+        "objekte",
+        "volumenpunkte",
+        "rituale"
+      ],
+      "type": "string"
+    },
+    "Ritualeintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "aliasnamen": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "art": {
+          "$ref": "#/$defs/Ritualart"
+        },
+        "aufstufung": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ritualaufstufung"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ergaenzende_regeln": {
+          "items": {
+            "$ref": "#/$defs/Ritualkurzregel"
+          },
+          "type": "array"
+        },
+        "errata": {
+          "items": {
+            "$ref": "#/$defs/Ritualkurzregel"
+          },
+          "type": "array"
+        },
+        "erwerb": {
+          "$ref": "#/$defs/Ritualerwerb"
+        },
+        "grad": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "merkmale": {
+          "items": {
+            "$ref": "#/$defs/Zaubermerkmal"
+          },
+          "type": "array"
+        },
+        "objekt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ritualobjekt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offene_angaben": {
+          "items": {
+            "$ref": "#/$defs/Ritualquellenluecke"
+          },
+          "type": "array"
+        },
+        "phasen": {
+          "items": {
+            "$ref": "#/$defs/Ritualphase"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "referenzen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "reichweite": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "varianten": {
+          "items": {
+            "$ref": "#/$defs/Ritualvariante"
+          },
+          "type": "array"
+        },
+        "variantenreferenzen": {
+          "items": {
+            "$ref": "#/$defs/Ritualvariantenreferenz"
+          },
+          "type": "array"
+        },
+        "verbreitung": {
+          "items": {
+            "$ref": "#/$defs/Ritualverbreitung"
+          },
+          "type": "array"
+        },
+        "wirkung": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "wirkungsdauer": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "zeichen": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ritualzeichen"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ziel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "zugang": {
+          "$ref": "#/$defs/Ritualzugang"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "aliasnamen",
+        "art",
+        "grad",
+        "aufstufung",
+        "zugang",
+        "verbreitung",
+        "erwerb",
+        "phasen",
+        "ziel",
+        "reichweite",
+        "wirkungsdauer",
+        "wirkung",
+        "merkmale",
+        "objekt",
+        "zeichen",
+        "varianten",
+        "referenzen",
+        "variantenreferenzen",
+        "ergaenzende_regeln",
+        "offene_angaben",
+        "quelle",
+        "errata"
+      ],
+      "type": "object"
+    },
+    "Ritualerwerb": {
+      "additionalProperties": false,
+      "properties": {
+        "ap_kosten": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "voraussetzungen": {
+          "items": {
+            "$ref": "#/$defs/Ritualvoraussetzung"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ap_kosten",
+        "voraussetzungen",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualkosten": {
+      "additionalProperties": false,
+      "properties": {
+        "davon_permanent": {
+          "$ref": "#/$defs/Ritualregelwert",
+          "description": "Bereits in `gesamt` enthalten; wird nicht zusätzlich erhoben."
+        },
+        "gesamt": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "ressource": {
+          "$ref": "#/$defs/Ritualressource"
+        },
+        "wiederkehrend": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ressource",
+        "gesamt",
+        "davon_permanent",
+        "wiederkehrend",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualkurzregel": {
+      "additionalProperties": false,
+      "description": "Beschreibende, quellenbelegte Regel. Enthaltene Formeln werden nicht ausgeführt.",
+      "properties": {
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Ritualobjekt": {
+      "additionalProperties": false,
+      "properties": {
+        "ausschluesse": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "belegung": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "gegenstaende": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "kapazitaet": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "vorausgehende_rituale": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "gegenstaende",
+        "kapazitaet",
+        "belegung",
+        "vorausgehende_rituale",
+        "ausschluesse",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualphase": {
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "$ref": "#/$defs/Ritualphasenart"
+        },
+        "dauer": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "kosten": {
+          "items": {
+            "$ref": "#/$defs/Ritualkosten"
+          },
+          "type": "array"
+        },
+        "probe": {
+          "$ref": "#/$defs/Ritualprobe"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "ritus": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        }
+      },
+      "required": [
+        "id",
+        "art",
+        "probe",
+        "dauer",
+        "kosten",
+        "ritus",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualphasenart": {
+      "enum": [
+        "erlernen",
+        "erschaffen",
+        "binden",
+        "anwenden",
+        "aktivieren",
+        "reaktivieren"
+      ],
+      "type": "string"
+    },
+    "Ritualprobe": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "eigenschaft",
+              "type": "string"
+            },
+            "eigenschaft": {
+              "$ref": "#/$defs/RegelEigenschaft"
+            },
+            "modifikator": {
+              "$ref": "#/$defs/Ritualregelwert"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "eigenschaft",
+            "modifikator",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "fertigkeit",
+              "type": "string"
+            },
+            "eigenschaften": {
+              "items": {
+                "$ref": "#/$defs/RegelEigenschaft"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "fertigkeiten": {
+              "items": {
+                "$ref": "#/$defs/RegeldatenKatalogreferenz"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "modifikator": {
+              "$ref": "#/$defs/Ritualregelwert"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "fertigkeiten",
+            "eigenschaften",
+            "modifikator",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "kombiniert",
+              "type": "string"
+            },
+            "proben": {
+              "items": {
+                "$ref": "#/$defs/Ritualprobe"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "proben",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "alternativ",
+              "type": "string"
+            },
+            "proben": {
+              "items": {
+                "$ref": "#/$defs/Ritualprobe"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "proben",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "speziell",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "nicht-anwendbar",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "gemeinsame-regel",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            },
+            "regel_id": {
+              "$ref": "#/$defs/KatalogId"
+            }
+          },
+          "required": [
+            "art",
+            "regel_id",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "ungeklaert",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Ritualquellenluecke": {
+      "additionalProperties": false,
+      "properties": {
+        "feld": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        }
+      },
+      "required": [
+        "feld",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualregelwert": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "fest",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Ritualeinheit"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "wert": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "art",
+            "wert",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "intervall",
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Ritualeinheit"
+            },
+            "maximum": {
+              "format": "double",
+              "type": "number"
+            },
+            "minimum": {
+              "format": "double",
+              "type": "number"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            }
+          },
+          "required": [
+            "art",
+            "minimum",
+            "maximum",
+            "einheit",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "formel",
+              "type": "string"
+            },
+            "ausdruck": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "einheit": {
+              "$ref": "#/$defs/Ritualeinheit"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "ausdruck",
+            "einheit",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "speziell",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "augenblicklich",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "dauerhaft",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "bedingt",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "aufrechterhalten",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "nicht-anwendbar",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "gemeinsame-regel",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            },
+            "regel_id": {
+              "$ref": "#/$defs/KatalogId"
+            }
+          },
+          "required": [
+            "art",
+            "regel_id",
+            "regel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "ungeklaert",
+              "type": "string"
+            },
+            "regel": {
+              "$ref": "#/$defs/Ritualkurzregel"
+            }
+          },
+          "required": [
+            "art",
+            "regel"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Ritualressource": {
+      "enum": [
+        "asp",
+        "lep",
+        "aup",
+        "ap",
+        "sonstige"
+      ],
+      "type": "string"
+    },
+    "Ritualvariante": {
+      "additionalProperties": false,
+      "properties": {
+        "aenderungen": {
+          "items": {
+            "$ref": "#/$defs/Ritualvariantenaenderung"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "aliasnamen": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ap_kosten": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "erschwernis": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "erwerbsart": {
+          "$ref": "#/$defs/Ritualvariantenerwerbsart"
+        },
+        "grad": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "kombination": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "voraussetzungen": {
+          "items": {
+            "$ref": "#/$defs/Ritualvoraussetzung"
+          },
+          "type": "array"
+        },
+        "zugang": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ritualzugang"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "aliasnamen",
+        "grad",
+        "erwerbsart",
+        "ap_kosten",
+        "voraussetzungen",
+        "zugang",
+        "erschwernis",
+        "kombination",
+        "aenderungen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Ritualvariantenaenderung": {
+      "additionalProperties": false,
+      "properties": {
+        "feld": {
+          "$ref": "#/$defs/Ritualvariantenfeld"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        }
+      },
+      "required": [
+        "feld",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualvariantenerwerbsart": {
+      "enum": [
+        "separat",
+        "enthalten",
+        "spontan"
+      ],
+      "type": "string"
+    },
+    "Ritualvariantenfeld": {
+      "enum": [
+        "grad",
+        "aufstufung",
+        "erwerb",
+        "probe",
+        "dauer",
+        "kosten",
+        "ziel",
+        "reichweite",
+        "wirkungsdauer",
+        "ritus",
+        "wirkung",
+        "zugang",
+        "objekt",
+        "zeichen",
+        "merkmale",
+        "phasen"
+      ],
+      "type": "string"
+    },
+    "Ritualvariantenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "ritual": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "variante": {
+          "$ref": "#/$defs/KatalogId"
+        }
+      },
+      "required": [
+        "ritual",
+        "variante",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Ritualverbreitung": {
+      "additionalProperties": false,
+      "properties": {
+        "grad": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "tradition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tradition",
+        "grad",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualvoraussetzung": {
+      "additionalProperties": false,
+      "properties": {
+        "bedingung": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bedingung"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        }
+      },
+      "required": [
+        "bedingung",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualzeichen": {
+      "additionalProperties": false,
+      "properties": {
+        "herstellung": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "kombination": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "komplexitaet": {
+          "$ref": "#/$defs/Ritualregelwert"
+        },
+        "reaktivierung": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "zusatzzeichen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "komplexitaet",
+        "herstellung",
+        "zusatzzeichen",
+        "kombination",
+        "reaktivierung"
+      ],
+      "type": "object"
+    },
+    "Ritualzugang": {
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "$ref": "#/$defs/Ritualzugangsart"
+        },
+        "ausfuehrender": {
+          "$ref": "#/$defs/Ritualausfuehrender"
+        },
+        "regel": {
+          "$ref": "#/$defs/Ritualkurzregel"
+        },
+        "repraesentationen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "ritualkenntnisse": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "traditionen": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "art",
+        "traditionen",
+        "repraesentationen",
+        "ritualkenntnisse",
+        "ausfuehrender",
+        "regel"
+      ],
+      "type": "object"
+    },
+    "Ritualzugangsart": {
+      "enum": [
+        "allgemein",
+        "traditionsgebunden"
+      ],
+      "type": "string"
+    },
+    "Rundungsart": {
+      "enum": [
+        "mathematisch",
+        "aufwaerts",
+        "abwaerts"
+      ],
+      "type": "string"
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 18,
+      "minimum": 7,
+      "type": "integer"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    },
+    "Sonderfertigkeitsquelle": {
+      "enum": [
+        "rasse",
+        "kultur",
+        "profession",
+        "gekauft",
+        "ersatzwahl"
+      ],
+      "type": "string"
+    },
+    "Vergleichsoperator": {
+      "enum": [
+        "gleich",
+        "ungleich",
+        "mindestens",
+        "hoechstens",
+        "groesser",
+        "kleiner",
+        "enthaelt",
+        "enthaelt-nicht"
+      ],
+      "type": "string"
+    },
+    "Wertausdruck": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "ganzzahl",
+              "type": "string"
+            },
+            "wert": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "typ",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "dezimalzahl",
+              "type": "string"
+            },
+            "wert": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "typ",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "wahrheitswert",
+              "type": "string"
+            },
+            "wert": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "typ",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "text",
+              "type": "string"
+            },
+            "wert": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "eigenschaft": {
+              "$ref": "#/$defs/RegelEigenschaft"
+            },
+            "typ": {
+              "const": "eigenschaft",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "eigenschaft"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "sozialstatus",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "ini-basis",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bedingung": {
+              "$ref": "#/$defs/Bedingung"
+            },
+            "dann": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "sonst": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "typ": {
+              "const": "wenn",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "bedingung",
+            "dann",
+            "sonst"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "geschlecht",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "magiestatus",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "merkmal": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "merkmalswert",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "merkmal"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "fertigkeit": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "fertigkeitswert",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "fertigkeit"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "summe",
+              "type": "string"
+            },
+            "werte": {
+              "items": {
+                "$ref": "#/$defs/Wertausdruck"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "typ",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "links": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "rechts": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "typ": {
+              "const": "differenz",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "links",
+            "rechts"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "produkt",
+              "type": "string"
+            },
+            "werte": {
+              "items": {
+                "$ref": "#/$defs/Wertausdruck"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "typ",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nenner": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "typ": {
+              "const": "quotient",
+              "type": "string"
+            },
+            "zaehler": {
+              "$ref": "#/$defs/Wertausdruck"
+            }
+          },
+          "required": [
+            "typ",
+            "zaehler",
+            "nenner"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "minimum",
+              "type": "string"
+            },
+            "werte": {
+              "items": {
+                "$ref": "#/$defs/Wertausdruck"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "typ",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "maximum",
+              "type": "string"
+            },
+            "werte": {
+              "items": {
+                "$ref": "#/$defs/Wertausdruck"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "typ",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "$ref": "#/$defs/Rundungsart"
+            },
+            "typ": {
+              "const": "rundung",
+              "type": "string"
+            },
+            "wert": {
+              "$ref": "#/$defs/Wertausdruck"
+            }
+          },
+          "required": [
+            "typ",
+            "art",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "grund": {
+              "$ref": "#/$defs/OffenerGrund"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "typ": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "grund",
+            "detail",
+            "quelle"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Zaubermerkmal": {
+      "additionalProperties": false,
+      "properties": {
+        "aspekt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "merkmal": {
+          "$ref": "#/$defs/Zaubermerkmalart"
+        }
+      },
+      "required": [
+        "merkmal"
+      ],
+      "type": "object"
+    },
+    "Zaubermerkmalart": {
+      "enum": [
+        "antimagie",
+        "beschwoerung",
+        "daemonisch",
+        "einfluss",
+        "elementar",
+        "eigenschaften",
+        "form",
+        "geister",
+        "hellsicht",
+        "herbeirufung",
+        "heilung",
+        "herrschaft",
+        "illusion",
+        "kraft",
+        "limbus",
+        "metamagie",
+        "objekt",
+        "schaden",
+        "telekinese",
+        "temporal",
+        "umwelt",
+        "verstaendigung"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v18:rituale",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Ritualeintrag"
+        },
+        "katalogart": {
+          "const": "ritual",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Ritualdokument"
+}

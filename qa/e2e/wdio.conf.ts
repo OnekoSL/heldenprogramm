@@ -51,8 +51,9 @@ export const config = {
   mochaOpts: {
     ui: "bdd",
     // Der WDIO-Wrapper verwendet diese Grenze auch bei individuellen Mocha-Limits.
-    // Mehrstufige Paketwahlen samt Datei- und Variantenwechsel brauchen mehr Zeit.
-    timeout: 240_000,
+    // Gekoppelte Sprach-/Schriftwahlen samt Verlustabbruch und Dateirundlauf
+    // benötigen dieselben fünf Minuten wie ihr individuelles Mocha-Limit.
+    timeout: 300_000,
     retries: 0,
     grep: process.env.HELDENPROGRAMM_E2E_GREP,
   },

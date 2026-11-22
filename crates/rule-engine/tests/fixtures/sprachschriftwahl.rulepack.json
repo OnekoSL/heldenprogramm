@@ -1,0 +1,6722 @@
+{
+  "kataloge": {
+    "altersgrundgruppe": {
+      "neutrale-altersgrundgruppe": {
+        "allgemeiner_professionsaufschlag_enthalten": false,
+        "anzeig_name": "Neutrale Altersgrundgruppe",
+        "id": "neutrale-altersgrundgruppe",
+        "maximum": 18,
+        "minimum": 16,
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "zufallsformel": {
+          "anzahl": 1,
+          "bonus": 15,
+          "seiten": 3
+        }
+      }
+    },
+    "ausruestung": {
+      "neutrales-werkzeug": {
+        "als_besonderer_besitz_zulaessig": true,
+        "anzeig_name": "Neutrales Werkzeug",
+        "art": "gegenstand",
+        "id": "neutrales-werkzeug",
+        "preis_silbertaler": 1,
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "fertigkeit": {
+      "neutrale-kenntnis": {
+        "anzeig_name": "Neutrale Kenntnis",
+        "art": "ritualkenntnis",
+        "basis_talent": false,
+        "id": "neutrale-kenntnis",
+        "probe": {
+          "art": "ritualabhaengig",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Die Eigenschaftsprobe wird beim jeweiligen Ritual festgelegt."
+          }
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "steigerungsspalte": "e"
+      },
+      "neutrale-liturgiekenntnis": {
+        "anzeig_name": "Neutrale Liturgiekenntnis",
+        "art": "liturgiekenntnis",
+        "basis_talent": false,
+        "eigenschaftsprobe": [
+          "mu",
+          "in",
+          "ch"
+        ],
+        "id": "neutrale-liturgiekenntnis",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "steigerungsspalte": "f"
+      },
+      "neutrales-talent": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "basis",
+        "anzeig_name": "Neutrales Talent",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "wissen",
+        "id": "neutrales-talent",
+        "maximum": {
+          "art": "eigenschaft-plus",
+          "begabung": 5,
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ],
+          "normal": 3
+        },
+        "probe": {
+          "art": "eigenschaftsprobe",
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "b",
+        "voraussetzungen": []
+      },
+      "talent-a": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "basis",
+        "anzeig_name": "talent-a",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "wissen",
+        "id": "talent-a",
+        "maximum": {
+          "art": "eigenschaft-plus",
+          "begabung": 5,
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ],
+          "normal": 3
+        },
+        "probe": {
+          "art": "eigenschaftsprobe",
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "b",
+        "voraussetzungen": []
+      },
+      "talent-b": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "basis",
+        "anzeig_name": "talent-b",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "wissen",
+        "id": "talent-b",
+        "maximum": {
+          "art": "eigenschaft-plus",
+          "begabung": 5,
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ],
+          "normal": 3
+        },
+        "probe": {
+          "art": "eigenschaftsprobe",
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "b",
+        "voraussetzungen": []
+      },
+      "talent-c": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "basis",
+        "anzeig_name": "talent-c",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "wissen",
+        "id": "talent-c",
+        "maximum": {
+          "art": "eigenschaft-plus",
+          "begabung": 5,
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ],
+          "normal": 3
+        },
+        "probe": {
+          "art": "eigenschaftsprobe",
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "b",
+        "voraussetzungen": []
+      },
+      "talent-d": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "basis",
+        "anzeig_name": "talent-d",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "wissen",
+        "id": "talent-d",
+        "maximum": {
+          "art": "eigenschaft-plus",
+          "begabung": 5,
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ],
+          "normal": 3
+        },
+        "probe": {
+          "art": "eigenschaftsprobe",
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "b",
+        "voraussetzungen": []
+      },
+      "talent-e": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "basis",
+        "anzeig_name": "talent-e",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "wissen",
+        "id": "talent-e",
+        "maximum": {
+          "art": "eigenschaft-plus",
+          "begabung": 5,
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ],
+          "normal": 3
+        },
+        "probe": {
+          "art": "eigenschaftsprobe",
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "b",
+        "voraussetzungen": []
+      },
+      "talent-f": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "basis",
+        "anzeig_name": "talent-f",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "wissen",
+        "id": "talent-f",
+        "maximum": {
+          "art": "eigenschaft-plus",
+          "begabung": 5,
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ],
+          "normal": 3
+        },
+        "probe": {
+          "art": "eigenschaftsprobe",
+          "eigenschaften": [
+            "mu",
+            "kl",
+            "in"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "b",
+        "voraussetzungen": []
+      },
+      "sprache-a": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "sprache-a",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "sprache",
+        "id": "sprache-a",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "sprache",
+          "eigenschaften": [
+            "kl",
+            "in",
+            "ch"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilie": "neutral"
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "sprache-b": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "sprache-b",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "sprache",
+        "id": "sprache-b",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "sprache",
+          "eigenschaften": [
+            "kl",
+            "in",
+            "ch"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilie": "neutral"
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "sprache-c": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "sprache-c",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "sprache",
+        "id": "sprache-c",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "sprache",
+          "eigenschaften": [
+            "kl",
+            "in",
+            "ch"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilie": "neutral"
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "sprache-d": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "sprache-d",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "sprache",
+        "id": "sprache-d",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "sprache",
+          "eigenschaften": [
+            "kl",
+            "in",
+            "ch"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilie": "neutral"
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "sprache-e": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "sprache-e",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "sprache",
+        "id": "sprache-e",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "sprache",
+          "eigenschaften": [
+            "kl",
+            "in",
+            "ch"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilie": "neutral"
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "sprache-f": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "sprache-f",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "sprache",
+        "id": "sprache-f",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "sprache",
+          "eigenschaften": [
+            "kl",
+            "in",
+            "ch"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilie": "neutral"
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "sprache-g": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "sprache-g",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "sprache",
+        "id": "sprache-g",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "sprache",
+          "eigenschaften": [
+            "kl",
+            "in",
+            "ch"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilie": "neutral"
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "schrift-x": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "schrift-x",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "schrift",
+        "id": "schrift-x",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "schrift",
+          "eigenschaften": [
+            "kl",
+            "kl",
+            "ff"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilien": [
+            "neutral"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "schrift-y": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "schrift-y",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "schrift",
+        "id": "schrift-y",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "schrift",
+          "eigenschaften": [
+            "kl",
+            "kl",
+            "ff"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilien": [
+            "neutral"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      },
+      "schrift-z": {
+        "abhaengige_referenzen": [],
+        "aktivierung": "sprachabhaengig",
+        "anzeig_name": "schrift-z",
+        "art": "talent",
+        "effektive_behinderung": {
+          "art": "keine"
+        },
+        "einsatzregeln": [],
+        "errata": [],
+        "ersatzfertigkeiten": [],
+        "gruppe": "schrift",
+        "id": "schrift-z",
+        "maximum": {
+          "art": "komplexitaet",
+          "faktor": 1
+        },
+        "probe": {
+          "art": "schrift",
+          "eigenschaften": [
+            "kl",
+            "kl",
+            "ff"
+          ],
+          "komplexitaet": 20,
+          "sprachfamilien": [
+            "neutral"
+          ]
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "spezialisierung": {
+          "art": "nicht-erlaubt"
+        },
+        "steigerungsspalte": "a",
+        "voraussetzungen": []
+      }
+    },
+    "kultur": {
+      "neutrale-kultur": {
+        "anzeig_name": "Neutrale Kultur",
+        "ausruestung": [],
+        "auswahlstatus": "standard",
+        "automatische_merkmale": [],
+        "besonderer_besitz": [],
+        "empfohlene_merkmale": [],
+        "gp_kosten": {
+          "art": "fest",
+          "wert": 0
+        },
+        "id": "neutrale-kultur",
+        "kontextregeln": [],
+        "modifikationen": [
+          {
+            "operation": "wert-addieren",
+            "ziel": {
+              "art": "talentwert",
+              "id": "talent-a"
+            },
+            "wert": {
+              "typ": "ganzzahl",
+              "wert": 5
+            }
+          }
+        ],
+        "professionzugaenge": [
+          {
+            "ausschluesse": [],
+            "bedingungen": [],
+            "haeufigkeit": "ueblich",
+            "prioritaet": "gleichrangig",
+            "referenz": {
+              "id": "neutrale-profession",
+              "katalogart": "profession",
+              "status": "aufgeloest"
+            }
+          }
+        ],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "sonderfertigkeiten": [],
+        "sprachwerte": [
+          {
+            "sprache": {
+              "status": "aufgeloest",
+              "katalogart": "fertigkeit",
+              "id": "sprache-a"
+            },
+            "rolle": "muttersprache",
+            "wert": {
+              "typ": "ganzzahl",
+              "wert": 10
+            }
+          },
+          {
+            "sprache": {
+              "status": "aufgeloest",
+              "katalogart": "fertigkeit",
+              "id": "sprache-b"
+            },
+            "rolle": "zweitsprache",
+            "wert": {
+              "typ": "ganzzahl",
+              "wert": 7
+            }
+          }
+        ],
+        "talentwerte": [],
+        "ungeeignete_merkmale": [],
+        "varianten": [
+          "neutrale-kulturvariante"
+        ],
+        "variantenwahlgruppen": [],
+        "verbilligte_sonderfertigkeiten": []
+      }
+    },
+    "kulturvariante": {
+      "neutrale-kulturvariante": {
+        "anzeig_name": "Neutrale Kulturvariante",
+        "basis_id": "neutrale-kultur",
+        "gp_aufschlag": 0,
+        "id": "neutrale-kulturvariante",
+        "kombinationsstatus": "erlaubt",
+        "konflikte": [],
+        "operationen": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "voraussetzungen": []
+      }
+    },
+    "liturgie": {
+      "neutrale-liturgie": {
+        "aliasnamen": [],
+        "anzeig_name": "Neutrale Liturgie",
+        "art": "liturgie",
+        "aufstufung": {
+          "ausnahmen": [],
+          "erlaubt": true,
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Die ausdrÃ¼cklich beschriebenen Ã„nderungen erhÃ¶hen den effektiven Grad."
+          }
+        },
+        "ergaenzende_regeln": [],
+        "errata": [],
+        "erwerb": {
+          "ap_kosten": {
+            "art": "fest",
+            "einheit": "ap",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "wert": 10
+          },
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Startvergaben werden vom spÃ¤teren Erwerb getrennt behandelt."
+          },
+          "voraussetzungen": [
+            {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Erfordert einen belegten Kenntnisstand."
+            }
+          ]
+        },
+        "grad": 1,
+        "grad_bereich": null,
+        "herkunft": [
+          {
+            "einschraenkungen": [],
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "ziel": {
+              "art": "weihe",
+              "referenz": {
+                "id": "neutrale-weihe",
+                "katalogart": "weihe",
+                "status": "aufgeloest"
+              }
+            }
+          }
+        ],
+        "id": "neutrale-liturgie",
+        "kosten": {
+          "davon_permanent": {
+            "art": "fest",
+            "einheit": "kap",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "wert": 0
+          },
+          "gesamt": {
+            "art": "fest",
+            "einheit": "kap",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "wert": 5
+          },
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Der permanente Anteil ist in den gesamten Kosten enthalten."
+          }
+        },
+        "kultnamen": [],
+        "offene_angaben": [],
+        "probe": {
+          "eigenschaften": [
+            "mu",
+            "in",
+            "ch"
+          ],
+          "zuschlaege": []
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "referenzen": [],
+        "reichweite": {
+          "art": "fest",
+          "einheit": "schritt",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 1
+        },
+        "ritualdauer": {
+          "art": "fest",
+          "einheit": "aktionen",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 1
+        },
+        "ritus": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Ein neutraler Ritus."
+        },
+        "varianten": [
+          {
+            "aenderungen": [
+              {
+                "feld": "grad",
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  },
+                  "text": "Die Variante hat Grad zwei."
+                }
+              },
+              {
+                "feld": "wirkung",
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  },
+                  "text": "Die neutrale Variante verÃ¤ndert die Wirkung des Grundritus."
+                }
+              }
+            ],
+            "aliasnamen": [],
+            "anzeig_name": "Neutrale Variante",
+            "ap_kosten": {
+              "art": "fest",
+              "einheit": "ap",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "wert": 20
+            },
+            "erschwernis": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "wert": 2
+            },
+            "erwerbsart": "separat",
+            "grad": 2,
+            "grad_bereich": null,
+            "id": "neutrale-variante",
+            "kombination": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Mit der Grundform nicht gleichzeitig kombinierbar."
+            },
+            "kulte": [
+              {
+                "einschraenkungen": [],
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "wdh3"
+                },
+                "ziel": {
+                  "art": "weihe",
+                  "referenz": {
+                    "id": "neutrale-weihe",
+                    "katalogart": "weihe",
+                    "status": "aufgeloest"
+                  }
+                }
+              }
+            ],
+            "kultnamen": [],
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "voraussetzungen": [
+              {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "wdh3"
+                },
+                "text": "Erfordert die Kenntnis des Grundritus."
+              }
+            ]
+          }
+        ],
+        "variantenreferenzen": [],
+        "wirkung": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Die neutrale Beispielwirkung verÃ¤ndert keine Heldenwerte automatisch."
+        },
+        "wirkungsdauer": {
+          "art": "formel",
+          "ausdruck": "LkP*",
+          "einheit": "spielrunden",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Die Dauer entspricht dem erzielten Ergebnis in Spielrunden."
+          }
+        },
+        "ziel": {
+          "kategorien": [
+            "p"
+          ],
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Ein freiwilliges Wesen."
+          }
+        },
+        "zugang": {
+          "art": "allgemein",
+          "kulte": [
+            {
+              "einschraenkungen": [],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "ziel": {
+                "art": "weihe",
+                "referenz": {
+                  "id": "neutrale-weihe",
+                  "katalogart": "weihe",
+                  "status": "aufgeloest"
+                }
+              }
+            }
+          ],
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Allen Kulten grundsÃ¤tzlich zugÃ¤nglich."
+          }
+        }
+      }
+    },
+    "merkmal": {
+      "neutrales-merkmal": {
+        "anzeig_name": "Neutrales Merkmal",
+        "art": "vorteil",
+        "auspraegung": "binaer",
+        "auswahlstatus": "standard",
+        "gp_berechnung": {
+          "typ": "ganzzahl",
+          "wert": 1
+        },
+        "id": "neutrales-merkmal",
+        "marker": {
+          "gabe": false,
+          "magiestatus": [],
+          "magisch": false,
+          "schlechte_eigenschaft": false
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "unvereinbar_mit": [],
+        "voraussetzungen": [],
+        "wirkungen": []
+      }
+    },
+    "profession": {
+      "neutrale-profession": {
+        "anzeig_name": "Neutrale Profession",
+        "ausruestung": [],
+        "auswahlstatus": "standard",
+        "besonderer_besitz": [],
+        "gp_angabe": {
+          "art": "fest",
+          "wert": 0
+        },
+        "id": "neutrale-profession",
+        "kontextregeln": [],
+        "kostenart": "gesamt",
+        "operationen": [
+          {
+            "operation": "sprach-schriftwahl",
+            "definition": {
+              "id": "sprachblock",
+              "beschreibung": "Neutrale Sprachwahl",
+              "fremdsprachen": [
+                {
+                  "id": "sprachblock-hoch",
+                  "anzahl": 2,
+                  "bonus": 6
+                },
+                {
+                  "id": "sprachblock-niedrig",
+                  "anzahl": 2,
+                  "bonus": 2
+                }
+              ],
+              "mutterschrift": {
+                "id": "sprachblock-mutter",
+                "bonus": 6
+              },
+              "weitere_schrift": {
+                "id": "sprachblock-weitere",
+                "bonus": 4
+              },
+              "schriftbindungen": {
+                "sprache-a": {
+                  "status": "belegt",
+                  "schriften": [
+                    "schrift-x"
+                  ],
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  }
+                },
+                "sprache-b": {
+                  "status": "belegt",
+                  "schriften": [
+                    "schrift-y",
+                    "schrift-z"
+                  ],
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  }
+                },
+                "sprache-c": {
+                  "status": "schriftlos",
+                  "schriften": [],
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  }
+                },
+                "sprache-d": {
+                  "status": "ungeklaert",
+                  "schriften": [],
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  }
+                },
+                "sprache-e": {
+                  "status": "belegt",
+                  "schriften": [
+                    "schrift-y"
+                  ],
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  }
+                },
+                "sprache-f": {
+                  "status": "belegt",
+                  "schriften": [
+                    "schrift-x"
+                  ],
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  }
+                },
+                "sprache-g": {
+                  "status": "belegt",
+                  "schriften": [
+                    "schrift-z"
+                  ],
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  }
+                }
+              },
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            }
+          }
+        ],
+        "paketrolle": "eigenstaendig",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "variantenwahlgruppen": [],
+        "voraussetzungen": [],
+        "wahlgruppen": [],
+        "zeitaufwandsgrund": [],
+        "zeitaufwendig": false
+      }
+    },
+    "professionsvariante": {
+      "neutrale-professionsvariante": {
+        "anzeig_name": "Neutrale Professionsvariante",
+        "ausruestung": [],
+        "auswahlstatus": "optional",
+        "basisreferenz": {
+          "status": "aufgeloest",
+          "katalogart": "profession",
+          "id": "neutrale-profession"
+        },
+        "besonderer_besitz": [],
+        "gp_angabe": {
+          "art": "fest",
+          "wert": 0
+        },
+        "id": "neutrale-professionsvariante",
+        "kontextregeln": [],
+        "kostenart": "aufschlag",
+        "operationen": [
+          {
+            "operation": "wert-addieren",
+            "ziel": {
+              "art": "talentwert",
+              "id": "talent-b"
+            },
+            "wert": {
+              "typ": "ganzzahl",
+              "wert": 1
+            }
+          }
+        ],
+        "paketrolle": "variante",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "variantenwahlgruppen": [],
+        "voraussetzungen": [
+          {
+            "art": "sonstige",
+            "operator": "gleich",
+            "pruefzeitpunkt": "nach-rasse-und-kultur-vor-profession",
+            "sollwert": {
+              "detail": "Neutrale offene Voraussetzung",
+              "grund": "quelltext-mehrdeutig",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "typ": "ausstehend"
+            }
+          }
+        ],
+        "wahlgruppen": [],
+        "zeitaufwandsgrund": [],
+        "zeitaufwendig": false
+      }
+    },
+    "rasse": {
+      "neutrale-rasse": {
+        "anzeig_name": "Neutrale Rasse",
+        "aussehen": {
+          "gewicht": {
+            "bezug": "groesse-cm",
+            "einheit": "stein",
+            "offset_stein": -100
+          },
+          "groesse": {
+            "konstante_cm": 160,
+            "maximum_cm": 166,
+            "minimum_cm": 161,
+            "wurf": {
+              "anzahl": 1,
+              "bonus": 0,
+              "seiten": 6
+            },
+            "zusaetzliche_wuerfe": []
+          },
+          "wuerfeltabellen": [
+            {
+              "anzahl_wuerfe": 1,
+              "auswertung": "summe",
+              "eintraege": [
+                {
+                  "anzeig_name": "Neutral",
+                  "bis": 6,
+                  "von": 1,
+                  "wert_id": "neutral"
+                }
+              ],
+              "id": "neutrales-aussehen",
+              "wurf": {
+                "anzahl": 1,
+                "bonus": 0,
+                "seiten": 6
+              }
+            }
+          ]
+        },
+        "auswahlstatus": "standard",
+        "automatische_nachteile": [],
+        "automatische_vorteile": [
+          {
+            "id": "neutrales-merkmal",
+            "katalogart": "merkmal",
+            "status": "aufgeloest"
+          }
+        ],
+        "besonderheiten": [
+          {
+            "dann": [],
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "regel": {
+              "id": "neutrale-regel",
+              "status": "aufgeloest"
+            },
+            "sonst": [],
+            "status": "standard",
+            "wenn": {
+              "links": {
+                "eigenschaft": "mu",
+                "typ": "eigenschaft"
+              },
+              "operator": "mindestens",
+              "rechts": {
+                "typ": "ganzzahl",
+                "wert": 8
+              },
+              "typ": "vergleich"
+            }
+          }
+        ],
+        "eigenschaftsmodifikatoren": {},
+        "empfohlene_nachteile": [],
+        "empfohlene_vorteile": [],
+        "grundwertmodifikatoren": {},
+        "id": "neutrale-rasse",
+        "kosten": {
+          "effektive_gp": 0,
+          "gp_angabe": 0,
+          "kostenart": "gesamt"
+        },
+        "moegliche_kulturen": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "sonderfertigkeiten": [],
+        "talentmodifikatoren": {},
+        "uebliche_kulturen": [
+          {
+            "referenz": {
+              "id": "neutrale-kultur",
+              "katalogart": "kultur",
+              "status": "aufgeloest"
+            }
+          }
+        ],
+        "ungeeignete_nachteile": [],
+        "ungeeignete_vorteile": [],
+        "variantenwahlgruppen": [],
+        "verbilligte_sonderfertigkeiten": []
+      }
+    },
+    "rassenvariante": {
+      "neutrale-rassenvariante": {
+        "anzeig_name": "Neutrale Rassenvariante",
+        "auswaehlbar_als_eintrag": false,
+        "basis_id": "neutrale-rasse",
+        "effektive_gp": 0,
+        "erbt_unveraendert": [],
+        "gp_angabe": 0,
+        "id": "neutrale-rassenvariante",
+        "kompatibel_mit": [],
+        "kostenart": "aufschlag",
+        "operationen": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "unvereinbar_mit": []
+      }
+    },
+    "repraesentation": {
+      "neutrale-repraesentation": {
+        "anzeig_name": "Neutrale ReprÃ¤sentation",
+        "id": "neutrale-repraesentation",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "ritual": {
+      "neutrales-ritual": {
+        "aliasnamen": [],
+        "anzeig_name": "Neutrales Ritual",
+        "art": "objekt",
+        "aufstufung": null,
+        "ergaenzende_regeln": [],
+        "errata": [],
+        "erwerb": {
+          "ap_kosten": {
+            "art": "fest",
+            "einheit": "ap",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 20
+          },
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Separat erwerben."
+          },
+          "voraussetzungen": [
+            {
+              "bedingung": null,
+              "regel": {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Belegte Voraussetzung."
+              }
+            }
+          ]
+        },
+        "grad": null,
+        "id": "neutrales-ritual",
+        "merkmale": [
+          {
+            "aspekt": null,
+            "merkmal": "objekt"
+          }
+        ],
+        "objekt": {
+          "ausschluesse": [],
+          "belegung": {
+            "art": "fest",
+            "einheit": "volumenpunkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 1
+          },
+          "gegenstaende": [],
+          "kapazitaet": {
+            "art": "fest",
+            "einheit": "volumenpunkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 5
+          },
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Belegte Objektbeschraenkung."
+          },
+          "vorausgehende_rituale": []
+        },
+        "offene_angaben": [],
+        "phasen": [
+          {
+            "art": "binden",
+            "dauer": {
+              "art": "fest",
+              "einheit": "stunden",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 1
+            },
+            "id": "binden",
+            "kosten": [
+              {
+                "davon_permanent": {
+                  "art": "fest",
+                  "einheit": "asp",
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "wert": 1
+                },
+                "gesamt": {
+                  "art": "fest",
+                  "einheit": "asp",
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "wert": 4
+                },
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "text": "Permanenter Anteil ist enthalten."
+                },
+                "ressource": "asp",
+                "wiederkehrend": false
+              }
+            ],
+            "probe": {
+              "art": "fertigkeit",
+              "eigenschaften": [
+                "mu",
+                "kl",
+                "in"
+              ],
+              "fertigkeiten": [
+                {
+                  "id": "neutrale-kenntnis",
+                  "katalogart": "fertigkeit",
+                  "status": "aufgeloest"
+                }
+              ],
+              "modifikator": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 0
+              },
+              "regel": {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Probe bei Bindung."
+              }
+            },
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Einmalige Bindung."
+            },
+            "ritus": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Bindungsritus."
+            }
+          }
+        ],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "referenzen": [],
+        "reichweite": {
+          "art": "speziell",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Beruehrung."
+          }
+        },
+        "varianten": [],
+        "variantenreferenzen": [],
+        "verbreitung": [
+          {
+            "grad": {
+              "art": "speziell",
+              "regel": {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Belegte Verbreitung."
+              }
+            },
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Belegte Verbreitung."
+            },
+            "tradition": null
+          }
+        ],
+        "wirkung": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "hinweis": null,
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "neutrale-quelle"
+          },
+          "text": "Der Gegenstand erhaelt die beschriebene Eigenschaft."
+        },
+        "wirkungsdauer": {
+          "art": "dauerhaft",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Bis die Bindung aufgehoben wird."
+          }
+        },
+        "zeichen": null,
+        "ziel": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "hinweis": null,
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "neutrale-quelle"
+          },
+          "text": "Ein geeigneter Gegenstand."
+        },
+        "zugang": {
+          "art": "traditionsgebunden",
+          "ausfuehrender": "zaubernder",
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Belegte Zugangsbeschraenkung."
+          },
+          "repraesentationen": [],
+          "ritualkenntnisse": [
+            {
+              "id": "neutrale-kenntnis",
+              "katalogart": "fertigkeit",
+              "status": "aufgeloest"
+            }
+          ],
+          "traditionen": [
+            {
+              "id": "neutrale-tradition",
+              "katalogart": "tradition",
+              "status": "aufgeloest"
+            }
+          ]
+        }
+      }
+    },
+    "sonderfertigkeit": {
+      "neutrale-sonderfertigkeit": {
+        "anzeig_name": "Neutrale Sonderfertigkeit",
+        "bei_generierung_waehlbar": true,
+        "ersatzverbilligung_uebertragbar": false,
+        "id": "neutrale-sonderfertigkeit",
+        "kategorie": "allgemein",
+        "kosten": {
+          "ap_berechnung": {
+            "typ": "ganzzahl",
+            "wert": 100
+          },
+          "gp_bei_generierung": {
+            "typ": "ganzzahl",
+            "wert": 2
+          },
+          "rabattregeln": []
+        },
+        "marker": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "varianten": [],
+        "verbreitung": {
+          "art": "fest",
+          "wert": 4
+        },
+        "voraussetzungen": [
+          {
+            "gewaehlt": true,
+            "referenz": {
+              "anzeig_name": "Neutrales Talent",
+              "erwartete_id": "neutrales-talent",
+              "grund": "katalogtyp-noch-nicht-formalisiert",
+              "katalogart": "fertigkeit",
+              "status": "ausstehend"
+            },
+            "typ": "katalogauswahl"
+          }
+        ]
+      }
+    },
+    "tier": {
+      "neutrales-tier": {
+        "aliasnamen": [],
+        "anzeig_name": "Neutrales Tier",
+        "art": "art",
+        "ausbildungen": [
+          {
+            "id": "neutrale-tierausbildung",
+            "katalogart": "tierausbildung",
+            "status": "aufgeloest"
+          }
+        ],
+        "ausbildungsbeschraenkungen": [],
+        "basisprofil": null,
+        "errata": [],
+        "faehigkeiten": [
+          {
+            "eingerechnet_in": [
+              {
+                "art": "wert",
+                "kontext": "panzer",
+                "wert": "ruestungsschutz"
+              }
+            ],
+            "faehigkeit": {
+              "id": "neutrale-tierfaehigkeit",
+              "katalogart": "tierfaehigkeit",
+              "status": "aufgeloest"
+            },
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            }
+          }
+        ],
+        "familie": "Beispielfamilie",
+        "haltung": [],
+        "id": "neutrales-tier",
+        "masse": [
+          {
+            "bezeichnung": "Gewicht",
+            "wert": {
+              "art": "intervall",
+              "einheit": "stein",
+              "maximum": 4,
+              "minimum": 2,
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              }
+            }
+          }
+        ],
+        "offene_angaben": [],
+        "preise": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "referenzen": [],
+        "regeln": [
+          {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Neutrale Beispielregel, keine Spielregel."
+          }
+        ],
+        "varianten": [],
+        "verwendung": [
+          "Neutrales Testprofil"
+        ],
+        "werte": {
+          "angriffe": [
+            {
+              "anzeig_name": "biss",
+              "attacke": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 4
+              },
+              "distanzklassen": [
+                "h"
+              ],
+              "id": "biss",
+              "modus": "boden",
+              "schaden": {
+                "anzahl": 1,
+                "art": "wuerfel",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "seiten": 3,
+                "zuschlag": 0
+              },
+              "schadensart": "tp",
+              "zusatzregeln": [
+                {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "text": "Neutrale Beispielregel, keine Spielregel."
+                }
+              ]
+            },
+            {
+              "anzeig_name": "kralle",
+              "attacke": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 7
+              },
+              "distanzklassen": [
+                "h"
+              ],
+              "id": "kralle",
+              "modus": "luft",
+              "schaden": {
+                "anzahl": 1,
+                "art": "wuerfel",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "seiten": 3,
+                "zuschlag": 0
+              },
+              "schadensart": "tp",
+              "zusatzregeln": [
+                {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "text": "Neutrale Beispielregel, keine Spielregel."
+                }
+              ]
+            }
+          ],
+          "astralenergie": {
+            "art": "nicht-angegeben",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Die neutrale Quelle nennt diesen Wert nicht."
+            }
+          },
+          "ausdauerpunkte": {
+            "art": "nicht-angegeben",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Die neutrale Quelle nennt diesen Wert nicht."
+            }
+          },
+          "bewegung": [
+            {
+              "art": "boden",
+              "ausdauerzeit": {
+                "art": "fest",
+                "einheit": "spielrunden",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 5
+              },
+              "gangart": "schritt",
+              "geschwindigkeit": {
+                "art": "fest",
+                "einheit": "schritt-pro-sekunde",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 1
+              }
+            },
+            {
+              "art": "boden",
+              "ausdauerzeit": {
+                "art": "fest",
+                "einheit": "spielrunden",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 5
+              },
+              "gangart": "trab",
+              "geschwindigkeit": {
+                "art": "fest",
+                "einheit": "schritt-pro-sekunde",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 4
+              }
+            },
+            {
+              "art": "flug",
+              "ausdauerzeit": {
+                "art": "fest",
+                "einheit": "spielrunden",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 5
+              },
+              "gangart": "allgemein",
+              "geschwindigkeit": {
+                "art": "fest",
+                "einheit": "schritt-pro-sekunde",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 9
+              }
+            }
+          ],
+          "eigenschaften": {
+            "kk": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 8
+            },
+            "mu": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 0
+            }
+          },
+          "faehrtensuchen": {
+            "art": "nicht-angegeben",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Die neutrale Quelle nennt diesen Wert nicht."
+            }
+          },
+          "gefahrenwert": {
+            "art": "fest",
+            "einheit": "punkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 1
+          },
+          "initiative": {
+            "anzahl": 1,
+            "art": "wuerfel",
+            "einheit": "punkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "seiten": 6,
+            "zuschlag": 2
+          },
+          "lebensenergie": {
+            "art": "fest",
+            "einheit": "lep",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 12
+          },
+          "loyalitaet": {
+            "ausbildung": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 6
+            },
+            "erziehung": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 0
+            },
+            "freie_haltung": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 5
+            },
+            "maximum": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 11
+            },
+            "regeln": [
+              {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Neutrale Beispielregel, keine Spielregel."
+              }
+            ],
+            "start": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": -2
+            }
+          },
+          "magieresistenz": {
+            "art": "geteilt",
+            "geist": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 0
+            },
+            "koerper": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 2
+            }
+          },
+          "paraden": [
+            {
+              "modus": "boden",
+              "wert": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 3
+              }
+            },
+            {
+              "modus": "luft",
+              "wert": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 6
+              }
+            }
+          ],
+          "ruestungsschutz": [
+            {
+              "wert": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 1
+              },
+              "zone": "koerper"
+            },
+            {
+              "wert": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 3
+              },
+              "zone": "panzer"
+            }
+          ],
+          "tragkraft": {
+            "art": "fest",
+            "einheit": "stein",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 30
+          },
+          "zugkraft": {
+            "art": "formel",
+            "ausdruck": "QuellenabhÃ¤ngige Festlegung",
+            "einheit": "stein",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            }
+          }
+        }
+      }
+    },
+    "tierausbildung": {
+      "neutrale-tierausbildung": {
+        "aenderungen": [
+          {
+            "bereits_enthalten": false,
+            "bezug": "ausbildung",
+            "operation": "addieren",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            },
+            "wert": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 2
+            },
+            "ziel": {
+              "art": "wert",
+              "kontext": "Ausbildungsabschluss",
+              "wert": "loyalitaet"
+            }
+          }
+        ],
+        "aliasnamen": [],
+        "anzeig_name": "Neutrale Tierausbildung",
+        "art": "ausbildungsaufsatz",
+        "errata": [],
+        "ersetzt": [],
+        "faehigkeiten": [
+          {
+            "id": "neutrale-tierfaehigkeit",
+            "katalogart": "tierfaehigkeit",
+            "status": "aufgeloest"
+          }
+        ],
+        "id": "neutrale-tierausbildung",
+        "kosten": [],
+        "offene_angaben": [],
+        "proben": [
+          {
+            "fertigkeit": {
+              "id": "neutrales-talent",
+              "katalogart": "fertigkeit",
+              "status": "aufgeloest"
+            },
+            "fortschritt": {
+              "art": "fest",
+              "einheit": "tap-stern",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 10
+            },
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            },
+            "zeitaufwand": {
+              "art": "fest",
+              "einheit": "wochen",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 2
+            },
+            "zuschlag": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 0
+            }
+          }
+        ],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "referenzen": [],
+        "regeln": [
+          {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Neutrale Beispielregel, keine Spielregel."
+          }
+        ],
+        "regelstufe": "experte",
+        "varianten": [],
+        "vorausbildungen": [],
+        "voraussetzungen": [
+          {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Neutrale Beispielregel, keine Spielregel."
+          }
+        ],
+        "wahlaenderungen": [],
+        "zugang": {
+          "beschraenkungen": [
+            {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            }
+          ],
+          "tiere": [
+            {
+              "id": "neutrales-tier",
+              "katalogart": "tier",
+              "status": "aufgeloest"
+            }
+          ],
+          "traditionen": [],
+          "voraussetzungen": []
+        }
+      }
+    },
+    "tierfaehigkeit": {
+      "neutrale-tierfaehigkeit": {
+        "aenderungen": [
+          {
+            "bereits_enthalten": true,
+            "bezug": "ausbildung",
+            "operation": "addieren",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            },
+            "wert": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 2
+            },
+            "ziel": {
+              "art": "wert",
+              "kontext": "Ausbildungsabschluss",
+              "wert": "loyalitaet"
+            }
+          }
+        ],
+        "aliasnamen": [],
+        "anzeig_name": "Neutrale TierfÃ¤higkeit",
+        "art": "angeborenes-merkmal",
+        "errata": [],
+        "erwerb": [
+          {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Neutrale Beispielregel, keine Spielregel."
+          }
+        ],
+        "id": "neutrale-tierfaehigkeit",
+        "offene_angaben": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "referenzen": [],
+        "varianten": [],
+        "voraussetzungen": [],
+        "wirkung": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "hinweis": null,
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "neutrale-quelle"
+          },
+          "text": "Neutrale Beispielregel, keine Spielregel."
+        },
+        "zugang": {
+          "beschraenkungen": [
+            {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            }
+          ],
+          "tiere": [
+            {
+              "id": "neutrales-tier",
+              "katalogart": "tier",
+              "status": "aufgeloest"
+            }
+          ],
+          "traditionen": [],
+          "voraussetzungen": []
+        }
+      }
+    },
+    "tierregel": {
+      "neutrale-tierregel": {
+        "abhaengigkeiten": [],
+        "aliasnamen": [],
+        "anzeig_name": "Neutrale Tierregel",
+        "errata": [],
+        "id": "neutrale-tierregel",
+        "kosten": [],
+        "offene_angaben": [],
+        "parameter": {
+          "dauer": {
+            "art": "fest",
+            "einheit": "spielrunden",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 1
+          }
+        },
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "referenzen": [],
+        "regel": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "hinweis": null,
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "neutrale-quelle"
+          },
+          "text": "Neutrale Beispielregel, keine Spielregel."
+        },
+        "regelstufe": "optional"
+      }
+    },
+    "tradition": {
+      "neutrale-tradition": {
+        "anzeig_name": "Neutrale Tradition",
+        "id": "neutrale-tradition",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "vertrautenprofil": {
+      "neutrales-vertrautenprofil": {
+        "aliasnamen": [],
+        "anzeig_name": "Neutrales Vertrautenprofil",
+        "bindung": {
+          "id": "neutrales-ritual",
+          "katalogart": "ritual",
+          "status": "aufgeloest"
+        },
+        "bindungsart": "magischer-vertrauter",
+        "entwicklung": [],
+        "errata": [],
+        "faehigkeitsausfuehrender": "tier",
+        "generierung": [
+          {
+            "id": "neutrale-tierregel",
+            "katalogart": "tierregel",
+            "status": "aufgeloest"
+          }
+        ],
+        "generierungsmaxima": {
+          "kk": {
+            "art": "fest",
+            "einheit": "punkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 10
+          },
+          "mu": {
+            "art": "fest",
+            "einheit": "punkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 4
+          }
+        },
+        "id": "neutrales-vertrautenprofil",
+        "kenntnis": {
+          "id": "neutrale-kenntnis",
+          "katalogart": "fertigkeit",
+          "status": "aufgeloest"
+        },
+        "kosten": [
+          {
+            "anlass": "bindung",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            },
+            "traeger": "held",
+            "wert": {
+              "art": "fest",
+              "einheit": "ap",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 11
+            }
+          },
+          {
+            "anlass": "ausbildung",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            },
+            "traeger": "tier",
+            "wert": {
+              "art": "fest",
+              "einheit": "ap",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 3
+            }
+          }
+        ],
+        "machtvolle_formen": [
+          {
+            "aenderungen": [
+              {
+                "bereits_enthalten": false,
+                "bezug": "ausbildung",
+                "operation": "addieren",
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "text": "Neutrale Beispielregel, keine Spielregel."
+                },
+                "wert": {
+                  "art": "meisterentscheid",
+                  "regel": {
+                    "quelle": {
+                      "buchseiten": [
+                        {
+                          "bis": 1,
+                          "von": 1
+                        }
+                      ],
+                      "hinweis": null,
+                      "pdf_seiten": [
+                        {
+                          "bis": 2,
+                          "von": 2
+                        }
+                      ],
+                      "quelle_id": "neutrale-quelle"
+                    },
+                    "text": "Neutrale Beispielregel, keine Spielregel."
+                  }
+                },
+                "ziel": {
+                  "art": "wert",
+                  "kontext": "Ausbildungsabschluss",
+                  "wert": "loyalitaet"
+                }
+              }
+            ],
+            "anzeig_name": "BegrÃ¼ndete Sonderform",
+            "bedingungen": [
+              {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Eine ausdrÃ¼ckliche Meisterentscheidung ist erforderlich."
+              }
+            ],
+            "id": "beispiel-sonderform",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "referenzen": [],
+            "regeln": [
+              {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Neutrale Beispielregel, keine Spielregel."
+              }
+            ]
+          }
+        ],
+        "offene_angaben": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        },
+        "referenzen": [],
+        "regeln": [
+          {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "text": "Neutrale Beispielregel, keine Spielregel."
+          }
+        ],
+        "startvergaben": [
+          {
+            "bedingungen": [],
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "referenz": {
+              "id": "neutrale-kenntnis",
+              "katalogart": "fertigkeit",
+              "status": "aufgeloest"
+            },
+            "wert": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 2
+            }
+          }
+        ],
+        "steigerungsspalte": "f",
+        "varianten": [],
+        "werte": {
+          "angriffe": [
+            {
+              "anzeig_name": "biss",
+              "attacke": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 4
+              },
+              "distanzklassen": [
+                "h"
+              ],
+              "id": "biss",
+              "modus": "boden",
+              "schaden": {
+                "anzahl": 1,
+                "art": "wuerfel",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "seiten": 3,
+                "zuschlag": 0
+              },
+              "schadensart": "tp",
+              "zusatzregeln": [
+                {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "text": "Neutrale Beispielregel, keine Spielregel."
+                }
+              ]
+            },
+            {
+              "anzeig_name": "kralle",
+              "attacke": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 7
+              },
+              "distanzklassen": [
+                "h"
+              ],
+              "id": "kralle",
+              "modus": "luft",
+              "schaden": {
+                "anzahl": 1,
+                "art": "wuerfel",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "seiten": 3,
+                "zuschlag": 0
+              },
+              "schadensart": "tp",
+              "zusatzregeln": [
+                {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "hinweis": null,
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "neutrale-quelle"
+                  },
+                  "text": "Neutrale Beispielregel, keine Spielregel."
+                }
+              ]
+            }
+          ],
+          "astralenergie": {
+            "art": "nicht-angegeben",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Die neutrale Quelle nennt diesen Wert nicht."
+            }
+          },
+          "ausdauerpunkte": {
+            "art": "nicht-angegeben",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Die neutrale Quelle nennt diesen Wert nicht."
+            }
+          },
+          "bewegung": [
+            {
+              "art": "boden",
+              "ausdauerzeit": {
+                "art": "fest",
+                "einheit": "spielrunden",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 5
+              },
+              "gangart": "schritt",
+              "geschwindigkeit": {
+                "art": "fest",
+                "einheit": "schritt-pro-sekunde",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 1
+              }
+            },
+            {
+              "art": "boden",
+              "ausdauerzeit": {
+                "art": "fest",
+                "einheit": "spielrunden",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 5
+              },
+              "gangart": "trab",
+              "geschwindigkeit": {
+                "art": "fest",
+                "einheit": "schritt-pro-sekunde",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 4
+              }
+            },
+            {
+              "art": "flug",
+              "ausdauerzeit": {
+                "art": "fest",
+                "einheit": "spielrunden",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 5
+              },
+              "gangart": "allgemein",
+              "geschwindigkeit": {
+                "art": "fest",
+                "einheit": "schritt-pro-sekunde",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 9
+              }
+            }
+          ],
+          "eigenschaften": {
+            "kk": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 8
+            },
+            "mu": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 0
+            }
+          },
+          "faehrtensuchen": {
+            "art": "nicht-angegeben",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Die neutrale Quelle nennt diesen Wert nicht."
+            }
+          },
+          "gefahrenwert": {
+            "art": "fest",
+            "einheit": "punkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 1
+          },
+          "initiative": {
+            "anzahl": 1,
+            "art": "wuerfel",
+            "einheit": "punkte",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "seiten": 6,
+            "zuschlag": 2
+          },
+          "lebensenergie": {
+            "art": "fest",
+            "einheit": "lep",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 12
+          },
+          "loyalitaet": {
+            "ausbildung": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 6
+            },
+            "erziehung": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 0
+            },
+            "freie_haltung": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 5
+            },
+            "maximum": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 11
+            },
+            "regeln": [
+              {
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "text": "Neutrale Beispielregel, keine Spielregel."
+              }
+            ],
+            "start": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": -2
+            }
+          },
+          "magieresistenz": {
+            "art": "geteilt",
+            "geist": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 0
+            },
+            "koerper": {
+              "art": "fest",
+              "einheit": "punkte",
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "wert": 2
+            }
+          },
+          "paraden": [
+            {
+              "modus": "boden",
+              "wert": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 3
+              }
+            },
+            {
+              "modus": "luft",
+              "wert": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 6
+              }
+            }
+          ],
+          "ruestungsschutz": [
+            {
+              "wert": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 1
+              },
+              "zone": "koerper"
+            },
+            {
+              "wert": {
+                "art": "fest",
+                "einheit": "punkte",
+                "quelle": {
+                  "buchseiten": [
+                    {
+                      "bis": 1,
+                      "von": 1
+                    }
+                  ],
+                  "hinweis": null,
+                  "pdf_seiten": [
+                    {
+                      "bis": 2,
+                      "von": 2
+                    }
+                  ],
+                  "quelle_id": "neutrale-quelle"
+                },
+                "wert": 3
+              },
+              "zone": "panzer"
+            }
+          ],
+          "tragkraft": {
+            "art": "fest",
+            "einheit": "stein",
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "hinweis": null,
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "neutrale-quelle"
+            },
+            "wert": 30
+          },
+          "zugkraft": {
+            "art": "formel",
+            "ausdruck": "QuellenabhÃ¤ngige Festlegung",
+            "einheit": "stein",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            }
+          }
+        },
+        "zugang": {
+          "beschraenkungen": [
+            {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "hinweis": null,
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "neutrale-quelle"
+              },
+              "text": "Neutrale Beispielregel, keine Spielregel."
+            }
+          ],
+          "tiere": [
+            {
+              "id": "neutrales-tier",
+              "katalogart": "tier",
+              "status": "aufgeloest"
+            }
+          ],
+          "traditionen": [],
+          "voraussetzungen": []
+        }
+      }
+    },
+    "weihe": {
+      "neutrale-weihe": {
+        "aliasnamen": [],
+        "anzeig_name": "Neutrale Weihe",
+        "ergaenzende_regeln": [],
+        "gruppen": [
+          "zwoelfgoetter"
+        ],
+        "id": "neutrale-weihe",
+        "liturgiekenntnis": {
+          "id": "neutrale-liturgiekenntnis",
+          "katalogart": "fertigkeit",
+          "status": "aufgeloest"
+        },
+        "mirakel_minus": [
+          {
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Neutraler erschwerter Grundwert."
+            },
+            "ziel": {
+              "art": "grundwert",
+              "id": "neutraler-grundwert"
+            }
+          }
+        ],
+        "mirakel_plus": [
+          {
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Neutrale BegÃ¼nstigung."
+            },
+            "ziel": {
+              "art": "eigenschaft",
+              "eigenschaft": "mu"
+            }
+          },
+          {
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Eine MÃ¶glichkeit aus der belegten Auswahl wÃ¤hlen."
+            },
+            "ziel": {
+              "anzahl": 1,
+              "art": "auswahl",
+              "moeglichkeiten": [
+                {
+                  "art": "fertigkeit",
+                  "referenz": {
+                    "id": "neutrales-talent",
+                    "katalogart": "fertigkeit",
+                    "status": "aufgeloest"
+                  }
+                },
+                {
+                  "art": "gruppe",
+                  "bezeichnung": "Neutrale Talentgruppe"
+                }
+              ]
+            }
+          }
+        ],
+        "offene_angaben": [],
+        "primaere_segnung": null,
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "zauber": {
+      "neutraler-zauber": {
+        "abhaengige_referenzen": [],
+        "aliasnamen": [
+          "Neutrale Formel"
+        ],
+        "antimagie": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Die synthetische Anzeige kann beendet werden."
+        },
+        "anzeig_name": "Neutraler Zauber",
+        "eigenschaftsprobe": [
+          "mu",
+          "kl",
+          "in"
+        ],
+        "ergaenzende_regeln": [],
+        "errata": [],
+        "id": "neutraler-zauber",
+        "komplexitaet": "c",
+        "kosten": {
+          "art": "formel",
+          "einheit": "asp",
+          "formel": "2 + ZfP*",
+          "hinweis": "Synthetische Formel fÃ¼r den Vertragsfall.",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        },
+        "magieresistenz": {
+          "art": "keine"
+        },
+        "merkmale": [
+          {
+            "aspekt": null,
+            "merkmal": "hellsicht"
+          }
+        ],
+        "merkmalsvarianten": [],
+        "offene_angaben": [],
+        "probenzuschlaege": [],
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "reichweite": {
+          "art": "fest",
+          "einheit": "schritt",
+          "hinweis": null,
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 5
+        },
+        "repraesentationen": [
+          {
+            "id": "neutrale-repraesentation",
+            "katalogart": "repraesentation",
+            "status": "aufgeloest"
+          }
+        ],
+        "reversalis": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Die synthetische Anzeige wird umgekehrt."
+        },
+        "spontane_modifikationen": [
+          {
+            "id": "zauberdauer",
+            "regel": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Die Dauer kann gemÃ¤ÃŸ dem synthetischen PrÃ¼fverfahren verÃ¤ndert werden."
+            }
+          }
+        ],
+        "varianten": [
+          {
+            "aenderungen": [
+              {
+                "feld": "wirkungsdauer",
+                "regel": {
+                  "quelle": {
+                    "buchseiten": [
+                      {
+                        "bis": 1,
+                        "von": 1
+                      }
+                    ],
+                    "pdf_seiten": [
+                      {
+                        "bis": 2,
+                        "von": 2
+                      }
+                    ],
+                    "quelle_id": "wdh3"
+                  },
+                  "text": "Die synthetische Wirkungsdauer betrÃ¤gt sechs Kampfrunden."
+                }
+              }
+            ],
+            "anzeig_name": "Neutrale Variante",
+            "erschwernis": {
+              "art": "fest",
+              "einheit": "anzahl",
+              "hinweis": null,
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "wert": 3
+            },
+            "id": "neutrale-variante",
+            "kombination": {
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              },
+              "text": "Mit weiteren Varianten nicht kombinierbar."
+            },
+            "minimum_zfw": 7,
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "repraesentationen": [
+              {
+                "id": "neutrale-repraesentation",
+                "katalogart": "repraesentation",
+                "status": "aufgeloest"
+              }
+            ],
+            "voraussetzungen": []
+          }
+        ],
+        "verbreitung": [
+          {
+            "einschraenkungen": [],
+            "grad": 3,
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "repraesentation": {
+              "id": "neutrale-repraesentation",
+              "katalogart": "repraesentation",
+              "status": "aufgeloest"
+            },
+            "tradition": {
+              "id": "neutrale-tradition",
+              "katalogart": "tradition",
+              "status": "aufgeloest"
+            }
+          }
+        ],
+        "verbreitungsdetails": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Der synthetische Zauber ist in der angegebenen Tradition in der getrennt bezeichneten ReprÃ¤sentation verfÃ¼gbar."
+        },
+        "wirkung": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Ein synthetischer PrÃ¼fwert wird sichtbar; dies ist keine reale Spielregel."
+        },
+        "wirkungsdauer": {
+          "art": "fest",
+          "einheit": "kampfrunde",
+          "hinweis": null,
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 3
+        },
+        "zauberdauer": {
+          "art": "fest",
+          "einheit": "aktion",
+          "hinweis": null,
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "wert": 2
+        },
+        "zaubertechnik": {
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          },
+          "text": "Eine neutrale Geste begleitet die Probe."
+        },
+        "zielobjekte": {
+          "arten": [
+            "einzelobjekt"
+          ],
+          "regel": {
+            "quelle": {
+              "buchseiten": [
+                {
+                  "bis": 1,
+                  "von": 1
+                }
+              ],
+              "pdf_seiten": [
+                {
+                  "bis": 2,
+                  "von": 2
+                }
+              ],
+              "quelle_id": "wdh3"
+            },
+            "text": "Ein synthetisches Zielobjekt."
+          }
+        }
+      }
+    }
+  },
+  "manifest": {
+    "eintragsanzahlen": {
+      "altersgrundgruppe": 1,
+      "ausruestung": 1,
+      "fertigkeit": 19,
+      "kultur": 1,
+      "kulturvariante": 1,
+      "liturgie": 1,
+      "merkmal": 1,
+      "profession": 1,
+      "professionsvariante": 1,
+      "rasse": 1,
+      "rassenvariante": 1,
+      "repraesentation": 1,
+      "ritual": 1,
+      "sonderfertigkeit": 1,
+      "tier": 1,
+      "tierausbildung": 1,
+      "tierfaehigkeit": 1,
+      "tierregel": 1,
+      "tradition": 1,
+      "vertrautenprofil": 1,
+      "weihe": 1,
+      "zauber": 1
+    },
+    "format_version": 2,
+    "paket_version": "0.2.0-alpha.3",
+    "pruefsumme": {
+      "algorithmus": "sha256",
+      "wert": "b2dc86ecb4d356802d0b516fa4905059b661570eb38f1c1c7b890aa4e93208ad"
+    },
+    "regelversion": "dsa-4.1-wdh3",
+    "schema_version": 17
+  },
+  "referenzindex": {
+    "altersgrundgruppe": {
+      "neutrale-altersgrundgruppe": {
+        "anzeig_name": "Neutrale Altersgrundgruppe",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "ausruestung": {
+      "neutrales-werkzeug": {
+        "anzeig_name": "Neutrales Werkzeug",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "fertigkeit": {
+      "neutrale-kenntnis": {
+        "anzeig_name": "Neutrale Kenntnis",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        }
+      },
+      "neutrale-liturgiekenntnis": {
+        "anzeig_name": "Neutrale Liturgiekenntnis",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "neutrales-talent": {
+        "anzeig_name": "Neutrales Talent",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "talent-a": {
+        "anzeig_name": "talent-a",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "talent-b": {
+        "anzeig_name": "talent-b",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "talent-c": {
+        "anzeig_name": "talent-c",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "talent-d": {
+        "anzeig_name": "talent-d",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "talent-e": {
+        "anzeig_name": "talent-e",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "talent-f": {
+        "anzeig_name": "talent-f",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "sprache-a": {
+        "anzeig_name": "sprache-a",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "sprache-b": {
+        "anzeig_name": "sprache-b",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "sprache-c": {
+        "anzeig_name": "sprache-c",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "sprache-d": {
+        "anzeig_name": "sprache-d",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "sprache-e": {
+        "anzeig_name": "sprache-e",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "sprache-f": {
+        "anzeig_name": "sprache-f",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "sprache-g": {
+        "anzeig_name": "sprache-g",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "schrift-x": {
+        "anzeig_name": "schrift-x",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "schrift-y": {
+        "anzeig_name": "schrift-y",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      },
+      "schrift-z": {
+        "anzeig_name": "schrift-z",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "kultur": {
+      "neutrale-kultur": {
+        "anzeig_name": "Neutrale Kultur",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "kulturvariante": {
+      "neutrale-kulturvariante": {
+        "anzeig_name": "Neutrale Kulturvariante",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "liturgie": {
+      "neutrale-liturgie": {
+        "anzeig_name": "Neutrale Liturgie",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "merkmal": {
+      "neutrales-merkmal": {
+        "anzeig_name": "Neutrales Merkmal",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "profession": {
+      "neutrale-profession": {
+        "anzeig_name": "Neutrale Profession",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "ursprungs_schema_version": 17
+      }
+    },
+    "professionsvariante": {
+      "neutrale-professionsvariante": {
+        "anzeig_name": "Neutrale Professionsvariante",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "rasse": {
+      "neutrale-rasse": {
+        "anzeig_name": "Neutrale Rasse",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "rassenvariante": {
+      "neutrale-rassenvariante": {
+        "anzeig_name": "Neutrale Rassenvariante",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "repraesentation": {
+      "neutrale-repraesentation": {
+        "anzeig_name": "Neutrale ReprÃ¤sentation",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "ritual": {
+      "neutrales-ritual": {
+        "anzeig_name": "Neutrales Ritual",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        }
+      }
+    },
+    "sonderfertigkeit": {
+      "neutrale-sonderfertigkeit": {
+        "anzeig_name": "Neutrale Sonderfertigkeit",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "tier": {
+      "neutrales-tier": {
+        "anzeig_name": "Neutrales Tier",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        }
+      }
+    },
+    "tierausbildung": {
+      "neutrale-tierausbildung": {
+        "anzeig_name": "Neutrale Tierausbildung",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        }
+      }
+    },
+    "tierfaehigkeit": {
+      "neutrale-tierfaehigkeit": {
+        "anzeig_name": "Neutrale TierfÃ¤higkeit",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        }
+      }
+    },
+    "tierregel": {
+      "neutrale-tierregel": {
+        "anzeig_name": "Neutrale Tierregel",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        }
+      }
+    },
+    "tradition": {
+      "neutrale-tradition": {
+        "anzeig_name": "Neutrale Tradition",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "vertrautenprofil": {
+      "neutrales-vertrautenprofil": {
+        "anzeig_name": "Neutrales Vertrautenprofil",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "hinweis": null,
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "neutrale-quelle"
+        }
+      }
+    },
+    "weihe": {
+      "neutrale-weihe": {
+        "anzeig_name": "Neutrale Weihe",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    },
+    "zauber": {
+      "neutraler-zauber": {
+        "anzeig_name": "Neutraler Zauber",
+        "katalogversion": "0.2.0-alpha.3",
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        }
+      }
+    }
+  }
+}

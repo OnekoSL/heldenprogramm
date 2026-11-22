@@ -11,21 +11,31 @@ use ts_rs::TS;
 
 mod animal_validation;
 mod animals;
+mod besonderer_besitz;
+mod grundausruestung;
 mod liturgies;
 mod liturgy_validation;
 mod package_verification;
 mod paket_sonderfertigkeiten;
 mod punktmerkmale;
+mod regionale_sprachschriftwahl;
 mod ritual_validation;
 mod rituals;
 mod rule_package;
 pub mod schema_export;
 mod spell_validation;
 mod spells;
+mod sprachbegabung;
+mod sprachschriftwahl;
 mod talentumverteilung;
 mod validation;
+mod weihevergabe;
 
 pub use animals::*;
+pub use besonderer_besitz::{
+    besitzgegenstand, besitzvorteil, besitzwahl_id, besitzwahl_ursprung, BESITZSTUFE_MAXIMUM,
+    BESITZVORTEIL_ID,
+};
 pub use liturgies::*;
 pub use package_verification::*;
 pub use paket_sonderfertigkeiten::{
@@ -33,11 +43,17 @@ pub use paket_sonderfertigkeiten::{
     Paketsonderfertigkeitsursprung,
 };
 pub use punktmerkmale::{merkmalsvergabe_gueltig, punktmerkmal_gueltig};
+pub use regionale_sprachschriftwahl::{
+    regionale_sprachschriftwahl_gueltig, regionaler_sprachschriftzusatz_basis,
+};
 pub use rituals::*;
 pub use rule_package::*;
 pub use spells::*;
+pub use sprachbegabung::{merkmalshinweis_ursprung, sprachbegabung, SPRACHBEGABUNG_ID};
+pub use sprachschriftwahl::sprachschriftwahl_gueltig;
 pub use talentumverteilung::talentumverteilung_gueltig;
 pub use validation::*;
+pub use weihevergabe::weihevergabe;
 
 macro_rules! datenstruktur {
     ($(#[$meta:meta])* $vis:vis struct $name:ident { $($fields:tt)* }) => {
@@ -59,7 +75,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 16))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 23))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -72,6 +88,13 @@ impl Schemaversion {
     pub const V14: Self = Self(14);
     pub const V15: Self = Self(15);
     pub const V16: Self = Self(16);
+    pub const V17: Self = Self(17);
+    pub const V18: Self = Self(18);
+    pub const V19: Self = Self(19);
+    pub const V20: Self = Self(20);
+    pub const V21: Self = Self(21);
+    pub const V22: Self = Self(22);
+    pub const V23: Self = Self(23);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -94,7 +117,14 @@ impl<'de> Deserialize<'de> for Schemaversion {
             14 => Ok(Self::V14),
             15 => Ok(Self::V15),
             16 => Ok(Self::V16),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 16 sein")),
+            17 => Ok(Self::V17),
+            18 => Ok(Self::V18),
+            19 => Ok(Self::V19),
+            20 => Ok(Self::V20),
+            21 => Ok(Self::V21),
+            22 => Ok(Self::V22),
+            23 => Ok(Self::V23),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 23 sein")),
         }
     }
 }
@@ -290,8 +320,23 @@ aufzaehlung! { pub enum Sammlungsziel {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "operation", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Paketoperation {
+    Grundausruestung {
+        definition: Grundausruestung,
+    },
+    SprachSchriftwahl {
+        definition: SprachSchriftwahl,
+    },
+    RegionaleSprachSchriftwahl {
+        definition: Box<RegionaleSprachSchriftwahl>,
+    },
+    RegionalerSprachSchriftzusatz {
+        definition: Box<RegionalerSprachSchriftzusatz>,
+    },
     MerkmalVergeben {
         definition: Merkmalsvergabe,
+    },
+    WeiheVergeben {
+        definition: Box<Weihevergabe>,
     },
     TalentwahlUmverteilung {
         definition: Talentumverteilung,
@@ -378,6 +423,87 @@ pub enum Paketoperation {
 }
 
 aufzaehlung! { pub enum Sonderfertigkeitsvergabeart { Automatisch, Verbilligt } }
+
+datenstruktur! {
+/// Fester Paketbestand und ausdrückliche Einzelwahlen einer Basisprofession.
+pub struct Grundausruestung {
+    #[schemars(length(min = 1))]
+    pub gegenstaende: Vec<Grundausruestungsgegenstand>,
+    pub wahlen: Vec<Grundausruestungswahl>,
+    pub quelle: Quellenreferenz,
+} }
+datenstruktur! { pub struct Grundausruestungsgegenstand {
+    pub gegenstand: RegeldatenKatalogreferenz,
+    #[schemars(range(min = 1, max = 1000))]
+    pub anzahl: u16,
+} }
+datenstruktur! { pub struct Grundausruestungswahl {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub titel: String,
+    /// Stabile ID einer Einzelwahl unter den Kampftalenten derselben Profession.
+    pub talentwahl: Option<KatalogId>,
+    #[schemars(length(min = 1))]
+    pub optionen: Vec<Grundausruestungsoption>,
+} }
+datenstruktur! { pub struct Grundausruestungsoption {
+    pub gegenstand: RegeldatenKatalogreferenz,
+    pub kampftalent: Option<KatalogId>,
+} }
+
+datenstruktur! {
+/// Quellgebundene Fremdsprachen- und Schriftwahl einer Basisprofession.
+pub struct SprachSchriftwahl {
+    pub id: KatalogId,
+    #[schemars(length(min = 1))]
+    pub beschreibung: String,
+    #[schemars(length(min = 1))]
+    pub fremdsprachen: Vec<Talentwahlstufe>,
+    pub mutterschrift: Schriftwahlbonus,
+    pub weitere_schrift: Schriftwahlbonus,
+    pub schriftbindungen: BTreeMap<KatalogId, Sprachschriftbindung>,
+    pub quelle: Quellenreferenz,
+} }
+datenstruktur! { pub struct Schriftwahlbonus {
+    pub id: KatalogId,
+    #[schemars(range(min = 1))]
+    pub bonus: i16,
+} }
+aufzaehlung! { pub enum Schriftbindungsstatus { Belegt, Schriftlos, Ungeklaert } }
+datenstruktur! { pub struct Sprachschriftbindung {
+    pub status: Schriftbindungsstatus,
+    pub schriften: BTreeSet<KatalogId>,
+    pub quelle: Quellenreferenz,
+} }
+
+datenstruktur! {
+/// Zwei unabhängige Berufswahlen anhand belegter Regional- und Schriftbindungen.
+pub struct RegionaleSprachSchriftwahl {
+    pub id: KatalogId,
+    pub fremdsprache: Schriftwahlbonus,
+    pub mutterschrift: Schriftwahlbonus,
+    pub regionen: BTreeMap<KatalogId, RegionaleSprachbindung>,
+    pub schriftbindungen: BTreeMap<KatalogId, Sprachschriftbindung>,
+    pub quelle: Quellenreferenz,
+} }
+datenstruktur! { pub struct RegionaleSprachbindung {
+    pub kultur: KatalogId,
+    #[schemars(length(min = 1))]
+    pub sprachen: BTreeSet<KatalogId>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub ausgeschlossene_kulturvarianten: BTreeSet<KatalogId>,
+    pub quelle: Quellenreferenz,
+} }
+
+datenstruktur! {
+/// Profilgebundene zweite Fremdsprache und Zuschlag zur gewählten Mutterschrift.
+pub struct RegionalerSprachSchriftzusatz {
+    pub basiswahl: KatalogId,
+    pub fremdsprache: Schriftwahlbonus,
+    #[schemars(range(min = 1))]
+    pub mutterschrift_bonus: i16,
+    pub quelle: Quellenreferenz,
+} }
 
 datenstruktur! {
 /// Gekoppelte Talentwahl mit ausdrücklich verschobenen, quellgebundenen Boni.
@@ -854,6 +980,16 @@ datenstruktur! { pub struct Merkmalsvergabe {
     pub quelle: Quellenreferenz,
 } }
 
+datenstruktur! { pub struct Weihevergabe {
+    pub weihe: RegeldatenKatalogreferenz,
+    pub geweiht: RegeldatenKatalogreferenz,
+    pub moralkodex: RegeldatenKatalogreferenz,
+    #[schemars(range(min = 3, max = 12))]
+    pub moralkodex_wert: i16,
+    pub verpflichtungen: RegeldatenKatalogreferenz,
+    pub quelle: Quellenreferenz,
+} }
+
 datenstruktur! { pub struct Merkmalseintrag {
     pub id: KatalogId,
     #[schemars(length(min = 1))]
@@ -875,6 +1011,7 @@ datenstruktur! { pub struct Merkmalseintrag {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Merkmalswirkung {
+    Sprachschriftbegabung,
     MerkmalErsetzen {
         merkmal: KatalogId,
     },
@@ -1492,7 +1629,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v15() {
+    fn schema_version_akzeptiert_v7_bis_v23() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1533,7 +1670,35 @@ mod tests {
             serde_json::from_str::<Schemaversion>("16").unwrap(),
             Schemaversion::V16
         );
-        assert!(serde_json::from_str::<Schemaversion>("17").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("17").unwrap(),
+            Schemaversion::V17
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("18").unwrap(),
+            Schemaversion::V18
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("19").unwrap(),
+            Schemaversion::V19
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("20").unwrap(),
+            Schemaversion::V20
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("21").unwrap(),
+            Schemaversion::V21
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("22").unwrap(),
+            Schemaversion::V22
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("23").unwrap(),
+            Schemaversion::V23
+        );
+        assert!(serde_json::from_str::<Schemaversion>("24").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

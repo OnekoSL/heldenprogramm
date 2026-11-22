@@ -452,6 +452,37 @@ pub struct Paketwahlangebot {
     pub titel: Option<String>,
 }
 
+pub fn ausgeschlossene_paketwahloptionen(
+    held: &Heldenentwurf,
+    angebote: &[Paketwahlangebot],
+    ursprung: &KatalogId,
+    gruppe: &Wahlgruppe,
+) -> BTreeSet<KatalogId> {
+    // Ein Ausschluss wirkt in beiden Richtungen innerhalb desselben Pakets.
+    let mut gruppen = gruppe.ausschluss_wahlgruppen.clone();
+    for angebot in angebote {
+        if heldenreferenz_id(&angebot.ursprung) == Some(ursprung)
+            && angebot.gruppe.ausschluss_wahlgruppen.contains(&gruppe.id)
+        {
+            gruppen.insert(angebot.gruppe.id.clone());
+        }
+    }
+    let mut gesperrt = gruppe.ausgeschlossene_optionen.clone();
+    gesperrt.extend(
+        held.auswahlen
+            .iter()
+            .flat_map(|a| &a.paketwahlen)
+            .filter(|wahl| {
+                heldenreferenz_id(&wahl.ursprung) == Some(ursprung)
+                    && gruppen.contains(&wahl.wahlgruppen_id)
+            })
+            .flat_map(|wahl| &wahl.gewaehlt)
+            .filter_map(heldenreferenz_id)
+            .cloned(),
+    );
+    gesperrt
+}
+
 pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Paketwahlangebot> {
     let Some(auswahlen) = &held.auswahlen else {
         return Vec::new();
@@ -485,7 +516,7 @@ pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<
                     .get(id)
                     .or_else(|| paket.kataloge.professionsvariante.get(id))
                 {
-                    sammle_professionswahlgruppen(id, profession, &kontext, &mut gruppen);
+                    sammle_professionswahlgruppen(id, profession, &kontext, paket, &mut gruppen);
                 }
             }
             _ => {}
@@ -497,6 +528,9 @@ pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<
         }));
     }
     ergebnis.extend(super::talentumverteilung::angebote(held, paket));
+    ergebnis.extend(super::sprachschriftwahl::angebote(held, paket));
+    ergebnis.extend(super::regionale_sprachschriftwahl::angebote(held, paket));
+    ergebnis.extend(super::grundausruestung::angebote(held, paket));
     ergebnis.extend(super::punktmerkmale::angebote(held, paket));
     ergebnis
 }
@@ -531,7 +565,7 @@ fn sammle_aktive_wahlgruppen(
             .get(id)
             .or_else(|| paket.kataloge.professionsvariante.get(id));
         if let Some(eintrag) = eintrag {
-            sammle_professionswahlgruppen(id, eintrag, &kontext, &mut gruppen);
+            sammle_professionswahlgruppen(id, eintrag, &kontext, paket, &mut gruppen);
         }
     }
     for weitere in &auswahlen.weitere_professionen {
@@ -545,13 +579,17 @@ fn sammle_aktive_wahlgruppen(
                 .get(id)
                 .or_else(|| paket.kataloge.professionsvariante.get(id));
             if let Some(eintrag) = eintrag {
-                sammle_professionswahlgruppen(id, eintrag, &kontext, &mut gruppen);
+                sammle_professionswahlgruppen(id, eintrag, &kontext, paket, &mut gruppen);
             }
         }
     }
     for angebot in super::talentumverteilung::angebote(held, paket)
         .into_iter()
         .chain(super::punktmerkmale::angebote(held, paket))
+        .chain(super::sprachschriftwahl::angebote(held, paket))
+        .chain(super::regionale_sprachschriftwahl::angebote(held, paket))
+        .chain(super::grundausruestung::angebote(held, paket))
+        .chain(besitzwahl_angebot(held, paket))
     {
         if let Some(id) = heldenreferenz_id(&angebot.ursprung) {
             fuege_wahlgruppe_hinzu(id, &angebot.gruppe, &mut gruppen);
@@ -590,13 +628,19 @@ fn sammle_professionswahlgruppen(
     id: &KatalogId,
     profession: &Professionseintrag,
     kontext: &Auswertungskontext<'_>,
+    paket: &Regelpaket,
     gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
 ) {
     for gruppe in &profession.wahlgruppen {
         fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
     }
     sammle_referenzwahlgruppen(id, &profession.ausruestung, gruppen);
-    sammle_referenzwahlgruppen(id, &profession.besonderer_besitz, gruppen);
+    if ![Katalogart::Profession, Katalogart::Professionsvariante]
+        .into_iter()
+        .any(|art| besitzwahl_ursprung(paket, art, id))
+    {
+        sammle_referenzwahlgruppen(id, &profession.besonderer_besitz, gruppen);
+    }
     if let Some(magie) = &profession.magiepaket {
         sammle_referenzwahlgruppen(id, &magie.merkmale, gruppen);
         sammle_referenzwahlgruppen(id, &magie.hauszauber, gruppen);
@@ -668,11 +712,31 @@ fn bereinige_paketwahlen(
     let mut behalten = Vec::new();
     for (ordinal, mut wahl) in paketwahlen.drain(..).enumerate() {
         let pfad = format!("/auswahlen/paketwahlen/{ordinal}");
+        let besitzwahl = ist_besitzwahl(&wahl);
+        let schritt = if besitzwahl {
+            Erstellungsschritt::Ausruestung
+        } else {
+            schritt_fuer_ursprung(&wahl.ursprung)
+        };
         let schluessel =
             heldenreferenz_id(&wahl.ursprung).map(|id| (id.clone(), wahl.wahlgruppen_id.clone()));
         let Some(gruppe) = schluessel.as_ref().and_then(|wert| gruppen.get(wert)) else {
+            if besitzwahl {
+                for (index, referenz) in wahl.gewaehlt.iter().enumerate() {
+                    verworfen.push(verwerfung_fuer_referenz(
+                        schritt,
+                        Folgeentscheidungsart::Paketwahloption,
+                        Verwerfungsgrund::UrsprungEntfallen,
+                        &format!("{pfad}/gewaehlt/{index}"),
+                        referenz,
+                        regel_fuer_ursprung(&wahl.ursprung),
+                        "Die Wahl für Besonderen Besitz entfällt mit dem Vorteil oder dem Professionspaket.",
+                    ));
+                }
+                continue;
+            }
             verworfen.push(verwerfung_fuer_referenz(
-                schritt_fuer_ursprung(&wahl.ursprung),
+                schritt,
                 Folgeentscheidungsart::Paketwahl,
                 Verwerfungsgrund::UrsprungEntfallen,
                 &pfad,
@@ -694,14 +758,24 @@ fn bereinige_paketwahlen(
                 }
                 optionen.push(referenz);
             } else {
+                let meldung = if let Katalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Ausruestung,
+                    anzeig_name,
+                    ..
+                } = &referenz
+                {
+                    format!("Die Ausrüstungswahl „{anzeig_name}“ entfällt, weil sie nicht mehr zur aktiven Wahlgruppe gehört.")
+                } else {
+                    "Die Paketwahloption wurde entfernt, weil sie nicht mehr zur aktiven Wahlgruppe gehört.".into()
+                };
                 verworfen.push(verwerfung_fuer_referenz(
-                    schritt_fuer_ursprung(&wahl.ursprung),
+                    schritt,
                     Folgeentscheidungsart::Paketwahloption,
                     Verwerfungsgrund::OptionNichtMehrZulaessig,
                     &format!("{pfad}/gewaehlt/{optionsordinal}"),
                     &referenz,
                     regel_fuer_ursprung(&wahl.ursprung),
-                    "Die Paketwahloption wurde entfernt, weil sie nicht mehr zur aktiven Wahlgruppe gehört.",
+                    &meldung,
                 ));
             }
         }

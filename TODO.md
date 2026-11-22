@@ -188,7 +188,7 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-11-16. `CORE-005` bleibt die einzige Aufgabe mit Status
+Stand: 2026-11-18. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Nach dem Novadi-Geländekunde-Kontext ist der
 begrenzte Fernhändler-/Kauffahrer-Teilauftrag **Kommerzielles Interesse** umgesetzt
 (Schema 15 / alpha.14): Quellen- und Fallmatrix, Talentwahl +4/+2/+1/+1,
@@ -205,8 +205,38 @@ implementiert: ausdrückliche automatische Wahl einschließlich Kauffahrer,
 quellgebundene Punkteanteile, freiwillige Erhöhungen, GP-/Limits, Wizard,
 Verlustabgleich und Dateirundlauf. Alle 21 Abnahmefälle, beide Gesamtprüfungen
 und die vollständige Windows-Regression bestehen (Prüfstand im Abschnitt unten).
-Als Nächstes folgen die Sprach-/Schriftvergaben aus der Restmatrix; anschließend
-Grundausrüstung, Besonderer Besitz und empfohlene/ungeeignete Merkmale.
+Der anschließende Teilauftrag **Fremdsprachen und Schriften** einschließlich
+Kauffahrer ist in Schema 17 / alpha.16 implementiert: Quellen- und Fallmatrix,
+vier verschiedene Fremdsprachen, ausdrückliche Schriftwahl, additive Boni,
+Komplexitätsgrenzen, Rust-Auswertung und Wizard. Der Prüfstand der 32 Fälle
+steht im eigenen Abschnitt unten.
+
+**Grundausrüstung einschließlich Kauffahrer** schließt 15 Pfade in Schema 18 /
+alpha.17. Fester Bestand und zwei ausdrückliche Wahlen werden in Rust
+berechnet und im Wizard angezeigt. Der anschließende Teilauftrag
+**Besonderer Besitz einschließlich Kauffahrer** schließt zwei weitere Pfade
+in Schema 19 / alpha.18. Schema 20 / alpha.19 ordnet die zehn **empfohlenen
+und ungeeigneten Merkmale** einschließlich Kauffahrer zu. Die Begabung für
+Sprachen und Schriften ist freiwillig erwerbbar. Beide Referenzpfade sind
+bis zum wieder geöffneten Entwurf geprüft. In alpha.20 stehen die beiden
+**Handwerkswahlen der Mittelländischen Landbevölkerung** mit +2 und +1 für
+verschiedene Handwerke zur Verfügung. Sie schließen 14 Meldungen.
+Alpha.21 vergibt die **Kulturkunde der Heimatregion** automatisch.
+Alpha.22 formalisiert den Zugang zu **reisenden und Wildnis-Professionen**.
+Die beiden Referenzpfade sind damit nach allen Pflichtwahlen regelkonform.
+Alpha.23 formalisiert die **kriegerischen Professionen** einschließlich
+der Ausnahmen für Gladiator, Schwertgeselle und Stammeskrieger.
+Alpha.24 erfasst die **gesellschaftlichen Professionen** einschließlich
+der Ausnahmen und der kostenfreien Adelshof-Angabe im Kulturschritt.
+Alpha.25 erfasst die **handwerklichen Professionen** mit den Ausschlüssen
+für Gelehrte und Edelhandwerker sowie der Adelshof-Bedingung für Domestik.
+Alpha.26 erfasst die **magischen Professionen** mit sieben
+Laufzeitbasen und der ausdrücklichen Sperre für das Sumupriester-Profil.
+Alpha.27 schließt die Professionsgruppen mit dem **priesterlichen Zugang**
+zum Zwölfgötterkult. Der Regelkern prüft die typisierten Bedingungen und
+Ausschlüsse auch bei Zusatzprofessionen mit geschlossener Liste.
+Alpha.28 bereinigt **Peraine mit ländlichem Noviziat** anhand von
+WdH3 S. 222. Alpha.34 schließt die Berufsmeldungen beider Peraine-Noviziate.
 Weitere Hirtenkontexte und vollständige Novadi-Profile bleiben gesondert offen.
 Maßgeblich ist der [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md).
 
@@ -711,3 +741,625 @@ folgen Grundausrüstung, Besonderer Besitz und Empfehlungen/ungeeignete Merkmale
 Die allgemeine Ersatzwahl bei doppelten schlechten Eigenschaften bleibt separat.
 CORE-005 bleibt `in-progress`. Diese Nachweise dokumentieren die lokale Abnahme;
 die CI prüft anschließend die gepushten Commits und den festgeschriebenen Code-Verweis.
+
+### Fernhändler: Fremdsprachen und Schriften (2026-11-17)
+
+Der begrenzte Teilauftrag `fh-rest-02` ist einschließlich Kauffahrer umgesetzt.
+Schema 17 ergänzt den neutralen Vertrag `sprach-schriftwahl`; private Regeldaten
+alpha.16 ersetzen genau die vier bisherigen Sprach-/Schriftklauseln.
+[ADR 0041](docs/adr/0041-sprach-und-schriftgebundene-paketwahl.md) dokumentiert
+Regeldatenvertrag, Rust-Auswertung, Wizard und Speicherung. Die private Quellen-
+und Fallmatrix steht unter `qa/fernhaendler-sprachen*`.
+
+Vier verschiedene Fremdsprachen erhalten zweimal +6 und zweimal +2. Die
+kulturgebundene Muttersprache ist ausgeschlossen; ihre Schrift +6 wird auch
+bei eindeutiger Bindung ausdrücklich gewählt. Die passende Schrift +4 stammt
+aus einer belegten Einzelsprachzuordnung zu bekannten bzw. gültig gewählten
+Sprachen. Diese Auslegung von „passend“ ist in der Quellenmatrix begründet.
+Dieselbe Schrift kann beide Boni erhalten. Kulturwerte und eigene Steigerungen
+bleiben erhalten; die konkrete Komplexitätsgrenze wird geprüft. Unvollständige
+oder ungültige Wahlen vergeben keine Teilboni. Schriftlose, ungeklärte oder
+mehrdeutige Muttersprachen bleiben konkrete offene Fälle ohne Ersatzbonus.
+
+Der Wizard zeigt die vier Wahlgruppen ohne Vorauswahl. Änderungen an Kultur
+oder Sprachen berechnen die zulässigen Schriften neu; entfallene Entscheidungen
+werden vor der Übernahme gemeldet. Kauffahrer erbt den Basisblock genau einmal.
+Die bestehende Heldendatei bewahrt sämtliche Entscheidungen ohne Formatmigration.
+Neun neutrale Engine-Tests und ein zusätzlicher UI-Test sichern den öffentlichen
+Vertrag; die private Matrix registriert 31 Rust-Fälle und einen Windows-Fall.
+
+Vier vollständige Originalseiten sind visuell geprüft und mit PDF-/Beleghashes
+gebunden. Der historische Schema- und Auditbestand bleibt erhalten. Importabgleich
+und Drucknachweise berücksichtigen alpha.16. Die vier Druckprofile ändern nur
+Paketversion, Prüfsumme und Schema; 50 von 57 privaten PDF-Seiten sind pixelgleich,
+die sieben geänderten Dokumentstand-Seiten sind visuell geprüft. Alle 149
+PDF-Feldzuordnungen bestehen.
+
+Das erzeugte Paket umfasst 40.268.925 Byte; seine Manifest-Prüfsumme lautet
+`463ba6f92aeac113d8fdef2a4bb8e14128717dd87c5ce467ba947dccb8c7784c`.
+`RKP-Sprachen und Schriften starten.bat` öffnet den separaten Arbeitsstand.
+Beide vollständigen `pnpm check`-Läufe bestehen, einschließlich 321 privater
+Node-Tests, 69 UI-Tests und der öffentlichen Rust-Prüfungen. Auch die gezielten
+31 neuen Rust-Fälle bestehen. Die historische Schema-12-Hirtenprüfung klammert
+den späteren Sprachblock aus; die Nachteilswahl-Regression berücksichtigt die
+vier jetzt geschlossenen Sprachklauseln. Beide betroffenen Testgruppen bestehen.
+Der globale WDIO-Wrapper verwendet für den ausführlichen Sprach-/Schriftfall
+nun dieselben fünf Minuten wie dessen individuelles Mocha-Limit. Die Dialogtests
+für Sprach- und Nachteilswahl synchronisieren den Mock während der Wartebedingung
+ausdrücklich: Der Dialog entsteht erst nach der asynchronen Rust-Vorschau.
+Vollständige private Rust-Abnahme: 403 Tests ohne Fehler oder übersprungene Fälle,
+einschließlich aller 31 neuen Fachfälle und aller 539 technischen Professionspfade.
+Die Windows-Abnahme umfasst alle 16 Szenarien: 15 bestehen im Gesamtlauf; nach
+Korrektur des Dialog-Timeouts bestehen beide betroffenen Dialogtests zusammen
+in einer frischen Sitzung. Damit ist auch der neue Sprach-/Schriftfall samt
+Kauffahrer, Verlustabbruch, Bestätigung und Dateiroundtrip vollständig geprüft.
+Der frühere Handwerker-Hänger trat weder im isolierten Referenzfall noch in den
+vier vollständigen Erstellungen des anschließenden Gesamtlaufs erneut auf.
+Die normale Desktop-EXE ist anschließend neu gebaut; E2E-Grenze, App-Versionen
+und die Trennung vom privaten Regelpaket sind erneut geprüft.
+
+Nach alpha.16 waren noch 27 Fernhändler-/Kauffahrer-Pfade offen.
+Allgemeine Sprachlernregeln, Dialekt-/Zeitalterkatalog, SE-Ersatzwahl,
+weitere Hirten-/Novadikontexte und vollständige RKP-Freigabe bleiben separat.
+
+### Fernhändler: Grundausrüstung (2026-11-18)
+
+Der begrenzte Teilauftrag `fh-rest-03` ersetzt zwölf offene Gegenstandsreferenzen
+und drei Ausrüstungsklauseln durch einen Quellenblock in Schema 18 / alpha.17.
+Er enthält 13 feste Positionen, darunter 20 Blatt Papier, und zwei ausdrückliche
+Wahlen. Beide Wahlen zusammen ergeben 15 Positionen mit 34 Stück.
+Kauffahrer erbt den Basisbestand einmal.
+
+Mantel und Umhang sind wählbar. Die Nahkampfwaffe folgt dem gewählten
+Kampftalent: Keule bei Hiebwaffen, Säbel bei Säbel oder Kampfstab bei Stäben.
+Die begrenzte Ableitung aus dem Entdeckerprofil und die Waffenwerte sind in
+`qa/fernhaendler-ausruestung.md` des privaten Regelwerks belegt. Der Wizard
+meldet beim Talentwechsel eine entfallene Waffe vor der Übernahme.
+Grundausrüstung und eigene Käufe werden getrennt geführt. Der Bestand ist
+in Wizard, Heldendatei und Druckprojektion verfügbar. Den neutralen Vertrag
+beschreibt [ADR 0042](docs/adr/0042-grundausruestung-mit-mengen-und-wahlen.md).
+
+Beide `pnpm check` sind bestanden, einschließlich 69 Oberflächenprüfungen und
+324 privaten Node-Tests. Die vollständige private Abnahme besteht mit 418
+Rust-Tests und allen 17 Windows-Szenarien. Darunter sind die 15 neuen
+Rust-Fälle und der Windows-Dateirundlauf aus der Fallmatrix. Der Ausrüstungsfall
+besteht auch im gezielten Wiederholungslauf mit der Bestandsliste über die
+volle Formularbreite.
+
+Das gebaute und geprüfte Arbeitsregelpaket umfasst 40.282.906 Byte.
+Seine Manifest-Prüfsumme lautet
+`992b5c13c561c4e43247b584d0113304aac9b351be9de0972a5d69319bdba72a`.
+Die Datenabdeckung bestätigt 2.445 Katalogeinträge und 3.560 freigegebene
+ausstehende Referenzen. Das RKP-Vollständigkeitsgate meldet 0 fehlende und
+724 noch nicht vollständig freigegebene Einträge. Der Druckvergleich umfasst
+57 private Seiten. 50 sind pixelgleich zu alpha.16, sieben zeigen den neuen
+Paketstand. Alle 149 Feldzuordnungen bestehen.
+
+Auf die Grundausrüstung folgte der Teilauftrag zum Besonderen Besitz.
+
+### Fernhändler: Besonderer Besitz (2026-11-18)
+
+`fh-rest-04` schließt die Besitzklausel der Basis und die als Sonderfertigkeit
+erfasste Beteiligung des Kauffahrers. Schema 19 / alpha.18 verwendet eine
+Einzelwahl mit drei Grundoptionen und einer zusätzlichen Kauffahrer-Option.
+Der Vorteil schaltet die Wahl frei. Rust berechnet die GP der Stufen 1 bis 5
+aus den Regeldaten und prüft ab Stufe 2 die Freigabe des konkreten Besitzes.
+Variantenwechsel und Vorteilsentfernung melden entfallene Entscheidungen.
+
+Die 15 Rust-Fälle und der Windows-Fall stehen mit dem Quellenabgleich in der
+privaten `qa/fernhaendler-besitz.md`. Der Vertrag steht in
+[ADR 0043](docs/adr/0043-besitzwahl-mit-vorteil.md).
+
+Beide `pnpm check` sind bestanden, einschließlich 69 Oberflächenprüfungen
+und 327 privaten Node-Tests. Über Hauptlauf und gezielte Fortsetzung bestehen
+alle 433 privaten Rust-Fälle. Die Windows-Abnahme besteht mit allen
+18 Szenarien. Der Besitzfall prüft Freigabe, Dateirundlauf und bestätigten
+Verlust der Beteiligung beim Variantenwechsel.
+
+Das reproduzierbar gebaute Arbeitsregelpaket umfasst 40.289.652 Byte. Seine
+Manifest-Prüfsumme lautet
+`d40c64b956b91a1a5d7cb0e414db99898aec24b2c79a31d1657d04d984b3be7b`.
+Die Datenabdeckung zählt 2.449 Katalogeinträge und 3.559 dokumentierte
+ausstehende Referenzen. Das RKP-Vollständigkeitsgate meldet 0 fehlende und
+724 noch nicht vollständig freigegebene Einträge. Der Druckvergleich
+umfasst 57 private Seiten. 50 sind pixelgleich zu alpha.17, sieben zeigen
+den neuen Paketstand. Alle 149 Feldzuordnungen bestehen.
+
+Darauf folgte `fh-rest-05` mit den Merkmalshinweisen und der Sprachbegabung.
+
+### Fernhändler und Kauffahrer – Merkmalshinweise und Sprachbegabung (2026-11-18)
+
+`fh-rest-05` ordnet sechs Empfehlungen und vier Hinweise auf ungeeignete
+Merkmale in Schema 20 / alpha.19 zu. Kauffahrer erbt die Hinweise der Basis
+und ergänzt Meeresangst. Neun Kaufdefinitionen bleiben offen und werden als
+solche angezeigt. Der freiwillige Gruppenvorteil kostet 10 GP. In Rust
+wirkt die günstigere Spalte auf Aktivierung und Steigerung von Sprachen und
+Schriften. Die Talentgrenze berücksichtigt die beteiligten Eigenschaften
+und die Komplexität. Die private Quellen- und Fallmatrix steht unter
+`qa/fernhaendler-merkmale.md`. Die Wechselwirkung mit Gedächtnisvorteilen
+gehört zur Wirkungsabnahme dieser Vorteile.
+
+Beide `pnpm check` sind bestanden, einschließlich 69 Oberflächen- und 330
+privater Node-Tests. Im Haupt- und gezielten Nachlauf bestehen alle 450
+privaten Rust-Fälle, davon 17 zum Teilauftrag. Alle 19 Windows-Szenarien
+sind bestanden. Der neue Wizard-Fall prüft die Hinweisanzeige, Kauf und
+Entfernung der Begabung sowie ihren Erhalt beim Wechsel zu Kauffahrer.
+
+Zwei bytegleiche Paketbuilds ergeben 40.291.073 Byte.
+Die Manifest-Prüfsumme lautet
+`a2c2472fdba375b1bb908bb0616f6823035fd06bced2a206d4e8ea629a8cbbee`.
+Der Datencheck zählt 2.450 Einträge und 3.560 dokumentierte ausstehende
+Referenzen. Die 149 Druckfeldnachweise sind geprüft. 50 von 57 privaten
+Druckseiten sind pixelgleich zu alpha.18. Auf sieben Seiten ändert sich
+die angezeigte Paketversion.
+
+### Referenzabnahme Fernhändler und Kauffahrer (2026-11-18)
+
+Beide Pfade sind mit Schema 20 / alpha.19 durchgängig geprüft. Sie beginnen
+mit Mittelländer und Mittelländischer Landbevölkerung ohne Kulturvariante.
+Die kombinierten Professionswahlen, die Kampfaufteilung und der besondere
+Besitz des Kauffahrers funktionieren im Zusammenhang. Beide Entwürfe
+erreichen den Abschluss mit 0 GP Restsaldo und 460 unverbrauchten Start-AP.
+Die Heldendatei in Format 6 lässt sich speichern und mit allen Eingaben und
+Prüfergebnissen wieder öffnen. Die Druckprojektion trägt den Entwurfstatus.
+
+Der Abschluss lautet bei beiden Figuren `pruefbar`. Alle 21 blockierenden
+Meldungen entstehen in der Kultur. Sechs betreffen den Berufszugang,
+vierzehn die beiden Handwerkswahlen samt fragmentierter Optionsliste und
+eine die Kulturkunde. Die Meldungen werden derzeit der Profession
+zugeordnet. Acht beziehungsweise neun offene Professionsreferenzen
+betreffen allein Merkmalshinweise. Auch der Erwerb des verbilligten
+SF-Angebots und die freie Ausgabe der Start-AP sind im Wizard offen.
+Die Einzelfunde samt Quellseiten und Datenpfaden stehen in
+`regelwerk/qa/fernhaendler-referenz.md`. Je zwei gezielte Rust-, Windows-
+und Datenabgleichsfälle sind bestanden. Der Gesamtcheck im Regelwerk
+besteht mit 332 Node-Tests. Der normale Desktop-Build ist geprüft.
+
+Das RKP-Vollständigkeitsgate zählt 0 fehlende und 724 noch nicht
+vollständig freigegebene Einträge.
+
+### Mittelländische Landbevölkerung – zwei Handwerkswahlen (2026-11-18)
+
+Alpha.20 bildet die gemeinsame Liste der 13 Handwerke aus WdH3
+Buchseite 42 / PDF-Seite 43 in zwei Pflichtwahlen ab. Der Wizard zeigt
+`Handwerk (+2)` und `Handwerk (+1)` und sperrt jeweils das in der
+anderen Gruppe gewählte Talent. Die Rust-Auswertung weist die Zuschläge
+der Kultur zu, prüft beide Gruppen und addiert die Werte aus Profession
+und Variante. Die Quellen- und Fallmatrix steht in
+`regelwerk/qa/landbevoelkerung-handwerkswahlen.md`.
+
+Acht Rust- und zwei Windows-Abnahmefälle bestehen. Beide `pnpm check`
+sind bestanden, einschließlich 70 Oberflächentests im Heldenprogramm und
+332 Node-Tests im Regelwerk. Der Datencheck zählt 2.450 Einträge und 3.560
+dokumentierte ausstehende Referenzen. Zwei bytegleiche Paketbuilds ergeben
+40.289.340 Byte und die Manifest-Prüfsumme
+`8d28b3091eeeb459fd174ebedf79563842b590704ff8ee3d8f5b137086a730a0`.
+Die 149 Druckfeldnachweise sind geprüft. 50 von 57 privaten Druckseiten
+sind pixelgleich zu alpha.19. Sieben Seiten zeigen die neue Paketversion.
+
+Die 14 Handwerksfragmente entfallen. Beide Referenzpfade enthalten die
+neuen Wahlen und enden in alpha.20 mit sieben Kulturmeldungen.
+
+### Mittelländische Landbevölkerung – Kulturkunde der Heimatregion (2026-11-19)
+
+Schema 20 / alpha.21 vergibt eine automatische Kulturkunde für 0 GP und
+0 AP. Weiden und Greifenfurt sowie Jilaskan ergeben Mittelreich. Die
+borbaradianisch besetzten Gebiete ergeben Schwarze Lande. Lässt die
+Kulturvariante die Heimat offen, fragt der Wizard nach Mittelreich,
+Bornland oder Schwarze Lande. Die Vergabe bleibt beim Variantenwechsel
+an den aktuellen Kulturkontext gebunden. Quellen- und Fallmatrix stehen
+in `regelwerk/qa/landbevoelkerung-kulturkunde.md`.
+
+Acht Rust- und zwei Windows-Abnahmefälle sind bestanden. Beide
+`pnpm check` bestehen mit 71 Oberflächentests im Heldenprogramm und
+332 Node-Tests im Regelwerk. Der Datencheck zählt 2.452 Katalogeinträge
+und 3.560 dokumentierte ausstehende Referenzen. Zwei bytegleiche
+Paketbuilds ergeben 40.304.234 Byte und die Manifest-Prüfsumme
+`73dcba7415ba50899b89b4d125e1877f07eb09947c65729470ac1f95bc21688c`.
+Geprüft sind auch 149 Druckfeldnachweise und 57 private Druckseiten.
+Das erweiterte Druckmuster umfasst beide neuen Heimatkunde-Profile.
+
+Die sechs verbleibenden Kulturmeldungen der beiden Referenzpfade
+betreffen den Berufszugang. CORE-005 bleibt `in-progress`. Der nächste
+begrenzte Auftrag ist der typisierte **Zugang zu reisenden Professionen**
+aus WdH3 Buchseite 41, einschließlich Fernhändler und des Profils
+Kauffahrer. Die übrigen fünf Berufsgruppen folgen gesondert.
+
+### Mittelländische Landbevölkerung – reisende Professionen (2026-11-19)
+
+Schema 20 / alpha.22 bindet den Kulturzugang aus WdH3 Buchseite 41 an
+18 Grundprofessionen. Alle 41 Varianten und Pflichtprofile erben ihn über
+ihre Basis, darunter Kauffahrer über Fernhändler. Der Wizard zeigt den
+bestätigten Zugang aus der Rust-Auswertung. Offene Zugänge anderer
+Professionsgruppen werden an der jeweiligen Berufswahl geprüft.
+Berufsvoraussetzungen und Pflichtprofile bleiben wirksam. Quellen- und
+Fallmatrix stehen in `regelwerk/qa/landbevoelkerung-reisende.md`.
+
+Fernhändler und Kauffahrer erreichen nach allen Pflichtwahlen den Status
+`regelkonform`. Die Dateien im Format 6 behalten ihre Kulturwahlen,
+Professionseffekte, 0 GP Restsaldo und 460 unverbrauchte Start-AP beim
+Wiederöffnen.
+
+Neun Rust- und zwei native Windows-Abnahmefälle bestehen. Kauffahrer
+bestand im Einzellauf mit einem Zehn-Minuten-Limit für den Testtreiber,
+nachdem der gemeinsame Lauf das Standardlimit erreicht hatte. Der
+Schema-12-Hirtenfall besteht mit alpha.21 und alpha.22 nach Bereinigung
+des Testpakets um spätere Heimatkunde-Kontexte. Insgesamt bestehen
+471 private Rust-Konformitätstests. Darunter ist die Auswertung
+aller 539 Professionspfade.
+
+Beide `pnpm check` sind bestanden, einschließlich 71 Oberflächentests
+im Heldenprogramm und 332 Node-Tests im Regelwerk. Zwei bytegleiche
+Paketbuilds ergeben 40.311.750 Byte und die Manifest-Prüfsumme
+`e57a742ab30abb8d5f667d0aa7a85dba55a18e9b1173bd1111f20d8d4e6c1c97`.
+Die Datenprüfung zählt 2.452 Katalogeinträge und 3.565 dokumentierte
+ausstehende Referenzen. Die Druckabnahme prüft 149 Feldnachweise.
+50 von 57 privaten Druckseiten sind pixelgleich zu alpha.21. Auf sieben
+Seiten ändert sich die Ziffer der Paketversion. Das RKP-Vollständigkeitsgate
+meldet 0 fehlende und 724 noch nicht vollständig freigegebene Pakete.
+
+In alpha.22 blieb der Zugang zu fünf weiteren Professionsgruppen offen.
+
+### Mittelländische Landbevölkerung – kriegerische Professionen (2026-11-19)
+
+Schema 20 / alpha.23 erfasst 16 bestätigte Grundprofessionen und
+55 Varianten und Pflichtprofile. Die Ausnahmen für Gladiator,
+Schwertgeselle und Stammeskrieger sperren zwölf Grundprofessionen und
+17 abgeleitete Pfade. Die Ausnahme greift auch beim Schaukämpfer,
+Ferkina-Krieger und Novadischen Wüstenkrieger. Jahrmarktskämpfer und
+Aranischer Sippenkrieger erhalten kulturellen Zugang.
+
+Der Wizard zeigt die ausdrückliche Sperre aus derselben Rust-Auswertung
+wie für Haupt- und Zusatzprofessionen. Andere offene Professionsgruppen
+führen weiterhin ihre jeweiligen Quellklauseln. Berufsvoraussetzungen
+und Pflichtprofile werden zusätzlich geprüft. Quellen- und Fallmatrix
+stehen in `regelwerk/qa/landbevoelkerung-kriegerisch.md`.
+
+Neun Rust-Abnahmefälle und der native Windows-Fall bestehen. Windows
+zeigt alle drei Ausnahmen, sperrt das Schaukämpfer-Profil und lehnt
+die Übernahme des Gladiators ab. Dorfbüttel lässt sich übernehmen.
+Die älteren Reise- und Fernhändler-Referenzfälle bestehen ebenfalls.
+Die 149 Druckfeldnachweise sind geprüft. 50 von 57 privaten Druckseiten
+sind pixelgleich zu alpha.22. Sieben Seiten zeigen die neue Versionsziffer.
+
+Beide `pnpm check` sind bestanden, einschließlich 71 Oberflächentests
+im Heldenprogramm und 332 Node-Tests im Regelwerk. Zwei bytegleiche
+Paketbuilds ergeben 40.322.478 Byte und die Manifest-Prüfsumme
+`f9198fe0e3f11821eb30d81ea18653ce2a1ce590346936091ff1389493334be3`.
+Die Datenprüfung zählt 2.452 Katalogeinträge und 3.564 dokumentierte
+ausstehende Referenzen. Das RKP-Vollständigkeitsgate meldet
+0 fehlende und 724 noch nicht vollständig freigegebene Pakete.
+
+In alpha.23 blieb der Zugang zu vier weiteren Professionsgruppen offen.
+
+### Mittelländische Landbevölkerung – gesellschaftliche Professionen (2026-11-19)
+
+Schema 20 / alpha.24 bildet 18 gesellschaftliche Grundprofessionen
+und 34 Varianten und Pflichtprofile nach WdH3 ab. Zehn Grundprofessionen
+und 21 abgeleitete Pfade erhalten kulturellen Zugang. Bettler, Einbrecher,
+Spitzel und Taugenichts sind mit ihren sechs abgeleiteten Pfaden
+ausgeschlossen.
+
+Hofkünstler, Höfling, Schriftsteller, Privatlehrer und sieben abgeleitete
+Pfade setzen die gewählte Kulturangabe **Adelshof (Berufsumfeld)** voraus.
+Sie kostet 0 GP und wird in der Heldendatei gespeichert. Der Wizard
+benennt die erforderliche Angabe bei fehlendem Zugang. Die Rust-Auswertung
+prüft Haupt- und Zusatzprofessionen und erkennt die Abwahl des Adelshofs.
+Beim Kulturwechsel entfällt die zugehörige Angabe. Landadel hat eigene
+Voraussetzungen. Quellen- und Fallmatrix stehen in
+`regelwerk/qa/landbevoelkerung-gesellschaftlich.md`.
+
+Neun Rust-Abnahmefälle und der native Windows-Fall bestehen. Der Wizard
+lehnt Höfling ohne Adelshof ab. Mit gewählter Hofangabe übernimmt er
+Höfling und zeigt Bettler weiterhin als gesperrt. Die bisherigen
+Reise-, Kämpfer- und Fernhändler-Referenzfälle bestehen ebenfalls.
+
+Beide `pnpm check` sind bestanden, einschließlich 71 Oberflächentests
+im Heldenprogramm und 332 Node-Tests im Regelwerk. Zwei bytegleiche
+Paketbuilds ergeben 40.330.573 Byte und die Manifest-Prüfsumme
+`a4fa58d008f430351eef953de8f7c0be053290186701f30673ce40c8e33df62f`.
+Die Datenprüfung zählt 2.453 Katalogeinträge und 3.563 dokumentierte
+ausstehende Referenzen. `pnpm docs:pdf:check` bestätigt 149 Feldnachweise.
+50 von 57 privaten Druckseiten sind pixelgleich zu alpha.23. Sieben
+Seiten zeigen die neue Versionsziffer. Das RKP-Vollständigkeitsgate
+meldet 0 fehlende und 724 noch nicht vollständig freigegebene Pakete.
+
+In alpha.24 blieb der Zugang zu drei weiteren Professionsgruppen offen.
+
+### Mittelländische Landbevölkerung – handwerkliche Professionen (2026-11-19)
+
+Schema 20 / alpha.25 erfasst 12 Grundprofessionen und 61 vorhandene
+Varianten und Pflichtprofile. Neun Grundprofessionen und 37 abgeleitete
+Pfade erhalten Zugang. Gelehrte und Edelhandwerker sind einschließlich
+ihrer 18 abgeleiteten Profile gesperrt. Domestik und seine sechs
+Pflichtprofile setzen die gewählte Kulturangabe **Adelshof (Berufsumfeld)**
+voraus. Dieselbe Rust-Prüfung gilt für Haupt- und Zusatzprofessionen.
+Der Wizard nennt die fehlende Hofangabe und prüft Pflichtprofil und
+Berufswahlen. Quellen- und Fallmatrix stehen in
+`regelwerk/qa/landbevoelkerung-handwerklich.md`.
+
+Acht Rust-Abnahmefälle und der native Windows-Fall bestehen. Die
+Reise-, Kämpfer-, Gesellschafts- und Fernhändler-Referenzfälle sind
+ebenfalls bestanden. Der native Wizard weist Domestik ohne Hofangabe
+ab und übernimmt mit Adelshof das Profil Hausdiener nach den beiden
+Talentwahlen. Beide Ausschlüsse werden auch am Hof angezeigt.
+
+Beide `pnpm check` sind bestanden, einschließlich 332 Node-Tests im
+Regelwerk. Zwei bytegleiche Paketbuilds ergeben 40.334.284 Byte und
+die Manifest-Prüfsumme
+`c5809a289aa3d3d1795a4be95123bc7708224d00da10ba82651bc81393862677`.
+Die Datenprüfung zählt 2.453 Katalogeinträge und 3.562 dokumentierte
+ausstehende Referenzen. Die separate RKP-Vollständigkeitsprüfung meldet
+0 fehlende und 724 noch nicht vollständig freigegebene Pakete.
+
+`pnpm docs:pdf:check` bestätigt 149 Feldnachweise. 50 von 57 privaten
+PDF-Seiten sind pixelgleich zu alpha.24. Auf den sieben übrigen Seiten
+wurde die neue Paketversionsziffer visuell geprüft.
+
+Der eigene Mawdli-Pfad ist im Gelehrtenkatalog nachzutragen. Seine
+Quellangaben stehen derzeit unter Mathematikus. Für Schreiner/Tischler
+und die Domestikprofile sind weitere Berufsregeln offen, etwa die
+Berufs- und Ortsentscheidungen für den Schreiner der Landbevölkerung
+und Haushaltsschriften beim Hausdiener. Für den Erzieher der Achaz
+sind KL 12, IN 14 und die Rasse Achaz als eigene Profilvoraussetzungen
+nachzutragen.
+
+In alpha.25 blieben zwei Professionsgruppen offen.
+
+### Mittelländische Landbevölkerung – magische Professionen (2026-11-19)
+
+Schema 20 / alpha.26 formalisiert die in WdH3 S. 41 genannten
+magischen Zugänge. Sieben Grundprofessionen und 104 abgeleitete Pfade
+erhalten kulturellen Zugang. Der Konzilsdruide ist im Laufzeitkatalog
+ein eigener Basispfad aus der Druidenfamilie. Magierakademien,
+Lehrmeister und ihre Profile folgen dem Standardmagier.
+
+Die Sperre für Sumupriester greift am Pflichtprofil des Druiden,
+einschließlich der Wahl über Breitgefächerte Bildung oder Veteran.
+Zwölf weitere Grundprofessionen des Magiekapitels mit 31 abgeleiteten
+Pfaden sind ausdrücklich ausgeschlossen. Der Gaukler-Tänzer folgt
+der Tänzerbasis. Geweihte und Bannstrahler gehören zur gesonderten
+priesterlichen Prüfung. Quellen- und Fallmatrix stehen in
+`regelwerk/qa/landbevoelkerung-magisch.md`.
+
+Sieben neue Rust-Abnahmefälle, die bisherigen Kulturzugangstests
+und beide Fernhändler-Referenzpfade sind bestanden. Der native
+Windows-Fall weist Geode ab, sperrt das Sumupriester-Profil und
+übernimmt Druide mit Mehrer der Macht.
+
+Beide `pnpm check` sind bestanden, einschließlich 71 Oberflächentests
+im Heldenprogramm und 332 Node-Tests im Regelwerk. Zwei bytegleiche
+Paketbuilds ergeben 40.341.731 Byte und die Manifest-Prüfsumme
+`a9aaca62f83ad8d217a3ff1954f3c676c8a2750f6dd88ea6f3a6a4e008c85654`. Die Datenprüfung
+zählt 2.453 Katalogeinträge und 3.561 dokumentierte ausstehende Referenzen.
+Die separate RKP-Vollständigkeitsprüfung meldet 0 fehlende und 724 noch
+nicht vollständig freigegebene Pakete.
+
+`pnpm docs:pdf:check` bestätigt 149 Feldnachweise. 50 von 57 privaten
+PDF-Seiten sind pixelgleich zu alpha.25. Auf den übrigen sieben Seiten
+wurde die neue Paketversionsziffer visuell geprüft.
+
+Die Katalogstruktur und Herkunftsvoraussetzungen einzelner
+Alchimistenprofile bleiben auszuarbeiten. Für den Sumupriester
+ist CH 11 als eigene Berufsvoraussetzung zu formalisieren.
+
+In alpha.26 blieb der priesterliche Zugang noch offen.
+
+### Mittelländische Landbevölkerung – priesterliche Professionen (2026-11-20)
+
+Schema 20 / alpha.27 bildet den Zugang zum Zwölfgötterkult nach
+WdH3 S. 41 ab. 15 Grundprofessionen und 31 abgeleitete Profile
+sind kulturell zugänglich. Bannstrahler und Golgariten benötigen
+das jeweilige geweihte Pflichtprofil. 25 Grundprofessionen und 29
+Profile sind ausgeschlossen. Damit sind alle 135 Grundprofessionen
+für die Mittelländische Landbevölkerung zugeordnet.
+
+Rust prüft erfasste Bedingungen und Ausschlüsse bei Breitgefächerter
+Bildung und Veteran auch mit geschlossener Liste. Erfüllte Zugänge
+werden weiterhin im Wizard angezeigt. Für unzugeordnete Zusatzpfade
+älterer Pakete mit lückenhaften Listen gilt deren bisherige Behandlung.
+Quellen- und Fallmatrix stehen in
+`regelwerk/qa/landbevoelkerung-priesterlich.md`.
+
+Fünf private Rust-Abnahmefälle und zwei neue Regelkern-Regressionstests
+sind bestanden. Die älteren Kultur-, Fernhändler- und Kauffahrerfälle
+sowie der Release-Katalogtest für alle 539 Professionspfade bestehen.
+Der native Windows-Test weist den Gravesh-Priester ab, sperrt das
+Sumupriester-Profil und übernimmt Peraine mit ländlichem Noviziat.
+
+Beide `pnpm check` sind bestanden, einschließlich 71 Oberflächentests
+im Heldenprogramm und 332 Node-Tests im Regelwerk. Zwei bytegleiche
+Paketbuilds ergeben 40.359.367 Byte und die Manifest-Prüfsumme
+`459b37fc5afb7edc56c67ef6a8a869e872bd0316e253b5b8a2e8ebb55249a28c`. Die Datenprüfung
+zählt 2.453 Katalogeinträge und 3.560 dokumentierte ausstehende Referenzen.
+Die separate RKP-Vollständigkeitsprüfung meldet 0 fehlende und 724 noch
+nicht vollständig freigegebene Pakete.
+
+`pnpm docs:pdf:check` bestätigt 149 Feldnachweise. 50 von 57 privaten
+PDF-Seiten sind pixelgleich zu alpha.26. Auf den übrigen sieben Seiten
+wurde die neue Paketversionsziffer visuell geprüft.
+
+Offen sind die Katalogbindungen der Rahja-Laienprofile und der
+Bruderschaft des Lodernden Feuers sowie drei Phex-Varianten aus
+WdH3 S. 220–221.
+
+### Referenzabnahme – Peraine mit ländlichem Noviziat (2026-11-21)
+
+Mit alpha.27 führt der Wizard von Mittelländer und Mittelländischer
+Landbevölkerung über Peraine, ländliches Noviziat und Viehzucht bis
+zur Abschlussprüfung. Der native Windows-Test speichert über
+**Speichern unter** eine Heldendatei im Format 6 und öffnet sie in
+einer neuen Sitzung. Die vollständigen Wahlen, Werte und
+Prüfmeldungen stimmen überein. Der Rust-Fall prüft zusätzlich die
+erneute Auswertung und Druckprojektion.
+
+Bei 0 GP und 520 AP hat der Entwurf den Status `pruefbar`.
+63 blockierende Meldungen `REGEL_AUSSTEHEND` sind dem Berufsschritt
+zugeordnet. Sie enthalten noch offene Pflichtregeln, blockierend
+übertragene Merkmalshinweise und fremde Quellfragmente. Dazu kommen
+falsche Auswertungen wie 48 KaP und ein SO-Rahmen von 7–13. WdH3
+S. 222 belegt 24 KaP und SO 7–11.
+
+Rust-Referenzfall, nativer Windows-Fall und `pnpm check` im Regelwerk
+sind bestanden. Die Quellen, Testeingaben und offenen Berufsregeln
+stehen in `regelwerk/qa/peraine-referenz.md`.
+
+### Peraine-Basis und ländliches Noviziat bereinigt (2026-11-21)
+
+Alpha.28 begrenzt Basis und Pflichtprofil auf WdH3 S. 222 / PDF 223.
+CH 12 ist als Voraussetzung typisiert. Der Transfer hat die fremden
+Therbûniten- und Ingerimm-Fragmente, ihre Voraussetzungen und Zuschläge
+sowie den unbelegten Zeitaufwandsmarker entfernt. Die Basis gibt
+MR +1 und 24 KaP bei SO 7–11. Das ländliche Noviziat kostet 11 GP und
+vergibt seine elf Talentboni und die Wahl Viehzucht oder Winzer +2.
+
+Bei 0 GP und 520 Start-AP ergibt sich Startalter 18. Der Entwurf bleibt
+`pruefbar`. Die 31 Abschlussblocker aus dem Berufspfad sind S. 222
+zugeordnet. Dazu gehören echte offene Berufsregeln und bisher als
+offene Operationen übertragene Merkmalshinweise. Die Quellenprüfung,
+Paketbindung und erneute Abnahme stehen in
+`regelwerk/qa/peraine-referenz.md`.
+
+Der Rust-Referenzfall, der Datenabgleich und der native Windows-Test
+sind bestanden. Speichern und Wiederöffnen im Format 6 erhalten
+Wahlen, Befunde, Werte und Paketbindung. Der Rust-Fall prüft zusätzlich
+CH 11, CH 12, die erneute Auswertung und den Entwurfsdruck.
+
+`pnpm check` im Regelwerk ist mit 333 Node-Tests bestanden. Zwei
+bytegleiche Paketbuilds ergeben 40.331.688 Byte und die
+Manifest-Prüfsumme
+`141b73edbde40b557a2acf027fb4dc44c3adace6be718259ec15393cba3f1738`.
+`pnpm docs:pdf:check` bestätigt 149 Feldnachweise. Im Seitenvergleich
+zu alpha.27 betrifft die Änderung die Paketversionsziffer auf sieben
+von 57 privaten Druckseiten.
+
+### Peraine-Weihe und automatische Merkmale (2026-11-21)
+
+Schema 21 / alpha.29 bindet die Peraine-Weihe an die Grundprofession.
+Beide Noviziate erhalten Geweiht für die zwölfgöttliche Kirche,
+Moralkodex 6 und Verpflichtungen gegenüber der Peraine-Kirche. Rust
+vergibt die Merkmale einmalig als Berufsmerkmale ohne zusätzliche GP.
+Der Wizard zeigt die Weihe und die Merkmale im Schritt für Vor- und
+Nachteile mit Quellenangaben an. Die Weiheanzeige wird beim Öffnen
+aus der gespeicherten Professionswahl neu abgeleitet.
+
+Der ländliche Entwurf bleibt bei 0 GP, 24 KaP und 520 Start-AP
+`pruefbar`. Drei Berufsklauseln sind aufgelöst, 28 Berufsmeldungen
+stehen noch aus. Die Quellen- und Fallmatrix einschließlich des
+Paketübergangs steht in `regelwerk/qa/peraine-weihe.md`.
+
+Die gezielten Regelkern-Tests, beide privaten Rust-Fälle und der native
+Windows-Referenzfall mit Wiederöffnen der Heldendatei sind bestanden.
+Die PDF-Abnahme bestätigt 149 Feldnachweise. Der Regelwerk-Gesamtcheck
+mit 334 Node-Tests und alle Stufen des Heldenprogramm-Gesamtchecks
+einschließlich der 71 Oberflächentests und des Produktionsbuilds
+sind bestanden.
+
+### Peraine-Fremdsprache und Mutterschrift (2026-11-21)
+
+Schema 22 / alpha.30 bindet die zwei Sprachklauseln von WdH3 S. 222
+an die Peraine-Grundprofession. Beide Noviziate erben die unabhängigen
+Wahlen für die regionale Fremdsprache +6 und die Mutterschrift +4.
+Rust addiert die Boni zu vorhandenen Werten und meldet eine
+überschrittene Komplexität. Der Wizard speichert beide Wahlen im
+Heldendateiformat 6.
+
+Für die Mittelländische Landbevölkerung mit Kulturkunde Mittelreich
+stehen die vier Fremdsprachen der Grundkultur zur Wahl. Die
+Mutterschrift verwendet die belegten Einzelsprachbindungen aus WdS2.
+Weitere Regionen, Jilaskan und fehlende Schriftbindungen werden
+als offene Auswahlgrundlagen angezeigt. Die Belege stehen
+in der Quellen- und Fallmatrix `regelwerk/qa/peraine-sprachen.md`.
+
+Der ländliche Referenzentwurf behält nach Profilwechsel, Rücksprung und
+Wiederöffnen Tulamidya +6 und Kusliker Zeichen +4. Mit 26 offenen
+Berufsmeldungen hat er den Status `pruefbar`. Die gezielten Regelkern-
+und privaten Rust-Fälle, die native Abnahme und die PDF-Prüfung sind
+bestanden. Beide lokalen `pnpm check` sind grün, einschließlich
+335 Node-Tests, 71 Oberflächentests und des Windows-Produktionsbuilds.
+
+### Peraine-Handwerkswahl (2026-11-22)
+
+Alpha.31 verwendet in Schema 22 eine Pflichtwahl der Peraine-Basis.
+Beide Noviziate vergeben genau einmal +2 für Fahrzeug Lenken,
+Lederarbeiten, Schneidern oder Töpfern. Der Wizard zeigt `Handwerk (+2)`
+und ordnet fehlende Berufswahlen dem Professionsschritt zu. Die
+ländliche Wahl Viehzucht oder Winzer +2 hat einen eigenen Ursprung.
+
+Die Quellen- und Fallmatrix `regelwerk/qa/peraine-handwerk.md` bindet
+die Regeldaten und den Paketübergang an WdH3 S. 222. Der Referenzpfad
+addiert für Töpfern +1 aus der Kultur und +2 aus dem Beruf.
+
+Alle fünf privaten Peraine-Rust-Fälle und die native Abnahme sind
+bestanden. Profilwechsel, Rücksprung und Wiederöffnen im Format 6
+erhalten Töpfern 3. Mit 23 offenen Berufsmeldungen hat der Entwurf
+den Status `pruefbar`. Beide lokalen `pnpm check` sind grün,
+einschließlich 336 Node-Tests, 71 Oberflächentests und des
+Windows-Produktionsbuilds. Die PDF-Abnahme bestätigt 149 Feldnachweise.
+
+### Sprachzusätze des städtischen Peraine-Noviziats (2026-11-22)
+
+Schema 23 / alpha.32 bindet die zweite Fremdsprache +3 an das
+städtische Pflichtprofil und an die gültige erste Fremdsprache.
+Die zweite Sprache muss sich von der Muttersprache und der ersten
+Berufsfremdsprache unterscheiden. Der Schriftbonus +2 addiert sich
+zur gleichen Mutterschrift wie der Basisbonus +4. Der Wizard zeigt
+beide Zuschläge in der bestehenden Schriftwahl.
+
+Beim Wechsel des Pflichtprofils fallen die zweite Sprachwahl und die
+zusätzlichen Stadtboni weg. Die gültigen Basiswahlen bleiben erhalten.
+Die Quellen- und Fallmatrix steht in `regelwerk/qa/peraine-stadtsprachen.md`.
+
+Der gespeicherte und wieder geöffnete Stadtentwurf hat Tulamidya 6,
+Rogolan 3 und Kusliker Zeichen 6 bei 0 GP und 24 KaP. Er bleibt mit
+25 offenen Berufsmeldungen `pruefbar`. Die Regelkern-Tests, sechs
+private Rust-Fälle, die native Windows-Abnahme und die PDF-Prüfung
+sind bestanden. Beide lokalen `pnpm check` sind grün, einschließlich
+337 Node-Tests, 71 Oberflächentests und des Windows-Produktionsbuilds.
+
+### Empfohlene und ungeeignete Peraine-Merkmale (2026-11-22)
+
+Alpha.33 erfasst die acht empfohlenen und zwölf ungeeigneten
+Merkmale aus WdH3 S. 222 als Hinweise der Grundprofession. Der Wizard
+zeigt beide Listen in beiden Noviziaten. Vier Hinweise sind mit
+Katalogeinträgen verbunden, bei 16 zeigt er die fehlende Definition
+und die Quelle an. Die Listen sind schreibgeschützt und enthalten
+für ungeeignete Merkmale den Hinweis auf die Spielleiterzustimmung.
+
+Die Quellen- und Fallmatrix mit der vollständigen Zuordnung steht in
+`regelwerk/qa/peraine-merkmale.md`.
+
+Alle sieben privaten Peraine-Rust-Fälle sind bestanden. Die Hinweise
+haben keinen Einfluss auf Heldenwerte und GP. Die Referenzentwürfe
+haben im Land-Noviziat sieben und im Stadt-Noviziat neun offene
+Berufsmeldungen und bleiben `pruefbar`.
+
+Beide nativen Windows-Dateirundläufe und die PDF-Abnahme sind bestanden.
+Beide lokalen `pnpm check` sind grün, einschließlich 338 Node-Tests,
+71 Oberflächentests und des Windows-Produktionsbuilds.
+
+### Berufsregeln beider Peraine-Noviziate (2026-11-22)
+
+Alpha.34 löst die **sieben Berufsmeldungen des Land-Noviziats** und die
+**neun des Stadt-Noviziats** auf. Beide Profile erben Karmalqueste,
+Liturgiekenntnis Peraine 7 (3 aus Geweiht und +4 aus der Profession),
+16 Liturgien, drei Liturgieverbilligungen und die Grundausrüstung.
+Bei gekauftem Vorteil Besonderer Besitz wählen sie Maultier, Pferd,
+kleinen Karren oder Heilkunde-Buch.
+
+Das Land-Noviziat erhält Kälbchen- und Dreifachen Saatsegen. Stadt
+erhält Lohn der Unverzagten, Fürbitten des Heiligen Therbûn,
+die Verbilligung des Segens der Heiligen Noiona und die feste
+Talentspezialisierung Kochen (Tränke). Quellen und Abnahmefälle
+stehen in `regelwerk/qa/peraine-berufsabschluss.md`.
+
+Die zehn privaten Rust-Fälle und beide nativen Windows-Dateirundläufe
+sind bestanden. Beide Referenzhelden sind beim Abschluss und nach
+dem Wiederöffnen `regelkonform` mit 0 GP Rest und 0 Prüfmeldungen.
+Die lokalen Gesamtchecks beider Repositories sind grün.
+Die private Rust-Konformität deckt 519 Fälle ab. Der korrigierte
+Schema-12-Hirtentest und die beiden geschärften Fernhändler-Grenzfälle
+sind in der gezielten Wiederholung bestanden.
+
+CORE-005 bleibt `in-progress`. Die übrigen RKP-Pfade und ihre
+Vollständigkeitsprüfung stehen im [RKP-Plan](docs/plans/freie-rkp-auswahl.md).

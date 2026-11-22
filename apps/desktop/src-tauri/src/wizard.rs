@@ -1234,6 +1234,8 @@ pub(crate) mod tests {
             veteran: true,
             gebildet: Some(6),
             punkte_nachteile: Default::default(),
+            besonderer_besitz_stufe: None,
+            sprachbegabung: None,
         });
         anwenden(WizardAenderungDto::StartApFertigkeitenZauberUndAlter {
             alterswahl: Alterswahl::Frei {
@@ -1242,7 +1244,7 @@ pub(crate) mod tests {
         });
         anwenden(WizardAenderungDto::AbgeleiteteWerte);
         anwenden(WizardAenderungDto::Kampfwerte);
-        anwenden(WizardAenderungDto::Ausruestung);
+        anwenden(WizardAenderungDto::Ausruestung { besitzwahl: None });
         anwenden(WizardAenderungDto::Persoenlichkeit {
             name: "Alrik Handwerker".to_owned(),
             aussehen: None,

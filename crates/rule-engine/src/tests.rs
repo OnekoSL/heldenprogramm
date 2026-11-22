@@ -16,8 +16,17 @@ mod wahlgruppen;
 #[path = "punktmerkmale_tests.rs"]
 mod punktmerkmale;
 
+#[path = "weihe_tests.rs"]
+mod weihe_tests;
+
 #[path = "talentumverteilung_tests.rs"]
 mod talentumverteilung;
+
+#[path = "sprachschriftwahl_tests.rs"]
+mod sprachschriftwahl;
+
+#[path = "grundausruestung_tests.rs"]
+mod grundausruestung;
 
 #[path = "kontext_tests.rs"]
 mod kontext;
@@ -484,6 +493,164 @@ fn kulturzugang_prueft_bedingungen_und_explizite_ausschluesse() {
         .pruefergebnisse
         .iter()
         .any(|p| p.code.as_str() == "PROFESSION_KULTUR_AUSSCHLUSS"));
+}
+
+#[test]
+fn zusatzprofessionszugang_prueft_bedingungen_und_ausschluesse_ohne_offene_gruppen() {
+    let mut paket = paket();
+    let basis_id = KatalogId::neu("neutrale-profession").unwrap();
+    let varianten_id = KatalogId::neu("neutrale-professionsvariante").unwrap();
+    let mut held = vollstaendiger_held(&paket);
+    let profession = referenz(&paket, Katalogart::Profession, basis_id.as_str());
+    let variante = referenz(
+        &paket,
+        Katalogart::Professionsvariante,
+        varianten_id.as_str(),
+    );
+    let kultur = paket.kataloge.kultur.keys().next().unwrap().clone();
+    let vergleich = Bedingung::Vergleich {
+        links: Wertausdruck::Geschlecht,
+        operator: Vergleichsoperator::Gleich,
+        rechts: Wertausdruck::Text {
+            wert: "weiblich".into(),
+        },
+    };
+    let hat_zusatzfehler = |ergebnis: &Heldenentwurf, code: &str| {
+        ergebnis.pruefergebnisse.iter().any(|p| {
+            p.code.as_str() == code
+                && p.pfad.as_str() == "/auswahlen/weitere_professionen"
+                && p.schweregrad == Pruefschweregrad::Fehler
+        })
+    };
+
+    for grund in [
+        WeitereProfessionsgrund::BreitgefaecherteBildung,
+        WeitereProfessionsgrund::Veteran,
+    ] {
+        held.auswahlen.as_mut().unwrap().weitere_professionen = vec![Professionsauswahl {
+            profession: profession.clone(),
+            varianten: vec![variante.clone()],
+            grund,
+        }];
+        let zugang = &mut paket
+            .kataloge
+            .kultur
+            .get_mut(&kultur)
+            .unwrap()
+            .professionzugaenge[0];
+        zugang.bedingungen = vec![vergleich.clone()];
+        zugang.ausschluesse.clear();
+
+        held.geschlecht = Some(Geschlecht::Maennlich);
+        let gewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert!(hat_zusatzfehler(&gewertet, "PROFESSION_ZUGANGSBEDINGUNG"));
+
+        held.geschlecht = Some(Geschlecht::Weiblich);
+        let gewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert!(!hat_zusatzfehler(&gewertet, "PROFESSION_ZUGANGSBEDINGUNG"));
+        assert!(
+            rkp_zugangshinweise(&held, &paket, Katalogart::Profession, &basis_id)
+                .iter()
+                .any(|p| p.code == "PROFESSION_KULTURZUGANG_BESTAETIGT"
+                    && p.status == RkpZugangsstatus::Passend)
+        );
+
+        paket
+            .kataloge
+            .kultur
+            .get_mut(&kultur)
+            .unwrap()
+            .professionzugaenge[0]
+            .ausschluesse = vec![RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Professionsvariante,
+            id: varianten_id.clone(),
+        }];
+        let gewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert!(hat_zusatzfehler(&gewertet, "PROFESSION_KULTUR_AUSSCHLUSS"));
+
+        // Der Ausschluss der Basis folgt auch der Variante selbst,
+        // unabhängig von der Reihenfolge der gewerteten Zusatzreferenzen.
+        paket
+            .kataloge
+            .kultur
+            .get_mut(&kultur)
+            .unwrap()
+            .professionzugaenge[0]
+            .ausschluesse = vec![RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Profession,
+            id: basis_id.clone(),
+        }];
+        assert!(zugang::zusatzprofessionszugangshinweise(
+            &held,
+            &paket,
+            Katalogart::Professionsvariante,
+            &varianten_id,
+        )
+        .iter()
+        .any(
+            |p| p.code == "PROFESSION_KULTUR_AUSSCHLUSS" && p.status == RkpZugangsstatus::Gesperrt
+        ));
+    }
+}
+
+#[test]
+fn zusatzprofessionszugang_bewahrt_fehlende_zuordnung_in_historischen_kulturen() {
+    let mut paket = paket();
+    let basis = paket.kataloge.profession.values().next().unwrap();
+    let mut beruf = basis.clone();
+    beruf.id = KatalogId::neu("anderer-neutraler-beruf").unwrap();
+    beruf.anzeig_name = "Anderer neutraler Beruf".into();
+    beruf.auswahlstatus = Katalogauswahlstatus::Ausstehend;
+    let mut index = paket.referenzindex.profession[&basis.id].clone();
+    index.anzeig_name = beruf.anzeig_name.clone();
+    paket
+        .referenzindex
+        .profession
+        .insert(beruf.id.clone(), index);
+    paket
+        .kataloge
+        .profession
+        .insert(beruf.id.clone(), beruf.clone());
+    paket.manifest.eintragsanzahlen.profession = paket.kataloge.profession.len() as u32;
+    let mut held = vollstaendiger_held(&paket);
+    held.auswahlen
+        .as_mut()
+        .unwrap()
+        .weitere_professionen
+        .push(Professionsauswahl {
+            profession: referenz(&paket, Katalogart::Profession, beruf.id.as_str()),
+            varianten: vec![],
+            grund: WeitereProfessionsgrund::Veteran,
+        });
+
+    let gewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert!(!gewertet.pruefergebnisse.iter().any(|p| {
+        p.pfad.as_str() == "/auswahlen/weitere_professionen"
+            && matches!(
+                p.code.as_str(),
+                "PROFESSION_NICHT_MIT_KULTUR_KOMPATIBEL" | "RKP_NICHT_FREIGESCHALTET"
+            )
+    }));
+    assert!(
+        rkp_zugangshinweise(&held, &paket, Katalogart::Profession, &beruf.id)
+            .iter()
+            .any(|p| p.code == "PROFESSION_NICHT_MIT_KULTUR_KOMPATIBEL"
+                && p.status == RkpZugangsstatus::Gesperrt)
+    );
+
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .professionzugaenge
+        .clear();
+    let gewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert!(!gewertet.pruefergebnisse.iter().any(|p| {
+        p.pfad.as_str() == "/auswahlen/weitere_professionen"
+            && p.code.as_str() == "RKP_NICHT_FREIGESCHALTET"
+    }));
 }
 
 #[test]

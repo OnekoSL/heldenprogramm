@@ -1,10 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
+mod besitz;
 mod katalog;
+mod merkmalsangebot;
+mod paketvergaben;
 
 use heldenprogramm_contracts::{
-    WizardAenderungDto, WizardAenderungsfehlercode, WizardFormularDto, WizardKampfangebotDto,
-    WizardKatalogoptionDto, WizardPruefergebnisDto, WizardPunktnachteilDto, WizardSchrittDto,
-    WizardSchrittstatus, WizardSnapshotDto, WizardWurfanforderungDto,
+    WizardAenderungDto, WizardAenderungsfehlercode, WizardFormularDto, WizardGrundausruestungDto,
+    WizardKampfangebotDto, WizardKatalogoptionDto, WizardPruefergebnisDto, WizardPunktnachteilDto,
+    WizardSchrittDto, WizardSchrittstatus, WizardSnapshotDto, WizardWurfanforderungDto,
 };
 use heldenprogramm_domain::{
     AbgeleiteteWerte, Alterswahl, Alterszustand, Ausruestung, Aussehenswurf, Aussehenszustand,
@@ -280,6 +283,8 @@ fn wende_rohe_aenderung_an(
             veteran,
             gebildet,
             punkte_nachteile,
+            besonderer_besitz_stufe,
+            sprachbegabung,
         } => {
             if gebildet.is_some_and(|wert| wert <= 0) {
                 return Err(eingabefehler(
@@ -304,6 +309,12 @@ fn wende_rohe_aenderung_an(
                 )?);
             }
             held.vorteile = Some(vorteile);
+            if let Some(stufe) = besonderer_besitz_stufe {
+                besitz::setze_vorteil(held, paket, stufe)?;
+            }
+            if let Some(gewaehlt) = sprachbegabung {
+                merkmalsangebot::setze_sprachbegabung(held, paket, gewaehlt)?;
+            }
             for (id, wert) in punkte_nachteile {
                 let d = paket
                     .kataloge
@@ -415,8 +426,11 @@ fn wende_rohe_aenderung_an(
             }
             ersetze_aktive_kampfwerte(held, angebote);
         }
-        WizardAenderungDto::Ausruestung => {
-            held.ausruestung = Some(Ausruestung {
+        WizardAenderungDto::Ausruestung { besitzwahl } => {
+            if let Some(wahl) = besitzwahl {
+                besitz::setze_wahl(held, paket, wahl)?;
+            }
+            held.ausruestung.get_or_insert_with(|| Ausruestung {
                 professionspaket: Vec::new(),
                 startkapital_silbertaler: 0,
                 zusatzbudget_silbertaler: 0,
@@ -699,6 +713,7 @@ fn formular(
                 gebildet,
                 veteran_option: option(paket, Katalogart::Merkmal, VETERAN_ID),
                 gebildet_option: option(paket, Katalogart::Merkmal, GEBILDET_ID),
+                paketweihe: heldenprogramm_rule_engine::paketweihe(held, paket).map(Box::new),
                 punktnachteile: paket
                     .kataloge
                     .merkmal
@@ -733,6 +748,9 @@ fn formular(
                         }
                     })
                     .collect(),
+                besitzvorteil: besitz::vorteilformular(held, paket).map(Box::new),
+                merkmalsangebot: merkmalsangebot::formular(held, paket).map(Box::new),
+                paketvergaben: paketvergaben::formular(held, paket).map(Box::new),
             }
         }
         Erstellungsschritt::StartApFertigkeitenZauberUndAlter => {
@@ -780,6 +798,16 @@ fn formular(
         },
         Erstellungsschritt::Ausruestung => WizardFormularDto::Ausruestung {
             bestaetigt: held.ausruestung.is_some(),
+            grundausruestung: held
+                .ausruestung
+                .iter()
+                .flat_map(Ausruestung::paketpositionen)
+                .map(|(_, katalog, anzahl)| WizardGrundausruestungDto {
+                    katalog: katalog.clone(),
+                    anzahl,
+                })
+                .collect(),
+            besitzwahl: besitz::wahlformular(held, paket),
         },
         Erstellungsschritt::Persoenlichkeit => WizardFormularDto::Persoenlichkeit {
             name: held
@@ -1081,12 +1109,14 @@ fn ordne_pruefergebnis_zu(ergebnis: &Pruefergebnis) -> Erstellungsschritt {
         Erstellungsschritt::Konzept
     } else if pfad.starts_with("/auswahlen/rasse") || pfad.starts_with("/aussehen") {
         Erstellungsschritt::Rasse
-    } else if pfad.starts_with("/auswahlen/kultur") || pfad.starts_with("/auswahlen/paketwahlen") {
-        Erstellungsschritt::Kultur
     } else if pfad.starts_with("/auswahlen/profession")
         || pfad.starts_with("/auswahlen/weitere_professionen")
+        || (pfad.starts_with("/auswahlen/paketwahlen")
+            && ordne_regel_id_zu(ergebnis.regel_id.as_str()) == Erstellungsschritt::Profession)
     {
         Erstellungsschritt::Profession
+    } else if pfad.starts_with("/auswahlen/kultur") || pfad.starts_with("/auswahlen/paketwahlen") {
+        Erstellungsschritt::Kultur
     } else if pfad.starts_with("/eigenschaften") || pfad.starts_with("/sozialstatus") {
         Erstellungsschritt::EigenschaftenUndSozialstatus
     } else if pfad.starts_with("/vorteile")

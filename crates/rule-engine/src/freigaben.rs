@@ -34,6 +34,16 @@ pub fn freigabekontext(
                     .chain(&a.professionsvarianten)
                     .cloned(),
             );
+        } else if ergebnis.code.as_str() == besonderer_besitz::STUFE_FREIGABE
+            && pfad == besonderer_besitz::PFAD
+        {
+            auswahl.push(a.profession.as_ref()?.clone());
+            auswahl.push(
+                besonderer_besitz::entscheidung(held)
+                    .ok()
+                    .flatten()?
+                    .clone(),
+            );
         } else {
             // Unbekannte Freigabearten sind ohne explizite Kontextprojektion
             // nicht automatisch freigebbar.

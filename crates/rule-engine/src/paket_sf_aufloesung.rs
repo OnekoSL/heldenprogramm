@@ -12,6 +12,25 @@ pub(super) struct PaketSfVergabe {
 }
 
 impl PaketSfVergabe {
+    pub(super) fn aus_option(
+        art: Katalogart,
+        ursprung: &KatalogId,
+        id: &KatalogId,
+        option: &Sonderfertigkeitsalternative,
+        vergabe: Sonderfertigkeitsvergabeart,
+        quelle: &Quellenreferenz,
+    ) -> Self {
+        Self {
+            art,
+            ursprung: ursprung.clone(),
+            id: id.clone(),
+            referenz: option.sonderfertigkeit.clone(),
+            vergabe,
+            bindung: option.variante.clone(),
+            quelle: quelle.clone(),
+        }
+    }
+
     pub fn instanz(&self) -> String {
         paket_sonderfertigkeiten::slot_id(self.art, self.ursprung.as_str(), &self.id)
     }
@@ -100,6 +119,46 @@ fn ziel(operation: &Paketoperation) -> Option<&Paketsonderfertigkeitsziel> {
     }
 }
 
+/// Eine abgewählte feste Berufsvergabe kann ohne Benutzereingabe entfallen.
+pub(super) fn feste_berufsableitung(paket: &Regelpaket, sf: &Sonderfertigkeitszustand) -> bool {
+    if paket.manifest.schema_version.wert() < 10
+        || sf.herkunft != Sonderfertigkeitsherkunft::Profession
+        || sf.lernbeleg.is_some()
+        || sf.freie_auspraegung.is_some()
+        || !sf.erworben
+        || sf.zahlungswaehrung != Zahlungswaehrung::Enthalten
+    {
+        return false;
+    }
+    let Some(instanz) = sf.instanz_id.as_str().strip_prefix("paket-sf:") else {
+        return false;
+    };
+    let mut teile = instanz.splitn(3, ':');
+    let (art, katalog) = match teile.next() {
+        Some("profession") => (Katalogart::Profession, &paket.kataloge.profession),
+        Some("professionsvariante") => (
+            Katalogart::Professionsvariante,
+            &paket.kataloge.professionsvariante,
+        ),
+        _ => return false,
+    };
+    let (Some(ursprung), Some(vergabe_id)) = (teile.next(), teile.next()) else {
+        return false;
+    };
+    let Ok(ursprung) = KatalogId::neu(ursprung) else {
+        return false;
+    };
+    katalog.get(&ursprung).is_some_and(|beruf| {
+        beruf.operationen.iter().any(|op| {
+            matches!(op, Paketoperation::SonderfertigkeitVergeben {
+                id, vergabe: Sonderfertigkeitsvergabeart::Automatisch,
+                variante: Sonderfertigkeitsparameterbindung::Fest { .. }, ..
+            } if id.as_str() == vergabe_id)
+                && vergabe(op, art, &ursprung).is_some_and(|v| v.rein_abgeleitet(sf))
+        })
+    })
+}
+
 fn zielinstanz(ziel: &Paketsonderfertigkeitsziel) -> String {
     paket_sonderfertigkeiten::slot_id(ziel.katalogart, ziel.ursprung_id.as_str(), &ziel.vergabe_id)
 }
@@ -147,10 +206,9 @@ impl Auswertung {
             Vec::new()
         };
         self.paket_sf_aufhebbar = beteiligte_vergaben(&urspruenge);
-        // Eine feste automatische Kulturvergabe kann auch durch einen
-        // Kontextwechsel entfallen. Nur ausführbare, belegte Definitionen
-        // identifizieren ihren alten Slot; Lernbelege und Käufe werden durch
-        // rein_abgeleitet weiterhin ausdrücklich vor dem Entfernen geschützt.
+        // Ein Kulturkontext kann feste Vergaben und gebundene Ausprägungen
+        // einer automatischen Alternative ablösen. Die alten Definitionen
+        // identifizieren ausschließlich ihre unbezahlten, beleglosen Zustände.
         for (id, kultur) in &paket.kataloge.kultur {
             if paket
                 .referenzindex
@@ -168,6 +226,43 @@ impl Auswertung {
                     continue;
                 }
                 for operation in regel.dann.iter().chain(&regel.sonst) {
+                    if let Paketoperation::SonderfertigkeitAlternative {
+                        id: vergabe_id,
+                        vergabe: vergabeart @ Sonderfertigkeitsvergabeart::Automatisch,
+                        optionen,
+                        quelle,
+                        ..
+                    } = operation
+                    {
+                        let instanz = paket_sonderfertigkeiten::slot_id(
+                            Katalogart::Kultur,
+                            id.as_str(),
+                            vergabe_id,
+                        );
+                        self.paket_sf_kontextableitungen
+                            .entry(instanz)
+                            .or_default()
+                            .extend(
+                                optionen
+                                    .iter()
+                                    .filter(|option| {
+                                        matches!(
+                                            option.variante,
+                                            Sonderfertigkeitsparameterbindung::Fest { .. }
+                                        )
+                                    })
+                                    .map(|option| {
+                                        PaketSfVergabe::aus_option(
+                                            Katalogart::Kultur,
+                                            id,
+                                            vergabe_id,
+                                            option,
+                                            *vergabeart,
+                                            quelle,
+                                        )
+                                    }),
+                            );
+                    }
                     if matches!(
                         operation,
                         Paketoperation::SonderfertigkeitVergeben {
@@ -177,7 +272,10 @@ impl Auswertung {
                         }
                     ) {
                         if let Some(v) = vergabe(operation, Katalogart::Kultur, id) {
-                            self.paket_sf_kontextableitungen.insert(v.instanz(), v);
+                            self.paket_sf_kontextableitungen
+                                .entry(v.instanz())
+                                .or_default()
+                                .push(v);
                         }
                     }
                 }

@@ -2,6 +2,7 @@ use super::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RkpZugangsstatus {
+    Passend,
     Offen,
     FreigabeErforderlich,
     Gesperrt,
@@ -93,11 +94,7 @@ pub fn rkp_zugangshinweise(
         ));
         }
     }
-    let kontext = Auswertungskontext {
-        held,
-        gewaehlt: ausgewaehlte_ids(held),
-        magiestatus: magiestatus(paket, held),
-    };
+    let kontext = zugangskontext(held, paket);
     let auswahlen = held.auswahlen.as_ref();
     match art {
         Katalogart::Kultur => {
@@ -135,6 +132,7 @@ pub fn rkp_zugangshinweise(
                     bedingungshinweise(
                         &bedingungen,
                         &kontext,
+                        paket,
                         "KULTUR_ZUGANGSBEDINGUNG",
                         &mut hinweise,
                     );
@@ -148,58 +146,10 @@ pub fn rkp_zugangshinweise(
             }
         }
         Katalogart::Profession | Katalogart::Professionsvariante => {
-            let kultur = auswahlen
-                .and_then(|a| a.kultur.as_ref())
-                .and_then(heldenreferenz_id)
-                .and_then(|k| paket.kataloge.kultur.get(k));
-            if let Some(kultur) = kultur {
-                let pfad = professionspaketpfad(paket, art, id).unwrap_or_default();
-                let zugaenge = kultur
-                    .professionzugaenge
-                    .iter()
-                    .filter(|z| {
-                        let RegeldatenKatalogreferenz::Aufgeloest { katalogart, id } = &z.referenz
-                        else {
-                            return false;
-                        };
-                        pfad.contains(&(*katalogart, id.clone()))
-                    })
-                    .collect::<Vec<_>>();
-                if !kultur.professionzugaenge.is_empty() && zugaenge.is_empty() {
-                    hinweise.push(hinweis(
-                        RkpZugangsstatus::Gesperrt,
-                        "PROFESSION_NICHT_MIT_KULTUR_KOMPATIBEL",
-                        "Die gewählte Profession ist der Kultur nicht zugeordnet.",
-                    ));
-                }
-                // Ausdrückliche Ausschlüsse werden vor möglichen Zugängen geprüft.
-                if kultur
-                    .professionzugaenge
-                    .iter()
-                    .flat_map(|z| &z.ausschluesse)
-                    .any(|a| {
-                        let RegeldatenKatalogreferenz::Aufgeloest { katalogart, id } = a else {
-                            return false;
-                        };
-                        pfad.contains(&(*katalogart, id.clone()))
-                    })
-                {
-                    hinweise.push(hinweis(RkpZugangsstatus::Gesperrt, "PROFESSION_KULTUR_AUSSCHLUSS", "Diese Profession oder Variante ist für die Kultur ausdrücklich ausgeschlossen."));
-                }
-                if !zugaenge.iter().any(|z| {
-                    z.bedingungen
-                        .iter()
-                        .all(|b| pruefe_bedingung(b, &kontext) == Ok(true))
-                }) {
-                    for z in zugaenge {
-                        bedingungshinweise(
-                            &z.bedingungen.iter().collect::<Vec<_>>(),
-                            &kontext,
-                            "PROFESSION_ZUGANGSBEDINGUNG",
-                            &mut hinweise,
-                        );
-                    }
-                }
+            if let Some(kultur) = gewaehlte_kultur(held, paket) {
+                hinweise.extend(professionskulturhinweise(
+                    kultur, art, id, &kontext, paket, true,
+                ));
             } else {
                 hinweise.push(hinweis(
                     RkpZugangsstatus::Offen,
@@ -213,6 +163,7 @@ pub fn rkp_zugangshinweise(
                 bedingungshinweise(
                     &v.voraussetzungen.iter().collect::<Vec<_>>(),
                     &kontext,
+                    paket,
                     "KULTURVARIANTE_VORAUSSETZUNG",
                     &mut hinweise,
                 );
@@ -236,6 +187,133 @@ pub fn rkp_zugangshinweise(
     hinweise
 }
 
+pub(super) fn zusatzprofessionszugangshinweise(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    art: Katalogart,
+    id: &KatalogId,
+) -> Vec<RkpZugangshinweis> {
+    let Some(kultur) =
+        gewaehlte_kultur(held, paket).filter(|kultur| !kultur.professionzugaenge.is_empty())
+    else {
+        return Vec::new();
+    };
+    if kultur_hat_offene_professionsgruppen(kultur) {
+        return rkp_zugangshinweise(held, paket, art, id);
+    }
+
+    // Historische Kulturpakete können einzelne Zugänge enthalten. Eine
+    // fehlende Zuordnung in dieser Liste war bei Zusatzberufen zulässig.
+    // Ausdrückliche Ausschlüsse und eingetragene Bedingungen gelten auch
+    // ohne offene Professionsgruppe.
+    let kontext = zugangskontext(held, paket);
+    professionskulturhinweise(kultur, art, id, &kontext, paket, false)
+}
+
+fn gewaehlte_kultur<'a>(held: &Heldenentwurf, paket: &'a Regelpaket) -> Option<&'a Kultureintrag> {
+    held.auswahlen
+        .as_ref()
+        .and_then(|a| a.kultur.as_ref())
+        .and_then(heldenreferenz_id)
+        .and_then(|id| paket.kataloge.kultur.get(id))
+}
+
+fn zugangskontext<'a>(held: &'a Heldenentwurf, paket: &Regelpaket) -> Auswertungskontext<'a> {
+    Auswertungskontext {
+        held,
+        gewaehlt: ausgewaehlte_ids(held),
+        magiestatus: magiestatus(paket, held),
+    }
+}
+
+fn professionskulturhinweise(
+    kultur: &Kultureintrag,
+    art: Katalogart,
+    id: &KatalogId,
+    kontext: &Auswertungskontext<'_>,
+    paket: &Regelpaket,
+    nicht_zugeordnet_pruefen: bool,
+) -> Vec<RkpZugangshinweis> {
+    let pfad = professionspaketpfad(paket, art, id).unwrap_or_default();
+    let liegt_im_pfad = |referenz: &RegeldatenKatalogreferenz| match referenz {
+        RegeldatenKatalogreferenz::Aufgeloest { katalogart, id } => pfad
+            .iter()
+            .any(|(art, pfad_id)| art == katalogart && pfad_id == id),
+        RegeldatenKatalogreferenz::Ausstehend { .. } => false,
+    };
+    if kultur
+        .professionzugaenge
+        .iter()
+        .flat_map(|zugang| &zugang.ausschluesse)
+        .any(liegt_im_pfad)
+    {
+        return vec![hinweis(
+            RkpZugangsstatus::Gesperrt,
+            "PROFESSION_KULTUR_AUSSCHLUSS",
+            "Diese Profession oder Variante ist für die Kultur ausdrücklich ausgeschlossen.",
+        )];
+    }
+
+    let zugaenge = kultur
+        .professionzugaenge
+        .iter()
+        .filter(|zugang| liegt_im_pfad(&zugang.referenz))
+        .collect::<Vec<_>>();
+    if zugaenge.is_empty() {
+        if !nicht_zugeordnet_pruefen || kultur.professionzugaenge.is_empty() {
+            return Vec::new();
+        }
+        return vec![if kultur_hat_offene_professionsgruppen(kultur) {
+            hinweis(
+                RkpZugangsstatus::Offen,
+                "PROFESSION_KULTURZUGANG_AUSSTEHEND",
+                "Der kulturelle Zugang für diese Profession ist noch offen.",
+            )
+        } else {
+            hinweis(
+                RkpZugangsstatus::Gesperrt,
+                "PROFESSION_NICHT_MIT_KULTUR_KOMPATIBEL",
+                "Die gewählte Profession ist der Kultur nicht zugeordnet.",
+            )
+        }];
+    }
+    if zugaenge.iter().any(|z| {
+        z.bedingungen
+            .iter()
+            .all(|b| pruefe_bedingung(b, kontext) == Ok(true))
+    }) {
+        return vec![hinweis(
+            RkpZugangsstatus::Passend,
+            "PROFESSION_KULTURZUGANG_BESTAETIGT",
+            "Kultureller Zugang bestätigt.",
+        )];
+    }
+
+    let mut hinweise = Vec::new();
+    for z in zugaenge {
+        bedingungshinweise(
+            &z.bedingungen.iter().collect::<Vec<_>>(),
+            kontext,
+            paket,
+            "PROFESSION_ZUGANGSBEDINGUNG",
+            &mut hinweise,
+        );
+    }
+    hinweise
+}
+
+fn kultur_hat_offene_professionsgruppen(kultur: &Kultureintrag) -> bool {
+    kultur.professionzugaenge.iter().any(|zugang| {
+        matches!(
+            zugang.referenz,
+            RegeldatenKatalogreferenz::Ausstehend {
+                katalogart: Katalogart::Professionsgruppe,
+                ..
+            }
+        )
+    })
+}
+
 fn hinweis(status: RkpZugangsstatus, code: &'static str, meldung: &str) -> RkpZugangshinweis {
     RkpZugangshinweis {
         status,
@@ -247,6 +325,7 @@ fn hinweis(status: RkpZugangsstatus, code: &'static str, meldung: &str) -> RkpZu
 fn bedingungshinweise(
     bedingungen: &[&Bedingung],
     kontext: &Auswertungskontext<'_>,
+    paket: &Regelpaket,
     code: &'static str,
     hinweise: &mut Vec<RkpZugangshinweis>,
 ) {
@@ -259,7 +338,7 @@ fn bedingungshinweise(
                 } else {
                     RkpZugangsstatus::Gesperrt
                 },
-                beschreibe_bedingung(bedingung, kontext),
+                beschreibe_bedingung(bedingung, kontext, paket),
             ),
             Err(Ausdrucksfehler::FehlenderWert(wert)) => (
                 RkpZugangsstatus::Offen,
@@ -324,7 +403,11 @@ fn veraenderlicher_wert(wert: &Wertausdruck) -> bool {
     }
 }
 
-fn beschreibe_bedingung(bedingung: &Bedingung, kontext: &Auswertungskontext<'_>) -> String {
+fn beschreibe_bedingung(
+    bedingung: &Bedingung,
+    kontext: &Auswertungskontext<'_>,
+    paket: &Regelpaket,
+) -> String {
     match bedingung {
         Bedingung::Vergleich {
             links,
@@ -362,6 +445,18 @@ fn beschreibe_bedingung(bedingung: &Bedingung, kontext: &Auswertungskontext<'_>)
                 text(links)
             )
         }
+        Bedingung::Katalogauswahl {
+            referenz:
+                RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Kulturvariante,
+                    id,
+                },
+            gewaehlt: true,
+        } => {
+            let name = indexeintrag(paket, Katalogart::Kulturvariante, id)
+                .map_or(id.as_str(), |eintrag| eintrag.anzeig_name.as_str());
+            format!("Im Kulturschritt „{name}“ wählen.")
+        }
         Bedingung::Katalogauswahl { referenz, gewaehlt } => format!(
             "Paket {} {}.",
             regeldatenreferenz_id(referenz).map_or("unbekannt", KatalogId::as_str),
@@ -373,17 +468,17 @@ fn beschreibe_bedingung(bedingung: &Bedingung, kontext: &Auswertungskontext<'_>)
         ),
         Bedingung::Alle { bedingungen } => bedingungen
             .iter()
-            .map(|b| beschreibe_bedingung(b, kontext))
+            .map(|b| beschreibe_bedingung(b, kontext, paket))
             .collect::<Vec<_>>()
             .join(" UND "),
         Bedingung::MindestensEine { bedingungen } => bedingungen
             .iter()
-            .map(|b| beschreibe_bedingung(b, kontext))
+            .map(|b| beschreibe_bedingung(b, kontext, paket))
             .collect::<Vec<_>>()
             .join(" ODER "),
         Bedingung::Nicht { bedingung } => format!(
             "Nicht zulässig: {}",
-            beschreibe_bedingung(bedingung, kontext)
+            beschreibe_bedingung(bedingung, kontext, paket)
         ),
         Bedingung::Ausstehend { detail, .. } => detail.clone(),
         Bedingung::Sonderfertigkeitsbesitz { .. } => {

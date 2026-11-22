@@ -1,0 +1,169 @@
+use super::*;
+
+pub const BESITZVORTEIL_ID: &str = "besonderer-besitz";
+pub const BESITZSTUFE_MAXIMUM: i32 = 5;
+
+pub fn besitzwahl_id(profession: &KatalogId) -> KatalogId {
+    KatalogId::neu(format!("{}-besonderer-besitz", profession.as_str()))
+        .expect("Katalog-ID mit Suffix")
+}
+
+pub fn besitzwahl_ursprung(paket: &Regelpaket, art: Katalogart, id: &KatalogId) -> bool {
+    let index = match art {
+        Katalogart::Profession => &paket.referenzindex.profession,
+        Katalogart::Professionsvariante => &paket.referenzindex.professionsvariante,
+        _ => return false,
+    };
+    index
+        .get(id)
+        .and_then(|e| e.ursprungs_schema_version)
+        .is_some_and(|v| v.wert() >= Schemaversion::V19.wert())
+}
+
+pub fn besitzvorteil(paket: &Regelpaket) -> Option<&Merkmalseintrag> {
+    let id = KatalogId::neu(BESITZVORTEIL_ID).expect("Katalog-ID");
+    (paket
+        .referenzindex
+        .merkmal
+        .get(&id)?
+        .ursprungs_schema_version
+        == Some(Schemaversion::V19))
+    .then(|| paket.kataloge.merkmal.get(&id))
+    .flatten()
+}
+
+pub fn besitzgegenstand(paket: &Regelpaket, id: &KatalogId) -> bool {
+    paket
+        .referenzindex
+        .ausruestung
+        .get(id)
+        .is_some_and(|e| e.ursprungs_schema_version == Some(Schemaversion::V19))
+        && paket.kataloge.ausruestung.get(id).is_some_and(|e| {
+            e.art == Ausruestungsart::Gegenstand && e.als_besonderer_besitz_zulaessig
+        })
+}
+
+pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) {
+    for (art, pfad, eintraege) in [
+        (
+            Katalogart::Profession,
+            "profession",
+            &paket.kataloge.profession,
+        ),
+        (
+            Katalogart::Professionsvariante,
+            "professionsvariante",
+            &paket.kataloge.professionsvariante,
+        ),
+    ] {
+        for (id, eintrag) in eintraege {
+            if eintrag.besonderer_besitz.is_empty() {
+                continue;
+            }
+            let schema19 = besitzwahl_ursprung(paket, art, id);
+            if !schema19 && !eintrag.besonderer_besitz.iter().any(|wahl| {
+                let verwaltet = |r: &RegeldatenKatalogreferenz| matches!(r,
+                    RegeldatenKatalogreferenz::Aufgeloest { katalogart: Katalogart::Ausruestung, id }
+                    if besitzgegenstand(paket, id));
+                match wahl {
+                    ReferenzOderWahlgruppe::Referenz { referenz } => verwaltet(referenz),
+                    ReferenzOderWahlgruppe::Wahl { gruppe } => gruppe.optionen.iter().any(verwaltet),
+                }
+            }) {
+                continue;
+            }
+            if schema19
+                && paket.manifest.schema_version.wert() >= Schemaversion::V19.wert()
+                && besitzvorteil(paket).is_some_and(|v| {
+                    v.art == Merkmalsart::Vorteil
+                        && v.auspraegung == Merkmalsdefinitionauspraegung::Stufen
+                })
+                && match art {
+                    Katalogart::Profession => basis_gueltig(paket, eintrag),
+                    _ => erweiterung_gueltig(paket, eintrag),
+                }
+            {
+                continue;
+            }
+            validation::problem(
+                probleme,
+                "BESONDERER_BESITZ_DEFINITION_UNGUELTIG",
+                &format!("/kataloge/{pfad}/{}/besonderer_besitz", id.as_str()),
+                &eintrag.quelle,
+                "Schema 19 benötigt eine eindeutige Besitzwahl der Basisprofession, zulässige Gegenstände und gegebenenfalls eine passende Variantenerweiterung.",
+            );
+        }
+    }
+}
+
+fn basis_gueltig(paket: &Regelpaket, basis: &Professionseintrag) -> bool {
+    let [ReferenzOderWahlgruppe::Wahl { gruppe }] = basis.besonderer_besitz.as_slice() else {
+        return false;
+    };
+    gruppe.id == besitzwahl_id(&basis.id)
+        && !crate::grundausruestung::belegte_wahl_und_wirkungs_ids(basis, false)
+            .contains(gruppe.id.as_str())
+        && !basis.operationen.iter().any(|op| {
+            matches!(op,
+            Paketoperation::Grundausruestung { definition }
+                if definition.wahlen.iter().any(|wahl| wahl.id == gruppe.id))
+        })
+        && gruppe.minimum == 1
+        && gruppe.maximum == 1
+        && gruppe.verschieden
+        && gruppe.punktebudget.is_none()
+        && gruppe.maximum_pro_option.is_none()
+        && gruppe.ausschluss_wahlgruppen.is_empty()
+        && gruppe.ausgeschlossene_optionen.is_empty()
+        && !gruppe.ziel_muss_aktiv_sein
+        && gruppe.wert_je_wahl == (Wertausdruck::Ganzzahl { wert: 0 })
+        && !gruppe.optionen.is_empty()
+        && eindeutige_gegenstaende(paket, gruppe.optionen.iter())
+}
+
+fn erweiterung_gueltig(paket: &Regelpaket, variante: &Professionseintrag) -> bool {
+    let Some(RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Profession,
+        id,
+    }) = &variante.basisreferenz
+    else {
+        return false;
+    };
+    if !besitzwahl_ursprung(paket, Katalogart::Profession, id) {
+        return false;
+    }
+    let Some(basis) = paket.kataloge.profession.get(id) else {
+        return false;
+    };
+    let [ReferenzOderWahlgruppe::Wahl { gruppe }] = basis.besonderer_besitz.as_slice() else {
+        return false;
+    };
+    let referenzen: Option<Vec<_>> = variante
+        .besonderer_besitz
+        .iter()
+        .map(|option| match option {
+            ReferenzOderWahlgruppe::Referenz { referenz } => Some(referenz),
+            _ => None,
+        })
+        .collect();
+    referenzen.is_some_and(|optionen| {
+        eindeutige_gegenstaende(paket, gruppe.optionen.iter().chain(optionen))
+    })
+}
+
+fn eindeutige_gegenstaende<'a>(
+    paket: &Regelpaket,
+    optionen: impl IntoIterator<Item = &'a RegeldatenKatalogreferenz>,
+) -> bool {
+    let mut gesehen = BTreeSet::new();
+    optionen.into_iter().all(|option| {
+        let RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Ausruestung,
+            id,
+        } = option
+        else {
+            return false;
+        };
+        gesehen.insert(id) && besitzgegenstand(paket, id)
+    })
+}

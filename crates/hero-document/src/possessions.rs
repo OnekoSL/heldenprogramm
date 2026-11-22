@@ -34,19 +34,23 @@ impl Kontext<'_> {
         ];
         let startausruestung = a
             .into_iter()
-            .flat_map(|a| a.professionspaket.iter())
-            .enumerate()
-            .map(|(n, p)| {
+            .flat_map(Ausruestung::paketpositionen)
+            .map(|(n, katalog, anzahl)| {
                 let path = format!("/ausruestung/professionspaket/{n}");
                 DruckbesitzzeileDto {
                     id: format!("startausruestung:{n}"),
                     name: self.katalog(
                         "startausruestung.name",
                         "Professionsausrüstung",
-                        Some(&p.katalog),
+                        Some(katalog),
                         &path,
                     ),
-                    anzahl: self.direkt("startausruestung.anzahl", "Anzahl", None, &path),
+                    anzahl: self.direkt(
+                        "startausruestung.anzahl",
+                        "Anzahl",
+                        (anzahl > 1).then_some(anzahl),
+                        &path,
+                    ),
                     gesamtpreis: nicht_anwendbar(
                         "startausruestung.preis",
                         "Einkaufspreis",

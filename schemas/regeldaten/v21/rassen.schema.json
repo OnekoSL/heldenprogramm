@@ -1,0 +1,2856 @@
+{
+  "$defs": {
+    "Aussehen": {
+      "additionalProperties": false,
+      "properties": {
+        "gewicht": {
+          "$ref": "#/$defs/Gewichtsformel"
+        },
+        "groesse": {
+          "$ref": "#/$defs/Groessenformel"
+        },
+        "wuerfeltabellen": {
+          "items": {
+            "$ref": "#/$defs/Wuerfeltabelle"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "wuerfeltabellen",
+        "groesse",
+        "gewicht"
+      ],
+      "type": "object"
+    },
+    "AusstehenderReferenzgrund": {
+      "enum": [
+        "katalogeintrag-fehlt",
+        "katalogtyp-noch-nicht-formalisiert",
+        "externe-quelle-nicht-verfuegbar",
+        "importwert-nicht-zugeordnet"
+      ],
+      "type": "string"
+    },
+    "AusstehenderRegelgrund": {
+      "enum": [
+        "regel-nicht-formalisiert",
+        "externe-quelle-nicht-verfuegbar",
+        "quelltext-mehrdeutig"
+      ],
+      "type": "string"
+    },
+    "BedingteReferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "bedingung": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bedingung"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "referenz": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        }
+      },
+      "required": [
+        "referenz"
+      ],
+      "type": "object"
+    },
+    "BedingteRegel": {
+      "additionalProperties": false,
+      "properties": {
+        "dann": {
+          "items": {
+            "$ref": "#/$defs/Paketoperation"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "regel": {
+          "$ref": "#/$defs/Regelreferenz"
+        },
+        "sonst": {
+          "items": {
+            "$ref": "#/$defs/Paketoperation"
+          },
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/Katalogauswahlstatus"
+        },
+        "wenn": {
+          "$ref": "#/$defs/Bedingung"
+        }
+      },
+      "required": [
+        "regel",
+        "status",
+        "wenn",
+        "dann",
+        "sonst",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "BedingterWurf": {
+      "additionalProperties": false,
+      "properties": {
+        "wenn": {
+          "$ref": "#/$defs/Bedingung"
+        },
+        "wurf": {
+          "$ref": "#/$defs/Wuerfelausdruck"
+        }
+      },
+      "required": [
+        "wenn",
+        "wurf"
+      ],
+      "type": "object"
+    },
+    "Bedingung": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bedingungen": {
+              "items": {
+                "$ref": "#/$defs/Bedingung"
+              },
+              "type": "array"
+            },
+            "typ": {
+              "const": "alle",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "bedingungen"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bedingungen": {
+              "items": {
+                "$ref": "#/$defs/Bedingung"
+              },
+              "type": "array"
+            },
+            "typ": {
+              "const": "mindestens-eine",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "bedingungen"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bedingung": {
+              "$ref": "#/$defs/Bedingung"
+            },
+            "typ": {
+              "const": "nicht",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "bedingung"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "links": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "operator": {
+              "$ref": "#/$defs/Vergleichsoperator"
+            },
+            "rechts": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "typ": {
+              "const": "vergleich",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "links",
+            "operator",
+            "rechts"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "gewaehlt": {
+              "type": "boolean"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "katalogauswahl",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "referenz",
+            "gewaehlt"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "herkuenfte": {
+              "items": {
+                "$ref": "#/$defs/Sonderfertigkeitsquelle"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "nur_paketherkunft": {
+              "type": "boolean"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "sonderfertigkeitsbesitz",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "referenz",
+            "nur_paketherkunft"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nur_paketherkunft": {
+              "type": "boolean"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "merkmalsbesitz",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "referenz",
+            "nur_paketherkunft"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "gewaehlt": {
+              "type": "boolean"
+            },
+            "merkmal": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "typ": {
+              "const": "merkmalsparameter",
+              "type": "string"
+            },
+            "wert": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "merkmal",
+            "wert",
+            "gewaehlt"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "grund": {
+              "$ref": "#/$defs/OffenerGrund"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "typ": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "grund",
+            "detail",
+            "quelle"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Gewichtsbezug": {
+      "enum": [
+        "groesse-cm"
+      ],
+      "type": "string"
+    },
+    "Gewichtseinheit": {
+      "enum": [
+        "stein"
+      ],
+      "type": "string"
+    },
+    "Gewichtsformel": {
+      "additionalProperties": false,
+      "properties": {
+        "bezug": {
+          "$ref": "#/$defs/Gewichtsbezug"
+        },
+        "einheit": {
+          "$ref": "#/$defs/Gewichtseinheit"
+        },
+        "offset_stein": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bezug",
+        "offset_stein",
+        "einheit"
+      ],
+      "type": "object"
+    },
+    "Groessenformel": {
+      "additionalProperties": false,
+      "properties": {
+        "konstante_cm": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "maximum_cm": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minimum_cm": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wurf": {
+          "$ref": "#/$defs/Wuerfelausdruck"
+        },
+        "zusaetzliche_wuerfe": {
+          "items": {
+            "$ref": "#/$defs/BedingterWurf"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "konstante_cm",
+        "wurf",
+        "zusaetzliche_wuerfe",
+        "minimum_cm",
+        "maximum_cm"
+      ],
+      "type": "object"
+    },
+    "Grundausruestung": {
+      "additionalProperties": false,
+      "description": "Fester Paketbestand und ausdrückliche Einzelwahlen einer Basisprofession.",
+      "properties": {
+        "gegenstaende": {
+          "items": {
+            "$ref": "#/$defs/Grundausruestungsgegenstand"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "wahlen": {
+          "items": {
+            "$ref": "#/$defs/Grundausruestungswahl"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "gegenstaende",
+        "wahlen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Grundausruestungsgegenstand": {
+      "additionalProperties": false,
+      "properties": {
+        "anzahl": {
+          "format": "uint16",
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "gegenstand": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        }
+      },
+      "required": [
+        "gegenstand",
+        "anzahl"
+      ],
+      "type": "object"
+    },
+    "Grundausruestungsoption": {
+      "additionalProperties": false,
+      "properties": {
+        "gegenstand": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "kampftalent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KatalogId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "gegenstand"
+      ],
+      "type": "object"
+    },
+    "Grundausruestungswahl": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "optionen": {
+          "items": {
+            "$ref": "#/$defs/Grundausruestungsoption"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "talentwahl": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KatalogId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Stabile ID einer Einzelwahl unter den Kampftalenten derselben Profession."
+        },
+        "titel": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "titel",
+        "optionen"
+      ],
+      "type": "object"
+    },
+    "KatalogId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "Katalogart": {
+      "enum": [
+        "rasse",
+        "rassenvariante",
+        "kultur",
+        "kulturvariante",
+        "profession",
+        "professionsvariante",
+        "professionsgruppe",
+        "merkmal",
+        "sonderfertigkeit",
+        "fertigkeit",
+        "zauber",
+        "repraesentation",
+        "liturgie",
+        "ritual",
+        "tradition",
+        "weihe",
+        "altersgrundgruppe",
+        "ausruestung",
+        "tier",
+        "tierausbildung",
+        "tierfaehigkeit",
+        "vertrautenprofil",
+        "tierregel"
+      ],
+      "type": "string"
+    },
+    "Katalogauswahlstatus": {
+      "enum": [
+        "standard",
+        "optional",
+        "spielleiterentscheid",
+        "spielleiterfreigabe",
+        "ausstehend"
+      ],
+      "type": "string"
+    },
+    "Kosten": {
+      "additionalProperties": false,
+      "properties": {
+        "effektive_gp": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "gp_angabe": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "kostenart": {
+          "$ref": "#/$defs/Kostenart"
+        }
+      },
+      "required": [
+        "kostenart",
+        "gp_angabe",
+        "effektive_gp"
+      ],
+      "type": "object"
+    },
+    "Kostenart": {
+      "enum": [
+        "gesamt",
+        "aufschlag",
+        "profilabhaengig"
+      ],
+      "type": "string"
+    },
+    "Merkmalsauswahl": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "fest",
+              "type": "string"
+            },
+            "merkmal": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            }
+          },
+          "required": [
+            "art",
+            "merkmal"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "wahl",
+              "type": "string"
+            },
+            "optionen": {
+              "items": {
+                "$ref": "#/$defs/RegeldatenKatalogreferenz"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "art",
+            "optionen"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Merkmalsvergabe": {
+      "additionalProperties": false,
+      "properties": {
+        "auswahl": {
+          "$ref": "#/$defs/Merkmalsauswahl"
+        },
+        "beschreibung": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "wert": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "beschreibung",
+        "auswahl",
+        "wert",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "OffenerGrund": {
+      "enum": [
+        "nicht-formalisiert",
+        "quelltext-mehrdeutig",
+        "katalog-fehlt"
+      ],
+      "type": "string"
+    },
+    "Paketoperation": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "definition": {
+              "$ref": "#/$defs/Grundausruestung"
+            },
+            "operation": {
+              "const": "grundausruestung",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "definition"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "definition": {
+              "$ref": "#/$defs/SprachSchriftwahl"
+            },
+            "operation": {
+              "const": "sprach-schriftwahl",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "definition"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "definition": {
+              "$ref": "#/$defs/Merkmalsvergabe"
+            },
+            "operation": {
+              "const": "merkmal-vergeben",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "definition"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "definition": {
+              "$ref": "#/$defs/Weihevergabe"
+            },
+            "operation": {
+              "const": "weihe-vergeben",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "definition"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "definition": {
+              "$ref": "#/$defs/Talentumverteilung"
+            },
+            "operation": {
+              "const": "talentwahl-umverteilung",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "definition"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "beschreibung": {
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "operation": {
+              "const": "sonderfertigkeit-alternative",
+              "type": "string"
+            },
+            "optionen": {
+              "items": {
+                "$ref": "#/$defs/Sonderfertigkeitsalternative"
+              },
+              "type": "array"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "vergabe": {
+              "$ref": "#/$defs/Sonderfertigkeitsvergabeart"
+            }
+          },
+          "required": [
+            "operation",
+            "id",
+            "beschreibung",
+            "vergabe",
+            "optionen",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "operation": {
+              "const": "sonderfertigkeit-vergeben",
+              "type": "string"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "sonderfertigkeit": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "variante": {
+              "$ref": "#/$defs/Sonderfertigkeitsparameterbindung"
+            },
+            "vergabe": {
+              "$ref": "#/$defs/Sonderfertigkeitsvergabeart"
+            }
+          },
+          "required": [
+            "operation",
+            "id",
+            "sonderfertigkeit",
+            "vergabe",
+            "variante",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "operation": {
+              "const": "sonderfertigkeit-ersetzen",
+              "type": "string"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "sonderfertigkeit": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "variante": {
+              "$ref": "#/$defs/Sonderfertigkeitsparameterbindung"
+            },
+            "vergabe": {
+              "$ref": "#/$defs/Sonderfertigkeitsvergabeart"
+            },
+            "ziel": {
+              "$ref": "#/$defs/Paketsonderfertigkeitsziel"
+            }
+          },
+          "required": [
+            "operation",
+            "ziel",
+            "id",
+            "sonderfertigkeit",
+            "vergabe",
+            "variante",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "sonderfertigkeit-entfernen",
+              "type": "string"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "ziel": {
+              "$ref": "#/$defs/Paketsonderfertigkeitsziel"
+            }
+          },
+          "required": [
+            "operation",
+            "ziel",
+            "quelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "wert-addieren",
+              "type": "string"
+            },
+            "wert": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "ziel": {
+              "$ref": "#/$defs/Wertziel"
+            }
+          },
+          "required": [
+            "operation",
+            "ziel",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "wert-ersetzen",
+              "type": "string"
+            },
+            "wert": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "ziel": {
+              "$ref": "#/$defs/Wertziel"
+            }
+          },
+          "required": [
+            "operation",
+            "ziel",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "referenz-hinzufuegen",
+              "type": "string"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "ziel": {
+              "$ref": "#/$defs/Sammlungsziel"
+            }
+          },
+          "required": [
+            "operation",
+            "ziel",
+            "referenz"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "referenz-entfernen",
+              "type": "string"
+            },
+            "referenz": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "ziel": {
+              "$ref": "#/$defs/Sammlungsziel"
+            }
+          },
+          "required": [
+            "operation",
+            "ziel",
+            "referenz"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "sammlung-ersetzen",
+              "type": "string"
+            },
+            "referenzen": {
+              "items": {
+                "$ref": "#/$defs/RegeldatenKatalogreferenz"
+              },
+              "type": "array"
+            },
+            "ziel": {
+              "$ref": "#/$defs/Sammlungsziel"
+            }
+          },
+          "required": [
+            "operation",
+            "ziel",
+            "referenzen"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "eigenschaftsmodifikatoren-ersetzen",
+              "type": "string"
+            },
+            "werte": {
+              "additionalProperties": false,
+              "properties": {
+                "ch": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "ff": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "ge": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "in": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "kk": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "kl": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "ko": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                },
+                "mu": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "operation",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "grundwertmodifikatoren-ersetzen",
+              "type": "string"
+            },
+            "werte": {
+              "additionalProperties": false,
+              "patternProperties": {
+                "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "operation",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "talentmodifikatoren-ersetzen",
+              "type": "string"
+            },
+            "werte": {
+              "additionalProperties": false,
+              "patternProperties": {
+                "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+                  "format": "int16",
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "operation",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "wuerfeltabelle-ersetzen",
+              "type": "string"
+            },
+            "tabelle": {
+              "$ref": "#/$defs/Wuerfeltabelle"
+            }
+          },
+          "required": [
+            "operation",
+            "tabelle"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "operation": {
+              "const": "wuerfeltabelle-entfernen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "operation": {
+              "const": "aussehenswert-festsetzen",
+              "type": "string"
+            },
+            "wert_id": {
+              "$ref": "#/$defs/KatalogId"
+            }
+          },
+          "required": [
+            "operation",
+            "id",
+            "wert_id",
+            "anzeig_name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "formel": {
+              "$ref": "#/$defs/Groessenformel"
+            },
+            "operation": {
+              "const": "groessenformel-ersetzen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "formel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "formel": {
+              "$ref": "#/$defs/Gewichtsformel"
+            },
+            "operation": {
+              "const": "gewichtsformel-ersetzen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation",
+            "formel"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "grund": {
+              "$ref": "#/$defs/OffenerGrund"
+            },
+            "operation": {
+              "const": "ausstehend",
+              "type": "string"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            }
+          },
+          "required": [
+            "operation",
+            "grund",
+            "detail",
+            "quelle"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Paketsonderfertigkeitsziel": {
+      "additionalProperties": false,
+      "description": "Identifiziert ausschließlich eine Vergabe eines geerbten Ursprungspakets.",
+      "properties": {
+        "katalogart": {
+          "$ref": "#/$defs/Katalogart"
+        },
+        "ursprung_id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "vergabe_id": {
+          "$ref": "#/$defs/KatalogId"
+        }
+      },
+      "required": [
+        "katalogart",
+        "ursprung_id",
+        "vergabe_id"
+      ],
+      "type": "object"
+    },
+    "Pakettalentbonus": {
+      "additionalProperties": false,
+      "properties": {
+        "bonus": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "talent": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "ursprung": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        }
+      },
+      "required": [
+        "ursprung",
+        "talent",
+        "bonus"
+      ],
+      "type": "object"
+    },
+    "QuellenId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "Quellenreferenz": {
+      "additionalProperties": false,
+      "properties": {
+        "buchseiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdf_seiten": {
+          "items": {
+            "$ref": "#/$defs/Seitenbereich"
+          },
+          "type": "array"
+        },
+        "quelle_id": {
+          "$ref": "#/$defs/QuellenId"
+        }
+      },
+      "required": [
+        "quelle_id",
+        "buchseiten",
+        "pdf_seiten"
+      ],
+      "type": "object"
+    },
+    "Rasseneintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "altersgrundgruppe": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "aussehen": {
+          "$ref": "#/$defs/Aussehen"
+        },
+        "auswahlmetadaten": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RkpAuswahlmetadaten"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "auswahlstatus": {
+          "$ref": "#/$defs/Katalogauswahlstatus"
+        },
+        "automatische_nachteile": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "automatische_vorteile": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "besonderheiten": {
+          "items": {
+            "$ref": "#/$defs/BedingteRegel"
+          },
+          "type": "array"
+        },
+        "eigenschaftsmodifikatoren": {
+          "additionalProperties": false,
+          "properties": {
+            "ch": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "ff": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "ge": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "in": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "kk": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "kl": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "ko": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            },
+            "mu": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "empfohlene_nachteile": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "empfohlene_vorteile": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "grundwertmodifikatoren": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "kosten": {
+          "$ref": "#/$defs/Kosten"
+        },
+        "moegliche_kulturen": {
+          "items": {
+            "$ref": "#/$defs/BedingteReferenz"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "sonderfertigkeiten": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "talentmodifikatoren": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+              "format": "int16",
+              "maximum": 32767,
+              "minimum": -32768,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "uebliche_kulturen": {
+          "items": {
+            "$ref": "#/$defs/BedingteReferenz"
+          },
+          "type": "array"
+        },
+        "ungeeignete_nachteile": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "ungeeignete_vorteile": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        },
+        "variantenwahlgruppen": {
+          "items": {
+            "$ref": "#/$defs/Variantenwahlgruppe"
+          },
+          "type": "array"
+        },
+        "verbilligte_sonderfertigkeiten": {
+          "items": {
+            "$ref": "#/$defs/RegeldatenKatalogreferenz"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "auswahlstatus",
+        "kosten",
+        "aussehen",
+        "eigenschaftsmodifikatoren",
+        "grundwertmodifikatoren",
+        "automatische_vorteile",
+        "automatische_nachteile",
+        "empfohlene_vorteile",
+        "empfohlene_nachteile",
+        "ungeeignete_vorteile",
+        "ungeeignete_nachteile",
+        "uebliche_kulturen",
+        "moegliche_kulturen",
+        "talentmodifikatoren",
+        "sonderfertigkeiten",
+        "verbilligte_sonderfertigkeiten",
+        "variantenwahlgruppen",
+        "besonderheiten",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Rassenvariante": {
+      "additionalProperties": false,
+      "properties": {
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "auswaehlbar_als_eintrag": {
+          "type": "boolean"
+        },
+        "auswahlmetadaten": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RkpAuswahlmetadaten"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis_id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "effektive_gp": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "erbt_unveraendert": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "gp_angabe": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "kompatibel_mit": {
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "kostenart": {
+          "$ref": "#/$defs/Kostenart"
+        },
+        "operationen": {
+          "items": {
+            "$ref": "#/$defs/Paketoperation"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "unvereinbar_mit": {
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "anzeig_name",
+        "basis_id",
+        "auswaehlbar_als_eintrag",
+        "kostenart",
+        "gp_angabe",
+        "effektive_gp",
+        "operationen",
+        "erbt_unveraendert",
+        "kompatibel_mit",
+        "unvereinbar_mit",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "RegelEigenschaft": {
+      "enum": [
+        "mu",
+        "kl",
+        "in",
+        "ch",
+        "ff",
+        "ge",
+        "ko",
+        "kk"
+      ],
+      "type": "string"
+    },
+    "RegelId": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "RegeldatenKatalogreferenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "status": {
+              "const": "aufgeloest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anzeig_name": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "erwartete_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KatalogId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grund": {
+              "$ref": "#/$defs/AusstehenderReferenzgrund"
+            },
+            "katalogart": {
+              "$ref": "#/$defs/Katalogart"
+            },
+            "quelle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quellenreferenz"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "katalogart",
+            "anzeig_name",
+            "grund"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Regelreferenz": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/RegelId"
+            },
+            "status": {
+              "const": "aufgeloest",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "erwartete_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RegelId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grund": {
+              "$ref": "#/$defs/AusstehenderRegelgrund"
+            },
+            "quelle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quellenreferenz"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "grund",
+            "detail"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "RkpAuswahlmetadaten": {
+      "additionalProperties": false,
+      "properties": {
+        "kategorie": {
+          "type": "string"
+        },
+        "suchbegriffe": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "vollstaendig": {
+          "type": "boolean"
+        },
+        "waehlbare_teilpfade": {
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kategorie",
+        "suchbegriffe",
+        "vollstaendig"
+      ],
+      "type": "object"
+    },
+    "Rundungsart": {
+      "enum": [
+        "mathematisch",
+        "aufwaerts",
+        "abwaerts"
+      ],
+      "type": "string"
+    },
+    "Sammlungsziel": {
+      "enum": [
+        "vorteile",
+        "nachteile",
+        "empfohlene-merkmale",
+        "ungeeignete-merkmale",
+        "sonderfertigkeiten",
+        "verbilligte-sonderfertigkeiten",
+        "ausruestung",
+        "besonderer-besitz"
+      ],
+      "type": "string"
+    },
+    "Schemaversion": {
+      "format": "uint16",
+      "maximum": 21,
+      "minimum": 7,
+      "type": "integer"
+    },
+    "Schriftbindungsstatus": {
+      "enum": [
+        "belegt",
+        "schriftlos",
+        "ungeklaert"
+      ],
+      "type": "string"
+    },
+    "Schriftwahlbonus": {
+      "additionalProperties": false,
+      "properties": {
+        "bonus": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        }
+      },
+      "required": [
+        "id",
+        "bonus"
+      ],
+      "type": "object"
+    },
+    "Seitenbereich": {
+      "additionalProperties": false,
+      "properties": {
+        "bis": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "von": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "von",
+        "bis"
+      ],
+      "type": "object"
+    },
+    "Sonderfertigkeitsalternative": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "sonderfertigkeit": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "variante": {
+          "$ref": "#/$defs/Sonderfertigkeitsparameterbindung"
+        }
+      },
+      "required": [
+        "id",
+        "sonderfertigkeit",
+        "variante"
+      ],
+      "type": "object"
+    },
+    "Sonderfertigkeitskontextoption": {
+      "additionalProperties": false,
+      "description": "Ein Kontext bestimmt genau eine Ausprägung. Ihre ID speichert zugleich die\nausdrückliche Kontextwahl; Lernbelege bleiben separat.",
+      "properties": {
+        "bezeichnung": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "variante": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "voraussetzungen": {
+          "items": {
+            "$ref": "#/$defs/Bedingung"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "variante",
+        "bezeichnung",
+        "voraussetzungen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Sonderfertigkeitsparameterbindung": {
+      "description": "Die Parameter gehören zur einzelnen Paketvergabe, nicht zur Identität der SF.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "benannt",
+              "type": "string"
+            }
+          },
+          "required": [
+            "art"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "kontextauswahl",
+              "type": "string"
+            },
+            "beschreibung": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "optionen": {
+              "items": {
+                "$ref": "#/$defs/Sonderfertigkeitskontextoption"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "art",
+            "beschreibung",
+            "optionen"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "ausstehend",
+              "type": "string"
+            },
+            "detail": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "grund": {
+              "$ref": "#/$defs/OffenerGrund"
+            }
+          },
+          "required": [
+            "art",
+            "grund",
+            "detail"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "fest",
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/KatalogId"
+            }
+          },
+          "required": [
+            "art",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "const": "auswahl",
+              "type": "string"
+            },
+            "ausschluss_slots": {
+              "description": "Lokale Vergabe-IDs desselben Ursprungspakets; keine Auswertungsreihenfolge.",
+              "items": {
+                "$ref": "#/$defs/KatalogId"
+              },
+              "type": "array"
+            },
+            "optionen": {
+              "items": {
+                "$ref": "#/$defs/KatalogId"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "art",
+            "optionen"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Sonderfertigkeitsquelle": {
+      "enum": [
+        "rasse",
+        "kultur",
+        "profession",
+        "gekauft",
+        "ersatzwahl"
+      ],
+      "type": "string"
+    },
+    "Sonderfertigkeitsvergabeart": {
+      "enum": [
+        "automatisch",
+        "verbilligt"
+      ],
+      "type": "string"
+    },
+    "SprachSchriftwahl": {
+      "additionalProperties": false,
+      "description": "Quellgebundene Fremdsprachen- und Schriftwahl einer Basisprofession.",
+      "properties": {
+        "beschreibung": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fremdsprachen": {
+          "items": {
+            "$ref": "#/$defs/Talentwahlstufe"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "mutterschrift": {
+          "$ref": "#/$defs/Schriftwahlbonus"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "schriftbindungen": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Sprachschriftbindung"
+            }
+          },
+          "type": "object"
+        },
+        "weitere_schrift": {
+          "$ref": "#/$defs/Schriftwahlbonus"
+        }
+      },
+      "required": [
+        "id",
+        "beschreibung",
+        "fremdsprachen",
+        "mutterschrift",
+        "weitere_schrift",
+        "schriftbindungen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Sprachschriftbindung": {
+      "additionalProperties": false,
+      "properties": {
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "schriften": {
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "status": {
+          "$ref": "#/$defs/Schriftbindungsstatus"
+        }
+      },
+      "required": [
+        "status",
+        "schriften",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Talentumverteilung": {
+      "additionalProperties": false,
+      "description": "Gekoppelte Talentwahl mit ausdrücklich verschobenen, quellgebundenen Boni.",
+      "properties": {
+        "beschreibung": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "quellboni": {
+          "items": {
+            "$ref": "#/$defs/Pakettalentbonus"
+          },
+          "type": "array"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "stufen": {
+          "items": {
+            "$ref": "#/$defs/Talentwahlstufe"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "talente": {
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "beschreibung",
+        "stufen",
+        "talente",
+        "quellboni",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Talentwahlstufe": {
+      "additionalProperties": false,
+      "properties": {
+        "anzahl": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "bonus": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        }
+      },
+      "required": [
+        "id",
+        "anzahl",
+        "bonus"
+      ],
+      "type": "object"
+    },
+    "Variantenwahlgruppe": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "maximum": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minimum": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "optionen": {
+          "items": {
+            "$ref": "#/$defs/KatalogId"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "minimum",
+        "maximum",
+        "optionen"
+      ],
+      "type": "object"
+    },
+    "Vergleichsoperator": {
+      "enum": [
+        "gleich",
+        "ungleich",
+        "mindestens",
+        "hoechstens",
+        "groesser",
+        "kleiner",
+        "enthaelt",
+        "enthaelt-nicht"
+      ],
+      "type": "string"
+    },
+    "Weihevergabe": {
+      "additionalProperties": false,
+      "properties": {
+        "geweiht": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "moralkodex": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "moralkodex_wert": {
+          "format": "int16",
+          "maximum": 12,
+          "minimum": 3,
+          "type": "integer"
+        },
+        "quelle": {
+          "$ref": "#/$defs/Quellenreferenz"
+        },
+        "verpflichtungen": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        },
+        "weihe": {
+          "$ref": "#/$defs/RegeldatenKatalogreferenz"
+        }
+      },
+      "required": [
+        "weihe",
+        "geweiht",
+        "moralkodex",
+        "moralkodex_wert",
+        "verpflichtungen",
+        "quelle"
+      ],
+      "type": "object"
+    },
+    "Wertausdruck": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "ganzzahl",
+              "type": "string"
+            },
+            "wert": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "typ",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "dezimalzahl",
+              "type": "string"
+            },
+            "wert": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "typ",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "wahrheitswert",
+              "type": "string"
+            },
+            "wert": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "typ",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "text",
+              "type": "string"
+            },
+            "wert": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "eigenschaft": {
+              "$ref": "#/$defs/RegelEigenschaft"
+            },
+            "typ": {
+              "const": "eigenschaft",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "eigenschaft"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "sozialstatus",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "ini-basis",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bedingung": {
+              "$ref": "#/$defs/Bedingung"
+            },
+            "dann": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "sonst": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "typ": {
+              "const": "wenn",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "bedingung",
+            "dann",
+            "sonst"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "geschlecht",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "magiestatus",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "merkmal": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "merkmalswert",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "merkmal"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "fertigkeit": {
+              "$ref": "#/$defs/RegeldatenKatalogreferenz"
+            },
+            "typ": {
+              "const": "fertigkeitswert",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "fertigkeit"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "summe",
+              "type": "string"
+            },
+            "werte": {
+              "items": {
+                "$ref": "#/$defs/Wertausdruck"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "typ",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "links": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "rechts": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "typ": {
+              "const": "differenz",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "links",
+            "rechts"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "produkt",
+              "type": "string"
+            },
+            "werte": {
+              "items": {
+                "$ref": "#/$defs/Wertausdruck"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "typ",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "nenner": {
+              "$ref": "#/$defs/Wertausdruck"
+            },
+            "typ": {
+              "const": "quotient",
+              "type": "string"
+            },
+            "zaehler": {
+              "$ref": "#/$defs/Wertausdruck"
+            }
+          },
+          "required": [
+            "typ",
+            "zaehler",
+            "nenner"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "minimum",
+              "type": "string"
+            },
+            "werte": {
+              "items": {
+                "$ref": "#/$defs/Wertausdruck"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "typ",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "typ": {
+              "const": "maximum",
+              "type": "string"
+            },
+            "werte": {
+              "items": {
+                "$ref": "#/$defs/Wertausdruck"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "typ",
+            "werte"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "art": {
+              "$ref": "#/$defs/Rundungsart"
+            },
+            "typ": {
+              "const": "rundung",
+              "type": "string"
+            },
+            "wert": {
+              "$ref": "#/$defs/Wertausdruck"
+            }
+          },
+          "required": [
+            "typ",
+            "art",
+            "wert"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "detail": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "grund": {
+              "$ref": "#/$defs/OffenerGrund"
+            },
+            "quelle": {
+              "$ref": "#/$defs/Quellenreferenz"
+            },
+            "typ": {
+              "const": "ausstehend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "typ",
+            "grund",
+            "detail",
+            "quelle"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Wertziel": {
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "$ref": "#/$defs/Wertzielart"
+        },
+        "eigenschaft": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegelEigenschaft"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KatalogId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "art"
+      ],
+      "type": "object"
+    },
+    "Wertzielart": {
+      "enum": [
+        "eigenschaft",
+        "grundwert",
+        "sozialstatus-minimum",
+        "sozialstatus-maximum",
+        "talentwert",
+        "sprachwert",
+        "asp",
+        "kap"
+      ],
+      "type": "string"
+    },
+    "Wuerfelausdruck": {
+      "additionalProperties": false,
+      "properties": {
+        "anzahl": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "bonus": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "seiten": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 2,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "anzahl",
+        "seiten",
+        "bonus"
+      ],
+      "type": "object"
+    },
+    "Wuerfelauswertungsart": {
+      "enum": [
+        "summe",
+        "je-wurf",
+        "zwei-wuerfe-gleichheit"
+      ],
+      "type": "string"
+    },
+    "Wuerfeltabelle": {
+      "additionalProperties": false,
+      "properties": {
+        "anzahl_wuerfe": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "auswertung": {
+          "$ref": "#/$defs/Wuerfelauswertungsart"
+        },
+        "bedingung": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bedingung"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eintraege": {
+          "items": {
+            "$ref": "#/$defs/Wuerfeltabelleneintrag"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/KatalogId"
+        },
+        "wurf": {
+          "$ref": "#/$defs/Wuerfelausdruck"
+        }
+      },
+      "required": [
+        "id",
+        "wurf",
+        "anzahl_wuerfe",
+        "auswertung",
+        "eintraege"
+      ],
+      "type": "object"
+    },
+    "Wuerfeltabelleneintrag": {
+      "additionalProperties": false,
+      "properties": {
+        "anzeig_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "bis": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "von": {
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "wert_id": {
+          "$ref": "#/$defs/KatalogId"
+        }
+      },
+      "required": [
+        "von",
+        "bis",
+        "anzeig_name",
+        "wert_id"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:heldenprogramm:regeldaten:v21:rassen",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Rasseneintrag"
+        },
+        "katalogart": {
+          "const": "rasse",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "eintrag": {
+          "$ref": "#/$defs/Rassenvariante"
+        },
+        "katalogart": {
+          "const": "rassenvariante",
+          "type": "string"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Schemaversion"
+        }
+      },
+      "required": [
+        "katalogart",
+        "schema_version",
+        "eintrag"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Rassendokument"
+}
