@@ -1696,6 +1696,15 @@ und Codebindung werden im Regelwerk unter `qa/alpha48-konsolidierung.md`
 festgehalten. Der dortige neutrale Auditübergang für die korrigierte
 Dokumentations-Linkzahl erhält die bisherigen Fachpins unverändert.
 
+Der Windows-Gesamtlauf zeigte außerdem eine widersprüchliche Zeitgrenze:
+Der Peraine-Referenzheld erreichte den Abschlussschritt, wurde aber vom
+globalen Fünf-Minuten-Limit abgebrochen. Der WDIO-Standard entspricht jetzt
+den dokumentierten zehn Minuten für vollständige Referenzhelden und
+Dateirundläufe. WDIO übernimmt das Limit vor Testbeginn; ein späteres
+`this.timeout(...)` kann seinen gestarteten Timer nicht verlängern.
+Vorab registrierte kürzere Grenzen, Prüfaussagen und Wiederholungen bleiben
+unverändert. Der private Konsolidierungsnachweis hält den erneuten Lauf fest.
+
 `CORE-005` bleibt `in-progress`: 724 Quellpakete sind vorhanden, aber noch
 nicht vollständig freigegeben. Als nächster begrenzter Fachauftrag folgt
 Gladiatorenstil mit ausdrücklicher Wahl Raufen/Ringen.
