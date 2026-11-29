@@ -2,12 +2,36 @@ use crate::katalog::{daten_schluessel, grundoption, ref_schluessel};
 use crate::{
     eingabefehler, enginefehler, referenz, Heldenentwurf, Regelpaket, WizardAenderungsfehler,
 };
-use heldenprogramm_contracts::{WizardPaketentscheidungDto, WizardPaketwahlgruppeDto};
-use heldenprogramm_domain::{Paketwahl, Sonderfertigkeitsherkunft};
+use heldenprogramm_contracts::{
+    WizardPaketentscheidungDto, WizardPaketwahlgruppeDto, WizardSonderfertigkeitsvarianteDto,
+};
+use heldenprogramm_domain::{
+    KatalogId, Katalogart, Katalogreferenz, Paketwahl, Sonderfertigkeitsherkunft,
+};
 use heldenprogramm_rule_engine::{ersatzverbilligungsangebote, ist_ersatzverbilligungswahl};
 use std::collections::BTreeSet;
 
 const PFAD: &str = "/sonderfertigkeiten/ersatzverbilligung";
+
+fn variantenreferenz(
+    paket: &Regelpaket,
+    parent: &KatalogId,
+    id: &KatalogId,
+) -> Option<Katalogreferenz> {
+    let definition = paket.kataloge.sonderfertigkeit.get(parent)?;
+    if !definition.exklusive_variantenwahl {
+        return None;
+    }
+    let variante = definition.varianten.iter().find(|v| &v.id == id)?;
+    let index = paket.referenzindex.sonderfertigkeit.get(parent)?;
+    Some(Katalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Sonderfertigkeit,
+        id: variante.id.clone(),
+        anzeig_name: variante.anzeig_name.clone(),
+        katalogversion: index.katalogversion.clone(),
+        quelle: variante.quelle.clone(),
+    })
+}
 
 pub(super) fn formular(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<WizardPaketwahlgruppeDto> {
     ersatzverbilligungsangebote(held, paket)
@@ -32,12 +56,24 @@ pub(super) fn formular(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<WizardPa
                         return None;
                     };
                     let schluessel = ref_schluessel(ziel)?;
+                    let variante = match &wahl.sonderfertigkeitsvariante {
+                        None => None,
+                        Some(referenz) => {
+                            let key = ref_schluessel(referenz)?;
+                            if variantenreferenz(paket, &schluessel.id, &key.id).as_ref()
+                                != Some(referenz)
+                            {
+                                return None;
+                            }
+                            Some(key.id)
+                        }
+                    };
                     gruppe
                         .optionen
                         .iter()
                         .filter_map(daten_schluessel)
                         .any(|o| o == schluessel)
-                        .then_some(schluessel)
+                        .then_some((schluessel, variante))
                 });
             let beleg = gruppe
                 .id
@@ -50,6 +86,21 @@ pub(super) fn formular(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<WizardPa
                 .filter_map(daten_schluessel)
                 .filter_map(|key| grundoption(paket, key))
                 .map(|mut option| {
+                    if let Some(definition) = paket
+                        .kataloge
+                        .sonderfertigkeit
+                        .get(&option.schluessel.id)
+                        .filter(|d| d.exklusive_variantenwahl)
+                    {
+                        option.sonderfertigkeitsvarianten = definition
+                            .varianten
+                            .iter()
+                            .map(|v| WizardSonderfertigkeitsvarianteDto {
+                                id: v.id.clone(),
+                                anzeig_name: v.anzeig_name.clone(),
+                            })
+                            .collect();
+                    }
                     if let Some(sf) = held.sonderfertigkeiten.iter().find(|sf| {
                         !sf.erworben
                             && sf.herkunft == Sonderfertigkeitsherkunft::Kultur
@@ -70,9 +121,12 @@ pub(super) fn formular(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<WizardPa
                 })
                 .collect();
             let aktuelle_wahl = WizardPaketentscheidungDto {
+                sonderfertigkeitsvariante: gewaehlt
+                    .as_ref()
+                    .and_then(|(_, variante)| variante.clone()),
                 ursprung: ursprung.clone(),
                 wahlgruppen_id: gruppe.id.clone(),
-                gewaehlt: gewaehlt.into_iter().collect(),
+                gewaehlt: gewaehlt.into_iter().map(|(key, _)| key).collect(),
                 punkteverteilung: None,
             };
             Some(WizardPaketwahlgruppeDto {
@@ -141,7 +195,23 @@ pub(super) fn setze_wahlen(
                 referenz(paket, key.katalogart, key.id.as_str())
             })
             .collect::<Result<_, _>>()?;
+        let sonderfertigkeitsvariante = wahl
+            .sonderfertigkeitsvariante
+            .as_ref()
+            .map(|id| {
+                wahl.gewaehlt
+                    .first()
+                    .and_then(|ziel| variantenreferenz(paket, &ziel.id, id))
+                    .ok_or_else(|| {
+                        eingabefehler(
+                            "Diese Ausprägung gehört nicht zur gewählten Ersatzfertigkeit.",
+                            PFAD,
+                        )
+                    })
+            })
+            .transpose()?;
         neu.push(Paketwahl {
+            sonderfertigkeitsvariante,
             ursprung: angebot.ursprung.clone(),
             wahlgruppen_id: wahl.wahlgruppen_id,
             gewaehlt,

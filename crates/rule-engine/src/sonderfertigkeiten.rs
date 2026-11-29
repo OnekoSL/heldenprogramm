@@ -183,6 +183,7 @@ pub(super) fn auspraegung_genuegt(
         return definition.varianten.iter().any(|v| &v.id == id);
     }
     definition.freie_auspraegung.is_none()
+        && !definition.exklusive_variantenwahl
         && (definition.varianten.is_empty()
             || (definition.aufenthalt_monate.is_none()
                 && definition.kosten.erwerbsstaffel.is_none()))
@@ -252,6 +253,15 @@ pub(super) fn ist_einsetzbar(
         let variante = sf.variante.as_ref().and_then(heldenreferenz_id);
         let profil = variante.and_then(|id| definition.varianten.iter().find(|v| &v.id == id));
         if !auspraegung_genuegt(sf, definition) {
+            return Some(false);
+        }
+        if definition.exklusive_variantenwahl
+            && held.sonderfertigkeiten.iter().any(|andere| {
+                andere.erworben
+                    && heldenreferenz_id(&andere.katalog) == Some(id)
+                    && andere.variante.as_ref().and_then(heldenreferenz_id) != variante
+            })
+        {
             return Some(false);
         }
         if !lernbeleg_genuegt(sf, definition) {

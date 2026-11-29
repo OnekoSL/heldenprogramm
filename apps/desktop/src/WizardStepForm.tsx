@@ -190,12 +190,34 @@ function Ersatzverbilligungswahl({
   renderSource: (source: Quellenreferenz) => ReactNode;
 }) {
   const option = gruppe.optionen.find(
-    (o) => o.schluessel.id === wahl.gewaehlt[0]?.id,
+    (o) =>
+      o.schluessel.id === wahl.gewaehlt[0]?.id &&
+      o.schluessel.katalogart === wahl.gewaehlt[0]?.katalogart,
+  );
+  const varianten = option?.sonderfertigkeitsvarianten ?? [];
+  const variante = wahl.sonderfertigkeitsvariante ?? "";
+  const varianteVeraltet = Boolean(
+    variante && !varianten.some((v) => v.id === variante),
+  );
+  const berechnetesZiel = gruppe.aktuelle_wahl.gewaehlt[0];
+  const berechnungAktuell = Boolean(
+    option &&
+    wahl.gewaehlt.length === 1 &&
+    !varianteVeraltet &&
+    (varianten.length === 0 || variante) &&
+    gruppe.aktuelle_wahl.gewaehlt.length === 1 &&
+    option.schluessel.id === berechnetesZiel?.id &&
+    option.schluessel.katalogart === berechnetesZiel?.katalogart &&
+    (wahl.sonderfertigkeitsvariante ?? null) ===
+      (gruppe.aktuelle_wahl.sonderfertigkeitsvariante ?? null),
   );
   return (
     <fieldset className="wide-field" data-wahlgruppe={gruppe.id}>
       <legend>{gruppe.titel}</legend>
-      <p className="form-help">Die Auswahl vergibt eine Verbilligung.</p>
+      <p className="form-help">
+        Die vollständige Auswahl ordnet eine Verbilligung zu. Der Erwerb ist
+        eine eigene Entscheidung.
+      </p>
       <label>
         Ersatzfertigkeit
         <select
@@ -209,6 +231,11 @@ function Ersatzverbilligungswahl({
             onChange({
               ...wahl,
               gewaehlt: gewaehlt ? [gewaehlt.schluessel] : [],
+              sonderfertigkeitsvariante:
+                gewaehlt?.schluessel.id === wahl.gewaehlt[0]?.id &&
+                (gewaehlt?.sonderfertigkeitsvarianten?.length ?? 0) > 0
+                  ? (wahl.sonderfertigkeitsvariante ?? null)
+                  : null,
             });
           }}
         >
@@ -220,11 +247,49 @@ function Ersatzverbilligungswahl({
           ))}
         </select>
       </label>
-      {option?.gruende.map((grund) => (
-        <p className="form-help" key={grund}>
-          {grund}
+      {varianten.length > 0 && (
+        <label>
+          Ausprägung der Ersatzfertigkeit
+          <select
+            aria-label="Ausprägung der Ersatzfertigkeit"
+            value={variante}
+            onChange={(e) =>
+              onChange({
+                ...wahl,
+                sonderfertigkeitsvariante: e.target.value || null,
+              })
+            }
+          >
+            <option value="">Ausprägung wählen</option>
+            {varianteVeraltet && (
+              <option value={variante}>Bisherige Auswahl: {variante}</option>
+            )}
+            {varianten.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.anzeig_name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {option && varianteVeraltet && (
+        <p role="alert">
+          Die gespeicherte Ausprägung passt nicht zur Ersatzfertigkeit. Bitte
+          erneut wählen.
         </p>
-      ))}
+      )}
+      {berechnungAktuell
+        ? option?.gruende.map((grund) => (
+            <p className="form-help" key={grund}>
+              {grund}
+            </p>
+          ))
+        : gruppe.optionen.length > 0 && (
+            <p className="form-help">
+              Die Kosten werden nach Übernahme der vollständigen Auswahl
+              berechnet.
+            </p>
+          )}
       {option && renderSource(option.quelle)}
       {gruppe.optionen.length === 0 && (
         <p className="form-help">

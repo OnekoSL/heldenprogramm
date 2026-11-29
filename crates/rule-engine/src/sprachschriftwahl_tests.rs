@@ -22,6 +22,7 @@ fn definition(p: &mut Regelpaket) -> &mut SprachSchriftwahl {
 }
 fn wahl(p: &Regelpaket, g: &str, ziele: &[&str]) -> Paketwahl {
     Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung: referenz(p, Katalogart::Profession, "neutrale-profession"),
         wahlgruppen_id: id(&format!("sprachblock-{g}")),
         gewaehlt: ziele
@@ -567,6 +568,7 @@ fn zusatz_held(p: &Regelpaket, erste: &[&str], schrift: &[&str], zweite: &[&str]
     let ursprung = referenz(p, Katalogart::Professionsvariante, PROFIL);
     a.professionsvarianten = vec![ursprung.clone()];
     a.paketwahlen.push(Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung,
         wahlgruppen_id: id(ZWEITSPRACHE),
         gewaehlt: zweite

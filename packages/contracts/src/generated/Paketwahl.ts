@@ -2,4 +2,8 @@
 import type { KatalogId } from "./KatalogId";
 import type { Katalogreferenz } from "./Katalogreferenz";
 
-export type Paketwahl = { ursprung: Katalogreferenz, wahlgruppen_id: KatalogId, gewaehlt: Array<Katalogreferenz>, punkteverteilung: { [key in KatalogId]: number } | null, };
+export type Paketwahl = {
+/**
+ * Explizite Ausprägung der einzelnen SF einer Ersatzverbilligungswahl.
+ */
+sonderfertigkeitsvariante?: Katalogreferenz | null, ursprung: Katalogreferenz, wahlgruppen_id: KatalogId, gewaehlt: Array<Katalogreferenz>, punkteverteilung: { [key in KatalogId]: number } | null, };

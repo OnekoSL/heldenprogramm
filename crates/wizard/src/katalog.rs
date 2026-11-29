@@ -95,6 +95,7 @@ pub(super) fn grundoption(
 ) -> Option<WizardPaketoptionDto> {
     let index = indexeintrag(paket, key.katalogart, &key.id)?;
     Some(WizardPaketoptionDto {
+        sonderfertigkeitsvarianten: Vec::new(),
         suchbegriffe: vec![key.id.as_str().replace('-', " ")],
         schluessel: key,
         anzeig_name: index.anzeig_name.clone(),
@@ -296,6 +297,7 @@ pub(super) fn aktueller_entwurf(
             urspruenge
                 .contains(&ursprung)
                 .then(|| WizardPaketentscheidungDto {
+                    sonderfertigkeitsvariante: None,
                     ursprung,
                     wahlgruppen_id: wahl.wahlgruppen_id.clone(),
                     gewaehlt: wahl.gewaehlt.iter().filter_map(ref_schluessel).collect(),
@@ -731,6 +733,7 @@ pub(super) fn formular(
                 .find(|w| w.ursprung == ursprung && w.wahlgruppen_id == gruppe.id)
                 .cloned()
                 .unwrap_or_else(|| WizardPaketentscheidungDto {
+                    sonderfertigkeitsvariante: None,
                     ursprung: ursprung.clone(),
                     wahlgruppen_id: gruppe.id.clone(),
                     gewaehlt: Vec::new(),
@@ -1106,7 +1109,14 @@ pub(super) fn anwenden(
             .is_some_and(|u| u.katalogart == basisart || u.katalogart == variantenart)
     });
     for wahl in &a.paketwahlen {
+        if wahl.sonderfertigkeitsvariante.is_some() {
+            return Err(eingabefehler(
+                "Eine Sonderfertigkeitsvariante gehört nur zu einer Ersatzverbilligungswahl.",
+                "/auswahlen/paketwahlen",
+            ));
+        }
         kontextwahlen.push(heldenprogramm_domain::Paketwahl {
+            sonderfertigkeitsvariante: None,
             ursprung: referenz(paket, wahl.ursprung.katalogart, wahl.ursprung.id.as_str())?,
             wahlgruppen_id: wahl.wahlgruppen_id.clone(),
             gewaehlt: wahl
@@ -1186,6 +1196,7 @@ pub(super) fn anwenden(
             ));
         }
         neu.push(heldenprogramm_domain::Paketwahl {
+            sonderfertigkeitsvariante: None,
             ursprung: angebot.ursprung.clone(),
             wahlgruppen_id: wahl.wahlgruppen_id,
             gewaehlt: wahl
@@ -1633,6 +1644,7 @@ mod tests {
         ]
         .into_iter()
         .map(|(g, ts)| WizardPaketentscheidungDto {
+            sonderfertigkeitsvariante: None,
             ursprung: ursprung.clone(),
             wahlgruppen_id: katalog_id(&format!("neutrale-wahl-{g}")),
             gewaehlt: ts

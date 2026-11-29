@@ -10,7 +10,11 @@ import type { Sonderfertigkeitsmarker } from "./Sonderfertigkeitsmarker";
 import type { Sonderfertigkeitsvariante } from "./Sonderfertigkeitsvariante";
 import type { Sonderfertigkeitswirkung } from "./Sonderfertigkeitswirkung";
 
-export type Sonderfertigkeitseintrag = { id: KatalogId, anzeig_name: string, kategorie: Sonderfertigkeitskategorie, marker: Array<Sonderfertigkeitsmarker>, voraussetzungen: Array<Bedingung>, verbreitung: Regelverbreitung, kosten: Sonderfertigkeitskosten, varianten: Array<Sonderfertigkeitsvariante>,
+export type Sonderfertigkeitseintrag = {
+/**
+ * Genau eine ausdrückliche Variante; die SF ist variantenübergreifend einmalig.
+ */
+exklusive_variantenwahl?: boolean, id: KatalogId, anzeig_name: string, kategorie: Sonderfertigkeitskategorie, marker: Array<Sonderfertigkeitsmarker>, voraussetzungen: Array<Bedingung>, verbreitung: Regelverbreitung, kosten: Sonderfertigkeitskosten, varianten: Array<Sonderfertigkeitsvariante>,
 /**
  * Beschreibung einer ausdrücklich benannten, nicht katalogisierten Ausprägung.
  */

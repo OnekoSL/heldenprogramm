@@ -46,6 +46,11 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     }
 
     for (id, sf) in &paket.kataloge.sonderfertigkeit {
+        if sf.exklusive_variantenwahl && !exklusive_variantenwahl_gueltig(sf, paket) {
+            problem(&mut probleme, "SF_EXKLUSIVE_VARIANTENWAHL_UNGUELTIG",
+                &format!("/kataloge/sonderfertigkeit/{}/exklusive_variantenwahl", id.as_str()),
+                &sf.quelle, "Eine exklusive Variantenwahl benötigt eine SF ab Schema 27 mit festen Varianten ohne eigene Kosten oder freie Ausprägung.");
+        }
         pruefe_ersatzverbilligungsziele(sf, paket, &mut probleme);
         if let crate::Regelverbreitung::Speziell { regel } = &sf.verbreitung {
             crate::ritual_validation::pruefe_belege(
@@ -193,6 +198,19 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     probleme
 }
 
+fn exklusive_variantenwahl_gueltig(sf: &Sonderfertigkeitseintrag, paket: &Regelpaket) -> bool {
+    paket.manifest.schema_version.wert() >= 27
+        && paket
+            .referenzindex
+            .sonderfertigkeit
+            .get(&sf.id)
+            .and_then(|i| i.ursprungs_schema_version)
+            .is_some_and(|v| v.wert() >= 27)
+        && !sf.varianten.is_empty()
+        && sf.varianten.iter().all(|v| v.kosten.is_none())
+        && sf.freie_auspraegung.is_none()
+}
+
 fn pruefe_ersatzverbilligungsziele(
     quelle: &Sonderfertigkeitseintrag,
     paket: &Regelpaket,
@@ -227,7 +245,16 @@ fn pruefe_ersatzverbilligungsziele(
                     .sonderfertigkeit
                     .get(id)
                     .is_some_and(|definition| {
-                        definition.varianten.is_empty() && definition.freie_auspraegung.is_none()
+                        definition.freie_auspraegung.is_none()
+                            && (definition.varianten.is_empty()
+                                || (definition.exklusive_variantenwahl
+                                    && exklusive_variantenwahl_gueltig(definition, paket)
+                                    && paket
+                                        .referenzindex
+                                        .sonderfertigkeit
+                                        .get(&quelle.id)
+                                        .and_then(|i| i.ursprungs_schema_version)
+                                        .is_some_and(|v| v.wert() >= 27)))
                     })
         });
     if !gueltig {
@@ -236,7 +263,7 @@ fn pruefe_ersatzverbilligungsziele(
             "SF_ERSATZVERBILLIGUNGSZIELE_UNGUELTIG",
             &format!("/kataloge/sonderfertigkeit/{}/ersatzverbilligungsziele", quelle.id.as_str()),
             &quelle.quelle,
-            "Ersatzverbilligungsziele ab Schema 26 benötigen eine übertragbare Grund-SF und eindeutige aufgelöste andere Grund-SF.",
+            "Ersatzverbilligungsziele ab Schema 26 benötigen eine übertragbare Grund-SF und eindeutige andere Grund-SF; exklusive Varianten benötigen Quelle und Ziel ab Schema 27.",
         );
     }
 }

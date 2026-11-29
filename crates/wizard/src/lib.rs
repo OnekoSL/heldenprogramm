@@ -223,6 +223,7 @@ fn wende_rohe_aenderung_an(
             auswahlen
                 .paketwahlen
                 .push(heldenprogramm_domain::Paketwahl {
+                    sonderfertigkeitsvariante: None,
                     ursprung: referenz(paket, Katalogart::Kultur, KULTUR_ID)?,
                     wahlgruppen_id: katalog_id(KULTURWAHL_ID),
                     gewaehlt: vec![referenz(

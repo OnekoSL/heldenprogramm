@@ -191,29 +191,30 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 Stand: 2026-11-29. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 26 / 0.2.0-alpha.48**. Die Abnahme vom 2026-11-24 bestätigt alle
+**Schema 27 / 0.2.0-alpha.49**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
 Ersatzverbilligungswahl für Hammerfaust aufgelöst; die beiden Frauenwerte-Pfade
-benötigen diese Wahl nicht. Die Teilnachweise und ihre verbleibenden Grenzen
+benötigen diese Wahl nicht. Alpha.49 ergänzt Gladiatorenstil als weiteres Ziel:
+Die ausdrückliche Wahl Raufen/Ringen bindet die Vergünstigung an genau diese
+Ausprägung einer einzelnen Stilkenntnis. Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
 Der Stand umfasst außerdem die Fernhändler-/Kauffahrer-Referenzen, die
 Professionszugänge der Mittelländischen Landbevölkerung, beide Peraine-Noviziate,
 die erweiterten Hirtenprofile, Novadi-Kulturprofile und Oasen, Beni Dervez,
 die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
-Konsolidierung ergänzt keine weitere Fachregel.
+Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
+Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha48 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha49 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
-**Nächster Fachauftrag:** Gladiatorenstil als weitere gleichpreisige
-Ersatzfertigkeit mit ausdrücklicher Wahl zwischen Raufen und Ringen ergänzen.
-Dafür sind Datenvertrag, Regelkern, Wizard und Abnahme gemeinsam zu erweitern.
-Die Kampfwertwirkung der Stile und weitere offene Merkmalsdefinitionen sind
+**Nächster Fachauftrag:** die Kampfwertwirkungen der waffenlosen Stile
+quellengebunden auswerten und getrennt abnehmen. Weitere offene Merkmalsdefinitionen sind
 weiterhin gesondert nachzuweisen. Maßgeblich sind der
 [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md) und die privaten
 Abnahmematrizen.
@@ -1708,3 +1709,37 @@ unverändert. Der private Konsolidierungsnachweis hält den erneuten Lauf fest.
 `CORE-005` bleibt `in-progress`: 724 Quellpakete sind vorhanden, aber noch
 nicht vollständig freigegeben. Als nächster begrenzter Fachauftrag folgt
 Gladiatorenstil mit ausdrücklicher Wahl Raufen/Ringen.
+
+### Gladiatorenstil mit Talentfestlegung (2026-11-29)
+
+Schema 27 / `0.2.0-alpha.49` ergänzt Gladiatorenstil als weiteres geprüftes
+Ersatzverbilligungsziel. Der Wizard verlangt zuerst die Ersatzfertigkeit und
+dann ausdrücklich Raufen oder Ringen. Fehlende Talentwahl bleibt offen und
+erzeugt keine Vergünstigung. Beim Wechsel der Ersatzfertigkeit entfällt die
+vorherige Ausprägung; gespeicherte gültige Entscheidungen werden wieder angezeigt.
+
+Das optionale Datenmerkmal `exklusive_variantenwahl` bindet die beiden
+Ausprägungen an eine einzelne Kenntnis. Ein zweiter Erwerb über die andere
+Ausprägung ist nicht zulässig. Ein eigener Kauf ersetzt keine fehlende
+Ersatzentscheidung. Quelle, Ziel und Variante bestimmen gemeinsam den Rabatt;
+Rücknahme und Quellenwechsel erhalten eigene Käufe und berechnen deren
+geltenden Preis neu. Wiederholte Auswertung und Dateirundlauf erzeugen keine
+zusätzlichen Rabattinstanzen. Frühere Schema-26-Entscheidungen bleiben lesbar.
+
+Die belegten Einsatzvoraussetzungen und Preise stehen in der privaten
+Quellen- und Fallmatrix. Die Talentfestlegung und die beschreibende Stilregel
+werden gespeichert. Die tatsächliche Berechnung der Stilboni auf AT/PA bleibt
+ein gesonderter Fachauftrag.
+
+[ADR 0044](docs/adr/0044-exklusive-sf-varianten-und-ersatzwahl.md) beschreibt
+die generischen Verträge. Quellen, Fallmatrix und Prüfergebnisse stehen in
+`regelwerk/qa/gladiatorenstil.md`. `RKP-Alpha49 starten.bat` öffnet das neue
+Arbeitsregelpaket; Alpha.48 und frühere Starter bleiben historische Stände.
+Die Abnahme umfasst 25 private Sonderfertigkeitsfälle, drei zusätzliche
+Kompatibilitätsfälle gegen die unveränderte Alpha.48-Datei und acht
+Windows-Szenarien: beide Talentfestlegungen sowie alle sechs bisherigen
+Wüstenkrieger-/Achmad’Sunni-Abschlüsse einschließlich Dateirundlauf.
+Beide Gesamtchecks sind bestanden, einschließlich 79 Oberflächentests und
+normalem Windows-Produktionsbuild. Die private Abnahme dokumentiert den
+genauen Prüfumfang und die Paketprüfsummen.
+CORE-005 bleibt `in-progress`.

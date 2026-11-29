@@ -38,7 +38,17 @@ pub enum WizardAuswahlstatus {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub struct WizardSonderfertigkeitsvarianteDto {
+    pub id: KatalogId,
+    pub anzeig_name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct WizardPaketoptionDto {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub sonderfertigkeitsvarianten: Vec<WizardSonderfertigkeitsvarianteDto>,
     pub schluessel: WizardKatalogschluesselDto,
     pub anzeig_name: String,
     pub kategorie: String,
@@ -53,6 +63,9 @@ pub struct WizardPaketoptionDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WizardPaketentscheidungDto {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional = nullable)]
+    pub sonderfertigkeitsvariante: Option<KatalogId>,
     pub ursprung: WizardKatalogschluesselDto,
     pub wahlgruppen_id: KatalogId,
     pub gewaehlt: Vec<WizardKatalogschluesselDto>,

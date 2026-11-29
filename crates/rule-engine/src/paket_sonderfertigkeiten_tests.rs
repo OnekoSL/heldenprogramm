@@ -72,6 +72,7 @@ fn ersatzwahl(paket: &Regelpaket, held: &Heldenentwurf) -> Paketwahl {
         .try_into()
         .unwrap();
     Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung: angebot.ursprung,
         wahlgruppen_id: angebot.gruppe.id,
         gewaehlt: vec![referenz(paket, Katalogart::Sonderfertigkeit, ERSATZZIEL)],
@@ -81,6 +82,417 @@ fn ersatzwahl(paket: &Regelpaket, held: &Heldenentwurf) -> Paketwahl {
 
 fn hat_ersatzfehler(held: &Heldenentwurf, code: &str) -> bool {
     held.pruefergebnisse.iter().any(|r| r.code.as_str() == code)
+}
+
+fn exklusiver_ersatzfall() -> (Regelpaket, Heldenentwurf) {
+    let (mut paket, held) = ersatzfall();
+    paket.manifest.schema_version = Schemaversion::V27;
+    let ziel = paket
+        .kataloge
+        .sonderfertigkeit
+        .get_mut(&KatalogId::neu(ERSATZZIEL).unwrap())
+        .unwrap();
+    ziel.exklusive_variantenwahl = true;
+    ziel.varianten = ["parameter-a", "parameter-b"]
+        .map(|id| Sonderfertigkeitsvariante {
+            id: KatalogId::neu(id).unwrap(),
+            anzeig_name: id.into(),
+            voraussetzungen: Vec::new(),
+            verbreitung: None,
+            kosten: None,
+            quelle: ziel.quelle.clone(),
+        })
+        .into();
+    for id in [ERSATZQUELLE, ERSATZZIEL] {
+        paket
+            .referenzindex
+            .sonderfertigkeit
+            .get_mut(&KatalogId::neu(id).unwrap())
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V27);
+    }
+    (paket, held)
+}
+
+fn ersatzvariante(paket: &Regelpaket, id: &str) -> Katalogreferenz {
+    crate::paket_sonderfertigkeiten::variantenreferenz(
+        paket,
+        &KatalogId::neu(ERSATZZIEL).unwrap(),
+        &KatalogId::neu(id).unwrap(),
+    )
+    .unwrap()
+}
+
+fn exklusiver_kauf(paket: &Regelpaket, id: &str) -> Sonderfertigkeitszustand {
+    let mut kauf = parameterkauf(paket, id);
+    kauf.katalog = referenz(paket, Katalogart::Sonderfertigkeit, ERSATZZIEL);
+    kauf.variante = Some(ersatzvariante(paket, id));
+    kauf
+}
+
+#[test]
+fn exklusive_ersatzwahl_bleibt_ohne_festlegung_offen_und_bindet_beide_varianten() {
+    let (paket, mut held) = exklusiver_ersatzfall();
+    let wahl = ersatzwahl(&paket, &held);
+    let json = serde_json::to_value(&wahl).unwrap();
+    assert!(json.get("sonderfertigkeitsvariante").is_none());
+    assert_eq!(serde_json::from_value::<Paketwahl>(json).unwrap(), wahl);
+    held.auswahlen.as_mut().unwrap().paketwahlen.push(wahl);
+    let offen = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert!(hat_ersatzfehler(&offen, "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"));
+    assert!(!hat_ersatzfehler(
+        &offen,
+        "SF_ERSATZVERBILLIGUNG_WAHL_UNGUELTIG"
+    ));
+    assert!(!offen
+        .sonderfertigkeiten
+        .iter()
+        .any(|s| heldenreferenz_id(&s.katalog).is_some_and(|id| id.as_str() == ERSATZZIEL)));
+    let abgleich = gleiche_heldenentwurf_nach_aenderung_ab(
+        &offen,
+        &paket,
+        Erstellungsschritt::VorNachteileUndSonderfertigkeiten,
+    )
+    .unwrap();
+    assert_eq!(abgleich.heldenentwurf.auswahlen, offen.auswahlen);
+    for id in ["parameter-a", "parameter-b"] {
+        held.auswahlen.as_mut().unwrap().paketwahlen[0].sonderfertigkeitsvariante =
+            Some(ersatzvariante(&paket, id));
+        let fertig = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert!(!hat_ersatzfehler(
+            &fertig,
+            "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"
+        ));
+        let sf = fertig
+            .sonderfertigkeiten
+            .iter()
+            .find(|s| heldenreferenz_id(&s.katalog).is_some_and(|id| id.as_str() == ERSATZZIEL))
+            .unwrap();
+        assert_eq!(
+            sf.variante,
+            held.auswahlen.as_ref().unwrap().paketwahlen[0].sonderfertigkeitsvariante
+        );
+        assert_eq!(
+            (sf.erworben, sf.effektive_ap_kosten, sf.effektive_gp_kosten),
+            (false, 75, Some(2))
+        );
+        assert_eq!(
+            serde_json::from_slice::<Heldenentwurf>(&serde_json::to_vec(&fertig).unwrap()).unwrap(),
+            fertig
+        );
+        assert_eq!(werte_heldenentwurf_aus(&fertig, &paket).unwrap(), fertig);
+    }
+}
+
+#[test]
+fn exklusive_ersatzwahl_wechselt_nur_rabatt_und_bewahrt_den_kauf() {
+    let (paket, mut held) = exklusiver_ersatzfall();
+    let mut wahl = ersatzwahl(&paket, &held);
+    wahl.sonderfertigkeitsvariante = Some(ersatzvariante(&paket, "parameter-a"));
+    held.auswahlen.as_mut().unwrap().paketwahlen.push(wahl);
+    let kauf = exklusiver_kauf(&paket, "parameter-a");
+    let instanz = kauf.instanz_id.clone();
+    held.sonderfertigkeiten.push(kauf);
+    held = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert_eq!(
+        held.sonderfertigkeiten
+            .iter()
+            .find(|s| s.instanz_id == instanz)
+            .unwrap()
+            .effektive_ap_kosten,
+        75
+    );
+    held.auswahlen.as_mut().unwrap().paketwahlen[0].sonderfertigkeitsvariante =
+        Some(ersatzvariante(&paket, "parameter-b"));
+    held = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    let kauf = held
+        .sonderfertigkeiten
+        .iter()
+        .find(|s| s.instanz_id == instanz)
+        .unwrap();
+    assert_eq!(kauf.variante, Some(ersatzvariante(&paket, "parameter-a")));
+    assert_eq!(kauf.effektive_ap_kosten, 150);
+    assert_eq!(werte_heldenentwurf_aus(&held, &paket).unwrap(), held);
+    held.auswahlen.as_mut().unwrap().profession = None;
+    let abgleich =
+        gleiche_heldenentwurf_nach_aenderung_ab(&held, &paket, Erstellungsschritt::Profession)
+            .unwrap();
+    assert!(abgleich
+        .heldenentwurf
+        .auswahlen
+        .as_ref()
+        .unwrap()
+        .paketwahlen
+        .is_empty());
+    assert!(abgleich
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|v| v.art == Folgeentscheidungsart::Paketwahl));
+    let kauf = abgleich
+        .heldenentwurf
+        .sonderfertigkeiten
+        .iter()
+        .find(|s| s.instanz_id == instanz)
+        .unwrap();
+    assert!(kauf.erworben);
+    assert_eq!(kauf.variante, Some(ersatzvariante(&paket, "parameter-a")));
+    assert_eq!(kauf.effektive_ap_kosten, 150);
+}
+
+#[test]
+fn exklusive_ersatzableitung_bewahrt_echte_und_fremde_eingaben_als_konflikt() {
+    let (paket, mut held) = exklusiver_ersatzfall();
+    let mut wahl = ersatzwahl(&paket, &held);
+    wahl.sonderfertigkeitsvariante = Some(ersatzvariante(&paket, "parameter-a"));
+    held.auswahlen.as_mut().unwrap().paketwahlen.push(wahl);
+    let fertig = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    let original = fertig
+        .sonderfertigkeiten
+        .iter()
+        .find(|s| !s.erworben)
+        .unwrap();
+    assert!(crate::ersatzverbilligung::ist_abgeleiteter_ersatzrabatt(
+        original,
+        &paket,
+        fertig.auswahlen.as_ref()
+    ));
+    for fall in 0..7 {
+        let mut eingabe = original.clone();
+        match fall {
+            0 => eingabe.erworben = true,
+            1 => {
+                eingabe.lernbeleg = Some(Sonderfertigkeitslernbeleg {
+                    monate: 1,
+                    laengere_unterbrechungen: false,
+                    anerkannt: false,
+                    begruendung: String::new(),
+                    reisebeleg: false,
+                })
+            }
+            2 => eingabe.freie_auspraegung = Some("Eigene Benennung".into()),
+            3 => eingabe.herkunft = Sonderfertigkeitsherkunft::Profession,
+            4 => eingabe.instanz_id = InstanzId::neu("paket-rabatt:fremde-quelle").unwrap(),
+            5 => {
+                eingabe.rabattquellen = vec![Rabattbeleg::neu(format!(
+                    "ersatzverbilligung:fremde-kultur:{ERSATZQUELLE}"
+                ))
+                .unwrap()]
+            }
+            _ => {
+                if let Some(Katalogreferenz::Aufgeloest { katalogart, .. }) = &mut eingabe.variante
+                {
+                    *katalogart = Katalogart::Fertigkeit;
+                }
+            }
+        }
+        assert!(!crate::ersatzverbilligung::ist_abgeleiteter_ersatzrabatt(
+            &eingabe,
+            &paket,
+            fertig.auswahlen.as_ref()
+        ));
+        let mut roh = fertig.clone();
+        roh.sonderfertigkeiten.retain(|s| s.erworben);
+        roh.sonderfertigkeiten.push(eingabe.clone());
+        let neu = werte_heldenentwurf_aus(&roh, &paket).unwrap();
+        assert!(neu
+            .sonderfertigkeiten
+            .iter()
+            .any(|s| s.instanz_id == eingabe.instanz_id
+                && s.variante == eingabe.variante
+                && s.erworben == eingabe.erworben
+                && s.lernbeleg == eingabe.lernbeleg
+                && s.freie_auspraegung == eingabe.freie_auspraegung
+                && !s.einsetzbar));
+        assert!(neu
+            .pruefergebnisse
+            .iter()
+            .any(|r| r.code.as_str() == "SF_VERGABE_VERWAIST"));
+    }
+}
+
+#[test]
+fn exklusive_sf_verlangt_variante_und_verhindert_zweiten_erwerb() {
+    let (paket, mut held) = exklusiver_ersatzfall();
+    let mut kauf = exklusiver_kauf(&paket, "parameter-a");
+    kauf.variante = None;
+    held.sonderfertigkeiten.push(kauf);
+    let unbestimmt = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert!(hat_ersatzfehler(&unbestimmt, "SF_VARIANTE_UNGUELTIG"));
+    for ids in [
+        ["parameter-a", "parameter-b"],
+        ["parameter-b", "parameter-a"],
+    ] {
+        held.sonderfertigkeiten = ids.map(|id| exklusiver_kauf(&paket, id)).into();
+        let doppelt = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert!(hat_ersatzfehler(&doppelt, "SF_DOPPELT"));
+        let kauefe = doppelt
+            .sonderfertigkeiten
+            .iter()
+            .filter(|s| s.herkunft == Sonderfertigkeitsherkunft::Gekauft)
+            .collect::<Vec<_>>();
+        assert_eq!(kauefe.len(), 2);
+        assert!(kauefe.iter().all(|s| !s.einsetzbar));
+        assert_eq!(
+            kauefe.iter().filter(|s| s.effektive_ap_kosten > 0).count(),
+            1
+        );
+        assert_eq!(werte_heldenentwurf_aus(&doppelt, &paket).unwrap(), doppelt);
+    }
+}
+
+#[test]
+fn exklusive_ersatzwahl_bindet_beim_paketwechsel_neu_und_meldet_entfallene_variante() {
+    let (paket, mut held) = exklusiver_ersatzfall();
+    let mut wahl = ersatzwahl(&paket, &held);
+    wahl.sonderfertigkeitsvariante = Some(ersatzvariante(&paket, "parameter-a"));
+    held.auswahlen.as_mut().unwrap().paketwahlen.push(wahl);
+    held = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    let vorher = held.clone();
+    let mut json = serde_json::to_value(&paket).unwrap();
+    json["manifest"]["paket_version"] = serde_json::json!("0.9.0");
+    for katalog in json["referenzindex"].as_object_mut().unwrap().values_mut() {
+        for eintrag in katalog.as_object_mut().unwrap().values_mut() {
+            eintrag["katalogversion"] = serde_json::json!("0.9.0");
+        }
+    }
+    let mut neu: Regelpaket = serde_json::from_value(json).unwrap();
+    let wechsel = berechne_regelpaketwechsel(&held, &neu).unwrap();
+    assert_eq!(held, vorher);
+    assert!(wechsel
+        .verworfene_folgeentscheidungen
+        .iter()
+        .all(|v| v.art != Folgeentscheidungsart::Paketwahl));
+    let wahl = &wechsel
+        .heldenentwurf
+        .auswahlen
+        .as_ref()
+        .unwrap()
+        .paketwahlen[0];
+    assert_eq!(
+        wahl.sonderfertigkeitsvariante,
+        Some(ersatzvariante(&neu, "parameter-a"))
+    );
+    assert!(
+        matches!(&wahl.sonderfertigkeitsvariante, Some(Katalogreferenz::Aufgeloest { katalogversion, .. }) if katalogversion.as_str() == "0.9.0")
+    );
+    assert!(!hat_ersatzfehler(
+        &wechsel.heldenentwurf,
+        "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"
+    ));
+    assert!(wechsel
+        .heldenentwurf
+        .sonderfertigkeiten
+        .iter()
+        .any(|s| !s.erworben
+            && s.effektive_ap_kosten == 75
+            && s.variante == wahl.sonderfertigkeitsvariante));
+    assert_eq!(
+        werte_heldenentwurf_aus(&wechsel.heldenentwurf, &neu).unwrap(),
+        wechsel.heldenentwurf
+    );
+
+    neu.kataloge
+        .sonderfertigkeit
+        .get_mut(&KatalogId::neu(ERSATZZIEL).unwrap())
+        .unwrap()
+        .varianten
+        .remove(0);
+    let entfallen = berechne_regelpaketwechsel(&held, &neu).unwrap();
+    assert!(entfallen
+        .heldenentwurf
+        .auswahlen
+        .as_ref()
+        .unwrap()
+        .paketwahlen
+        .is_empty());
+    assert!(entfallen
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|v| v.art == Folgeentscheidungsart::Paketwahl
+            && v.grund == Verwerfungsgrund::OptionNichtMehrZulaessig));
+    assert!(hat_ersatzfehler(
+        &entfallen.heldenentwurf,
+        "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"
+    ));
+    assert!(!hat_ersatzfehler(
+        &entfallen.heldenentwurf,
+        "SF_VERGABE_VERWAIST"
+    ));
+    assert!(!entfallen
+        .heldenentwurf
+        .sonderfertigkeiten
+        .iter()
+        .any(|s| s.variante.is_some()));
+    // Der Abgleichhinweis beschreibt diesen Wechsel; die reine Auswertung
+    // erzeugt ihn beim erneuten Öffnen nicht noch einmal.
+    let mut erwartet = entfallen.heldenentwurf;
+    erwartet
+        .pruefergebnisse
+        .retain(|p| p.code.as_str() != "FOLGEENTSCHEIDUNG_VERWORFEN");
+    assert_eq!(werte_heldenentwurf_aus(&erwartet, &neu).unwrap(), erwartet);
+}
+
+#[test]
+fn exklusive_ersatzwahl_prueft_schemaherkunft_parameter_und_referenzmetadaten() {
+    let (paket, mut held) = exklusiver_ersatzfall();
+    assert!(pruefe_regeldaten(&paket).is_empty());
+    for id in [ERSATZQUELLE, ERSATZZIEL] {
+        let mut alt = paket.clone();
+        alt.referenzindex
+            .sonderfertigkeit
+            .get_mut(&KatalogId::neu(id).unwrap())
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V26);
+        assert!(pruefe_regeldaten(&alt)
+            .iter()
+            .any(|p| p.code.as_str() == "SF_ERSATZVERBILLIGUNGSZIELE_UNGUELTIG"));
+    }
+    for art in [0, 1, 2, 3] {
+        let mut ungueltig = paket.clone();
+        let ziel = ungueltig
+            .kataloge
+            .sonderfertigkeit
+            .get_mut(&KatalogId::neu(ERSATZZIEL).unwrap())
+            .unwrap();
+        match art {
+            0 => ziel.varianten.clear(),
+            1 => ziel.freie_auspraegung = Some("Freitext".into()),
+            2 => ziel.varianten[0].kosten = Some(ziel.kosten.clone()),
+            _ => ungueltig.manifest.schema_version = Schemaversion::V26,
+        }
+        assert!(pruefe_regeldaten(&ungueltig)
+            .iter()
+            .any(|p| p.code.as_str() == "SF_EXKLUSIVE_VARIANTENWAHL_UNGUELTIG"));
+    }
+    let mut wahl = ersatzwahl(&paket, &held);
+    wahl.sonderfertigkeitsvariante = Some(ersatzvariante(&paket, "parameter-a"));
+    for art in [0, 1, 2, 3] {
+        let mut falsch = wahl.clone();
+        if let Some(Katalogreferenz::Aufgeloest {
+            katalogart,
+            id,
+            katalogversion,
+            ..
+        }) = &mut falsch.sonderfertigkeitsvariante
+        {
+            match art {
+                0 => *katalogart = Katalogart::Fertigkeit,
+                1 => *id = KatalogId::neu("fremde-variante").unwrap(),
+                2 => *katalogversion = Katalogversion::neu("fremde-version").unwrap(),
+                _ => falsch.gewaehlt.clear(),
+            }
+        }
+        held.auswahlen.as_mut().unwrap().paketwahlen = vec![falsch];
+        let fertig = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert!(hat_ersatzfehler(
+            &fertig,
+            "SF_ERSATZVERBILLIGUNG_WAHL_UNGUELTIG"
+        ));
+        assert!(hat_ersatzfehler(
+            &fertig,
+            "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"
+        ));
+    }
 }
 
 #[test]

@@ -75,7 +75,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 26))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 27))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -98,6 +98,7 @@ impl Schemaversion {
     pub const V24: Self = Self(24);
     pub const V25: Self = Self(25);
     pub const V26: Self = Self(26);
+    pub const V27: Self = Self(27);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -130,7 +131,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
             24 => Ok(Self::V24),
             25 => Ok(Self::V25),
             26 => Ok(Self::V26),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 26 sein")),
+            27 => Ok(Self::V27),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 27 sein")),
         }
     }
 }
@@ -1153,6 +1155,10 @@ datenstruktur! { pub struct Sonderfertigkeitsvariante {
     pub quelle: Quellenreferenz,
 } }
 datenstruktur! { pub struct Sonderfertigkeitseintrag {
+    /// Genau eine ausdrückliche Variante; die SF ist variantenübergreifend einmalig.
+    #[serde(default, skip_serializing_if="std::ops::Not::not")]
+    #[ts(as="Option<_>", optional)]
+    pub exklusive_variantenwahl: bool,
     pub id: KatalogId,
     #[schemars(length(min = 1))]
     pub anzeig_name: String,
@@ -1651,7 +1657,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v26() {
+    fn schema_version_akzeptiert_v7_bis_v27() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1732,7 +1738,11 @@ mod tests {
             serde_json::from_str::<Schemaversion>("26").unwrap(),
             Schemaversion::V26
         );
-        assert!(serde_json::from_str::<Schemaversion>("27").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("27").unwrap(),
+            Schemaversion::V27
+        );
+        assert!(serde_json::from_str::<Schemaversion>("28").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

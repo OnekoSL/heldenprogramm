@@ -20,6 +20,7 @@ fn definition(p: &mut Regelpaket) -> &mut Talentumverteilung {
 }
 fn wahl(p: &Regelpaket, g: &str, talente: &[&str]) -> Paketwahl {
     Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung: referenz(p, Katalogart::Profession, "neutrale-profession"),
         wahlgruppen_id: id(&format!("neutrale-wahl-{g}")),
         gewaehlt: talente

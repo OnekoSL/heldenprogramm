@@ -137,6 +137,79 @@ fn ersatzverbilligung_hat_einen_eigenen_aenderungspfad() {
         crate::ersatzverbilligung::formular(&zurueckgesetzt, &paket)[0].aktuelle_wahl,
         leer
     );
+
+    // Das zusätzliche Variantenfeld bleibt explizit, auch im Zwischenentwurf.
+    paket.manifest.schema_version = Schemaversion::V27;
+    for id in [&quell_id, &ziel_id] {
+        paket
+            .referenzindex
+            .sonderfertigkeit
+            .get_mut(id)
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V27);
+    }
+    let varianten = testfall().0.kataloge.sonderfertigkeit[&ziel_id].varianten[..2].to_vec();
+    let ziel = paket.kataloge.sonderfertigkeit.get_mut(&ziel_id).unwrap();
+    ziel.exklusive_variantenwahl = true;
+    ziel.varianten = varianten;
+    let form = crate::ersatzverbilligung::formular(&held, &paket);
+    assert_eq!(form[0].optionen[0].sonderfertigkeitsvarianten.len(), 2);
+    assert!(form[0].aktuelle_wahl.sonderfertigkeitsvariante.is_none());
+    let offen = wende_wizardaenderung_an(&held, &paket, eingabe(Some(vec![gueltig.clone()])))
+        .unwrap()
+        .heldenentwurf;
+    let form = crate::ersatzverbilligung::formular(&offen, &paket);
+    assert_eq!(form[0].aktuelle_wahl, gueltig);
+    assert!(form[0].optionen[0].gruende.is_empty());
+    assert!(offen
+        .pruefergebnisse
+        .iter()
+        .any(|p| p.code.as_str() == "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"));
+    for id in ["ort-a", "ort-b"] {
+        let mut wahl = gueltig.clone();
+        wahl.sonderfertigkeitsvariante = Some(katalog_id(id));
+        let ausgewaehlt =
+            wende_wizardaenderung_an(&offen, &paket, eingabe(Some(vec![wahl.clone()])))
+                .unwrap()
+                .heldenentwurf;
+        let form = crate::ersatzverbilligung::formular(&ausgewaehlt, &paket);
+        assert_eq!(form[0].aktuelle_wahl, wahl);
+        assert_eq!(
+            form[0].optionen[0].gruende,
+            ["Mit Ersatzverbilligung: 2 GP / 75 AP"]
+        );
+        let gespeicherte = ausgewaehlt
+            .auswahlen
+            .as_ref()
+            .unwrap()
+            .paketwahlen
+            .iter()
+            .find(|w| w.wahlgruppen_id == wahl.wahlgruppen_id)
+            .unwrap();
+        assert_eq!(
+            gespeicherte
+                .sonderfertigkeitsvariante
+                .as_ref()
+                .and_then(referenz_id),
+            Some(id)
+        );
+        assert_eq!(
+            wende_wizardaenderung_an(&ausgewaehlt, &paket, eingabe(Some(vec![wahl])))
+                .unwrap()
+                .heldenentwurf,
+            ausgewaehlt
+        );
+    }
+    let mut fremd = gueltig.clone();
+    fremd.sonderfertigkeitsvariante = Some(katalog_id("fremde-variante"));
+    assert!(wende_wizardaenderung_an(&offen, &paket, eingabe(Some(vec![fremd]))).is_err());
+    let mut ohne_ziel = leer;
+    ohne_ziel.sonderfertigkeitsvariante = Some(katalog_id("ort-a"));
+    assert!(wende_wizardaenderung_an(&offen, &paket, eingabe(Some(vec![ohne_ziel]))).is_err());
+    let mut kultur = aktueller_entwurf(&offen, &paket, WizardPaketbereich::Kultur);
+    gueltig.sonderfertigkeitsvariante = Some(katalog_id("ort-a"));
+    kultur.paketwahlen.push(gueltig);
+    assert!(uebernehmen(&offen, &paket, kultur).is_err());
 }
 
 #[test]

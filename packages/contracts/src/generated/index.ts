@@ -422,6 +422,7 @@ export type { WizardSchrittstatus } from "./WizardSchrittstatus";
 export type { WizardSnapshotDto } from "./WizardSnapshotDto";
 export type { WizardSonderfertigkeitsalternativeDto } from "./WizardSonderfertigkeitsalternativeDto";
 export type { WizardSonderfertigkeitskontextDto } from "./WizardSonderfertigkeitskontextDto";
+export type { WizardSonderfertigkeitsvarianteDto } from "./WizardSonderfertigkeitsvarianteDto";
 export type { WizardSonderfertigkeitswahlDto } from "./WizardSonderfertigkeitswahlDto";
 export type { WizardSprachbegabungDto } from "./WizardSprachbegabungDto";
 export type { WizardVorschauAntwortDto } from "./WizardVorschauAntwortDto";

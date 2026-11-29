@@ -103,6 +103,10 @@ pub struct Professionsauswahl {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Paketwahl {
+    /// Explizite Ausprägung der einzelnen SF einer Ersatzverbilligungswahl.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional = nullable)]
+    pub sonderfertigkeitsvariante: Option<Katalogreferenz>,
     pub ursprung: Katalogreferenz,
     pub wahlgruppen_id: KatalogId,
     pub gewaehlt: Vec<Katalogreferenz>,

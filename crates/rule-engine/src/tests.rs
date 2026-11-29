@@ -1180,6 +1180,7 @@ fn abgleich_entfernt_nur_nicht_mehr_aktive_bedingte_ritualwahlen() {
             .unwrap()
             .paketwahlen
             .push(Paketwahl {
+                sonderfertigkeitsvariante: None,
                 ursprung: referenz(&paket, Katalogart::Profession, ursprung.as_str()),
                 wahlgruppen_id: wahl_id,
                 gewaehlt: vec![referenz(&paket, Katalogart::Ritual, "neutrales-ritual")],
@@ -1330,6 +1331,7 @@ fn liturgiepaket_prueft_auch_fehlende_verbilligte_und_gewaehlte_liturgien() {
                 .unwrap()
                 .paketwahlen
                 .push(Paketwahl {
+                    sonderfertigkeitsvariante: None,
                     ursprung: referenz(&paket, Katalogart::Profession, ursprung.as_str()),
                     wahlgruppen_id: gruppe.id.clone(),
                     gewaehlt: vec![referenz(&paket, Katalogart::Liturgie, id.as_str())],
@@ -2085,6 +2087,7 @@ fn paketwahloption_und_punkteverteilung_werden_gemeinsam_bereinigt() {
     let mut held = vollstaendiger_held(&paket);
     let unzulaessig = referenz(&paket, Katalogart::Ausruestung, "neutrales-werkzeug");
     held.auswahlen.as_mut().unwrap().paketwahlen = vec![Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung: referenz(&paket, Katalogart::Kultur, "neutrale-kultur"),
         wahlgruppen_id: KatalogId::neu("neutrale-wahl").unwrap(),
         gewaehlt: vec![

@@ -130,6 +130,7 @@ pub(super) fn setze_wahl(
     wahlen.retain(|w| w.wahlgruppen_id != angebot.gruppe.id || !ist_besitzwahl(w));
     if let Some(gegenstand) = gewaehlt {
         wahlen.push(Paketwahl {
+            sonderfertigkeitsvariante: None,
             ursprung: angebot.ursprung,
             wahlgruppen_id: angebot.gruppe.id,
             gewaehlt: vec![gegenstand],

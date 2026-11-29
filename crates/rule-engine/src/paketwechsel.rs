@@ -44,6 +44,36 @@ pub fn berechne_regelpaketwechsel(
             }
         }
     }
+    if let Some(auswahlen) = &mut neu.auswahlen {
+        for wahl in auswahlen
+            .paketwahlen
+            .iter_mut()
+            .filter(|w| ist_ersatzverbilligungswahl(w))
+        {
+            let [parent] = wahl.gewaehlt.as_slice() else {
+                continue;
+            };
+            let Some(parent) = heldenreferenz_id(parent) else {
+                continue;
+            };
+            let Some(Katalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Sonderfertigkeit,
+                id,
+                ..
+            }) = &wahl.sonderfertigkeitsvariante
+            else {
+                continue;
+            };
+            if let Some(variante) = paket_sonderfertigkeiten::variantenreferenz(paket, parent, id) {
+                wahl.sonderfertigkeitsvariante = Some(variante);
+            }
+            // Nicht mehr vorhandene Varianten bleiben bis zum Abgleich stehen;
+            // dieser meldet den konkreten Verlust der Ersatzwahl.
+        }
+    }
+    neu.sonderfertigkeiten.retain(|sf| {
+        !ersatzverbilligung::ist_abgeleiteter_ersatzrabatt(sf, paket, neu.auswahlen.as_ref())
+    });
     neu.regelprofil.spielleiterentscheidungen.clear();
     gleiche_heldenentwurf_nach_aenderung_ab(&neu, paket, Erstellungsschritt::Konzept)
 }

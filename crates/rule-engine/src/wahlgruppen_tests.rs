@@ -21,6 +21,7 @@ fn gruppe(id: &str) -> Wahlgruppe {
 
 fn wahl(paket: &Regelpaket, id: &str, ursprung: &str) -> Paketwahl {
     Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung: referenz(paket, Katalogart::Profession, ursprung),
         wahlgruppen_id: KatalogId::neu(id).unwrap(),
         gewaehlt: vec![referenz(paket, Katalogart::Fertigkeit, "neutrales-talent")],

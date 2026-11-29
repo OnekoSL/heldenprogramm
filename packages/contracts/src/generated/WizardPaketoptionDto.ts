@@ -3,5 +3,6 @@ import type { KatalogId } from "./KatalogId";
 import type { Quellenreferenz } from "./Quellenreferenz";
 import type { WizardAuswahlstatus } from "./WizardAuswahlstatus";
 import type { WizardKatalogschluesselDto } from "./WizardKatalogschluesselDto";
+import type { WizardSonderfertigkeitsvarianteDto } from "./WizardSonderfertigkeitsvarianteDto";
 
-export type WizardPaketoptionDto = { schluessel: WizardKatalogschluesselDto, anzeig_name: string, kategorie: string, suchbegriffe: Array<string>, basis_id: KatalogId | null, kosten_gp: number | null, status: WizardAuswahlstatus, gruende: Array<string>, quelle: Quellenreferenz, };
+export type WizardPaketoptionDto = { sonderfertigkeitsvarianten?: Array<WizardSonderfertigkeitsvarianteDto>, schluessel: WizardKatalogschluesselDto, anzeig_name: string, kategorie: string, suchbegriffe: Array<string>, basis_id: KatalogId | null, kosten_gp: number | null, status: WizardAuswahlstatus, gruende: Array<string>, quelle: Quellenreferenz, };

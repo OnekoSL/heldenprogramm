@@ -282,6 +282,11 @@ impl Auswertung {
             .enumerate()
         {
             if verwendet.contains(&ordinal)
+                || super::ersatzverbilligung::ist_abgeleiteter_ersatzrabatt(
+                    &alt,
+                    paket,
+                    self.held.auswahlen.as_ref(),
+                )
                 || self
                     .paket_sf_aufhebbar
                     .get(alt.instanz_id.as_str())
@@ -448,7 +453,7 @@ impl Auswertung {
     }
 }
 
-fn variantenreferenz(
+pub(crate) fn variantenreferenz(
     paket: &Regelpaket,
     parent: &KatalogId,
     id: &KatalogId,

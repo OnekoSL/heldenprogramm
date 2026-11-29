@@ -888,6 +888,16 @@ impl Auswertung {
     }
 
     fn pruefe_paketauswahlen(&mut self, auswahlen: &Auswahlen, paket: &Regelpaket) {
+        for (ordinal, wahl) in auswahlen.paketwahlen.iter().enumerate() {
+            if wahl.sonderfertigkeitsvariante.is_some() && !ist_ersatzverbilligungswahl(wahl) {
+                self.fehler(
+                    SF_REGEL,
+                    "PAKETWAHL_SF_VARIANTE_UNZULAESSIG",
+                    &format!("/auswahlen/paketwahlen/{ordinal}/sonderfertigkeitsvariante"),
+                    "Eine Sonderfertigkeitsvariante gehört nur zu einer Ersatzverbilligungswahl.",
+                );
+            }
+        }
         for (art, refs, regel, pfad) in [
             (
                 Katalogart::Rasse,
@@ -1412,7 +1422,10 @@ impl Auswertung {
             .iter()
             .filter_map(regeldatenreferenz_id)
             .collect::<std::collections::BTreeSet<_>>();
-        let gueltig = gewaehlt.len() >= usize::from(gruppe.minimum)
+        let gueltig = wahl
+            .as_ref()
+            .is_none_or(|w| w.sonderfertigkeitsvariante.is_none())
+            && gewaehlt.len() >= usize::from(gruppe.minimum)
             && gewaehlt.len() <= usize::from(gruppe.maximum)
             && (!gruppe.verschieden || eindeutige.len() == gewaehlt.len())
             && eindeutige.iter().all(|id| optionen.contains(id))
@@ -3159,6 +3172,28 @@ impl Auswertung {
             }
             let auspraegung = sonderfertigkeiten::auspraegungsschluessel(sf, definition);
             let schluessel = (id.clone(), auspraegung.clone());
+            if sf.erworben
+                && definition.exklusive_variantenwahl
+                && kontext_held
+                    .sonderfertigkeiten
+                    .iter()
+                    .enumerate()
+                    .any(|(i, andere)| {
+                        i != ordinal
+                            && andere.erworben
+                            && heldenreferenz_id(&andere.katalog) == Some(&id)
+                            && ((sf.zahlungswaehrung != Zahlungswaehrung::Enthalten
+                                && andere.zahlungswaehrung == Zahlungswaehrung::Enthalten)
+                                || (i < ordinal
+                                    && andere.variante.as_ref().and_then(heldenreferenz_id)
+                                        != variante))
+                    })
+            {
+                sf.einsetzbar = false;
+                self.fehler(SF_REGEL, "SF_DOPPELT", &format!("/sonderfertigkeiten/{ordinal}"),
+                    "Diese Sonderfertigkeit kann nur einmal mit einer ausdrücklich festgelegten Variante erworben werden.");
+                continue;
+            }
             if !sf.erworben
                 && sf.herkunft != Sonderfertigkeitsherkunft::Gekauft
                 && sf

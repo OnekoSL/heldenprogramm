@@ -255,12 +255,14 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
-Der aktuelle Arbeitsstand ist Schema 26 / alpha.48. Die Abnahme vom
+Der aktuelle Arbeitsstand ist Schema 27 / alpha.49. Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
-sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha48 starten.bat`
+sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha49 starten.bat`
 öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
-Als nächster begrenzter Teilauftrag folgt Gladiatorenstil mit einer Wahl
-zwischen Raufen und Ringen als weiterer Ersatzverbilligung. Die vollständige
+Gladiatorenstil ergänzt jetzt die Ersatzverbilligung um eine ausdrückliche
+Wahl zwischen Raufen und Ringen für eine einzelne Stilkenntnis. Die Berechnung
+der Kampfwertwirkungen waffenloser Stile bleibt ein gesonderter Fachauftrag.
+Die vollständige
 RKP-Freigabe bleibt offen. Die folgenden Abschnitte dokumentieren den Verlauf;
 ihre damaligen Restgrenzen werden durch die jeweils späteren Schritte ergänzt.
 

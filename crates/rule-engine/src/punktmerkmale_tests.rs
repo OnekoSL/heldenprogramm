@@ -63,6 +63,7 @@ fn paket() -> Regelpaket {
 fn held(p: &Regelpaket, ziele: &[&str]) -> Heldenentwurf {
     let mut h = vollstaendiger_held(p);
     h.auswahlen.as_mut().unwrap().paketwahlen = vec![Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung: referenz(p, Katalogart::Profession, "neutrale-profession"),
         wahlgruppen_id: id("punktewahl"),
         gewaehlt: ziele

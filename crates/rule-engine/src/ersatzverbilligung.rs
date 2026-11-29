@@ -41,11 +41,101 @@ fn passende_auswahl(wahl: &Paketwahl, angebot: &Paketwahlangebot) -> bool {
     wahl.ursprung == angebot.ursprung && wahl.wahlgruppen_id == angebot.gruppe.id
 }
 
+/// Diese Variante ist eine Ableitung der separat gespeicherten Ersatzwahl.
+/// Käufe, Lernbelege und freie Benennungen bleiben echte Benutzereingaben.
+pub(super) fn ist_abgeleiteter_ersatzrabatt(
+    sf: &Sonderfertigkeitszustand,
+    paket: &Regelpaket,
+    auswahlen: Option<&Auswahlen>,
+) -> bool {
+    if sf.erworben
+        || sf.lernbeleg.is_some()
+        || sf.freie_auspraegung.is_some()
+        || sf.herkunft != Sonderfertigkeitsherkunft::Kultur
+    {
+        return false;
+    }
+    // Die Paketwahl ist die eigentliche Eingabe. Ihre exakt übereinstimmende
+    // Ausgabe bleibt auch dann abgeleitet, wenn das neue Paket das Ziel oder
+    // dessen Variante entfernt hat. Der Abgleich meldet den Verlust der Wahl.
+    if auswahlen
+        .into_iter()
+        .flat_map(|a| &a.paketwahlen)
+        .any(|wahl| {
+            let Some(quelle) = wahl
+                .wahlgruppen_id
+                .as_str()
+                .strip_prefix(WAHLGRUPPENPRAEFIX)
+            else {
+                return false;
+            };
+            let Katalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Kultur,
+                id: kultur,
+                ..
+            } = &wahl.ursprung
+            else {
+                return false;
+            };
+            wahl.gewaehlt.as_slice() == std::slice::from_ref(&sf.katalog)
+                && wahl.punkteverteilung.is_none()
+                && wahl.sonderfertigkeitsvariante == sf.variante
+                && sf.instanz_id.as_str() == format!("paket-rabatt:{quelle}")
+                && sf.rabattquellen.iter().any(|beleg| {
+                    beleg.as_str() == format!("ersatzverbilligung:{}:{quelle}", kultur.as_str())
+                })
+        })
+    {
+        return true;
+    }
+    let Some(quelle) = sf
+        .instanz_id
+        .as_str()
+        .strip_prefix("paket-rabatt:")
+        .and_then(|id| KatalogId::neu(id).ok())
+        .and_then(|id| paket.kataloge.sonderfertigkeit.get(&id))
+    else {
+        return false;
+    };
+    let Some(ziel) = heldenreferenz_id(&sf.katalog) else {
+        return false;
+    };
+    if heldenreferenz_aus_index(paket, Katalogart::Sonderfertigkeit, ziel).as_ref()
+        != Some(&sf.katalog)
+        || sf.variante.as_ref().is_some_and(|variante| {
+            heldenreferenz_id(variante)
+                .and_then(|id| paket_sonderfertigkeiten::variantenreferenz(paket, ziel, id))
+                .as_ref()
+                != Some(variante)
+        })
+    {
+        return false;
+    }
+    quelle.ersatzverbilligung_uebertragbar
+        && quelle
+            .ersatzverbilligungsziele
+            .iter()
+            .any(|ziel| regeldatenreferenz_id(ziel) == heldenreferenz_id(&sf.katalog))
+        && sf.rabattquellen.iter().any(|beleg| {
+            beleg
+                .as_str()
+                .strip_prefix("ersatzverbilligung:")
+                .is_some_and(|rest| {
+                    rest.split_once(':').is_some_and(|(kultur, id)| {
+                        id == quelle.id.as_str()
+                            && KatalogId::neu(kultur)
+                                .ok()
+                                .is_some_and(|id| paket.kataloge.kultur.contains_key(&id))
+                    })
+                })
+        })
+}
+
 fn ziel_der_wahl(
     wahl: &Paketwahl,
     angebot: &Paketwahlangebot,
     paket: &Regelpaket,
-) -> Option<Katalogreferenz> {
+) -> Option<(Katalogreferenz, Option<Katalogreferenz>)> {
     let [ziel] = wahl.gewaehlt.as_slice() else {
         return None;
     };
@@ -54,13 +144,32 @@ fn ziel_der_wahl(
     }
     let id = heldenreferenz_id(ziel)?;
     let kanonisch = heldenreferenz_aus_index(paket, Katalogart::Sonderfertigkeit, id)?;
-    (ziel == &kanonisch
+    if !(ziel == &kanonisch
         && angebot
             .gruppe
             .optionen
             .iter()
             .any(|option| regeldatenreferenz_id(option) == Some(id)))
-    .then_some(kanonisch)
+    {
+        return None;
+    }
+    let definition = paket.kataloge.sonderfertigkeit.get(id)?;
+    let variante = match &wahl.sonderfertigkeitsvariante {
+        None => None,
+        Some(variante) if definition.exklusive_variantenwahl => {
+            let erwartet = paket_sonderfertigkeiten::variantenreferenz(
+                paket,
+                id,
+                heldenreferenz_id(variante)?,
+            )?;
+            if variante != &erwartet {
+                return None;
+            }
+            Some(erwartet)
+        }
+        Some(_) => return None,
+    };
+    Some((kanonisch, variante))
 }
 
 impl Auswertung {
@@ -150,15 +259,18 @@ impl Auswertung {
                     let Some(ziel) = regeldatenreferenz_id(referenz) else {
                         return false;
                     };
-                    !enthaltene.contains(&(ziel.clone(), String::new()))
-                        && paket
-                            .kataloge
-                            .sonderfertigkeit
-                            .get(ziel)
-                            .is_some_and(|definition| {
-                                listenpreis(definition, &kontext)
-                                    .is_some_and(|preis| (preis - quellpreis).abs() < f64::EPSILON)
-                            })
+                    paket
+                        .kataloge
+                        .sonderfertigkeit
+                        .get(ziel)
+                        .is_some_and(|definition| {
+                            !(if definition.exklusive_variantenwahl {
+                                enthaltene.iter().any(|(id, _)| id == ziel)
+                            } else {
+                                enthaltene.contains(&(ziel.clone(), String::new()))
+                            }) && listenpreis(definition, &kontext)
+                                .is_some_and(|preis| (preis - quellpreis).abs() < f64::EPSILON)
+                        })
                 })
                 .cloned()
                 .collect::<Vec<_>>();
@@ -189,18 +301,32 @@ impl Auswertung {
                 .filter(|wahl| passende_auswahl(wahl, &angebot));
             if let Some(wahl) = wahlen.next() {
                 let einzeln = wahlen.next().is_none();
-                if let Some(ziel) = einzeln
+                if let Some((ziel, variante)) = einzeln
                     .then(|| ziel_der_wahl(wahl, &angebot, paket))
                     .flatten()
                 {
+                    // Ein bewusst offen gespeichertes Ziel bleibt ohne Rabatt,
+                    // bis seine erforderliche Variante ausdrücklich feststeht.
+                    if variante.is_none()
+                        && heldenreferenz_id(&ziel)
+                            .and_then(|id| paket.kataloge.sonderfertigkeit.get(id))
+                            .is_some_and(|d| d.exklusive_variantenwahl)
+                    {
+                        self.ersatzverbilligungsangebote.push(angebot);
+                        continue;
+                    }
                     let beleg = Rabattbeleg::neu(format!(
                         "ersatzverbilligung:{}:{}",
                         kultur.as_str(),
                         id.as_str()
                     ))
                     .expect("stabiler Rabattbeleg");
-                    uebertragungen.push((ordinal, ziel, beleg));
-                } else if !einzeln || !wahl.gewaehlt.is_empty() || wahl.punkteverteilung.is_some() {
+                    uebertragungen.push((ordinal, ziel, variante, beleg));
+                } else if !einzeln
+                    || !wahl.gewaehlt.is_empty()
+                    || wahl.punkteverteilung.is_some()
+                    || wahl.sonderfertigkeitsvariante.is_some()
+                {
                     self.fehler(
                         SF_REGEL,
                         "SF_ERSATZVERBILLIGUNG_WAHL_UNGUELTIG",
@@ -211,11 +337,13 @@ impl Auswertung {
             }
             self.ersatzverbilligungsangebote.push(angebot);
         }
-        for (ordinal, ziel, beleg) in uebertragungen {
+        for (ordinal, ziel, variante, beleg) in uebertragungen {
             let sf = &mut self.held.sonderfertigkeiten[ordinal];
             sf.katalog = ziel.clone();
+            sf.variante = variante.clone();
             sf.rabattquellen.push(beleg.clone());
             kontext_held.sonderfertigkeiten[ordinal].katalog = ziel;
+            kontext_held.sonderfertigkeiten[ordinal].variante = variante;
             kontext_held.sonderfertigkeiten[ordinal]
                 .rabattquellen
                 .push(beleg);
@@ -230,7 +358,9 @@ pub(super) fn aktive_ersatzverbilligungswahl(
 ) -> bool {
     angebote.iter().any(|angebot| {
         passende_auswahl(wahl, angebot)
-            && (wahl.gewaehlt.is_empty() && wahl.punkteverteilung.is_none()
+            && (wahl.gewaehlt.is_empty()
+                && wahl.punkteverteilung.is_none()
+                && wahl.sonderfertigkeitsvariante.is_none()
                 || ziel_der_wahl(wahl, angebot, paket).is_some())
     })
 }
