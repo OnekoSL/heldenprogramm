@@ -2,6 +2,7 @@
 import type { Bedingung } from "./Bedingung";
 import type { KatalogId } from "./KatalogId";
 import type { Quellenreferenz } from "./Quellenreferenz";
+import type { RegeldatenKatalogreferenz } from "./RegeldatenKatalogreferenz";
 import type { Regelverbreitung } from "./Regelverbreitung";
 import type { Sonderfertigkeitskategorie } from "./Sonderfertigkeitskategorie";
 import type { Sonderfertigkeitskosten } from "./Sonderfertigkeitskosten";
@@ -13,4 +14,4 @@ export type Sonderfertigkeitseintrag = { id: KatalogId, anzeig_name: string, kat
 /**
  * Beschreibung einer ausdrücklich benannten, nicht katalogisierten Ausprägung.
  */
-freie_auspraegung?: string | null, reisebeleg_erlaubt?: boolean, bei_generierung_waehlbar: boolean, ersatzverbilligung_uebertragbar: boolean, wirkungen?: Array<Sonderfertigkeitswirkung>, aufenthalt_monate?: number | null, quelle: Quellenreferenz, };
+freie_auspraegung?: string | null, reisebeleg_erlaubt?: boolean, bei_generierung_waehlbar: boolean, ersatzverbilligung_uebertragbar: boolean, ersatzverbilligungsziele?: Array<RegeldatenKatalogreferenz>, wirkungen?: Array<Sonderfertigkeitswirkung>, aufenthalt_monate?: number | null, quelle: Quellenreferenz, };

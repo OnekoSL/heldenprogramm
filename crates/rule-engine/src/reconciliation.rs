@@ -144,6 +144,12 @@ fn bereinige_strukturelle_folgeentscheidungen(
     bereinige_sonderfertigkeitsvarianten(held, paket, &mut verworfen);
 
     let kanonisch = werte_intern(held, paket, false)?;
+    bereinige_ersatzverbilligungen(
+        held,
+        &kanonisch.ersatzverbilligungsangebote,
+        paket,
+        &mut verworfen,
+    );
     if let Some(werte) = &mut held.nachteile {
         let mut behalten = Vec::new();
         for (ordinal, w) in werte.drain(..).enumerate() {
@@ -711,6 +717,10 @@ fn bereinige_paketwahlen(
 ) {
     let mut behalten = Vec::new();
     for (ordinal, mut wahl) in paketwahlen.drain(..).enumerate() {
+        if ist_ersatzverbilligungswahl(&wahl) {
+            behalten.push(wahl);
+            continue;
+        }
         let pfad = format!("/auswahlen/paketwahlen/{ordinal}");
         let besitzwahl = ist_besitzwahl(&wahl);
         let schritt = if besitzwahl {
@@ -730,7 +740,7 @@ fn bereinige_paketwahlen(
                         &format!("{pfad}/gewaehlt/{index}"),
                         referenz,
                         regel_fuer_ursprung(&wahl.ursprung),
-                        "Die Wahl für Besonderen Besitz entfällt mit dem Vorteil oder dem Professionspaket.",
+                        "Die Wahl für Besonderen Besitz entfällt, weil der Vorteil oder das Berufsangebot nicht mehr aktiv ist.",
                     ));
                 }
                 continue;
@@ -786,6 +796,54 @@ fn bereinige_paketwahlen(
         behalten.push(wahl);
     }
     *paketwahlen = behalten;
+}
+
+fn bereinige_ersatzverbilligungen(
+    held: &mut Heldenentwurf,
+    angebote: &[Paketwahlangebot],
+    paket: &Regelpaket,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) {
+    let Some(auswahlen) = &mut held.auswahlen else {
+        return;
+    };
+    let schluessel = |wahl: &Paketwahl| {
+        (
+            referenz_katalogart(&wahl.ursprung),
+            heldenreferenz_id(&wahl.ursprung).cloned(),
+            wahl.wahlgruppen_id.clone(),
+        )
+    };
+    let mut anzahl = BTreeMap::new();
+    for wahl in auswahlen
+        .paketwahlen
+        .iter()
+        .filter(|w| ist_ersatzverbilligungswahl(w))
+    {
+        *anzahl.entry(schluessel(wahl)).or_insert(0) += 1;
+    }
+    let mut behalten = Vec::new();
+    for (ordinal, wahl) in auswahlen.paketwahlen.drain(..).enumerate() {
+        if !ist_ersatzverbilligungswahl(&wahl)
+            || (anzahl[&schluessel(&wahl)] == 1
+                && super::ersatzverbilligung::aktive_ersatzverbilligungswahl(
+                    &wahl, angebote, paket,
+                ))
+        {
+            behalten.push(wahl);
+            continue;
+        }
+        verworfen.push(verwerfung_fuer_referenz(
+            Erstellungsschritt::VorNachteileUndSonderfertigkeiten,
+            Folgeentscheidungsart::Paketwahl,
+            Verwerfungsgrund::OptionNichtMehrZulaessig,
+            &format!("/auswahlen/paketwahlen/{ordinal}"),
+            wahl.gewaehlt.first().unwrap_or(&wahl.ursprung),
+            SF_REGEL,
+            "Die Ersatzverbilligungswahl ist im aktuellen Profil nicht mehr gültig.",
+        ));
+    }
+    auswahlen.paketwahlen = behalten;
 }
 
 fn bereinige_aussehenswuerfe(

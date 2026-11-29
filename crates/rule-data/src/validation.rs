@@ -4,8 +4,8 @@ use heldenprogramm_domain::{Katalogart, Pruefcode, Pruefpfad, Quellenreferenz};
 
 use crate::{
     Fertigkeitseintrag, Kostenart, Paketoperation, RegelEigenschaft, RegeldatenKatalogreferenz,
-    Regelpaket, Talentaktivierung, Talentgruppe, Talentmaximum, Talentprobe, Wertziel, Wertzielart,
-    Wuerfeltabelle,
+    Regelpaket, Sonderfertigkeitseintrag, Talentaktivierung, Talentgruppe, Talentmaximum,
+    Talentprobe, Wertziel, Wertzielart, Wuerfeltabelle,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,6 +46,7 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     }
 
     for (id, sf) in &paket.kataloge.sonderfertigkeit {
+        pruefe_ersatzverbilligungsziele(sf, paket, &mut probleme);
         if let crate::Regelverbreitung::Speziell { regel } = &sf.verbreitung {
             crate::ritual_validation::pruefe_belege(
                 regel,
@@ -71,6 +72,25 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
                 &format!("/kataloge/ausruestung/{}/preis_silbertaler", id.as_str()),
                 &gegenstand.quelle,
                 "Ein angegebener Kaufpreis muss endlich und nichtnegativ sein.",
+            );
+        }
+    }
+    for (id, gruppe) in &paket.kataloge.altersgrundgruppe {
+        if gruppe.freies_alter_ohne_obergrenze
+            && (paket.manifest.schema_version.wert() < 25
+                || paket
+                    .referenzindex
+                    .altersgrundgruppe
+                    .get(id)
+                    .and_then(|index| index.ursprungs_schema_version)
+                    .is_none_or(|version| version.wert() < 25))
+        {
+            problem(
+                &mut probleme,
+                "ALTERSGRUNDGRUPPE_SCHEMA_UNGUELTIG",
+                &format!("/kataloge/altersgrundgruppe/{}/freies_alter_ohne_obergrenze", id.as_str()),
+                &gruppe.quelle,
+                "Eine freie Alterswahl ohne Obergrenze benötigt eine Altersgrundgruppe ab Schema 25.",
             );
         }
     }
@@ -171,6 +191,54 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     });
     probleme.dedup();
     probleme
+}
+
+fn pruefe_ersatzverbilligungsziele(
+    quelle: &Sonderfertigkeitseintrag,
+    paket: &Regelpaket,
+    probleme: &mut Vec<Regeldatenproblem>,
+) {
+    if quelle.ersatzverbilligungsziele.is_empty() {
+        return;
+    }
+    let mut gesehen = BTreeSet::new();
+    let gueltig = paket.manifest.schema_version.wert() >= 26
+        && paket
+            .referenzindex
+            .sonderfertigkeit
+            .get(&quelle.id)
+            .and_then(|index| index.ursprungs_schema_version)
+            .is_some_and(|version| version.wert() >= 26)
+        && quelle.ersatzverbilligung_uebertragbar
+        && quelle.varianten.is_empty()
+        && quelle.freie_auspraegung.is_none()
+        && quelle.ersatzverbilligungsziele.iter().all(|ziel| {
+            let RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Sonderfertigkeit,
+                id,
+            } = ziel
+            else {
+                return false;
+            };
+            id != &quelle.id
+                && gesehen.insert(id)
+                && paket
+                    .kataloge
+                    .sonderfertigkeit
+                    .get(id)
+                    .is_some_and(|definition| {
+                        definition.varianten.is_empty() && definition.freie_auspraegung.is_none()
+                    })
+        });
+    if !gueltig {
+        problem(
+            probleme,
+            "SF_ERSATZVERBILLIGUNGSZIELE_UNGUELTIG",
+            &format!("/kataloge/sonderfertigkeit/{}/ersatzverbilligungsziele", quelle.id.as_str()),
+            &quelle.quelle,
+            "Ersatzverbilligungsziele ab Schema 26 benötigen eine übertragbare Grund-SF und eindeutige aufgelöste andere Grund-SF.",
+        );
+    }
 }
 
 pub(crate) fn pruefe_sf_vergaben<'a>(

@@ -11,7 +11,7 @@ pub(super) fn angebote(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Paketwah
     };
     let kontext = Auswertungskontext {
         held,
-        gewaehlt: ausgewaehlte_ids(held),
+        gewaehlt: kulturvarianten::wirksame_auswahl(held, paket),
         magiestatus: magiestatus(paket, held),
     };
     let mut ergebnis = Vec::new();
@@ -32,6 +32,9 @@ pub(super) fn angebote(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Paketwah
         else {
             continue;
         };
+        if *art == Katalogart::Kulturvariante && !kontext.gewaehlt.contains(&(*art, id.clone())) {
+            continue;
+        }
         if *art == Katalogart::Professionsvariante
             && !professionspaketpfad(paket, *art, id).is_some_and(|pfad| {
                 pfad.first().is_some_and(|(art, id)| {

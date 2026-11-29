@@ -24,6 +24,20 @@ pub fn rkp_zugangshinweise(
     art: Katalogart,
     id: &KatalogId,
 ) -> Vec<RkpZugangshinweis> {
+    let varianten = held
+        .auswahlen
+        .as_ref()
+        .map_or(&[][..], |a| &a.professionsvarianten);
+    rkp_zugangshinweise_fuer_pfad(held, paket, art, id, varianten)
+}
+
+fn rkp_zugangshinweise_fuer_pfad(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    art: Katalogart,
+    id: &KatalogId,
+    berufsvarianten: &[Katalogreferenz],
+) -> Vec<RkpZugangshinweis> {
     let mut hinweise = Vec::new();
     let (status, metadaten) = match art {
         Katalogart::Rasse => paket
@@ -80,12 +94,10 @@ pub fn rkp_zugangshinweise(
         )),
     }
     if let Some(m) = metadaten.as_ref().filter(|m| !m.vollstaendig) {
-        let teilpfad_gewaehlt = held.auswahlen.as_ref().is_some_and(|a| {
-            a.professionsvarianten
-                .iter()
-                .filter_map(heldenreferenz_id)
-                .any(|id| m.waehlbare_teilpfade.contains(id))
-        });
+        let teilpfad_gewaehlt = berufsvarianten
+            .iter()
+            .filter_map(heldenreferenz_id)
+            .any(|id| m.waehlbare_teilpfade.contains(id));
         if !teilpfad_gewaehlt {
             hinweise.push(hinweis(
             if m.waehlbare_teilpfade.is_empty() { RkpZugangsstatus::Gesperrt } else { RkpZugangsstatus::Offen },
@@ -148,7 +160,13 @@ pub fn rkp_zugangshinweise(
         Katalogart::Profession | Katalogart::Professionsvariante => {
             if let Some(kultur) = gewaehlte_kultur(held, paket) {
                 hinweise.extend(professionskulturhinweise(
-                    kultur, art, id, &kontext, paket, true,
+                    kultur,
+                    art,
+                    id,
+                    &kontext,
+                    paket,
+                    true,
+                    berufsvarianten,
                 ));
             } else {
                 hinweise.push(hinweis(
@@ -192,6 +210,7 @@ pub(super) fn zusatzprofessionszugangshinweise(
     paket: &Regelpaket,
     art: Katalogart,
     id: &KatalogId,
+    berufsvarianten: &[Katalogreferenz],
 ) -> Vec<RkpZugangshinweis> {
     let Some(kultur) =
         gewaehlte_kultur(held, paket).filter(|kultur| !kultur.professionzugaenge.is_empty())
@@ -199,7 +218,7 @@ pub(super) fn zusatzprofessionszugangshinweise(
         return Vec::new();
     };
     if kultur_hat_offene_professionsgruppen(kultur) {
-        return rkp_zugangshinweise(held, paket, art, id);
+        return rkp_zugangshinweise_fuer_pfad(held, paket, art, id, berufsvarianten);
     }
 
     // Historische Kulturpakete können einzelne Zugänge enthalten. Eine
@@ -207,7 +226,78 @@ pub(super) fn zusatzprofessionszugangshinweise(
     // Ausdrückliche Ausschlüsse und eingetragene Bedingungen gelten auch
     // ohne offene Professionsgruppe.
     let kontext = zugangskontext(held, paket);
-    professionskulturhinweise(kultur, art, id, &kontext, paket, false)
+    professionskulturhinweise(
+        kultur,
+        art,
+        id,
+        &kontext,
+        paket,
+        kulturvarianten::gepruefter_kulturursprung(paket, Katalogart::Kultur, &kultur.id),
+        berufsvarianten,
+    )
+}
+
+/// Ob die Kultur genau diesen Berufsunterpfad freigibt, ohne seinen Grundberuf
+/// oder andere Profile freizugeben.
+pub fn ausdruecklicher_kulturunterpfad(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    id: &KatalogId,
+) -> bool {
+    let Some(kultur) = gewaehlte_kultur(held, paket) else {
+        return false;
+    };
+    let kontext = zugangskontext(held, paket);
+    let pfad = professionspaketpfad(paket, Katalogart::Professionsvariante, id).unwrap_or_default();
+    kulturvarianten::gepruefter_kulturursprung(paket, Katalogart::Kultur, &kultur.id)
+        && !pfad.is_empty()
+        && kultur.professionzugaenge.iter().any(|zugang| {
+            passt_zugang(zugang, &kontext)
+                && referenz_passend(&zugang.referenz, Katalogart::Professionsvariante, id)
+        })
+        && !kultur
+            .professionzugaenge
+            .iter()
+            .flat_map(|z| &z.ausschluesse)
+            .any(|r| pfad.iter().any(|(art, id)| referenz_passend(r, *art, id)))
+}
+
+pub(super) fn kulturell_seltener_professionspfad(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    art: Katalogart,
+    id: &KatalogId,
+) -> bool {
+    let Some(kultur) = gewaehlte_kultur(held, paket) else {
+        return false;
+    };
+    let kontext = zugangskontext(held, paket);
+    let Some(pfad) = professionspaketpfad(paket, art, id) else {
+        return false;
+    };
+    for (art, id) in pfad.into_iter().rev() {
+        let mut zugaenge = kultur
+            .professionzugaenge
+            .iter()
+            .filter(|z| passt_zugang(z, &kontext) && referenz_passend(&z.referenz, art, &id))
+            .peekable();
+        if zugaenge.peek().is_some() {
+            return zugaenge.all(|z| z.haeufigkeit == Haeufigkeit::Selten);
+        }
+    }
+    false
+}
+
+fn referenz_passend(referenz: &RegeldatenKatalogreferenz, art: Katalogart, id: &KatalogId) -> bool {
+    matches!(referenz, RegeldatenKatalogreferenz::Aufgeloest { katalogart, id: ziel }
+        if *katalogart == art && ziel == id)
+}
+
+fn passt_zugang(zugang: &Professionzugang, kontext: &Auswertungskontext<'_>) -> bool {
+    zugang
+        .bedingungen
+        .iter()
+        .all(|b| pruefe_bedingung(b, kontext) == Ok(true))
 }
 
 fn gewaehlte_kultur<'a>(held: &Heldenentwurf, paket: &'a Regelpaket) -> Option<&'a Kultureintrag> {
@@ -221,7 +311,7 @@ fn gewaehlte_kultur<'a>(held: &Heldenentwurf, paket: &'a Regelpaket) -> Option<&
 fn zugangskontext<'a>(held: &'a Heldenentwurf, paket: &Regelpaket) -> Auswertungskontext<'a> {
     Auswertungskontext {
         held,
-        gewaehlt: ausgewaehlte_ids(held),
+        gewaehlt: kulturvarianten::wirksame_auswahl(held, paket),
         magiestatus: magiestatus(paket, held),
     }
 }
@@ -233,6 +323,7 @@ fn professionskulturhinweise(
     kontext: &Auswertungskontext<'_>,
     paket: &Regelpaket,
     nicht_zugeordnet_pruefen: bool,
+    berufsvarianten: &[Katalogreferenz],
 ) -> Vec<RkpZugangshinweis> {
     let pfad = professionspaketpfad(paket, art, id).unwrap_or_default();
     let liegt_im_pfad = |referenz: &RegeldatenKatalogreferenz| match referenz {
@@ -259,6 +350,48 @@ fn professionskulturhinweise(
         .iter()
         .filter(|zugang| liegt_im_pfad(&zugang.referenz))
         .collect::<Vec<_>>();
+    let zugang_erfuellt = zugaenge.iter().any(|z| passt_zugang(z, kontext));
+    if !zugang_erfuellt
+        && kulturvarianten::gepruefter_kulturursprung(paket, Katalogart::Kultur, &kultur.id)
+    {
+        let erlaubte_unterpfade = kultur
+            .professionzugaenge
+            .iter()
+            .filter_map(|zugang| {
+                let RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Professionsvariante,
+                    id: ziel,
+                } = &zugang.referenz
+                else {
+                    return None;
+                };
+                let kette = professionspaketpfad(paket, Katalogart::Professionsvariante, ziel)?;
+                (kette[..kette.len() - 1]
+                    .iter()
+                    .any(|(art_im_pfad, id_im_pfad)| *art_im_pfad == art && id_im_pfad == id)
+                    && ausdruecklicher_kulturunterpfad(kontext.held, paket, ziel))
+                .then_some(ziel)
+            })
+            .collect::<Vec<_>>();
+        if !erlaubte_unterpfade.is_empty() {
+            let unterpfad_gewaehlt = berufsvarianten
+                .iter()
+                .filter_map(heldenreferenz_id)
+                .any(|id| erlaubte_unterpfade.contains(&id));
+            if unterpfad_gewaehlt {
+                return vec![hinweis(
+                    RkpZugangsstatus::Passend,
+                    "PROFESSION_KULTURZUGANG_BESTAETIGT",
+                    "Kultureller Zugang über ein zulässiges Berufsprofil bestätigt.",
+                )];
+            }
+            return vec![hinweis(
+                RkpZugangsstatus::Offen,
+                "PROFESSION_KULTURUNTERPFAD_FEHLT",
+                "Wähle ein für diese Kultur zugelassenes Berufsprofil.",
+            )];
+        }
+    }
     if zugaenge.is_empty() {
         if !nicht_zugeordnet_pruefen || kultur.professionzugaenge.is_empty() {
             return Vec::new();
@@ -277,11 +410,14 @@ fn professionskulturhinweise(
             )
         }];
     }
-    if zugaenge.iter().any(|z| {
-        z.bedingungen
-            .iter()
-            .all(|b| pruefe_bedingung(b, kontext) == Ok(true))
-    }) {
+    if zugang_erfuellt {
+        if kulturell_seltener_professionspfad(kontext.held, paket, art, id) {
+            return vec![hinweis(
+                RkpZugangsstatus::Passend,
+                "PROFESSION_KULTURZUGANG_SELTEN",
+                "Dieser Beruf ist in der Kultur nur selten üblich.",
+            )];
+        }
         return vec![hinweis(
             RkpZugangsstatus::Passend,
             "PROFESSION_KULTURZUGANG_BESTAETIGT",
@@ -403,7 +539,7 @@ fn veraenderlicher_wert(wert: &Wertausdruck) -> bool {
     }
 }
 
-fn beschreibe_bedingung(
+pub(super) fn beschreibe_bedingung(
     bedingung: &Bedingung,
     kontext: &Auswertungskontext<'_>,
     paket: &Regelpaket,
@@ -456,6 +592,18 @@ fn beschreibe_bedingung(
             let name = indexeintrag(paket, Katalogart::Kulturvariante, id)
                 .map_or(id.as_str(), |eintrag| eintrag.anzeig_name.as_str());
             format!("Im Kulturschritt „{name}“ wählen.")
+        }
+        Bedingung::Katalogauswahl {
+            referenz:
+                RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Kultur,
+                    id,
+                },
+            gewaehlt: true,
+        } => {
+            let name = indexeintrag(paket, Katalogart::Kultur, id)
+                .map_or(id.as_str(), |eintrag| eintrag.anzeig_name.as_str());
+            format!("Kultur „{name}“ wählen.")
         }
         Bedingung::Katalogauswahl { referenz, gewaehlt } => format!(
             "Paket {} {}.",

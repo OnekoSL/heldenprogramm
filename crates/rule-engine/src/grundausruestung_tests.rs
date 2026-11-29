@@ -20,6 +20,7 @@ fn paket_mit_grundausruestung() -> Regelpaket {
                         id: KatalogId::neu("neutrales-werkzeug").unwrap(),
                     },
                     anzahl: 20,
+                    voraussetzungen: Vec::new(),
                 }],
                 wahlen: vec![],
                 quelle: profession.quelle.clone(),

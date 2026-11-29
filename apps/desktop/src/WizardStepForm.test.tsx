@@ -5,6 +5,7 @@ import type {
   Heldenentwurf,
   WizardFormularDto,
   WizardKampfangebotDto,
+  WizardPaketwahlgruppeDto,
 } from "@heldenprogramm/contracts";
 import { WizardStepForm } from "./WizardStepForm";
 import { erstelleFormularentwurf } from "./wizardDraft";
@@ -121,12 +122,16 @@ const punkteformular: WizardFormularDto = {
     },
   ],
 };
-function Punkteform() {
-  const [draft, setDraft] = useState(erstelleFormularentwurf(punkteformular));
+function Punkteform({
+  formular = punkteformular,
+}: {
+  formular?: WizardFormularDto;
+}) {
+  const [draft, setDraft] = useState(erstelleFormularentwurf(formular));
   return (
     <>
       <WizardStepForm
-        formular={punkteformular}
+        formular={formular}
         entwurf={{} as Heldenentwurf}
         aussehen={null}
         draft={draft}
@@ -139,6 +144,9 @@ function Punkteform() {
 }
 it("zeigt Paketanteil und Gesamtwert und übermittelt ausschließlich zusätzliche Punkte", () => {
   render(<Punkteform />);
+  expect(
+    screen.queryByRole("combobox", { name: "Ersatzfertigkeit" }),
+  ).not.toBeInTheDocument();
   const input = screen.getByRole("spinbutton", {
     name: /Punktnachteil: zusätzliche Punkte/,
   });
@@ -154,4 +162,57 @@ it("zeigt Paketanteil und Gesamtwert und übermittelt ausschließlich zusätzlic
   expect(
     screen.getByText(/zuletzt berechneter Gesamtwert: 7/),
   ).toBeInTheDocument();
+});
+
+it("übermittelt die Ersatzverbilligung erst nach ausdrücklicher Wahl und kann sie wieder leeren", () => {
+  const ursprung = { katalogart: "kultur", id: "neutrale-kultur" } as const;
+  const ziel = {
+    katalogart: "sonderfertigkeit",
+    id: "ersatzfertigkeit",
+  } as const;
+  const gruppe: WizardPaketwahlgruppeDto = {
+    ursprung,
+    id: "sf-ersatzverbilligung-ausgangsfertigkeit",
+    titel: "Ersatzverbilligung: Ausgangsfertigkeit",
+    minimum: 1,
+    maximum: 1,
+    verschieden: true,
+    punktebudget: null,
+    maximum_pro_option: null,
+    optionen: [
+      {
+        schluessel: ziel,
+        anzeig_name: "Geeignete Ersatzfertigkeit",
+        kategorie: "Katalog",
+        suchbegriffe: [],
+        basis_id: null,
+        kosten_gp: null,
+        status: "passend",
+        gruende: [],
+        quelle: punkteformular.veteran_option.quelle,
+      },
+    ],
+    aktuelle_wahl: {
+      ursprung,
+      wahlgruppen_id: "sf-ersatzverbilligung-ausgangsfertigkeit",
+      gewaehlt: [],
+      punkteverteilung: null,
+    },
+  };
+  render(
+    <Punkteform
+      formular={{ ...punkteformular, ersatzverbilligungen: [gruppe] }}
+    />,
+  );
+
+  const eingabe = screen.getByRole("combobox", { name: "Ersatzfertigkeit" });
+  expect(eingabe).toHaveValue("");
+  const draft = () => JSON.parse(screen.getByTestId("draft").textContent!);
+  expect(draft().ersatzverbilligungen).toEqual([gruppe.aktuelle_wahl]);
+  fireEvent.change(eingabe, { target: { value: ziel.id } });
+  expect(draft().ersatzverbilligungen).toEqual([
+    { ...gruppe.aktuelle_wahl, gewaehlt: [ziel] },
+  ]);
+  fireEvent.change(eingabe, { target: { value: "" } });
+  expect(draft().ersatzverbilligungen).toEqual([gruppe.aktuelle_wahl]);
 });

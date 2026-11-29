@@ -585,6 +585,7 @@ fn zusatzprofessionszugang_prueft_bedingungen_und_ausschluesse_ohne_offene_grupp
             &paket,
             Katalogart::Professionsvariante,
             &varianten_id,
+            &[],
         )
         .iter()
         .any(

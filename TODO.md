@@ -189,68 +189,40 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-11-18. `CORE-005` bleibt die einzige Aufgabe mit Status
-`in-progress` und Priorität P0. Nach dem Novadi-Geländekunde-Kontext ist der
-begrenzte Fernhändler-/Kauffahrer-Teilauftrag **Kommerzielles Interesse** umgesetzt
-(Schema 15 / alpha.14): Quellen- und Fallmatrix, Talentwahl +4/+2/+1/+1,
-quellgebundene Umverteilung ursprünglicher Professionsboni, Rust-Auswertung,
-Wizard und Regressionstests. Der aktuelle Abnahmestand steht im eigenen
-Abschnitt unten. Die 724 RKP-Pakete erhalten dadurch keine Gesamtfreigabe.
+Stand: 2026-11-29. `CORE-005` bleibt die einzige Aufgabe mit Status
+`in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
+**Schema 26 / 0.2.0-alpha.48**. Die Abnahme vom 2026-11-24 bestätigt alle
+sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
+Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
+die doppelte Vergabe der Unauer Schule durch die ausdrückliche
+Ersatzverbilligungswahl für Hammerfaust aufgelöst; die beiden Frauenwerte-Pfade
+benötigen diese Wahl nicht. Die Teilnachweise und ihre verbleibenden Grenzen
+stehen in den datierten Abschnitten unten.
 
-Die anschließende Quellenabgrenzung ist abgeschlossen: Alle 32 offenen Stellen
-von Fernhändler und Kauffahrer sind fünf getrennten Teilaufträgen zugeordnet.
-Begabung (Sprachen) ist eine Empfehlung, keine Pflichtalternative.
+Der Stand umfasst außerdem die Fernhändler-/Kauffahrer-Referenzen, die
+Professionszugänge der Mittelländischen Landbevölkerung, beide Peraine-Noviziate,
+die erweiterten Hirtenprofile, Novadi-Kulturprofile und Oasen, Beni Dervez,
+die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
+Konsolidierung ergänzt keine weitere Fachregel.
 
-Der Teilauftrag **Neugier 5 oder Goldgier 5** ist in Schema 16 / alpha.15
-implementiert: ausdrückliche automatische Wahl einschließlich Kauffahrer,
-quellgebundene Punkteanteile, freiwillige Erhöhungen, GP-/Limits, Wizard,
-Verlustabgleich und Dateirundlauf. Alle 21 Abnahmefälle, beide Gesamtprüfungen
-und die vollständige Windows-Regression bestehen (Prüfstand im Abschnitt unten).
-Der anschließende Teilauftrag **Fremdsprachen und Schriften** einschließlich
-Kauffahrer ist in Schema 17 / alpha.16 implementiert: Quellen- und Fallmatrix,
-vier verschiedene Fremdsprachen, ausdrückliche Schriftwahl, additive Boni,
-Komplexitätsgrenzen, Rust-Auswertung und Wizard. Der Prüfstand der 32 Fälle
-steht im eigenen Abschnitt unten.
+`RKP-Alpha48 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
+`HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
+Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
-**Grundausrüstung einschließlich Kauffahrer** schließt 15 Pfade in Schema 18 /
-alpha.17. Fester Bestand und zwei ausdrückliche Wahlen werden in Rust
-berechnet und im Wizard angezeigt. Der anschließende Teilauftrag
-**Besonderer Besitz einschließlich Kauffahrer** schließt zwei weitere Pfade
-in Schema 19 / alpha.18. Schema 20 / alpha.19 ordnet die zehn **empfohlenen
-und ungeeigneten Merkmale** einschließlich Kauffahrer zu. Die Begabung für
-Sprachen und Schriften ist freiwillig erwerbbar. Beide Referenzpfade sind
-bis zum wieder geöffneten Entwurf geprüft. In alpha.20 stehen die beiden
-**Handwerkswahlen der Mittelländischen Landbevölkerung** mit +2 und +1 für
-verschiedene Handwerke zur Verfügung. Sie schließen 14 Meldungen.
-Alpha.21 vergibt die **Kulturkunde der Heimatregion** automatisch.
-Alpha.22 formalisiert den Zugang zu **reisenden und Wildnis-Professionen**.
-Die beiden Referenzpfade sind damit nach allen Pflichtwahlen regelkonform.
-Alpha.23 formalisiert die **kriegerischen Professionen** einschließlich
-der Ausnahmen für Gladiator, Schwertgeselle und Stammeskrieger.
-Alpha.24 erfasst die **gesellschaftlichen Professionen** einschließlich
-der Ausnahmen und der kostenfreien Adelshof-Angabe im Kulturschritt.
-Alpha.25 erfasst die **handwerklichen Professionen** mit den Ausschlüssen
-für Gelehrte und Edelhandwerker sowie der Adelshof-Bedingung für Domestik.
-Alpha.26 erfasst die **magischen Professionen** mit sieben
-Laufzeitbasen und der ausdrücklichen Sperre für das Sumupriester-Profil.
-Alpha.27 schließt die Professionsgruppen mit dem **priesterlichen Zugang**
-zum Zwölfgötterkult. Der Regelkern prüft die typisierten Bedingungen und
-Ausschlüsse auch bei Zusatzprofessionen mit geschlossener Liste.
-Alpha.28 bereinigt **Peraine mit ländlichem Noviziat** anhand von
-WdH3 S. 222. Alpha.34 schließt die Berufsmeldungen beider Peraine-Noviziate.
-Weitere Hirtenkontexte und vollständige Novadi-Profile bleiben gesondert offen.
-Maßgeblich ist der [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md).
+**Nächster Fachauftrag:** Gladiatorenstil als weitere gleichpreisige
+Ersatzfertigkeit mit ausdrücklicher Wahl zwischen Raufen und Ringen ergänzen.
+Dafür sind Datenvertrag, Regelkern, Wizard und Abnahme gemeinsam zu erweitern.
+Die Kampfwertwirkung der Stile und weitere offene Merkmalsdefinitionen sind
+weiterhin gesondert nachzuweisen. Maßgeblich sind der
+[aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md) und die privaten
+Abnahmematrizen.
 
-Der zuvor konsolidierte Fernhändler-/Novadi-Stand (alpha.13) ergänzt bei der
-Konsolidierung keine neue Regelmechanik. Für diesen Stand sind beide `pnpm check` am
-2026-11-16 bestanden, einschließlich 66 Oberflächenprüfungen, 303 privaten
-Node-Prüfungen und normalem Windows-Build. Auch die 325 privaten Rust-Tests und
-alle 13 Windows-Szenarien bestehen. Das gesonderte RKP-Vollständigkeitsgate
-meldet weiterhin 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.
-Die 539 technischen Professionspfade belegen Erreichbarkeit und Auswertung;
-vollständig gewählte Helden je eigenständig wählbarem Profil bleiben Teil der
-offenen Abnahme. Diese gepushte Git-Basis ist im privaten Repository über `qa/upstream-code.json`
-an den zugehörigen Code-Commit gebunden.
+Das strenge RKP-Vollständigkeitsgate meldet weiterhin **0 fehlende und 724
+nicht vollständig freigegebene Quellpakete**. Der Arbeitskatalog enthält
+zusätzlich den Stammeskrieger der Beni Dervez und damit 725 Einträge. Die
+begrenzten Referenzabnahmen ersetzen keine vollständige Freigabe aller
+Pakete und Auswahlpfade. `CORE-005` bleibt deshalb offen.
 
 `DATA-005D`, M6 sowie `DOC-001` bis `DOC-003` und `DATA-006` sind abgenommen.
 Die anschließende Reihenfolge für das Heldendokument bleibt `DOC-005`/`DOC-006`,
@@ -1364,3 +1336,366 @@ sind in der gezielten Wiederholung bestanden.
 
 CORE-005 bleibt `in-progress`. Die übrigen RKP-Pfade und ihre
 Vollständigkeitsprüfung stehen im [RKP-Plan](docs/plans/freie-rkp-auswahl.md).
+
+### Hirten-Geländekunde mit Wasserbüffelhirte (2026-11-22)
+
+Alpha.35 ergänzt für den tatsächlichen **Sumpfeinsatz mit Wasserbüffeln**
+ein ausdrückliches Angebot für **Sumpfkundig**. Zoo-Botanica Aventurica
+S. 157 belegt sumpfige Büffelweiden. Wege des Entdeckers S. 28 ordnet
+dieses Gelände zu. Der Profilwechsel ersetzt genau den geerbten
+Hirtenrabatt durch das Angebot für den Sumpfeinsatz. Wahl, Lernbeleg und
+Erwerb bleiben getrennt.
+
+Der Quellenabgleich bestätigt die bisherigen Angebote für Wald,
+Gebirge und Steppe. Die Karenweide in der Tundra gehört zur vorhandenen
+Steppenoption. Reisbau oder Herkunft allein lassen die Geländeart
+offen. Quellen und Abnahmefälle stehen in
+`regelwerk/qa/hirtenkontexte.md`.
+
+Das Regelwerk besteht `pnpm check` mit 344 Node-Fällen. Die 19 Rust-Fälle
+zur Hirten-Geländekunde und die 71 Web-Tests sind grün. Die native
+Windows-Abnahme bestätigt beide Hirtenpfade bis zur wieder geöffneten
+Heldendatei und beim Wasserbüffelhirten den Rückwechsel zum Grundprofil.
+
+CORE-005 bleibt `in-progress`. Ortskenntnis und Ausrüstung des Hirten
+sowie die vollständigen Novadi-Kulturprofile blieben nach Alpha.35 offen.
+
+### Ortskenntnis für Hirten (2026-11-22)
+
+Alpha.36 setzt die Berufsregel aus WdH3 S. 128 um. Der Grundberuf und alle
+sechs Varianten gewähren genau eine enthaltene Ortskenntnis für einen
+passenden, frei benannten Weidegrund. Die Geländekunde ist ein eigener
+Paketplatz. Beim Kleintierzüchter entfällt nur deren Rabatt.
+
+Im Wizard wird der Weidegrund ausdrücklich benannt. Für den Einsatz erfasst
+der Regelkern mindestens sechs Monate am gewählten Ort oder einen anerkannten,
+begründeten Reisebeleg. Der Ortsname und sein Beleg bleiben beim Wechsel
+zwischen Hirtenvarianten erhalten. Eine neue Benennung verlangt einen neuen
+Beleg. Für eine zweite Ortskenntnis muss eine andere Örtlichkeit gewählt
+werden. Die Quellen und konkreten Abnahmefälle stehen in
+`regelwerk/qa/hirten-ortskenntnis.md`.
+
+Beide `pnpm check` sind grün, einschließlich 72 Web-Tests, 347 privaten
+Node-Fällen und regulärem Windows-Build. Der private Konformitätslauf
+besteht mit 528 Rust-Fällen, darunter alle 25 Hirten-Fälle.
+Die drei nativen Hirten-Fälle sind grün. Der neue Test sichert Ortsname und
+Reisebeleg über Profilwechsel, Speichern und Wiederöffnen hinweg.
+
+CORE-005 bleibt `in-progress`. Die Hirten-Ausrüstung und die vollständigen
+Novadi-Kulturprofile blieben nach Alpha.36 offen.
+
+### Hirten-Ausrüstung einschließlich aller Varianten (2026-11-22)
+
+Alpha.37 setzt die Grundausrüstung aus WdH3 S. 128 um. Alle sieben Profile
+erhalten einen Satz Kleidung, Dolch, Messer, Strick sowie Feuerstein und
+Zunder. Nivesenstämme und nivesische Karenhirten erhalten die Nivesentracht.
+Der Wizard verlangt eine Wahl aus Hirtenstab, Speer und Keule. Die
+Fellweste kann zusätzlich gewählt werden.
+
+Für Besonderen Besitz bietet der Grundberuf wie der Schäfer entweder ein
+Schäferkarren-Gespann oder einen abgerichteten Hütehund an. Rinderhirten
+haben das erfahrene Pferd mit Sattel und Zaumzeug, Viehdiebe Pferd oder
+Hütehund und Karenhirten den Hütehund zur Wahl. Bei Kleintier- und
+Wasserbüffelhirten bleibt ein individueller Besitzvorschlag der
+Spielleitung vorbehalten. Quellen, Abgrenzungen und Abnahmefälle stehen in
+`regelwerk/qa/hirten-ausruestung.md`.
+
+Beide `pnpm check` sind grün, einschließlich 350 Node-Fällen im Regelwerk,
+72 Web-Tests und regulärem Windows-Build im Heldenprogramm. Der private
+Konformitätslauf besteht mit 537 Rust-Fällen, darunter neun neue
+Ausrüstungsfälle. Alle fünf nativen Hirten-Fälle sind bestanden. Die
+Heldendatei behält die Besitzwahl des Rinderhirten nach dem Wiederöffnen.
+
+Nach Alpha.37 standen die Novadi-Kulturprofile zur Prüfung an.
+
+### Novadi-Kulturprofile einschließlich Wüstenoasen (2026-11-22)
+
+Alpha.38 setzt die Werteprofile aus WdH3 S. 54–55 und den Sonderfall
+Achmad’Sunni aus S. 120 um. Die Zuordnung erfolgt im Kulturschritt.
+Der Wizard zeigt die kulturspezifischen Talente, Tulamidya als Muttersprache,
+die Wahl zwischen Arroganz und Rachsucht, die Merkmalshinweise und die
+Berufszugänge für das gewählte Profil. Die Kulturgabe Kulturkunde (Novadi)
+und das Angebot Unauer Schule sind erfasst. Der Wüstenkunde-Lernbeleg
+bleibt beim Oasenwechsel erhalten. Quellen und Abnahmefälle stehen in
+`regelwerk/qa/novadi-kulturprofile.md`.
+
+Beide `pnpm check` und die zwei nativen Windows-Fälle bestehen. Der
+Oasenentwurf behält den Wüstenkunde-Beleg beim Wiederöffnen. Beim
+Achmad’Sunni-Entwurf bleiben Profil, Oase und Rachsucht gespeichert.
+Der private Konformitätslauf und die gezielten Wiederholungen der Hirten-
+und Peraine-Suiten belegen 545 bestandene Rust-Fälle, darunter acht neue
+Novadi-Fälle.
+
+Nach Alpha.38 standen die Professionsreferenz der Beni Dervez und die
+Zuordnung der zusätzlichen Sharisad-Ausbildung an.
+
+### Stammeskrieger der Beni Dervez (2026-11-22)
+
+Alpha.39 ergänzt die eigenständige Profession aus WdH3 S. 233. Das Paket
+kostet 20 GP, ist zeitaufwendig und setzt SO 6–10 als Berufsrahmen.
+Die Auswahl prüft die belegten Mindestwerte, das männliche Geschlecht,
+eine der drei zugelassenen Kulturen und das im Kulturschritt ausdrücklich
+gewählte Rastullah-Bekenntnis. Der Wizard führt den Beruf unter seinem
+eigenen Namen. Quellen und Abnahmefälle stehen in `regelwerk/qa/beni-dervez.md`.
+
+Beide `pnpm check` sind grün. Die native Windows-Abnahme prüft den gesperrten Zugang ohne Bekenntnis,
+die Wissens- und Geländewahl und das Wiederöffnen des Beni-Dervez-Entwurfs.
+Beide nativen Novadi-Rücktests sind ebenfalls bestanden.
+Der private Konformitätslauf und die gezielte Wiederholung der
+Priester-Suite belegen 553 bestandene Rust-Fälle, darunter acht neue
+Beni-Dervez-Fälle.
+
+Nach Alpha.39 stand die zusätzliche Sharisad-Ausbildung an. Für den
+Abschluss eines Entwurfs mit der Rasse Tulamiden fehlt die Altersgrundgruppe
+nach WdH3 S. 19–20.
+
+### Zusätzliche Ausbildung der Novadischen Sharisad (2026-11-22)
+
+Alpha.40 bindet die Zaubertänzerin an das novadische Pflichtprofil
+aus WdH3 S. 205. Die Ausbildung kostet zusätzlich 4 GP und verlangt
+IN 13, CH 14 und KO 13. Sie verleiht Halbzauberer, +6 AsP und +1 MR,
+erhöht den Mindest-SO von 6 auf 7 und enthält Ritualkenntnis
+(Zaubertänze) +4. Der Wizard zeigt die fünf enthaltenen Tänze aus
+dem gewählten Berufsprofil. Quellen, Auslegung des SO-Rahmens und
+Abnahmefälle stehen in `regelwerk/qa/novadische-sharisad-zaubertaenzerin.md`.
+Grundausrüstung und Besonderer Besitz des Tänzer-Pakets sind als offene
+Basisklauseln dokumentiert.
+
+Beide `pnpm check` sind grün. Der native Windows-Fall prüft die
+Ausbildungswahl und die fünf Starttänze bis zum Wiederöffnen des
+Entwurfs. Die drei nativen Rücktests für Novadi und Beni Dervez
+bestehen ebenfalls.
+Der private Konformitätslauf besteht mit 560 Rust-Fällen, darunter
+sieben neue Sharisad-Fälle.
+
+Nach Alpha.40 stand die automatische Nachteilswahl des Novadischen
+Wüstenkriegers an.
+
+### Automatische Nachteilswahl des Novadischen Wüstenkriegers (2026-11-22)
+
+Alpha.41 setzt die Berufswahl aus WdH3 S. 120 um. Der Wüstenkrieger
+und Achmad’Sunni erhalten je nach Wahl Arroganz 5 oder Rachsucht 5.
+Die eigene Kulturwahl gilt daneben. Bei gleicher Wahl ergeben beide
+Paketanteile zusammen zehn Punkte. Bei verschiedenen Wahlen stehen
+jeweils fünf Punkte. Beide enthaltenen Vergaben kosten keine
+zusätzlichen GP. Der Wizard speichert die Kultur- und Berufswahl
+mit eigener Herkunft. Quellen und Fälle stehen in
+`regelwerk/qa/wuestenkrieger-nachteilswahl.md`.
+
+Beide `pnpm check` sind grün. Der native Windows-Test bestätigt die
+Addition gleicher Wahlen, den Wechsel der Berufswahl und die Zuordnung
+beider Wahlen zu Kultur bzw. Beruf nach dem Wiederöffnen der Heldendatei.
+Der private Konformitätslauf besteht mit 568 Rust-Tests, darunter acht
+neue Fälle zur Nachteilswahl.
+
+Die fakultative Ersatzwahl einer anderen gleichwertigen schlechten
+Eigenschaft nach WdH3 S. 12 bleibt ein eigener RKP-Regelpunkt. Die
+Übernahme der automatischen Merkmale einer zweiten Profession bei
+Breitgefächerter Bildung bleibt profilübergreifend offen.
+CORE-005 bleibt `in-progress`. Als Nächstes steht der Sonderfertigkeitsblock
+des Wüstenkriegers einschließlich Unauer Schule an.
+
+### Sonderfertigkeiten des Novadischen Wüstenkriegers (2026-11-22)
+
+Alpha.42 vergibt Reiterkampf und Unauer Schule im Berufspaket und in
+der Variante Achmad’Sunni. Die Vergaben sind im Berufspreis enthalten.
+Berittener Schütze, Kampfreflexe und Kriegsreiterei stehen verbilligt
+zur Verfügung. Der Wizard zeigt Vergaben und Angebote im jeweiligen
+Paket. Die Unauer Schule wird in der WdH3-Generierung ab Ringen 7
+einsetzbar. Der abweichende WdS2-Wert und die Fälle stehen in
+`regelwerk/qa/wuestenkrieger-sonderfertigkeiten.md`.
+
+Bei Novadi-Männerwerten einschließlich früher Achmad’Sunni-Ausbildung
+bleibt die Kulturverbilligung neben dem automatischen Erwerb der
+Unauer Schule als offene Ersatzverbilligung nach WdH3 S. 15 erhalten.
+Die Auswahl einer passenden gleichwertigen Ersatz-Sonderfertigkeit
+braucht einen eigenen Eingabepfad. Die gesonderten Streitwagenformen
+von Reiterkampf und Kriegsreiterei bleiben offen.
+
+Beide `pnpm check` sind grün. Sieben neue Rust-Fachfälle, der native
+Windows-Rundlauf und vier native Rücktests sind bestanden. Die Abnahme
+prüft die Preise, die Anwendungsschwellen und die Herkunft nach dem
+Speichern und Wiederöffnen.
+Die private Konformitätsabnahme umfasst 575 Rust-Tests. Die
+Fachfallgruppe und die erste Sonderfertigkeitsgruppe wurden nach
+Korrektur der Kauftests und Absicherung bezahlter Kenntnisse erneut
+erfolgreich ausgeführt.
+
+CORE-005 bleibt `in-progress`. Als Nächstes steht die Grundausrüstung
+des Wüstenkriegers einschließlich der Waffenwahl und leichten Rüstung an.
+
+### Grundausrüstung des Novadischen Wüstenkriegers (2026-11-23)
+
+Alpha.43 vergibt die sechs festen Positionen aus WdH3 S. 120 an
+Wüstenkrieger und Achmad’Sunni. Dazu gehört eine leichte Rüstung
+mit RS höchstens 3. Die Quelle legt kein konkretes Rüstungsmodell
+fest. Der Wizard verlangt im Berufsschritt genau eine Wahl zwischen
+Khunchomer und Säbel. Die Wahl von Bogen oder Wurfspeere +3 bleibt
+eine eigenständige Talententscheidung. Das Paket belastet das
+Startkapital nicht. Quellen und Fälle stehen in
+`regelwerk/qa/wuestenkrieger-grundausruestung.md`.
+
+Beide `pnpm check`, sieben neue Rust-Fachfälle und der native
+Windows-Rundlauf sind grün. Der Wizard zeigt nach dem Waffenwechsel
+und Wiederöffnen die sechs festen Positionen und genau die gewählte
+Waffe. Der private Konformitätslauf besteht mit 582 Rust-Tests.
+
+CORE-005 bleibt `in-progress`. Als Nächstes steht der Besondere
+Besitz des Wüstenkriegers einschließlich Shadif-Pferd, Sattel und
+Zaumzeug an.
+
+### Besonderer Besitz des Novadischen Wüstenkriegers (2026-11-23)
+
+Alpha.44 bindet das erfahrene Shadif-Pferd mit Sattel und Zaumzeug
+nach WdH3 S. 120 als eine Besitzposition an Wüstenkrieger und
+Achmad’Sunni. Der Vorteil wird bei Vor-/Nachteilen gewählt und das
+Pferd im Schritt Ausrüstung ausdrücklich ausgewählt. Ab Stufe 2 ist
+die Spielleiterfreigabe für Gegenstand und Stufe erforderlich. Das
+Pferd samt Zubehör erscheint als Besonderer Besitz. Individuelle
+Tierwerte gehören zur Ausgestaltung des Reittiers. Quellen und
+Fälle stehen in `regelwerk/qa/wuestenkrieger-besonderer-besitz.md`.
+
+Beide `pnpm check` und sechs neue Rust-Fachfälle sind grün. Der native
+Windows-Test prüft Achmad’Sunni mit Stufe 2 bis zur freigegebenen
+Besitzwahl und zum Wiederöffnen der Heldendatei. Der native Rücktest
+für Fernhändler und Kauffahrer besteht ebenfalls. Der private
+Konformitätslauf besteht mit 588 Rust-Tests.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgen die empfohlenen und
+ungeeigneten Merkmale des Wüstenkriegers einschließlich der benannten
+Vorurteile.
+
+### Merkmalshinweise des Novadischen Wüstenkriegers (2026-11-23)
+
+Alpha.45 zeigt im Wizard 16 Empfehlungen und fünf ungeeignete
+Merkmale des Wüstenkriegers einschließlich Achmad’Sunni. Die
+Vorurteile gegen Frauen und gegen Andersgläubige bleiben zwei
+benannte Empfehlungen ohne vorgegebene Punkte. Sechs Hinweise
+verweisen auf vorhandene Merkmalsdefinitionen. Bei den übrigen 15
+zeigt der Wizard die ausstehenden Regeldaten. Übereinstimmende
+Kultur- und Berufshinweise werden einmal angezeigt. Eine aufgelöste
+Definition hat dabei Vorrang. Quellen und Fälle stehen in
+`regelwerk/qa/wuestenkrieger-merkmalshinweise.md`.
+
+Beide `pnpm check`, sechs neue Rust-Fachfälle und der native
+Windows-Test sind grün. Der Wizard zeigt die beiden Vorurteile
+auch nach dem Wiederöffnen der Heldendatei als getrennte
+Empfehlungen. Der private Konformitätslauf besteht mit 594 Rust-Tests.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgt der belegte
+Berufsbonus +1 auf Fesseln/Entfesseln einschließlich Achmad’Sunni.
+
+### Fesseln/Entfesseln des Novadischen Wüstenkriegers (2026-11-23)
+
+Alpha.46 überträgt den Berufsbonus +1 auf das Naturtalent
+Fesseln/Entfesseln aus WdH3 S. 120. Achmad’Sunni erbt den Beitrag
+einmal. Die Novadi-Kulturprofile einschließlich ihrer Oasen liefern
+für dieses Talent keinen eigenen Startpunkt. Rust verrechnet den
+Berufsbeitrag mit dem übrigen Paketstartwert. Der Wizard zeigt die
+tatsächliche Änderung im Professionsschritt unter Paketwirkungen.
+Quellen und Fälle stehen in `regelwerk/qa/wuestenkrieger-fesseln-entfesseln.md`.
+
+Ein positiver Paketbeitrag aktiviert auch einen vorhandenen
+inaktiven Spezialtalenteintrag. Beim Berufswechsel entfällt der Bonus.
+Ein gespeicherter Eintrag kann mit TaW 0 aktiv bleiben. Die
+allgemeine Bereinigung dieser Einträge bleibt offen.
+
+Beide `pnpm check`, sieben neue Rust-Fachfälle und der native
+Windows-Test sind grün. Der Test prüft Achmad’Sunni bis zur Anzeige
+des geerbten Bonus nach dem Wiederöffnen der Heldendatei. Der private
+Konformitätslauf besteht mit 601 Rust-Tests.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgt die durchgängige
+Abnahme der Wüstenkrieger- und Achmad’Sunni-Pfade einschließlich
+Oasenprofilen und verbleibenden Regellücken.
+
+### Windows-Abnahme von Wüstenkrieger und Achmad’Sunni (2026-11-23)
+
+Der Windows-Wizard hat auf Alpha.46 alle sechs Kombinationen geprüft.
+Wüstenkrieger und frühe Achmad’Sunni verwenden die Novadi-Männerwerte
+mit und ohne Männeroase. Die beiden übrigen Achmad’Sunni-Fälle
+verwenden die Frauenwerte mit und ohne Frauenoase. Alle sechs Fälle
+erreichen den Abschlussschritt mit ausgeglichenem GP-Konto und bleiben
+nach „Speichern unter“ und erneutem Öffnen als Entwurf vollständig
+erhalten. Die 49 gezielten Rust-Fachprüfungen und der Regelwerk-Gesamtcheck
+sind erfolgreich.
+
+Bei allen sechs Tulamiden-Figuren fehlt im Schritt für Start-AP und
+Alter die Altersgruppe. In den vier Fällen mit Männerwerten fehlt
+zusätzlich die Auswahl einer passenden Ersatzverbilligung für die
+bereits im Beruf enthaltene Unauer Schule. Die Quellen, übrigen
+Regellücken und Datei-Ergebnisse stehen in
+`regelwerk/qa/wuestenkrieger-gesamtabnahme.md`.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgt die Tulamiden-Altersgruppe
+mit der belegten Zufallsformel 15 + W3 und frei wählbarem Startalter nach
+WdH3 S. 19–20. Danach folgt die Ersatzverbilligung der Unauer Schule
+nach WdH3 S. 15.
+
+### Tulamiden-Startalter (2026-11-23)
+
+Alpha.47 ergänzt die Altersgrundgruppe der Tulamiden nach WdH3 S. 19–20.
+Der Wizard würfelt 15 + W3 oder übernimmt ein frei gewähltes Grundalter
+ab 16. Die freie Wahl hat keine feste Obergrenze. Der bestehende
+Aufschlag von drei Jahren für zeitaufwendige Berufe wird danach addiert.
+Die Quellen- und Fallmatrix steht in `regelwerk/qa/tulamiden-startalter.md`.
+
+Der Windows-Wizard hat die sechs Wüstenkrieger- und Achmad’Sunni-Pfade
+mit gewürfeltem oder frei gewähltem Alter gespeichert und erneut geöffnet.
+Beide Achmad’Sunni-Pfade mit Frauenwerten schließen jetzt regelkonform ab.
+Die vier Pfade mit Männerwerten bleiben wegen der offenen Ersatzverbilligung
+prüfbar. Die Gesamtchecks in beiden Repositories sind erfolgreich.
+Alle 610 privaten Rust-Fälle einschließlich der neun neuen Fachfälle
+bestanden. Der historische Schema-12-Fall wurde nach der
+Fixture-Korrektur gezielt wiederholt.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgt die Auswahl einer
+passenden gleichwertigen Ersatzverbilligung für die bereits enthaltene
+Unauer Schule bei Novadi-Männerwerten nach WdH3 S. 15.
+
+### Ersatzverbilligung der Unauer Schule (2026-11-24)
+
+Alpha.48 bindet die Novadi-Kulturverbilligung bei gleichzeitig enthaltener
+Unauer Schule an eine ausdrückliche Ersatzwahl nach WdH3 S. 15.
+Hammerfaust ist als gleichpreisige waffenlose Kampftechnik belegt.
+Die Wahl ergibt ein Erwerbsangebot für 75 AP oder 2 GP. Schlangenmensch
+kann den Preis zusätzlich auf 38 AP oder 1 GP senken. Ein eigener Kauf
+wird erst beim Erwerb gebucht. Die Quellen, Restgrenzen und Fallmatrix
+stehen in `regelwerk/qa/wuestenkrieger-ersatzverbilligung.md`.
+
+Die vier Pfade mit Männerwerten schließen im Windows-Wizard nach der
+Ersatzwahl regelkonform ab. Beide Frauenwerte-Pfade erreichen denselben
+Abschluss ohne Ersatzwahl. In allen sechs Fällen lässt sich die
+Heldendatei unverändert wieder öffnen. Beide Gesamtchecks und
+618 private Rust-Konformitätsfälle sind grün.
+
+CORE-005 bleibt `in-progress`. Die weitere gleichpreisige Kampftechnik
+Gladiatorenstil erfordert eine eigene Wahl zwischen Raufen und Ringen.
+Die offenen Merkmalsdefinitionen und weiteren Regellücken stehen in den
+privaten Abnahmematrizen.
+
+### Konsolidierung von Alpha.48 (2026-11-29)
+
+Die vorhandenen Teilaufträge Alpha.35 bis Alpha.48 werden in beiden
+Repositories gemeinsam versioniert: Hirten- und Novadi-Profile, Beni Dervez,
+Sharisad-Zusatzausbildung und Wüstenkrieger/Achmad’Sunni einschließlich
+Tulamiden-Startalter und Ersatzverbilligung. Dazu gehören die Schema-Snapshots
+v24 bis v26, generierten Verträge sowie Fach- und Windows-Prüfungen.
+Die Konsolidierung ergänzt keine Fachregel; das Alpha.48-Regelpaket bleibt
+bytegleich zum Nachweis vom 2026-11-24.
+
+README, Roadmap, Modulübersicht und RKP-Plan nennen jetzt Schema 26 / Alpha.48
+als aktuellen Arbeitsstand. Historische Prüfstände bleiben datiert erhalten.
+`RKP-Alpha48 starten.bat` öffnet diesen Stand ausdrücklich; der normale
+Starter behält ohne vorgegebenen Paketpfad Alpha.4.
+
+Der Code-Gesamtcheck `pnpm check` wurde am 2026-11-29 vollständig bestanden,
+einschließlich 74 Oberflächentests, Rust-Tests, Clippy, PDF-Prüfungen und
+Produktionsbuild. Die erneute private Fach- und Windows-Abnahme, Paketprüfsumme
+und Codebindung werden im Regelwerk unter `qa/alpha48-konsolidierung.md`
+festgehalten. Der dortige neutrale Auditübergang für die korrigierte
+Dokumentations-Linkzahl erhält die bisherigen Fachpins unverändert.
+
+`CORE-005` bleibt `in-progress`: 724 Quellpakete sind vorhanden, aber noch
+nicht vollständig freigegeben. Als nächster begrenzter Fachauftrag folgt
+Gladiatorenstil mit ausdrücklicher Wahl Raufen/Ringen.

@@ -33,19 +33,8 @@ pub fn eigenschaftsstartwerte(
             werte.insert(*e, wert.basiswert.wert().round() as i32);
         }
     }
-    let professionen = held
-        .auswahlen
-        .iter()
-        .flat_map(|a| a.profession.iter().chain(&a.professionsvarianten))
-        .filter_map(heldenreferenz_id)
-        .filter_map(|id| {
-            paket
-                .kataloge
-                .profession
-                .get(id)
-                .or_else(|| paket.kataloge.professionsvariante.get(id))
-        })
-        .collect::<Vec<_>>();
+    let pfad = gewaehlter_professionspfad(held, paket);
+    let voraussetzungen = voraussetzungen_im_pfad(paket, &pfad);
     for eigenschaft in alle_eigenschaften() {
         if held
             .eigenschaften
@@ -54,11 +43,10 @@ pub fn eigenschaftsstartwerte(
         {
             continue;
         }
-        if !professionen.iter().any(|p| {
-            p.voraussetzungen
-                .iter()
-                .any(|v| v.eigenschaft.map(regel_eigenschaft) == Some(eigenschaft))
-        }) {
+        if !voraussetzungen
+            .iter()
+            .any(|v| v.eigenschaft.map(regel_eigenschaft) == Some(eigenschaft))
+        {
             continue;
         }
         for kandidat in EIGENSCHAFT_BASIS_MINIMUM..=EIGENSCHAFT_BASIS_MAXIMUM {
@@ -82,12 +70,11 @@ pub fn eigenschaftsstartwerte(
                     .collect(),
             );
             let vorher = zustand_vor_profession_geprueft(&probe, paket)?;
-            if professionen.iter().all(|p| {
-                professionsanforderungen(&vorher, paket, p)
-                    .iter()
-                    .filter(|a| a.eigenschaft == Some(eigenschaft))
-                    .all(|a| a.status == Anforderungsstatus::Erfuellt)
-            }) {
+            if werte_anforderungen(&vorher, paket, voraussetzungen.iter().copied())
+                .iter()
+                .filter(|a| a.eigenschaft == Some(eigenschaft))
+                .all(|a| a.status == Anforderungsstatus::Erfuellt)
+            {
                 werte.insert(eigenschaft, kandidat);
                 break;
             }
@@ -166,14 +153,110 @@ pub fn professionsanforderungen(
     paket: &Regelpaket,
     profession: &Professionseintrag,
 ) -> Vec<Professionsanforderung> {
+    werte_anforderungen(vorher, paket, profession.voraussetzungen.iter())
+}
+
+pub fn professionsanforderungen_im_pfad(
+    vorher: &Heldenentwurf,
+    paket: &Regelpaket,
+    pfad: &[(Katalogart, KatalogId)],
+) -> Vec<Professionsanforderung> {
+    werte_anforderungen(vorher, paket, voraussetzungen_im_pfad(paket, pfad))
+}
+
+pub fn gewaehlter_professionspfad(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+) -> Vec<(Katalogart, KatalogId)> {
+    let Some(auswahl) = &held.auswahlen else {
+        return vec![];
+    };
+    let Some(basis) = auswahl.profession.as_ref() else {
+        return vec![];
+    };
+    professionspfad_auswahl(basis, &auswahl.professionsvarianten, paket)
+}
+
+pub(super) fn professionspfad_auswahl(
+    basis: &Katalogreferenz,
+    varianten: &[Katalogreferenz],
+    paket: &Regelpaket,
+) -> Vec<(Katalogart, KatalogId)> {
+    let Some(basis) = heldenreferenz_id(basis) else {
+        return vec![];
+    };
+    let mut pfad = vec![(Katalogart::Profession, basis.clone())];
+    for referenz in professionspfad::sortierte_professionsvarianten(varianten, paket) {
+        let Some(id) = heldenreferenz_id(&referenz) else {
+            continue;
+        };
+        if professionspaketpfad(paket, Katalogart::Professionsvariante, id).is_some_and(|kette| {
+            kette[..kette.len() - 1]
+                .iter()
+                .all(|eltern| pfad.contains(eltern))
+        }) {
+            pfad.push((Katalogart::Professionsvariante, id.clone()));
+        }
+    }
+    pfad
+}
+
+fn voraussetzungen_im_pfad<'a>(
+    paket: &'a Regelpaket,
+    pfad: &[(Katalogart, KatalogId)],
+) -> Vec<&'a Professionsvoraussetzung> {
+    let mut voraussetzungen = Vec::<(_, &Professionsvoraussetzung)>::new();
+    for (art, id) in pfad {
+        let katalog = if *art == Katalogart::Profession {
+            &paket.kataloge.profession
+        } else {
+            &paket.kataloge.professionsvariante
+        };
+        let Some(profil) = katalog.get(id) else {
+            continue;
+        };
+        if *art == Katalogart::Professionsvariante
+            && profil.kostenart == Kostenart::Gesamt
+            && paket
+                .referenzindex
+                .professionsvariante
+                .get(id)
+                .and_then(|e| e.ursprungs_schema_version)
+                .is_some_and(|v| v.wert() >= 24)
+        {
+            if let Some(kette) = professionspaketpfad(paket, *art, id) {
+                voraussetzungen.retain(|(ursprung, alt)| {
+                    !kette[..kette.len() - 1].contains(ursprung)
+                        || !profil.voraussetzungen.iter().any(|neu| {
+                            neu.art == alt.art
+                                && neu.eigenschaft == alt.eigenschaft
+                                && neu.referenz == alt.referenz
+                        })
+                });
+            }
+        }
+        voraussetzungen.extend(
+            profil
+                .voraussetzungen
+                .iter()
+                .map(|v| ((*art, id.clone()), v)),
+        );
+    }
+    voraussetzungen.into_iter().map(|(_, v)| v).collect()
+}
+
+fn werte_anforderungen<'a>(
+    vorher: &Heldenentwurf,
+    paket: &Regelpaket,
+    voraussetzungen: impl IntoIterator<Item = &'a Professionsvoraussetzung>,
+) -> Vec<Professionsanforderung> {
     let kontext = Auswertungskontext {
         held: vorher,
-        gewaehlt: ausgewaehlte_ids(vorher),
+        gewaehlt: kulturvarianten::wirksame_auswahl(vorher, paket),
         magiestatus: magiestatus(paket, vorher),
     };
-    profession
-        .voraussetzungen
-        .iter()
+    voraussetzungen
+        .into_iter()
         .map(|v| {
             let eigenschaft = v.eigenschaft.map(regel_eigenschaft);
             let titel = match v.art {
@@ -190,7 +273,7 @@ pub fn professionsanforderungen(
                 VoraussetzungArt::Ausschluss => "Ausschluss".into(),
                 VoraussetzungArt::Sonstige => "Weitere Voraussetzung".into(),
             };
-            let ergebnis = pruefe(v, &kontext);
+            let ergebnis = pruefe(v, &kontext, paket);
             let (status, detail) = match ergebnis {
                 Ok((true, detail)) => (Anforderungsstatus::Erfuellt, detail),
                 Ok((false, detail)) => (Anforderungsstatus::NichtErfuellt, detail),
@@ -223,6 +306,7 @@ pub fn professionsanforderungen(
 fn pruefe(
     v: &Professionsvoraussetzung,
     kontext: &Auswertungskontext<'_>,
+    paket: &Regelpaket,
 ) -> Result<(bool, String), Ausdrucksfehler> {
     let soll = werte_ausdruck_aus(&v.sollwert, kontext)?;
     let ist = match v.art {
@@ -293,7 +377,25 @@ fn pruefe(
         }
         VoraussetzungArt::Sonstige => {
             if let Ausdruckswert::Wahrheitswert(erfuellt) = soll {
-                return Ok((erfuellt, "typisierte Bedingung".into()));
+                let meldung = match (&v.sollwert, erfuellt) {
+                    (
+                        Wertausdruck::Wenn {
+                            bedingung,
+                            dann,
+                            sonst,
+                        },
+                        false,
+                    ) if matches!(dann.as_ref(), Wertausdruck::Wahrheitswert { wert: true })
+                        && matches!(
+                            sonst.as_ref(),
+                            Wertausdruck::Wahrheitswert { wert: false }
+                        ) =>
+                    {
+                        zugang::beschreibe_bedingung(bedingung, kontext, paket)
+                    }
+                    _ => "typisierte Bedingung".into(),
+                };
+                return Ok((erfuellt, meldung));
             }
             return Err(Ausdrucksfehler::Typkonflikt(
                 "Sonstige Voraussetzung benötigt einen Wahrheitswert",

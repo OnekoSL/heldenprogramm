@@ -2,6 +2,324 @@ use super::*;
 
 const KULTURSLOT: &str = "paket-sf:kultur:neutrale-kultur:kenntnis-a";
 const PROFESSIONSSLOT: &str = "paket-sf:profession:neutrale-profession:kenntnis-a";
+const ERSATZQUELLE: &str = "neutrale-sonderfertigkeit";
+const ERSATZZIEL: &str = "neutrale-ersatzfertigkeit";
+
+fn ersatzfall() -> (Regelpaket, Heldenentwurf) {
+    let mut paket = parameterpaket();
+    paket.manifest.schema_version = Schemaversion::V26;
+    let quell_id = KatalogId::neu(ERSATZQUELLE).unwrap();
+    let ziel_id = KatalogId::neu(ERSATZZIEL).unwrap();
+    let definition = paket.kataloge.sonderfertigkeit.get_mut(&quell_id).unwrap();
+    definition.varianten.clear();
+    definition.kosten.erwerbsstaffel = None;
+    definition.kosten.ap_berechnung = Wertausdruck::Ganzzahl { wert: 150 };
+    let mut ziel = definition.clone();
+    ziel.id = ziel_id.clone();
+    ziel.anzeig_name = "Neutrale Ersatzfertigkeit".to_owned();
+    definition.ersatzverbilligung_uebertragbar = true;
+    definition.ersatzverbilligungsziele = vec![RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Sonderfertigkeit,
+        id: ziel_id.clone(),
+    }];
+    let quellindex = paket
+        .referenzindex
+        .sonderfertigkeit
+        .get_mut(&quell_id)
+        .unwrap();
+    quellindex.ursprungs_schema_version = Some(Schemaversion::V26);
+    let mut zielindex = quellindex.clone();
+    zielindex.anzeig_name = ziel.anzeig_name.clone();
+    paket
+        .kataloge
+        .sonderfertigkeit
+        .insert(ziel_id.clone(), ziel);
+    paket
+        .referenzindex
+        .sonderfertigkeit
+        .insert(ziel_id, zielindex);
+    paket.manifest.eintragsanzahlen.sonderfertigkeit += 1;
+    let quelle = RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Sonderfertigkeit,
+        id: quell_id,
+    };
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .verbilligte_sonderfertigkeiten
+        .push(quelle.clone());
+    paket
+        .kataloge
+        .profession
+        .values_mut()
+        .next()
+        .unwrap()
+        .operationen
+        .push(Paketoperation::ReferenzHinzufuegen {
+            ziel: Sammlungsziel::Sonderfertigkeiten,
+            referenz: quelle,
+        });
+    let entwurf = vollstaendiger_held(&paket);
+    (paket, entwurf)
+}
+
+fn ersatzwahl(paket: &Regelpaket, held: &Heldenentwurf) -> Paketwahl {
+    let [angebot] = ersatzverbilligungsangebote(held, paket)
+        .unwrap()
+        .try_into()
+        .unwrap();
+    Paketwahl {
+        ursprung: angebot.ursprung,
+        wahlgruppen_id: angebot.gruppe.id,
+        gewaehlt: vec![referenz(paket, Katalogart::Sonderfertigkeit, ERSATZZIEL)],
+        punkteverteilung: None,
+    }
+}
+
+fn hat_ersatzfehler(held: &Heldenentwurf, code: &str) -> bool {
+    held.pruefergebnisse.iter().any(|r| r.code.as_str() == code)
+}
+
+#[test]
+fn ersatzverbilligung_wechselt_genau_eine_kulturquelle_ohne_erwerb() {
+    let (paket, mut roh) = ersatzfall();
+    let offen = werte_heldenentwurf_aus(&roh, &paket).unwrap();
+    assert!(hat_ersatzfehler(&offen, "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"));
+    let wahl = ersatzwahl(&paket, &roh);
+    assert!(ist_ersatzverbilligungswahl(&wahl));
+    roh.auswahlen.as_mut().unwrap().paketwahlen.push(wahl);
+    let gewaehlt = werte_heldenentwurf_aus(&roh, &paket).unwrap();
+    assert!(!hat_ersatzfehler(
+        &gewaehlt,
+        "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"
+    ));
+    assert_eq!(gewaehlt.sonderfertigkeiten.len(), 2);
+    let ziel = gewaehlt
+        .sonderfertigkeiten
+        .iter()
+        .find(|sf| heldenreferenz_id(&sf.katalog).is_some_and(|id| id.as_str() == ERSATZZIEL))
+        .unwrap();
+    assert_eq!(ziel.herkunft, Sonderfertigkeitsherkunft::Kultur);
+    assert_eq!(ziel.listenpreis_ap, Some(ListenpreisAp::Fest(150)));
+    assert_eq!(
+        (ziel.effektive_ap_kosten, ziel.effektive_gp_kosten),
+        (75, Some(2))
+    );
+    assert!(!ziel.erworben);
+    assert!(ziel
+        .rabattquellen
+        .iter()
+        .any(|r| { r.as_str() == "ersatzverbilligung:neutrale-kultur:neutrale-sonderfertigkeit" }));
+    assert_eq!(gewaehlt.gp_konto, offen.gp_konto);
+    assert_eq!(gewaehlt.ap_konto, offen.ap_konto);
+    assert_eq!(
+        werte_heldenentwurf_aus(&gewaehlt, &paket).unwrap(),
+        gewaehlt
+    );
+
+    let mut kauf = parameterkauf(&paket, "parameter-a");
+    kauf.katalog = referenz(&paket, Katalogart::Sonderfertigkeit, ERSATZZIEL);
+    kauf.variante = None;
+    let kauf_id = kauf.instanz_id.clone();
+    let mut mit_kauf = gewaehlt;
+    mit_kauf.sonderfertigkeiten.push(kauf);
+    mit_kauf = werte_heldenentwurf_aus(&mit_kauf, &paket).unwrap();
+    assert!(mit_kauf
+        .sonderfertigkeiten
+        .iter()
+        .any(|sf| { sf.instanz_id == kauf_id && sf.effektive_ap_kosten == 75 && sf.erworben }));
+    mit_kauf.auswahlen.as_mut().unwrap().profession = None;
+    let wechsel =
+        gleiche_heldenentwurf_nach_aenderung_ab(&mit_kauf, &paket, Erstellungsschritt::Profession)
+            .unwrap();
+    assert!(wechsel.verworfene_folgeentscheidungen.iter().any(|e| {
+        e.schritt == Erstellungsschritt::VorNachteileUndSonderfertigkeiten
+            && e.art == Folgeentscheidungsart::Paketwahl
+    }));
+    assert!(wechsel
+        .heldenentwurf
+        .auswahlen
+        .as_ref()
+        .unwrap()
+        .paketwahlen
+        .is_empty());
+    assert!(wechsel
+        .heldenentwurf
+        .sonderfertigkeiten
+        .iter()
+        .any(|sf| { sf.instanz_id == kauf_id && sf.effektive_ap_kosten == 150 && sf.erworben }));
+    assert!(wechsel.heldenentwurf.sonderfertigkeiten.iter().any(|sf| {
+        heldenreferenz_id(&sf.katalog).is_some_and(|id| id.as_str() == ERSATZQUELLE)
+            && !sf.erworben
+            && sf.effektive_ap_kosten == 75
+    }));
+}
+
+#[test]
+fn ersatzverbilligung_verlangt_eine_zulaessige_einzelentscheidung_und_gleichen_listenpreis() {
+    let (mut paket, roh) = ersatzfall();
+    let gueltig = ersatzwahl(&paket, &roh);
+    let mut falsch = gueltig.clone();
+    falsch.gewaehlt = vec![referenz(&paket, Katalogart::Sonderfertigkeit, ERSATZQUELLE)];
+    let mut punkte = gueltig.clone();
+    punkte.punkteverteilung = Some(Default::default());
+    for wahlen in [
+        vec![falsch],
+        vec![punkte],
+        vec![gueltig.clone(), gueltig.clone()],
+    ] {
+        let mut held = roh.clone();
+        held.auswahlen.as_mut().unwrap().paketwahlen = wahlen;
+        let ausgewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert!(hat_ersatzfehler(
+            &ausgewertet,
+            "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"
+        ));
+        assert!(hat_ersatzfehler(
+            &ausgewertet,
+            "SF_ERSATZVERBILLIGUNG_WAHL_UNGUELTIG"
+        ));
+    }
+    let id = KatalogId::neu(ERSATZZIEL).unwrap();
+    let mut mit_enthaltenem_ziel = paket.clone();
+    mit_enthaltenem_ziel
+        .kataloge
+        .profession
+        .values_mut()
+        .next()
+        .unwrap()
+        .operationen
+        .push(Paketoperation::ReferenzHinzufuegen {
+            ziel: Sammlungsziel::Sonderfertigkeiten,
+            referenz: RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Sonderfertigkeit,
+                id: id.clone(),
+            },
+        });
+    assert!(ersatzverbilligungsangebote(&roh, &mit_enthaltenem_ziel)
+        .unwrap()
+        .is_empty());
+    paket
+        .kataloge
+        .sonderfertigkeit
+        .get_mut(&id)
+        .unwrap()
+        .kosten
+        .ap_berechnung = Wertausdruck::Ganzzahl { wert: 100 };
+    let mut held = roh.clone();
+    held.auswahlen.as_mut().unwrap().paketwahlen.push(gueltig);
+    assert!(ersatzverbilligungsangebote(&held, &paket)
+        .unwrap()
+        .is_empty());
+    let ausgewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+    assert!(hat_ersatzfehler(
+        &ausgewertet,
+        "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"
+    ));
+}
+
+#[test]
+fn ersatzverbilligungsziele_sind_an_quellversion_und_grundfertigkeit_gebunden() {
+    let (mut paket, _) = ersatzfall();
+    assert!(pruefe_regeldaten(&paket).is_empty());
+    let quell_id = KatalogId::neu(ERSATZQUELLE).unwrap();
+    paket
+        .referenzindex
+        .sonderfertigkeit
+        .get_mut(&quell_id)
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V25);
+    let ungueltig = |paket: &Regelpaket| {
+        pruefe_regeldaten(paket)
+            .iter()
+            .any(|m| m.code.as_str() == "SF_ERSATZVERBILLIGUNGSZIELE_UNGUELTIG")
+    };
+    assert!(ungueltig(&paket));
+    paket
+        .referenzindex
+        .sonderfertigkeit
+        .get_mut(&quell_id)
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V26);
+    paket
+        .kataloge
+        .sonderfertigkeit
+        .get_mut(&KatalogId::neu(ERSATZZIEL).unwrap())
+        .unwrap()
+        .freie_auspraegung = Some("Benannter Kontext".to_owned());
+    assert!(ungueltig(&paket));
+}
+
+#[test]
+fn unparametrisierte_automatik_hat_vorrang_vor_rabatt_und_eigenem_kauf() {
+    let mut paket = parameterpaket();
+    let id = KatalogId::neu("neutrale-sonderfertigkeit").unwrap();
+    paket.manifest.schema_version = Schemaversion::V24;
+    paket
+        .referenzindex
+        .sonderfertigkeit
+        .get_mut(&id)
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V24);
+    let definition = paket.kataloge.sonderfertigkeit.get_mut(&id).unwrap();
+    definition.varianten.clear();
+    definition.voraussetzungen.clear();
+    definition.ersatzverbilligung_uebertragbar = true;
+    let referenz = RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Sonderfertigkeit,
+        id: id.clone(),
+    };
+    let mut held = vollstaendiger_held(&paket);
+    let mut kauf = parameterkauf(&parameterpaket(), "parameter-b");
+    kauf.variante = None;
+    let kauf_id = kauf.instanz_id.clone();
+    held.sonderfertigkeiten = vec![kauf];
+    let mut auswertung = Auswertung::neu(held);
+    auswertung.fuege_verbilligte_sf_hinzu(
+        &referenz,
+        Sonderfertigkeitsherkunft::Kultur,
+        None,
+        &paket,
+    );
+    for _ in 0..2 {
+        auswertung.fuege_automatische_sf_hinzu(
+            &referenz,
+            Sonderfertigkeitsherkunft::Profession,
+            &paket,
+        );
+    }
+    auswertung.werte_sonderfertigkeiten_aus(&paket);
+    let [kauf, rabatt, automatisch] = &auswertung.held.sonderfertigkeiten[..] else {
+        panic!("Kauf, Kulturverbilligung und genau eine automatische Vergabe erwartet");
+    };
+    assert_eq!(kauf.instanz_id, kauf_id);
+    assert!(!kauf.einsetzbar);
+    assert_eq!(rabatt.herkunft, Sonderfertigkeitsherkunft::Kultur);
+    assert!(!rabatt.erworben);
+    assert_eq!(rabatt.listenpreis_ap, None);
+    assert!(automatisch.erworben && automatisch.einsetzbar);
+    assert_eq!(automatisch.zahlungswaehrung, Zahlungswaehrung::Enthalten);
+    assert_eq!(automatisch.effektive_gp_kosten, Some(0));
+    assert_eq!(automatisch.effektive_ap_kosten, 0);
+    assert!(auswertung
+        .held
+        .pruefergebnisse
+        .iter()
+        .any(|r| r.code.as_str() == "SF_DOPPELT" && r.pfad.as_str() == "/sonderfertigkeiten/0"));
+    let ersatz = auswertung
+        .held
+        .pruefergebnisse
+        .iter()
+        .find(|r| r.code.as_str() == "SF_ERSATZVERBILLIGUNG_AUSSTEHEND")
+        .unwrap();
+    assert_eq!(ersatz.pfad.as_str(), "/sonderfertigkeiten/1");
+    assert_eq!(ersatz.quelle.buchseiten[0].von, 15);
+    assert!(auswertung.gp_buchungen.is_empty());
+    assert!(auswertung.ap_buchungen.is_empty());
+}
 
 fn belegpaket() -> Regelpaket {
     let mut paket = parameterpaket();

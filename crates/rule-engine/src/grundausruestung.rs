@@ -105,7 +105,7 @@ pub(super) fn angebote(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Paketwah
                 titel: Some(titel),
                 gruppe: Wahlgruppe {
                     id: wahl.id.clone(),
-                    minimum: 1,
+                    minimum: u16::from(!wahl.optional),
                     maximum: 1,
                     verschieden: true,
                     ausschluss_wahlgruppen: Default::default(),
@@ -130,8 +130,24 @@ impl Auswertung {
             return;
         };
         for position in &definition.gegenstaende {
-            if let Some(id) = regeldatenreferenz_id(&position.gegenstand) {
-                self.fuege_ausruestung_hinzu(id, paket, false, position.anzahl);
+            let aktiv = position
+                .voraussetzungen
+                .iter()
+                .try_fold(true, |aktiv, bedingung| {
+                    if aktiv {
+                        pruefe_bedingung(bedingung, &self.kontext(paket))
+                    } else {
+                        Ok(false)
+                    }
+                });
+            match aktiv {
+                Ok(true) => {
+                    if let Some(id) = regeldatenreferenz_id(&position.gegenstand) {
+                        self.fuege_ausruestung_hinzu(id, paket, false, position.anzahl);
+                    }
+                }
+                Ok(false) => {}
+                Err(fehler) => self.ausdrucksfehler(PROFESSION_REGEL, "/ausruestung", fehler),
             }
         }
         for wahl in &definition.wahlen {
@@ -141,6 +157,9 @@ impl Auswertung {
                 &wahl.id,
                 Katalogart::Ausruestung,
             );
+            if wahl.optional && matches!(gewaehlt, Ok(None)) {
+                continue;
+            }
             if let Ok(Some(id)) = gewaehlt {
                 if optionen(&self.held, &profession.id, wahl)
                     .any(|option| regeldatenreferenz_id(option) == Some(id))

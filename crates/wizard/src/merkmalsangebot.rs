@@ -1,12 +1,14 @@
 use super::*;
 use heldenprogramm_contracts::{
-    WizardMerkmalsangebotDto, WizardMerkmalshinweisDto, WizardSprachbegabungDto,
+    Quellenreferenz, WizardMerkmalsangebotDto, WizardMerkmalshinweisDto, WizardSprachbegabungDto,
 };
 use heldenprogramm_rule_data::{
     merkmalshinweis_ursprung, sprachbegabung, Paketoperation, RegeldatenKatalogreferenz,
     Sammlungsziel, SPRACHBEGABUNG_ID,
 };
-use heldenprogramm_rule_engine::{professionspaketpfad, sprachbegabung_gewaehlt};
+use heldenprogramm_rule_engine::{
+    kulturmerkmalshinweise, professionspaketpfad, sprachbegabung_gewaehlt,
+};
 
 pub(super) fn formular(
     held: &Heldenentwurf,
@@ -22,6 +24,9 @@ pub(super) fn formular(
         ungeeignet: Vec::new(),
         sprachbegabung,
     };
+    for (ziel, referenz, quelle) in kulturmerkmalshinweise(held, paket) {
+        fuege_hinweis_hinzu(&mut formular, paket, ziel, referenz, quelle);
+    }
     if let Some(auswahlen) = &held.auswahlen {
         if let Some(Katalogreferenz::Aufgeloest {
             katalogart: Katalogart::Profession,
@@ -62,43 +67,7 @@ pub(super) fn formular(
                         let Paketoperation::ReferenzHinzufuegen { ziel, referenz } = op else {
                             continue;
                         };
-                        let liste = match ziel {
-                            Sammlungsziel::EmpfohleneMerkmale => &mut formular.empfohlen,
-                            Sammlungsziel::UngeeigneteMerkmale => &mut formular.ungeeignet,
-                            _ => continue,
-                        };
-                        let hinweis =
-                            match referenz {
-                                RegeldatenKatalogreferenz::Aufgeloest {
-                                    katalogart: Katalogart::Merkmal,
-                                    id,
-                                } => paket.kataloge.merkmal.get(id).map(|m| {
-                                    WizardMerkmalshinweisDto {
-                                        id: id.clone(),
-                                        anzeig_name: m.anzeig_name.clone(),
-                                        definition_verfuegbar: true,
-                                        quelle: p.quelle.clone(),
-                                    }
-                                }),
-                                RegeldatenKatalogreferenz::Ausstehend {
-                                    katalogart: Katalogart::Merkmal,
-                                    erwartete_id: Some(id),
-                                    anzeig_name: name,
-                                    quelle,
-                                    ..
-                                } => Some(WizardMerkmalshinweisDto {
-                                    id: id.clone(),
-                                    anzeig_name: name.clone(),
-                                    definition_verfuegbar: false,
-                                    quelle: quelle.clone().unwrap_or_else(|| p.quelle.clone()),
-                                }),
-                                _ => None,
-                            };
-                        if let Some(hinweis) =
-                            hinweis.filter(|h| !liste.iter().any(|m| m.id == h.id))
-                        {
-                            liste.push(hinweis);
-                        }
+                        fuege_hinweis_hinzu(&mut formular, paket, *ziel, referenz, &p.quelle);
                     }
                 }
             }
@@ -108,6 +77,58 @@ pub(super) fn formular(
         || !formular.ungeeignet.is_empty()
         || formular.sprachbegabung.is_some())
     .then_some(formular)
+}
+
+fn fuege_hinweis_hinzu(
+    formular: &mut WizardMerkmalsangebotDto,
+    paket: &Regelpaket,
+    ziel: Sammlungsziel,
+    referenz: &RegeldatenKatalogreferenz,
+    ursprungsquelle: &Quellenreferenz,
+) {
+    let liste = match ziel {
+        Sammlungsziel::EmpfohleneMerkmale => &mut formular.empfohlen,
+        Sammlungsziel::UngeeigneteMerkmale => &mut formular.ungeeignet,
+        _ => return,
+    };
+    let hinweis = match referenz {
+        RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Merkmal,
+            id,
+        } => paket
+            .kataloge
+            .merkmal
+            .get(id)
+            .map(|m| WizardMerkmalshinweisDto {
+                id: id.clone(),
+                anzeig_name: m.anzeig_name.clone(),
+                definition_verfuegbar: true,
+                quelle: ursprungsquelle.clone(),
+            }),
+        RegeldatenKatalogreferenz::Ausstehend {
+            katalogart: Katalogart::Merkmal,
+            erwartete_id: Some(id),
+            anzeig_name,
+            quelle,
+            ..
+        } => Some(WizardMerkmalshinweisDto {
+            id: id.clone(),
+            anzeig_name: anzeig_name.clone(),
+            definition_verfuegbar: false,
+            quelle: quelle.clone().unwrap_or_else(|| ursprungsquelle.clone()),
+        }),
+        _ => None,
+    };
+    let Some(hinweis) = hinweis else {
+        return;
+    };
+    if let Some(vorhanden) = liste.iter_mut().find(|m| m.id == hinweis.id) {
+        if !vorhanden.definition_verfuegbar && hinweis.definition_verfuegbar {
+            *vorhanden = hinweis;
+        }
+    } else {
+        liste.push(hinweis);
+    }
 }
 
 pub(super) fn setze_sprachbegabung(

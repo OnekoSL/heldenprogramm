@@ -12,9 +12,17 @@ pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) 
         let Some(definition) = definitionen.next() else {
             continue;
         };
+        let braucht_v24 = definition
+            .gegenstaende
+            .iter()
+            .any(|g| !g.voraussetzungen.is_empty())
+            || definition.wahlen.iter().any(|w| w.optional);
         let gueltig = ursprung.art == Katalogart::Profession
             && paket.manifest.schema_version.wert() >= 18
             && ursprung.schema_version.is_some_and(|v| v.wert() >= 18)
+            && (!braucht_v24
+                || (paket.manifest.schema_version.wert() >= 24
+                    && ursprung.schema_version.is_some_and(|v| v.wert() >= 24)))
             && definitionen.next().is_none()
             && paket.kataloge.profession.get(ursprung.id).is_some_and(|p| {
                 p.operationen
@@ -29,7 +37,7 @@ pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) 
                 "GRUNDAUSRUESTUNG_DEFINITION_UNGUELTIG",
                 &format!("/kataloge/operationen/{}", ursprung.id.as_str()),
                 &definition.quelle,
-                "Grundausrüstung benötigt Schema 18, eindeutige Gegenstände, gültige Mengen und vollständige Wahlbindungen einer Basisprofession.",
+                "Grundausrüstung benötigt Schema 18 und eine gültige Basisprofession. Auswahlbedingungen und freiwillige Wahlen benötigen Schema 24.",
             );
         }
     }
@@ -55,7 +63,12 @@ fn definition_gueltig(
     };
     if definition.gegenstaende.is_empty()
         || !definition.gegenstaende.iter().all(|position| {
-            (1..=1000).contains(&position.anzahl) && eindeutiger_gegenstand(&position.gegenstand)
+            (1..=1000).contains(&position.anzahl)
+                && eindeutiger_gegenstand(&position.gegenstand)
+                && position
+                    .voraussetzungen
+                    .iter()
+                    .all(|bedingung| auswahlbedingung_gueltig(paket, bedingung))
         })
     {
         return false;
@@ -72,6 +85,31 @@ fn definition_gueltig(
                 .all(|option| eindeutiger_gegenstand(&option.gegenstand))
             && talentbindung_gueltig(paket, profession, wahl)
     })
+}
+
+fn auswahlbedingung_gueltig(paket: &Regelpaket, bedingung: &Bedingung) -> bool {
+    match bedingung {
+        Bedingung::Alle { bedingungen } | Bedingung::MindestensEine { bedingungen } => {
+            !bedingungen.is_empty()
+                && bedingungen
+                    .iter()
+                    .all(|b| auswahlbedingung_gueltig(paket, b))
+        }
+        Bedingung::Nicht { bedingung } => auswahlbedingung_gueltig(paket, bedingung),
+        Bedingung::Katalogauswahl {
+            referenz: RegeldatenKatalogreferenz::Aufgeloest { katalogart, id },
+            ..
+        } => match katalogart {
+            Katalogart::Rasse => paket.kataloge.rasse.contains_key(id),
+            Katalogart::Rassenvariante => paket.kataloge.rassenvariante.contains_key(id),
+            Katalogart::Kultur => paket.kataloge.kultur.contains_key(id),
+            Katalogart::Kulturvariante => paket.kataloge.kulturvariante.contains_key(id),
+            Katalogart::Profession => paket.kataloge.profession.contains_key(id),
+            Katalogart::Professionsvariante => paket.kataloge.professionsvariante.contains_key(id),
+            _ => false,
+        },
+        _ => false,
+    }
 }
 
 fn talentbindung_gueltig(

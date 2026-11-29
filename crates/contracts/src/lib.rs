@@ -229,11 +229,14 @@ pub enum WizardFormularDto {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         paketvergaben: Option<Box<WizardPaketvergabenDto>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<_>", optional)]
+        ersatzverbilligungen: Vec<WizardPaketwahlgruppeDto>,
     },
     StartApFertigkeitenZauberUndAlter {
         grundgruppe: WizardKatalogoptionDto,
         minimum: i32,
-        maximum: i32,
+        maximum: Option<i32>,
         wurf: WizardWurfanforderungDto,
         alterswahl: Option<Alterswahl>,
     },
@@ -334,6 +337,9 @@ pub enum WizardAenderungDto {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         sprachbegabung: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        ersatzverbilligungen: Option<Vec<WizardPaketentscheidungDto>>,
     },
     StartApFertigkeitenZauberUndAlter {
         alterswahl: Alterswahl,

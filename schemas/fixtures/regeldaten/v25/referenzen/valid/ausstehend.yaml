@@ -1,0 +1,7 @@
+referenzart: katalog
+referenz:
+  status: ausstehend
+  katalogart: professionsgruppe
+  erwartete_id: neutrale-gruppe
+  anzeig_name: Neutrale Gruppe
+  grund: katalogtyp-noch-nicht-formalisiert

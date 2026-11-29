@@ -44,6 +44,32 @@ pub fn besitzgegenstand(paket: &Regelpaket, id: &KatalogId) -> bool {
 }
 
 pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) {
+    for ursprung in paketsonderfertigkeitsurspruenge(paket) {
+        let mut ersetzungen = ursprung
+            .operationen
+            .into_iter()
+            .filter(|op| matches!(op, Paketoperation::BesondererBesitzErsetzen { .. }));
+        let Some(ersetzung @ Paketoperation::BesondererBesitzErsetzen { optionen, quelle }) =
+            ersetzungen.next()
+        else {
+            continue;
+        };
+        if ursprung.art != Katalogart::Professionsvariante
+            || paket.manifest.schema_version.wert() < 24
+            || ursprung.schema_version.is_none_or(|v| v.wert() < 24)
+            || ersetzungen.next().is_some()
+            || !ersetzung_gueltig(paket, ursprung.id, ersetzung, optionen)
+        {
+            validation::problem(
+                probleme,
+                "BESONDERER_BESITZ_ERSETZUNG_UNGUELTIG",
+                &format!("/kataloge/operationen/{}", ursprung.id.as_str()),
+                quelle,
+                "Eine Besitzwahl-Ersetzung benötigt Schema 24, eine direkte Berufsvariante und eindeutige zulässige Gegenstände.",
+            );
+        }
+    }
+
     for (art, pfad, eintraege) in [
         (
             Katalogart::Profession,
@@ -94,6 +120,36 @@ pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) 
             );
         }
     }
+}
+
+fn ersetzung_gueltig(
+    paket: &Regelpaket,
+    id: &KatalogId,
+    ersetzung: &Paketoperation,
+    optionen: &[RegeldatenKatalogreferenz],
+) -> bool {
+    let Some(variante) = paket.kataloge.professionsvariante.get(id) else {
+        return false;
+    };
+    let Some(RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Profession,
+        id: basis_id,
+    }) = &variante.basisreferenz
+    else {
+        return false;
+    };
+    variante.besonderer_besitz.is_empty()
+        && variante
+            .operationen
+            .iter()
+            .any(|op| std::ptr::eq(op, ersetzung))
+        && besitzwahl_ursprung(paket, Katalogart::Profession, basis_id)
+        && paket
+            .kataloge
+            .profession
+            .get(basis_id)
+            .is_some_and(|basis| basis_gueltig(paket, basis))
+        && eindeutige_gegenstaende(paket, optionen.iter())
 }
 
 fn basis_gueltig(paket: &Regelpaket, basis: &Professionseintrag) -> bool {

@@ -1046,4 +1046,44 @@ describe("Sonderfertigkeitsalternative und benannte Ausprägung", () => {
       screen.getByRole("textbox", { name: /Benannte Ausprägung/ }),
     ).toBeDisabled();
   });
+
+  it("lässt die Benennung einer enthaltenen Paketvergabe zu", () => {
+    const f = fall();
+    f.sonderfertigkeitsalternativen = [];
+    f.sonderfertigkeitswahlen = [
+      {
+        instanz_id: slot,
+        titel: "Benannte Kenntnis",
+        bindung_fest: false,
+        vergabe: "automatisch",
+        erworben: true,
+        optionen: [],
+        aktuelle_variante: null,
+        aktueller_lernbeleg: beleg,
+        aufenthalt_minimum_monate: 6,
+        freie_auspraegung: "Benenne ein passendes Revier.",
+        aktuelle_benennung: "Nordbezirk",
+      },
+    ];
+    const onChange = vi.fn();
+    render(
+      <PaketwahlForm
+        formular={f}
+        auswahl={f.aktuelle_auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />,
+    );
+
+    const name = screen.getByRole("textbox", { name: /Benannte Ausprägung/ });
+    expect(name).toBeEnabled();
+    expect(name).toHaveValue("Nordbezirk");
+    fireEvent.change(name, { target: { value: "Südbezirk" } });
+    expect(onChange.mock.lastCall?.[0].sonderfertigkeitsbenennungen[slot]).toBe(
+      "Südbezirk",
+    );
+    expect(
+      onChange.mock.lastCall?.[0].sonderfertigkeitsbelege[slot],
+    ).toBeNull();
+  });
 });

@@ -1,8 +1,11 @@
 use super::*;
 use heldenprogramm_contracts::*;
+use heldenprogramm_domain::{Fertigkeitsart, Sonderfertigkeitsherkunft, Zahlungswaehrung};
 use heldenprogramm_rule_engine::{
-    aktive_paketwahlgruppen, ausgeschlossene_paketwahloptionen, professionsanforderungen,
-    zustand_vor_profession, Anforderungsstatus,
+    aktive_paketwahlgruppen, ausdruecklicher_kulturunterpfad, ausgeschlossene_paketwahloptionen,
+    gewaehlter_professionspfad, ist_gebundene_professionsvariante, professionsanforderungen,
+    professionsanforderungen_im_pfad, zustand_vor_profession, Anforderungsstatus,
+    Professionsanforderung,
 };
 
 fn schluessel(art: Katalogart, id: &KatalogId) -> WizardKatalogschluesselDto {
@@ -12,14 +15,16 @@ fn schluessel(art: Katalogart, id: &KatalogId) -> WizardKatalogschluesselDto {
     }
 }
 
-fn ref_schluessel(referenz: &Katalogreferenz) -> Option<WizardKatalogschluesselDto> {
+pub(super) fn ref_schluessel(referenz: &Katalogreferenz) -> Option<WizardKatalogschluesselDto> {
     match referenz {
         Katalogreferenz::Aufgeloest { katalogart, id, .. } => Some(schluessel(*katalogart, id)),
         _ => None,
     }
 }
 
-fn daten_schluessel(referenz: &RegeldatenKatalogreferenz) -> Option<WizardKatalogschluesselDto> {
+pub(super) fn daten_schluessel(
+    referenz: &RegeldatenKatalogreferenz,
+) -> Option<WizardKatalogschluesselDto> {
     match referenz {
         RegeldatenKatalogreferenz::Aufgeloest { katalogart, id } => {
             Some(schluessel(*katalogart, id))
@@ -28,7 +33,63 @@ fn daten_schluessel(referenz: &RegeldatenKatalogreferenz) -> Option<WizardKatalo
     }
 }
 
-fn grundoption(
+fn feste_sonderfertigkeitswirkungen(
+    held: &Heldenentwurf,
+    bereich: WizardPaketbereich,
+) -> impl Iterator<Item = String> + '_ {
+    let herkunft = match bereich {
+        WizardPaketbereich::Rasse => Sonderfertigkeitsherkunft::Rasse,
+        WizardPaketbereich::Kultur => Sonderfertigkeitsherkunft::Kultur,
+        WizardPaketbereich::Profession => Sonderfertigkeitsherkunft::Profession,
+    };
+    held.sonderfertigkeiten
+        .iter()
+        .enumerate()
+        .filter(move |(_, sf)| sf.herkunft == herkunft)
+        .filter_map(|(ordinal, sf)| {
+            let Katalogreferenz::Aufgeloest {
+                id, anzeig_name, ..
+            } = &sf.katalog
+            else {
+                return None;
+            };
+            let instanz = sf.instanz_id.as_str();
+            match instanz.split_once(':') {
+                Some(("paket-sf", vergabe))
+                    if vergabe == id.as_str()
+                        && sf.zahlungswaehrung == Zahlungswaehrung::Enthalten =>
+                {
+                    let status = if sf.einsetzbar {
+                        ""
+                    } else {
+                        " (derzeit nicht einsetzbar)"
+                    };
+                    Some(format!(
+                        "Enthaltene Sonderfertigkeit: {anzeig_name}{status}"
+                    ))
+                }
+                Some(("paket-rabatt", _)) => {
+                    let pfad = format!("/sonderfertigkeiten/{ordinal}");
+                    if held.pruefergebnisse.iter().any(|ergebnis| {
+                        ergebnis.code.as_str() == "SF_ERSATZVERBILLIGUNG_AUSSTEHEND"
+                            && ergebnis.pfad.as_str() == pfad
+                    }) {
+                        return Some(format!("Ersatzverbilligung offen: {anzeig_name}"));
+                    }
+                    let preis = sf.effektive_gp_kosten.map_or_else(
+                        || format!("{} AP", sf.effektive_ap_kosten),
+                        |gp| format!("{gp} GP / {} AP", sf.effektive_ap_kosten),
+                    );
+                    Some(format!(
+                        "Verbilligte Sonderfertigkeit: {anzeig_name} ({preis})"
+                    ))
+                }
+                _ => None,
+            }
+        })
+}
+
+pub(super) fn grundoption(
     paket: &Regelpaket,
     key: WizardKatalogschluesselDto,
 ) -> Option<WizardPaketoptionDto> {
@@ -70,6 +131,27 @@ fn status(option: &mut WizardPaketoptionDto, auswahlstatus: Katalogauswahlstatus
     }
 }
 
+fn zustand_der_anforderungen(
+    option: &mut WizardPaketoptionDto,
+    anforderungen: Vec<Professionsanforderung>,
+) {
+    for anforderung in anforderungen
+        .into_iter()
+        .filter(|a| a.status != Anforderungsstatus::Erfuellt)
+    {
+        if anforderung.status == Anforderungsstatus::NichtErfuellt
+            && !anforderung.spaeter_erfuellbar
+        {
+            option.status = WizardAuswahlstatus::Gesperrt;
+        } else if option.status == WizardAuswahlstatus::Passend {
+            option.status = WizardAuswahlstatus::Offen;
+        }
+        if !option.gruende.contains(&anforderung.meldung) {
+            option.gruende.push(anforderung.meldung);
+        }
+    }
+}
+
 fn sf_wahlformular(
     held: &Heldenentwurf,
     paket: &Regelpaket,
@@ -91,7 +173,16 @@ fn sf_wahlformular(
             Some(WizardSonderfertigkeitswahlDto {
                 freie_auspraegung: w
                     .benannt
-                    .then(|| definition.freie_auspraegung.clone())
+                    .then(|| {
+                        definition.freie_auspraegung.as_ref().map(|hinweis| {
+                            w.benennungshinweis
+                                .filter(|zusatz| !zusatz.trim().is_empty())
+                                .map_or_else(
+                                    || hinweis.clone(),
+                                    |zusatz| format!("{zusatz} {hinweis}"),
+                                )
+                        })
+                    })
                     .flatten(),
                 aktuelle_benennung: w.zustand.freie_auspraegung.clone(),
                 reisebeleg_erlaubt: definition.reisebeleg_erlaubt,
@@ -196,7 +287,10 @@ pub(super) fn aktueller_entwurf(
     let paketwahlen = auswahlen
         .paketwahlen
         .iter()
-        .filter(|wahl| !heldenprogramm_rule_engine::ist_besitzwahl(wahl))
+        .filter(|wahl| {
+            !heldenprogramm_rule_engine::ist_besitzwahl(wahl)
+                && !heldenprogramm_rule_engine::ist_ersatzverbilligungswahl(wahl)
+        })
         .filter_map(|wahl| {
             let ursprung = ref_schluessel(&wahl.ursprung)?;
             urspruenge
@@ -412,34 +506,19 @@ pub(super) fn formular(
                     _ => None,
                 };
                 status(&mut o, profession.auswahlstatus);
-                let anforderungen = professionsanforderungen(&vorher, paket, profession);
-                if anforderungen
-                    .iter()
-                    .any(|a| a.status != Anforderungsstatus::Erfuellt)
-                    && o.status == WizardAuswahlstatus::Passend
-                {
-                    o.status = WizardAuswahlstatus::Offen;
-                }
-                if anforderungen
-                    .iter()
-                    .any(|a| a.status == Anforderungsstatus::NichtErfuellt && !a.spaeter_erfuellbar)
-                {
-                    o.status = WizardAuswahlstatus::Gesperrt;
-                }
-                o.gruende.extend(
-                    anforderungen
-                        .iter()
-                        .filter(|a| a.status != Anforderungsstatus::Erfuellt)
-                        .map(|a| a.meldung.clone()),
+                zustand_der_anforderungen(
+                    &mut o,
+                    professionsanforderungen(&vorher, paket, profession),
                 );
-                if aktuell.eintrag.as_ref().is_some_and(|e| e.id == *id) {
-                    voraussetzungen.extend(anforderungen);
-                }
                 optionen.push(o);
             }
             let grundoptionen = optionen.clone();
             for (id, variante) in &paket.kataloge.professionsvariante {
-                if variante.paketrolle != Paketrolle::Variante {
+                if ist_gebundene_professionsvariante(paket, id)
+                    || (variante.paketrolle != Paketrolle::Variante
+                        && !(variante.paketrolle == Paketrolle::Pflichtprofil
+                            && ausdruecklicher_kulturunterpfad(&vorher, paket, id)))
+                {
                     continue;
                 }
                 let Some(pfad) = heldenprogramm_rule_engine::professionspaketpfad(
@@ -462,8 +541,6 @@ pub(super) fn formular(
                 };
                 o.kategorie = basis.kategorie.clone();
                 o.basis_id = Some(basis.schluessel.id.clone());
-                o.status = basis.status;
-                o.gruende = basis.gruende.clone();
                 let mut kosten = 0;
                 for (art, id) in &pfad {
                     let p = if *art == Katalogart::Profession {
@@ -471,6 +548,9 @@ pub(super) fn formular(
                     } else {
                         &paket.kataloge.professionsvariante[id]
                     };
+                    if o.status != WizardAuswahlstatus::Gesperrt {
+                        status(&mut o, p.auswahlstatus);
+                    }
                     if let GpAngabe::Fest { wert } = p.gp_angabe {
                         if p.kostenart == Kostenart::Gesamt {
                             kosten = i32::from(wert);
@@ -478,24 +558,11 @@ pub(super) fn formular(
                             kosten += i32::from(wert);
                         }
                     }
-                    for a in professionsanforderungen(&vorher, paket, p) {
-                        if a.status != Anforderungsstatus::Erfuellt {
-                            if a.status == Anforderungsstatus::NichtErfuellt
-                                && !a.spaeter_erfuellbar
-                            {
-                                o.status = WizardAuswahlstatus::Gesperrt;
-                            } else if o.status == WizardAuswahlstatus::Passend {
-                                o.status = WizardAuswahlstatus::Offen;
-                            }
-                            if !o.gruende.contains(&a.meldung) {
-                                o.gruende.push(a.meldung.clone());
-                            }
-                        }
-                        if aktuell.eintrag.as_ref() == Some(&o.schluessel) {
-                            voraussetzungen.push(a);
-                        }
-                    }
                 }
+                zustand_der_anforderungen(
+                    &mut o,
+                    professionsanforderungen_im_pfad(&vorher, paket, &pfad),
+                );
                 o.kosten_gp = Some(kosten);
                 optionen.push(o);
             }
@@ -530,21 +597,23 @@ pub(super) fn formular(
                     _ => None,
                 };
                 status(&mut o, variante.auswahlstatus);
-                for a in professionsanforderungen(&vorher, paket, variante) {
-                    if a.status != Anforderungsstatus::Erfuellt {
-                        if a.status == Anforderungsstatus::NichtErfuellt && !a.spaeter_erfuellbar {
-                            o.status = WizardAuswahlstatus::Gesperrt;
-                        } else if o.status == WizardAuswahlstatus::Passend {
-                            o.status = WizardAuswahlstatus::Offen;
-                        }
-                        o.gruende.push(a.meldung.clone());
-                    }
-                    if aktuell.varianten.contains(&o.schluessel) {
-                        voraussetzungen.push(a);
-                    }
+                if let Some(pfad) = heldenprogramm_rule_engine::professionspaketpfad(
+                    paket,
+                    Katalogart::Professionsvariante,
+                    id,
+                ) {
+                    zustand_der_anforderungen(
+                        &mut o,
+                        professionsanforderungen_im_pfad(&vorher, paket, &pfad),
+                    );
                 }
                 varianten.push(o);
             }
+            voraussetzungen = professionsanforderungen_im_pfad(
+                &vorher,
+                paket,
+                &gewaehlter_professionspfad(held, paket),
+            );
         }
     }
     for o in optionen.iter_mut().chain(varianten.iter_mut()) {
@@ -786,6 +855,51 @@ pub(super) fn formular(
             }
         })
         .collect::<Vec<_>>();
+    wirkungen.extend(feste_sonderfertigkeitswirkungen(held, bereich));
+    if bereich == WizardPaketbereich::Profession && aktuell.eintrag.is_some() {
+        for (id, talent) in held.talente.iter().flatten() {
+            if talent.art != Fertigkeitsart::Talent {
+                continue;
+            }
+            let Katalogreferenz::Aufgeloest { anzeig_name, .. } = &talent.katalog else {
+                continue;
+            };
+            let startwert_vorher = vorher
+                .talente
+                .as_ref()
+                .and_then(|werte| werte.get(id))
+                .and_then(|wert| wert.startwert_aus_paketen)
+                .unwrap_or(0);
+            let aenderung = talent.startwert_aus_paketen.unwrap_or(0) - startwert_vorher;
+            if aenderung != 0 {
+                wirkungen.push(format!("Talent: {anzeig_name} {aenderung:+}"));
+            }
+        }
+    }
+    if bereich == WizardPaketbereich::Profession
+        && gewaehlter_professionspfad(held, paket)
+            .iter()
+            .any(|(art, id)| {
+                match art {
+                    Katalogart::Profession => paket.kataloge.profession.get(id),
+                    Katalogart::Professionsvariante => paket.kataloge.professionsvariante.get(id),
+                    _ => None,
+                }
+                .is_some_and(|p| p.ritualpaket.is_some())
+            })
+    {
+        wirkungen.extend(
+            heldenprogramm_rule_engine::enthaltene_professionsrituale(held, paket)
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|ritual| match ritual {
+                    Katalogreferenz::Aufgeloest { anzeig_name, .. } => {
+                        Some(format!("Enthaltenes Ritual: {anzeig_name}"))
+                    }
+                    _ => None,
+                }),
+        );
+    }
     let ids = aktuell
         .eintrag
         .iter()
@@ -865,7 +979,13 @@ pub(super) fn anwenden(
     let alte_paketwahlen = held
         .auswahlen
         .as_ref()
-        .map(|a| a.paketwahlen.clone())
+        .map(|a| {
+            a.paketwahlen
+                .iter()
+                .filter(|wahl| !heldenprogramm_rule_engine::ist_ersatzverbilligungswahl(wahl))
+                .cloned()
+                .collect::<Vec<_>>()
+        })
         .unwrap_or_default();
     let key = a
         .eintrag
@@ -909,11 +1029,16 @@ pub(super) fn anwenden(
     } else if key.katalogart == Katalogart::Professionsvariante
         && a.bereich == WizardPaketbereich::Profession
     {
-        if paket
-            .kataloge
-            .professionsvariante
-            .get(&key.id)
-            .is_none_or(|p| p.paketrolle != Paketrolle::Variante)
+        if ist_gebundene_professionsvariante(paket, &key.id)
+            || paket
+                .kataloge
+                .professionsvariante
+                .get(&key.id)
+                .is_none_or(|p| {
+                    p.paketrolle != Paketrolle::Variante
+                        && !(p.paketrolle == Paketrolle::Pflichtprofil
+                            && ausdruecklicher_kulturunterpfad(held, paket, &key.id))
+                })
         {
             return Err(eingabefehler(
                 "Dieses Profil muss innerhalb seiner Basis gewählt werden.",
@@ -1082,8 +1207,9 @@ pub(super) fn anwenden(
         );
     }
     auswahlen.paketwahlen.retain(|wahl| {
-        !ref_schluessel(&wahl.ursprung)
-            .is_some_and(|u| u.katalogart == basisart || u.katalogart == variantenart)
+        heldenprogramm_rule_engine::ist_ersatzverbilligungswahl(wahl)
+            || !ref_schluessel(&wahl.ursprung)
+                .is_some_and(|u| u.katalogart == basisart || u.katalogart == variantenart)
     });
     auswahlen.paketwahlen.extend(neu);
     if a.bereich == WizardPaketbereich::Rasse {

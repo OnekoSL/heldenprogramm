@@ -60,6 +60,11 @@ export function erstelleFormularentwurf(
         ...(formular.merkmalsangebot?.sprachbegabung && {
           sprachbegabung: formular.merkmalsangebot.sprachbegabung.gewaehlt,
         }),
+        ...(formular.ersatzverbilligungen?.length && {
+          ersatzverbilligungen: formular.ersatzverbilligungen.map(
+            (gruppe) => gruppe.aktuelle_wahl,
+          ),
+        }),
       };
     case "start-ap-fertigkeiten-zauber-und-alter":
       return {

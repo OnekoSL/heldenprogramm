@@ -329,6 +329,50 @@ describe("App", () => {
     );
   });
 
+  it("zeigt freies Grundalter ohne Obergrenze und das ausgewertete Startalter", async () => {
+    const stand = snapshot();
+    const schritt = stand.schritte.find(
+      (wert) => wert.schritt === "start-ap-fertigkeiten-zauber-und-alter",
+    );
+    if (schritt?.formular.typ !== "start-ap-fertigkeiten-zauber-und-alter")
+      throw new Error("Altersformular fehlt");
+    schritt.formular.maximum = null;
+    schritt.formular.wurf.seiten = 3;
+    schritt.formular.alterswahl = { art: "frei", alter: 30 };
+    stand.heldenentwurf.alter = {
+      grundgruppe: {
+        status: "aufgeloest",
+        katalogart: "altersgrundgruppe",
+        id: schritt.formular.grundgruppe.id,
+        anzeig_name: schritt.formular.grundgruppe.anzeig_name,
+        katalogversion: "0.1.0",
+        quelle: schritt.formular.grundgruppe.quelle,
+      },
+      minimum: 16,
+      maximum: 18,
+      zufallsformel: "1W3+15",
+      wahl: { art: "frei", alter: 30 },
+      modifikatoren: [],
+      endalter: 33,
+    };
+    configureReady(stand);
+    render(<App />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Start-AP, Fertigkeiten, Zauber & Alter/,
+      }),
+    );
+    const grundalter = await screen.findByRole("spinbutton", {
+      name: "Grundalter",
+    });
+    expect(grundalter.getAttribute("min")).toBe("16");
+    expect(grundalter.getAttribute("max")).toBeNull();
+    expect(screen.getByText("33", { selector: "strong" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Alter würfeln" }));
+    expect(screen.getByRole("spinbutton").getAttribute("max")).toBe("3");
+  });
+
   const sendeMcpStand = async (stand: WizardSnapshotDto) => {
     const callback = listenMock.mock.calls
       .filter(([name]) => name === "mcp-held-geaendert")

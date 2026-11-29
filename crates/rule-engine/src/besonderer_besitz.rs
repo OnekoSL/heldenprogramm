@@ -58,17 +58,40 @@ pub fn besitzwahl_basis<'a>(
 pub fn besitzwahl_angebot(held: &Heldenentwurf, paket: &Regelpaket) -> Option<Paketwahlangebot> {
     besitzstufe(held)?;
     let basis = besitzwahl_basis(held, paket)?;
-    let [ReferenzOderWahlgruppe::Wahl { gruppe }] = basis.besonderer_besitz.as_slice() else {
+    let (gruppe, _) = besitzgruppe(held, paket, basis).ok()?;
+    if gruppe.optionen.is_empty() {
         return None;
+    }
+    Some(Paketwahlangebot {
+        ursprung: heldenreferenz_aus_index(paket, Katalogart::Profession, &basis.id)?,
+        gruppe,
+        titel: None,
+    })
+}
+
+pub fn besitzwahl_verfuegbar(held: &Heldenentwurf, paket: &Regelpaket) -> bool {
+    besitzwahl_basis(held, paket).is_some_and(|basis| {
+        besitzgruppe(held, paket, basis).is_ok_and(|(gruppe, _)| !gruppe.optionen.is_empty())
+    })
+}
+
+fn besitzgruppe<'a>(
+    held: &Heldenentwurf,
+    paket: &'a Regelpaket,
+    basis: &'a Professionseintrag,
+) -> Result<(Wahlgruppe, &'a Quellenreferenz), &'a Quellenreferenz> {
+    let [ReferenzOderWahlgruppe::Wahl { gruppe }] = basis.besonderer_besitz.as_slice() else {
+        unreachable!("geprüfte Besitzwahl");
     };
     let mut gruppe = gruppe.clone();
+    let mut ersatz = None;
     let mut gesehen: BTreeSet<KatalogId> = gruppe
         .optionen
         .iter()
         .filter_map(regeldatenreferenz_id)
         .cloned()
         .collect();
-    for referenz in &held.auswahlen.as_ref()?.professionsvarianten {
+    for referenz in held.auswahlen.iter().flat_map(|a| &a.professionsvarianten) {
         let Katalogreferenz::Aufgeloest {
             katalogart: Katalogart::Professionsvariante,
             id,
@@ -85,6 +108,13 @@ pub fn besitzwahl_angebot(held: &Heldenentwurf, paket: &Regelpaket) -> Option<Pa
         }) else {
             continue;
         };
+        for operation in &variante.operationen {
+            if let Paketoperation::BesondererBesitzErsetzen { optionen, quelle } = operation {
+                if ersatz.replace((optionen, quelle)).is_some() {
+                    return Err(quelle);
+                }
+            }
+        }
         for option in &variante.besonderer_besitz {
             if let ReferenzOderWahlgruppe::Referenz { referenz } = option {
                 if regeldatenreferenz_id(referenz).is_some_and(|id| gesehen.insert(id.clone())) {
@@ -93,11 +123,16 @@ pub fn besitzwahl_angebot(held: &Heldenentwurf, paket: &Regelpaket) -> Option<Pa
             }
         }
     }
-    Some(Paketwahlangebot {
-        ursprung: heldenreferenz_aus_index(paket, Katalogart::Profession, &basis.id)?,
-        gruppe,
-        titel: None,
-    })
+    if let Some((optionen, quelle)) = ersatz {
+        gruppe.optionen.clone_from(optionen);
+        return Ok((gruppe, quelle));
+    }
+    Ok((gruppe, &basis.quelle))
+}
+
+/// Liefert den gültig gewählten Gegenstand unabhängig von einer nötigen Freigabe.
+pub fn gewaehlter_besitzgegenstand(held: &Heldenentwurf) -> Option<&Katalogreferenz> {
+    entscheidung(held).ok().flatten()
 }
 
 /// Liefert eine einzelne typisierte Entscheidung, einschließlich einer noch offenen Wahl.
@@ -144,8 +179,22 @@ impl Auswertung {
         let Some(basis) = besitzwahl_basis(&self.held, paket) else {
             return;
         };
+        let (gruppe, quelle) = match besitzgruppe(&self.held, paket, basis) {
+            Ok(angebot) => angebot,
+            Err(quelle) => {
+                self.meldung(
+                    REGEL,
+                    "BESONDERER_BESITZ_PROFILKONFLIKT",
+                    Pruefschweregrad::Fehler,
+                    PFAD,
+                    "Mehrere aktive Professionsprofile ersetzen das Angebot für Besonderen Besitz.",
+                    quelle.clone(),
+                );
+                return;
+            }
+        };
         let wahl = entscheidung(&self.held);
-        let Some(angebot) = besitzwahl_angebot(&self.held, paket) else {
+        let Some(stufe) = besitzstufe(&self.held) else {
             if !matches!(wahl, Ok(None)) {
                 self.meldung(
                     REGEL,
@@ -158,13 +207,23 @@ impl Auswertung {
             }
             return;
         };
+        if gruppe.optionen.is_empty() {
+            self.meldung(
+                REGEL,
+                "BESONDERER_BESITZ_ANGEBOT_FEHLT",
+                Pruefschweregrad::Fehler,
+                PFAD,
+                "Das aktive Professionsprofil bietet keinen Besonderen Besitz an.",
+                quelle.clone(),
+            );
+            return;
+        }
         let gegenstand = wahl
             .ok()
             .flatten()
             .and_then(heldenreferenz_id)
             .filter(|id| {
-                angebot
-                    .gruppe
+                gruppe
                     .optionen
                     .iter()
                     .any(|r| regeldatenreferenz_id(r) == Some(*id))
@@ -181,11 +240,10 @@ impl Auswertung {
                 Pruefschweregrad::Fehler,
                 PFAD,
                 "Wähle genau einen Gegenstand aus dem Angebot für Besonderen Besitz.",
-                basis.quelle.clone(),
+                quelle.clone(),
             );
             return;
         };
-        let stufe = besitzstufe(&self.held).expect("Angebot setzt den Vorteil voraus");
         if stufe > 1 {
             self.meldung(
                 REGEL, STUFE_FREIGABE, Pruefschweregrad::FreigabeErforderlich, PFAD,

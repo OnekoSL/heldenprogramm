@@ -103,6 +103,7 @@ impl Auswertungskontext<'_> {
             .talente
             .as_ref()
             .and_then(|werte| werte.get(id))
+            .filter(|wert| wert.aktiviert || wert.basis_talent)
             .map(|wert| f64::from(wert.endwert))
             .ok_or(Ausdrucksfehler::FehlenderWert("Fertigkeit"))
     }

@@ -1,8 +1,25 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Stand 2026-11-18. Umsetzung begonnen am 2026-10-21. Vollständige Abnahme offen.
+Dokumentationsstand 2026-11-29: Schema 26 / alpha.48. Umsetzung begonnen am
+2026-10-21. Vollständige RKP-Abnahme offen.
 
 ## Aktueller Abgleich
+
+Der aktuelle Arbeitsstand ist `0.2.0-alpha.48` mit Regeldatenschema 26;
+der Reader akzeptiert die Versionen 7 bis 26. Die Fach- und Windows-Abnahme
+vom 2026-11-24 bestätigt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade
+mit regelkonformem Abschluss, Speicherung und Wiederöffnung. Die beiden
+Gesamtchecks und 618 privaten Rust-Konformitätsfälle sind für diesen
+Abnahmestand dokumentiert. Spätere Konsolidierungsprüfungen stehen getrennt
+in [TODO.md](../../TODO.md).
+
+`RKP-Alpha48 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
+Als Nächstes folgt Gladiatorenstil mit ausdrücklicher Wahl zwischen Raufen
+und Ringen als weiteres Ersatzverbilligungsziel. Weitere offene
+Merkmalsdefinitionen und Pfadregeln bleiben in den privaten Abnahmematrizen
+nachvollziehbar. Die folgenden Paketabschnitte dokumentieren die Einführung
+der jeweiligen Funktionen und die damaligen Restgrenzen.
 
 Der Handwerker-Referenzpfad Schreiner/Tischler ist einschließlich Pflichtwahlen,
 Aufenthaltsbelegen, Talentkampfaufteilung, Abschluss, Speicherung/Wiederöffnung
@@ -14,16 +31,17 @@ Ersetzungen/Entfernungen sind unten gesondert beschrieben.
 
 Das bedeutet noch keine vollständige freie RKP-Auswahl:
 
-| Bereich            | Vorhanden                                                                                                                                | Noch offen                                                                                                                                                                                                           |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                          | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                               |
-| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Grundausrüstung, Besonderer Besitz und Merkmalshinweise in Schema 20 | Weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                                           |
-| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                            | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                      |
-| Abnahme            | Alle 539 technischen Professionspfade werden ausgewertet; vollständiger Handwerker-Datei-/PDF-/Windows-Rundlauf                          | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Der alte Verweis auf sechs Gruppen benennt noch keine sechs konkret belegten Szenarien. |
+| Bereich            | Vorhanden                                                                                                                                                                                       | Noch offen                                                                                                                                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                                                 | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                                                |
+| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, kontextgebundene Grundausrüstung, Besonderer Besitz, Merkmalshinweise, freie Alterswahl und Ersatzverbilligung in Schema 26 | Gladiatorenstil mit Wahl Raufen/Ringen, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                    |
+| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                                                   | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                                       |
+| Abnahme            | Technische Professionspfade sowie vollständige Referenzprüfungen für Handwerker, Fernhändler/Kauffahrer, beide Peraine-Noviziate und sechs Wüstenkrieger-/Achmad’Sunni-Pfade                    | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade ersetzen nicht die sechs geforderten übergreifenden Gruppen. |
 
-Die 539 technischen Pfade umfassen die 538 Quellprofile und den zusätzlichen
-Schreiner-Teilpfad. Eine erfolgreiche Auswertung ist keine Vollständigkeitsfreigabe
-eines Helden mit allen notwendigen Entscheidungen.
+Die historischen 539 technischen Pfade umfassten die 538 Quellprofile und den
+zusätzlichen Schreiner-Teilpfad. Der Arbeitskatalog enthält inzwischen außerdem
+den eigenständigen Stammeskrieger der Beni Dervez. Eine erfolgreiche Auswertung
+ist keine Vollständigkeitsfreigabe eines Helden mit allen notwendigen Entscheidungen.
 
 ## Begrenzter Novadi-Geländekundekontext, alpha.13
 
@@ -375,7 +393,7 @@ und des vollständigen Handwerker-Abschluss-/Datei-/Lade-/Druckrundlaufs.
 Der gesonderte Starter `RKP-Ersetzungen starten.bat` verwendet alpha.10;
 der bisherige Handwerker-Starter bleibt bei alpha.9.
 
-## Nächste gemeinsame Regellücke
+## Weitere RKP-Teilschritte bis alpha.48
 
 Der begrenzte Hirten-Teilauftrag ist mit Schema 13 / alpha.11 umgesetzt:
 quellengebundene Kontextangebote, getrennte Lernbelege, Rust-Auswertung,
@@ -391,12 +409,70 @@ Quellen-/Fallmatrix. Der folgende Teilauftrag Kommerzielles Interesse ist mit
 Schema 15 / alpha.14 umgesetzt; weitere Fernhändlerregeln bleiben offen. [ADR 0038](../adr/0038-alternative-paket-sf-und-benannte-auspraegungen.md)
 beschreibt den Vertrag. Der anschließende Novadi-Geländekunde-Kontext ist mit
 alpha.13 umgesetzt; sein begrenzter Umfang ist oben beschrieben.
-Weitere Hirtenkontexte bleiben separat abzugleichen. Beim Novadi fehlt weiterhin
-die vollständige Formalisierung seines historischen Schema-7-Kulturprofils;
-die allgemeine Auswertung freigegebener Kultur-Kontextregeln ist seit Schema 11 vorhanden.
-Alte Kontextblöcke werden durch einen neuen Paketcontainer nicht aktiviert.
-Die historischen Einzelberichte bleiben erhalten; aktuelle Fortschritte werden
-ergänzt, statt frühere Prüfstände umzudeuten.
+Alpha.35 ergänzt den belegten Sumpfeinsatz des Wasserbüffelhirten als
+ausdrücklich wählbaren Kontext für Sumpfkundig. Die Quellen- und Fallmatrix
+steht in `regelwerk/qa/hirtenkontexte.md`. Alpha.36 ergänzt die enthaltene
+Ortskenntnis für einen passenden Weidegrund nach Wahl einschließlich aller
+sechs Hirtenvarianten. Der Wizard erfasst den Ortsnamen und seinen Lernbeleg.
+Der Nachweis steht in `regelwerk/qa/hirten-ortskenntnis.md`. Alpha.37
+formalisiert die Kleidung, freiwillige Fellweste und Waffenwahl im
+Hirten-Grundbestand sowie die Besitzangebote aller Profile. Die Abnahme
+steht in `regelwerk/qa/hirten-ausruestung.md`. Alpha.38 setzt die Novadi-Profile
+aus WdH3 S. 54–55 und den frühen Achmad’Sunni-Pfad aus S. 120 um.
+Die Quellen- und Fallmatrix in `regelwerk/qa/novadi-kulturprofile.md`
+führt die Werte, die Professionsliste und die berufsspezifischen Restfälle auf.
+Alpha.39 ergänzt den Stammeskrieger der Beni Dervez als eigenständigen
+Beruf aus WdH3 S. 233. Die Matrix in `regelwerk/qa/beni-dervez.md` führt
+die Kulturen, die ausdrückliche Bekenntniswahl und die Berufsregeln auf.
+Alpha.40 setzt die zusätzliche Ausbildung zur Zaubertänzerin für das
+Novadi-Pflichtprofil um. `regelwerk/qa/novadische-sharisad-zaubertaenzerin.md`
+dokumentiert den Aufpreis, die zusätzlichen Voraussetzungen und die fünf
+enthaltenen Tänze nach WdH3 S. 205.
+Alpha.41 ergänzt die automatische Wahl Arroganz 5 oder Rachsucht 5 des
+Novadischen Wüstenkriegers einschließlich Achmad’Sunni. Die Matrix in
+`regelwerk/qa/wuestenkrieger-nachteilswahl.md` dokumentiert die eigene
+Berufswahl und ihr Zusammenspiel mit der Novadi-Kultur.
+Alpha.42 ergänzt Reiterkampf und Unauer Schule als enthaltene
+Berufs-Sonderfertigkeiten sowie Berittener Schütze, Kampfreflexe und
+Kriegsreiterei als verbilligte Angebote. Die Matrix in
+`regelwerk/qa/wuestenkrieger-sonderfertigkeiten.md` führt die Vererbung
+an Achmad’Sunni und die noch offene Ersatzwahl bei gleichzeitigem
+Kulturrabatt auf.
+Alpha.43 bindet die sechs festen Ausrüstungspositionen des
+Wüstenkriegers und die Wahl zwischen Khunchomer und Säbel an das
+Berufspaket. `regelwerk/qa/wuestenkrieger-grundausruestung.md`
+dokumentiert den Rüstungstyp, die Vererbung und den Dateirundlauf.
+Alpha.44 ergänzt das erfahrene Shadif-Pferd mit Sattel und Zaumzeug
+als Besitzwahl mit Vorteil für Wüstenkrieger und Achmad’Sunni. Die
+Matrix in `regelwerk/qa/wuestenkrieger-besonderer-besitz.md` hält die
+Berufsbindung, die Stufenfreigabe und den Dateirundlauf fest.
+Alpha.45 ergänzt die empfohlenen und ungeeigneten Merkmale des
+Wüstenkriegers einschließlich Achmad’Sunni. Die Matrix in
+`regelwerk/qa/wuestenkrieger-merkmalshinweise.md` führt die beiden
+benannten Vorurteile und den Abgleich mit den Kulturhinweisen auf.
+Alpha.46 überträgt den Berufsbonus +1 auf Fesseln/Entfesseln für
+Wüstenkrieger und Achmad’Sunni. Der Professionsschritt zeigt die
+Änderung der Talentstartwerte aus dem ausgewerteten Paket.
+`regelwerk/qa/wuestenkrieger-fesseln-entfesseln.md` dokumentiert
+Vererbung, Addition und Dateirundlauf.
+
+Alpha.47 ergänzt mit Schema 25 die Altersgrundgruppe der Tulamiden:
+15 + W3 oder frei gewähltes Grundalter ab 16 ohne feste Obergrenze.
+Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade werden mit Alter gespeichert
+und wieder geöffnet; beide Frauenwerte-Pfade erreichen damit den
+regelkonformen Abschluss. Quellen, Grenzen und Prüffälle stehen in
+`regelwerk/qa/tulamiden-startalter.md`.
+
+Alpha.48 ergänzt mit Schema 26 die ausdrückliche Ersatzwahl für die
+Novadi-Kulturverbilligung der bereits im Beruf enthaltenen Unauer Schule.
+Hammerfaust ist das erste geprüfte Ersatzziel. Die Wahl und ein späterer
+Erwerb bleiben getrennte Entscheidungen. Damit schließen auch die vier
+geprüften Pfade mit Männerwerten regelkonform ab. Die Abnahme vom
+2026-11-24 einschließlich aller sechs Dateirundläufe steht in
+`regelwerk/qa/wuestenkrieger-ersatzverbilligung.md`.
+Gladiatorenstil erfordert zusätzlich die ausdrückliche Wahl Raufen/Ringen
+und bildet den nächsten begrenzten Teilauftrag. CORE-005 bleibt
+`in-progress`; die allgemeine RKP-Freigabe ist weiterhin offen.
 
 ## Verbindlicher Umfang
 
@@ -480,9 +556,11 @@ Die bisherigen Referenzpfad-Änderungsbefehle bleiben für Regressionen verfügb
 Offen sind Auswahlpfade für jeden Eintrag und die erweiterte Windows-Abnahme der
 sechs geforderten Gruppen. Der Paketwechsel bietet geprüfte Pakete aus dem
 eingerichteten Paketverzeichnis an; diese Dateien bleiben dort unverändert.
-Start-BAT und privater Release bleiben beim bisherigen
-Standardpaket; ein unvollständiger Datenbestand wird nicht zum vollständigen
-WdH3-Standardpaket erklärt. CORE-005 bleibt daher `in-progress`.
+Der normale Starter bleibt beim bisherigen Standardpaket alpha.4;
+`RKP-Alpha48 starten.bat` wählt das Arbeitsregelpaket alpha.48 ausdrücklich.
+Das historische private Release bleibt unverändert. Ein unvollständiger
+Datenbestand wird nicht zum vollständigen WdH3-Standardpaket erklärt.
+CORE-005 bleibt daher `in-progress`.
 
 ## Historischer Prüfnachweis vor der Datenübertragung (2026-10-21)
 

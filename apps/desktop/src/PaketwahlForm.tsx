@@ -465,7 +465,9 @@ export function PaketwahlForm({
                       <input
                         type="text"
                         maxLength={200}
-                        disabled={wahl.erworben}
+                        disabled={
+                          wahl.erworben && wahl.vergabe !== "automatisch"
+                        }
                         value={
                           auswahl.sonderfertigkeitsbenennungen &&
                           wahl.instanz_id in

@@ -10,8 +10,10 @@ import type {
   WizardFormularDto,
   WizardKatalogoptionDto,
   WizardMerkmalshinweisDto,
+  WizardPaketentscheidungDto,
   WizardPaketvergabeDto,
   WizardPaketvergabenDto,
+  WizardPaketwahlgruppeDto,
   WizardWurfanforderungDto,
 } from "@heldenprogramm/contracts";
 
@@ -173,6 +175,63 @@ function Paketvergaben({
         renderSource={renderSource}
       />
     </section>
+  );
+}
+
+function Ersatzverbilligungswahl({
+  gruppe,
+  wahl,
+  onChange,
+  renderSource,
+}: {
+  gruppe: WizardPaketwahlgruppeDto;
+  wahl: WizardPaketentscheidungDto;
+  onChange: (wahl: WizardPaketentscheidungDto) => void;
+  renderSource: (source: Quellenreferenz) => ReactNode;
+}) {
+  const option = gruppe.optionen.find(
+    (o) => o.schluessel.id === wahl.gewaehlt[0]?.id,
+  );
+  return (
+    <fieldset className="wide-field" data-wahlgruppe={gruppe.id}>
+      <legend>{gruppe.titel}</legend>
+      <p className="form-help">Die Auswahl vergibt eine Verbilligung.</p>
+      <label>
+        Ersatzfertigkeit
+        <select
+          aria-label="Ersatzfertigkeit"
+          value={option?.schluessel.id ?? ""}
+          disabled={gruppe.optionen.length === 0}
+          onChange={(e) => {
+            const gewaehlt = gruppe.optionen.find(
+              (o) => o.schluessel.id === e.target.value,
+            );
+            onChange({
+              ...wahl,
+              gewaehlt: gewaehlt ? [gewaehlt.schluessel] : [],
+            });
+          }}
+        >
+          <option value="">Ersatzfertigkeit wählen</option>
+          {gruppe.optionen.map((o) => (
+            <option key={o.schluessel.id} value={o.schluessel.id}>
+              {o.anzeig_name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {option?.gruende.map((grund) => (
+        <p className="form-help" key={grund}>
+          {grund}
+        </p>
+      ))}
+      {option && renderSource(option.quelle)}
+      {gruppe.optionen.length === 0 && (
+        <p className="form-help">
+          Derzeit ist keine passende Ersatzfertigkeit verfügbar.
+        </p>
+      )}
+    </fieldset>
   );
 }
 
@@ -524,6 +583,30 @@ export function WizardStepForm({
             renderSource={renderSource}
           />
         )}
+        {formular.ersatzverbilligungen?.map((gruppe) => {
+          const wahlen = draft.ersatzverbilligungen ?? [];
+          const gehoertZurGruppe = (wahl: WizardPaketentscheidungDto) =>
+            wahl.ursprung.id === gruppe.ursprung.id &&
+            wahl.ursprung.katalogart === gruppe.ursprung.katalogart &&
+            wahl.wahlgruppen_id === gruppe.id;
+          return (
+            <Ersatzverbilligungswahl
+              key={`${gruppe.ursprung.id}:${gruppe.id}`}
+              gruppe={gruppe}
+              wahl={wahlen.find(gehoertZurGruppe) ?? gruppe.aktuelle_wahl}
+              onChange={(wahl) =>
+                onChange({
+                  ...draft,
+                  ersatzverbilligungen: [
+                    ...wahlen.filter((w) => !gehoertZurGruppe(w)),
+                    wahl,
+                  ],
+                })
+              }
+              renderSource={renderSource}
+            />
+          );
+        })}
         {formular.merkmalsangebot && (
           <>
             <Merkmalshinweise
@@ -669,7 +752,7 @@ export function WizardStepForm({
             <input
               type="number"
               min={formular.minimum}
-              max={formular.maximum}
+              max={formular.maximum ?? undefined}
               value={
                 draft.alterswahl.art === "frei"
                   ? draft.alterswahl.alter
@@ -701,6 +784,11 @@ export function WizardStepForm({
             {entwurf.ap_konto?.startwert ?? "wird nach Übernahme berechnet"}
           </strong>
         </p>
+        {entwurf.alter && (
+          <p>
+            Startalter: <strong>{entwurf.alter.endalter}</strong>
+          </p>
+        )}
         <div className="wide-field">
           {renderSource(formular.grundgruppe.quelle)}
         </div>

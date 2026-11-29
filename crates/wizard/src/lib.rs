@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 mod besitz;
+mod ersatzverbilligung;
 mod katalog;
 mod merkmalsangebot;
 mod paketvergaben;
@@ -285,6 +286,7 @@ fn wende_rohe_aenderung_an(
             punkte_nachteile,
             besonderer_besitz_stufe,
             sprachbegabung,
+            ersatzverbilligungen,
         } => {
             if gebildet.is_some_and(|wert| wert <= 0) {
                 return Err(eingabefehler(
@@ -350,6 +352,9 @@ fn wende_rohe_aenderung_an(
                 }
             }
             held.nachteile.get_or_insert_with(Vec::new);
+            if let Some(wahlen) = ersatzverbilligungen {
+                ersatzverbilligung::setze_wahlen(held, paket, wahlen)?;
+            }
         }
         WizardAenderungDto::StartApFertigkeitenZauberUndAlter { alterswahl } => {
             let gruppen_id = altersgruppen_id(held, paket).ok_or_else(|| {
@@ -751,6 +756,7 @@ fn formular(
                 besitzvorteil: besitz::vorteilformular(held, paket).map(Box::new),
                 merkmalsangebot: merkmalsangebot::formular(held, paket).map(Box::new),
                 paketvergaben: paketvergaben::formular(held, paket).map(Box::new),
+                ersatzverbilligungen: ersatzverbilligung::formular(held, paket),
             }
         }
         Erstellungsschritt::StartApFertigkeitenZauberUndAlter => {
@@ -769,7 +775,8 @@ fn formular(
             WizardFormularDto::StartApFertigkeitenZauberUndAlter {
                 grundgruppe: option(paket, Katalogart::Altersgrundgruppe, gruppen_id.as_str()),
                 minimum: gruppe.minimum.round() as i32,
-                maximum: gruppe.maximum.round() as i32,
+                maximum: (!gruppe.freies_alter_ohne_obergrenze)
+                    .then(|| gruppe.maximum.round() as i32),
                 wurf: wurfanforderung(
                     &katalog_id("startalter"),
                     "Startalter".to_owned(),
@@ -1516,6 +1523,8 @@ mod tests {
             (Schemaversion::V10, Some(Schemaversion::V7), true),
             (Schemaversion::V10, Some(Schemaversion::V10), false),
             (Schemaversion::V8, Some(Schemaversion::V7), true),
+            (Schemaversion::V25, Some(Schemaversion::V7), true),
+            (Schemaversion::V25, None, false),
         ] {
             paket.manifest.schema_version = container;
             paket
@@ -1580,6 +1589,133 @@ mod tests {
             id: katalog_id("fehlende-altersgruppe"),
         });
         assert_eq!(altersgruppen_id(&held, &paket), None);
+    }
+
+    #[test]
+    fn moderne_alterswahl_trennt_ueblichen_wurfbereich_von_freiem_alter() {
+        use heldenprogramm_rule_data::{RegeldatenKatalogreferenz, Schemaversion};
+        use heldenprogramm_rule_engine::werte_heldenentwurf_aus;
+
+        let mut paket: Regelpaket = serde_json::from_slice(include_bytes!(
+            "../../rule-engine/tests/fixtures/neutral.rulepack.json"
+        ))
+        .unwrap();
+        let gruppe = katalog_id("neutrale-altersgrundgruppe");
+        let rasse = katalog_id("neutrale-rasse");
+        let profession = katalog_id("neutrale-profession");
+        let mut held = Heldenentwurf::neu(
+            paket.manifest.regelversion.clone(),
+            heldenprogramm_domain::Regelprofil {
+                id: heldenprogramm_domain::RegelprofilId::neu("standard").unwrap(),
+                standardregeln_aktiv: true,
+                optionale_regeln: BTreeSet::new(),
+                spielleiterentscheidungen: BTreeSet::new(),
+            },
+        );
+        held.auswahlen = Some(heldenprogramm_domain::Auswahlen {
+            rasse: Some(referenz(&paket, Katalogart::Rasse, rasse.as_str()).unwrap()),
+            profession: Some(
+                referenz(&paket, Katalogart::Profession, profession.as_str()).unwrap(),
+            ),
+            ..Default::default()
+        });
+        paket
+            .kataloge
+            .rasse
+            .get_mut(&rasse)
+            .unwrap()
+            .altersgrundgruppe = Some(RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Altersgrundgruppe,
+            id: gruppe.clone(),
+        });
+        let altersgruppe = paket.kataloge.altersgrundgruppe.get_mut(&gruppe).unwrap();
+        altersgruppe.freies_alter_ohne_obergrenze = true;
+        altersgruppe.allgemeiner_professionsaufschlag_enthalten = true;
+        paket
+            .kataloge
+            .profession
+            .get_mut(&profession)
+            .unwrap()
+            .zeitaufwendig = true;
+        assert!(heldenprogramm_rule_data::pruefe_regeldaten(&paket)
+            .iter()
+            .any(|m| m.code.as_str() == "ALTERSGRUNDGRUPPE_SCHEMA_UNGUELTIG"));
+
+        paket.manifest.schema_version = Schemaversion::V25;
+        let index = paket
+            .referenzindex
+            .altersgrundgruppe
+            .get_mut(&gruppe)
+            .unwrap();
+        index.ursprungs_schema_version = Some(Schemaversion::V25);
+        let schritt = Erstellungsschritt::StartApFertigkeitenZauberUndAlter;
+        let WizardFormularDto::StartApFertigkeitenZauberUndAlter {
+            minimum,
+            maximum,
+            wurf,
+            ..
+        } = formular(&held, &paket, schritt)
+        else {
+            panic!("Altersformular erwartet");
+        };
+        assert_eq!((minimum, maximum), (16, None));
+        assert_eq!((wurf.anzahl, wurf.seiten, wurf.bonus), (1, 3, 15));
+
+        let anwenden = |paket: &Regelpaket, alterswahl| {
+            wende_wizardaenderung_an(
+                &held,
+                paket,
+                WizardAenderungDto::StartApFertigkeitenZauberUndAlter { alterswahl },
+            )
+        };
+        let frei = |alter| Alterswahl::Frei {
+            alter: Fachzahl::neu(alter).unwrap(),
+        };
+        let meldung = |held: &Heldenentwurf, code| {
+            held.pruefergebnisse.iter().any(|e| e.code.as_str() == code)
+        };
+        let spaet = anwenden(&paket, frei(31.0)).unwrap().heldenentwurf;
+        assert_eq!(spaet.alter.as_ref().unwrap().endalter.wert(), 34.0);
+        assert_eq!(spaet.alter.as_ref().unwrap().maximum.wert(), 18.0);
+        assert!(!meldung(&spaet, "STARTALTER_UEBER_MAXIMUM"));
+        let zu_jung = anwenden(&paket, frei(15.0)).unwrap().heldenentwurf;
+        assert!(meldung(&zu_jung, "STARTALTER_UNTER_MINIMUM"));
+        let gewuerfelt = |ergebnisse| Alterswahl::Gewuerfelt { ergebnisse };
+        let max_wurf = anwenden(&paket, gewuerfelt(vec![3])).unwrap().heldenentwurf;
+        assert_eq!(max_wurf.alter.as_ref().unwrap().endalter.wert(), 21.0);
+        for ergebnisse in [vec![], vec![0], vec![4], vec![1, 1]] {
+            assert!(anwenden(&paket, gewuerfelt(ergebnisse.clone())).is_err());
+            let mut roh = max_wurf.clone();
+            roh.alter.as_mut().unwrap().wahl = gewuerfelt(ergebnisse);
+            let wert = werte_heldenentwurf_aus(&roh, &paket).unwrap();
+            assert!(meldung(&wert, "STARTALTER_WURF_UNGUELTIG"));
+        }
+
+        paket
+            .kataloge
+            .altersgrundgruppe
+            .get_mut(&gruppe)
+            .unwrap()
+            .freies_alter_ohne_obergrenze = false;
+        paket
+            .referenzindex
+            .altersgrundgruppe
+            .get_mut(&gruppe)
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V8);
+        assert!(matches!(
+            formular(&held, &paket, schritt),
+            WizardFormularDto::StartApFertigkeitenZauberUndAlter {
+                maximum: Some(18),
+                ..
+            }
+        ));
+        let spaet = anwenden(&paket, frei(31.0)).unwrap().heldenentwurf;
+        assert!(meldung(&spaet, "STARTALTER_UEBER_MAXIMUM"));
+        let mut roh = max_wurf;
+        roh.alter.as_mut().unwrap().wahl = gewuerfelt(vec![1, 1]);
+        let wert = werte_heldenentwurf_aus(&roh, &paket).unwrap();
+        assert!(!meldung(&wert, "STARTALTER_WURF_UNGUELTIG"));
     }
 
     #[test]

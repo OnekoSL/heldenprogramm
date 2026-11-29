@@ -13,6 +13,133 @@ const OHNE_BELEG: &str = "paket-sf:kultur:neutrale-kultur:ohne-beleg";
 const FREMDE_PROFESSION: &str = "paket-sf:profession:neutrale-profession:fest";
 
 #[test]
+fn ersatzverbilligung_hat_einen_eigenen_aenderungspfad() {
+    use heldenprogramm_rule_data::{Paketoperation, Sammlungsziel, Schemaversion};
+
+    let (mut paket, mut held) = testfall();
+    held.sonderfertigkeiten.clear();
+    let quell_id = katalog_id("neutrale-sonderfertigkeit");
+    let ziel_id = katalog_id("neutrale-ohne-beleg");
+    let sf_referenz = |id| RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Sonderfertigkeit,
+        id,
+    };
+    for id in [&quell_id, &ziel_id] {
+        let sf = paket.kataloge.sonderfertigkeit.get_mut(id).unwrap();
+        sf.varianten.clear();
+        sf.aufenthalt_monate = None;
+        sf.kosten.ap_berechnung = Wertausdruck::Ganzzahl { wert: 150 };
+        sf.kosten.gp_bei_generierung = Wertausdruck::Ganzzahl { wert: 3 };
+    }
+    paket
+        .kataloge
+        .kultur
+        .values_mut()
+        .next()
+        .unwrap()
+        .modifikationen = vec![Paketoperation::ReferenzHinzufuegen {
+        ziel: Sammlungsziel::VerbilligteSonderfertigkeiten,
+        referenz: sf_referenz(quell_id.clone()),
+    }];
+    paket
+        .kataloge
+        .profession
+        .values_mut()
+        .next()
+        .unwrap()
+        .operationen = vec![Paketoperation::ReferenzHinzufuegen {
+        ziel: Sammlungsziel::Sonderfertigkeiten,
+        referenz: sf_referenz(quell_id.clone()),
+    }];
+
+    assert!(crate::ersatzverbilligung::formular(&held, &paket).is_empty());
+    paket.manifest.schema_version = Schemaversion::V26;
+    paket
+        .referenzindex
+        .sonderfertigkeit
+        .get_mut(&quell_id)
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V26);
+    let quelle = paket.kataloge.sonderfertigkeit.get_mut(&quell_id).unwrap();
+    quelle.ersatzverbilligung_uebertragbar = true;
+    quelle.ersatzverbilligungsziele = vec![sf_referenz(ziel_id.clone())];
+    assert_eq!(
+        heldenprogramm_rule_engine::ersatzverbilligungsangebote(&held, &paket)
+            .unwrap()
+            .len(),
+        1
+    );
+    let angebote = crate::ersatzverbilligung::formular(&held, &paket);
+    let [angebot] = angebote.as_slice() else {
+        panic!("Eine Ersatzverbilligung erwartet")
+    };
+    assert!(angebot.aktuelle_wahl.gewaehlt.is_empty());
+    let leer = angebot.aktuelle_wahl.clone();
+    let mut gueltig = leer.clone();
+    gueltig.gewaehlt = vec![schluessel(Katalogart::Sonderfertigkeit, &ziel_id)];
+    let mut falsches_ziel = gueltig.clone();
+    falsches_ziel.gewaehlt = vec![schluessel(Katalogart::Sonderfertigkeit, &quell_id)];
+    let mut falscher_slot = gueltig.clone();
+    falscher_slot.ursprung = schluessel(Katalogart::Profession, &katalog_id("neutrale-profession"));
+    let eingabe = |ersatzverbilligungen| WizardAenderungDto::VorNachteileUndSonderfertigkeiten {
+        veteran: false,
+        gebildet: None,
+        punkte_nachteile: BTreeMap::new(),
+        besonderer_besitz_stufe: None,
+        sprachbegabung: None,
+        ersatzverbilligungen,
+    };
+    for ungueltig in [
+        vec![falsches_ziel],
+        vec![falscher_slot],
+        vec![gueltig.clone(), gueltig.clone()],
+    ] {
+        assert!(wende_wizardaenderung_an(&held, &paket, eingabe(Some(ungueltig))).is_err());
+    }
+    let mut ohne_kollision = held.clone();
+    ohne_kollision.auswahlen.as_mut().unwrap().profession = None;
+    assert!(crate::ersatzverbilligung::formular(&ohne_kollision, &paket).is_empty());
+    assert!(wende_wizardaenderung_an(
+        &ohne_kollision,
+        &paket,
+        eingabe(Some(vec![gueltig.clone()]))
+    )
+    .is_err());
+    let gewaehlt = wende_wizardaenderung_an(&held, &paket, eingabe(Some(vec![gueltig.clone()])))
+        .unwrap()
+        .heldenentwurf;
+    let gruppen = crate::ersatzverbilligung::formular(&gewaehlt, &paket);
+    assert_eq!(gruppen[0].aktuelle_wahl, gueltig);
+    assert_eq!(
+        gruppen[0].optionen[0].gruende,
+        ["Mit Ersatzverbilligung: 2 GP / 75 AP"]
+    );
+    let erneut = wende_wizardaenderung_an(&gewaehlt, &paket, eingabe(None)).unwrap();
+    assert_eq!(erneut.heldenentwurf, gewaehlt);
+    let kultur = aktueller_entwurf(&gewaehlt, &paket, WizardPaketbereich::Kultur);
+    assert!(!kultur
+        .paketwahlen
+        .iter()
+        .any(|w| w.wahlgruppen_id == gueltig.wahlgruppen_id));
+    let kultur_bestaetigt = uebernehmen(&gewaehlt, &paket, kultur).unwrap();
+    assert_eq!(
+        crate::ersatzverbilligung::formular(&kultur_bestaetigt, &paket)[0].aktuelle_wahl,
+        gueltig
+    );
+    let zurueckgesetzt = wende_wizardaenderung_an(
+        &kultur_bestaetigt,
+        &paket,
+        eingabe(Some(vec![leer.clone()])),
+    )
+    .unwrap()
+    .heldenentwurf;
+    assert_eq!(
+        crate::ersatzverbilligung::formular(&zurueckgesetzt, &paket)[0].aktuelle_wahl,
+        leer
+    );
+}
+
+#[test]
 fn bedingter_fester_kulturplatz_projiziert_beleg_ohne_zusaetzliche_auswahl() {
     use heldenprogramm_domain::Geschlecht;
     use heldenprogramm_rule_data::Schemaversion;

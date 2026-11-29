@@ -2,11 +2,18 @@ use super::*;
 
 pub struct Paketsonderfertigkeitswahl {
     pub benannt: bool,
+    pub benennungshinweis: Option<String>,
     pub zustand: Sonderfertigkeitszustand,
     pub optionen: Vec<KatalogId>,
     pub bindung_fest: bool,
     pub vergabe: Sonderfertigkeitsvergabeart,
     pub kontext: Option<(String, Vec<Sonderfertigkeitskontextoption>)>,
+}
+
+pub(super) struct PaketSfBindung {
+    pub vergabe: Sonderfertigkeitsvergabeart,
+    parameter: Sonderfertigkeitsparameterbindung,
+    benennungshinweis: Option<String>,
 }
 
 /// Auswahlen, belegpflichtige Bindungen und feste Kulturkontextvergaben
@@ -22,25 +29,27 @@ pub fn paketsonderfertigkeitswahlen(
         .sonderfertigkeiten
         .into_iter()
         .filter_map(|zustand| {
-            let (vergabe, bindung) = auswertung
+            let bindung = auswertung
                 .paket_sf_bindungen
                 .get(zustand.instanz_id.as_str())?;
-            match bindung {
+            match &bindung.parameter {
                 Sonderfertigkeitsparameterbindung::Benannt => Some(Paketsonderfertigkeitswahl {
                     benannt: true,
+                    benennungshinweis: bindung.benennungshinweis.clone(),
                     zustand,
                     optionen: Vec::new(),
                     bindung_fest: false,
-                    vergabe: *vergabe,
+                    vergabe: bindung.vergabe,
                     kontext: None,
                 }),
                 Sonderfertigkeitsparameterbindung::Auswahl { optionen, .. } => {
                     Some(Paketsonderfertigkeitswahl {
                         benannt: false,
+                        benennungshinweis: None,
                         zustand,
                         optionen: optionen.iter().cloned().collect(),
                         bindung_fest: false,
-                        vergabe: *vergabe,
+                        vergabe: bindung.vergabe,
                         kontext: None,
                     })
                 }
@@ -51,10 +60,11 @@ pub fn paketsonderfertigkeitswahlen(
                     let optionen = passende_kontextoptionen(kontext_held, paket, optionen);
                     Some(Paketsonderfertigkeitswahl {
                         benannt: false,
+                        benennungshinweis: None,
                         zustand,
                         optionen: optionen.iter().map(|o| o.variante.clone()).collect(),
                         bindung_fest: false,
-                        vergabe: *vergabe,
+                        vergabe: bindung.vergabe,
                         kontext: Some((beschreibung.clone(), optionen)),
                     })
                 }
@@ -71,10 +81,11 @@ pub fn paketsonderfertigkeitswahlen(
                 {
                     Some(Paketsonderfertigkeitswahl {
                         benannt: false,
+                        benennungshinweis: None,
                         zustand,
                         optionen: vec![id.clone()],
                         bindung_fest: true,
-                        vergabe: *vergabe,
+                        vergabe: bindung.vergabe,
                         kontext: None,
                     })
                 }
@@ -91,7 +102,7 @@ fn passende_kontextoptionen(
 ) -> Vec<Sonderfertigkeitskontextoption> {
     let kontext = Auswertungskontext {
         held,
-        gewaehlt: ausgewaehlte_ids(held),
+        gewaehlt: kulturvarianten::wirksame_auswahl(held, paket),
         magiestatus: magiestatus(paket, held),
     };
     optionen
@@ -138,8 +149,14 @@ impl Auswertung {
             );
             return;
         }
-        self.paket_sf_bindungen
-            .insert(instanz.clone(), (vergabe, bindung.clone()));
+        self.paket_sf_bindungen.insert(
+            instanz.clone(),
+            PaketSfBindung {
+                vergabe,
+                parameter: bindung.clone(),
+                benennungshinweis: quelle.hinweis.clone(),
+            },
+        );
         if let Sonderfertigkeitsparameterbindung::Ausstehend { detail, .. } = bindung {
             self.blocker_mit_quelle(
                 SF_REGEL,
@@ -210,9 +227,9 @@ impl Auswertung {
         let mut verwendet = std::collections::BTreeSet::new();
         for sf in &mut self.held.sonderfertigkeiten {
             let instanz = sf.instanz_id.as_str();
-            let Some((_, _)) = self.paket_sf_bindungen.get(instanz) else {
+            if !self.paket_sf_bindungen.contains_key(instanz) {
                 continue;
-            };
+            }
             let kandidaten = self
                 .paket_sf_eingaben
                 .iter()
@@ -320,7 +337,7 @@ impl Auswertung {
         let zustaende = self.held.sonderfertigkeiten.clone();
         for (ordinal, sf) in zustaende.iter().enumerate() {
             let instanz = sf.instanz_id.as_str();
-            let Some((vergabe, bindung)) = self.paket_sf_bindungen.get(instanz) else {
+            let Some(bindung) = self.paket_sf_bindungen.get(instanz) else {
                 continue;
             };
             let variante = sf.variante.as_ref().and_then(heldenreferenz_id);
@@ -329,7 +346,7 @@ impl Auswertung {
             let bekannte_variante = |id: &KatalogId| {
                 definition.is_some_and(|sf| sf.varianten.iter().any(|v| &v.id == id))
             };
-            let gueltig = match bindung {
+            let gueltig = match &bindung.parameter {
                 Sonderfertigkeitsparameterbindung::Benannt => definition.is_some_and(|d| {
                     sf.variante.is_none()
                         && sf.freie_auspraegung.is_some()
@@ -370,7 +387,7 @@ impl Auswertung {
                         })
                 }
             };
-            let bezahlung_gueltig = match vergabe {
+            let bezahlung_gueltig = match bindung.vergabe {
                 Sonderfertigkeitsvergabeart::Automatisch => {
                     sf.erworben && sf.zahlungswaehrung == Zahlungswaehrung::Enthalten
                 }
@@ -384,6 +401,48 @@ impl Auswertung {
             {
                 self.ungueltige_paket_sf.insert(instanz.to_owned());
                 self.fehler(SF_REGEL, "SF_VERGABEBINDUNG_UNGUELTIG", &format!("/sonderfertigkeiten/{ordinal}/variante"), "Die Variante oder Zahlungsweise erfüllt die Paketvergabe nicht; Auswahl und Lernbeleg bleiben zur Korrektur erhalten.");
+            }
+        }
+
+        // Eine frei benannte Paketkenntnis muss eine eigene Örtlichkeit
+        // bezeichnen. Vorgegebene Vergaben bleiben die maßgeblichen Belege.
+        let mut enthaltene = BTreeMap::<_, Vec<_>>::new();
+        for (ordinal, sf) in zustaende.iter().enumerate() {
+            let instanz = sf.instanz_id.as_str();
+            if !sf.erworben
+                || sf.zahlungswaehrung != Zahlungswaehrung::Enthalten
+                || !self.paket_sf_bindungen.contains_key(instanz)
+                || self.ungueltige_paket_sf.contains(instanz)
+            {
+                continue;
+            }
+            let Some(id) = heldenreferenz_id(&sf.katalog) else {
+                continue;
+            };
+            let Some(definition) = paket.kataloge.sonderfertigkeit.get(id) else {
+                continue;
+            };
+            if definition.freie_auspraegung.is_some() {
+                let auspraegung = sonderfertigkeiten::auspraegungsschluessel(sf, definition);
+                enthaltene
+                    .entry((id, auspraegung))
+                    .or_default()
+                    .push((ordinal, sf));
+            }
+        }
+        for gruppe in enthaltene.into_values().filter(|gruppe| gruppe.len() > 1) {
+            for (ordinal, sf) in gruppe
+                .into_iter()
+                .filter(|(_, sf)| sf.freie_auspraegung.is_some())
+            {
+                self.ungueltige_paket_sf
+                    .insert(sf.instanz_id.as_str().to_owned());
+                self.fehler(
+                    SF_REGEL,
+                    "SF_DOPPELT",
+                    &format!("/sonderfertigkeiten/{ordinal}/freie_auspraegung"),
+                    "Diese Örtlichkeit ist bereits in einer anderen Paketvergabe enthalten. Wähle eine andere Örtlichkeit.",
+                );
             }
         }
     }

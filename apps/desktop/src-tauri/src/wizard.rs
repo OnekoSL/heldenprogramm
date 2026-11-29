@@ -1236,6 +1236,7 @@ pub(crate) mod tests {
             punkte_nachteile: Default::default(),
             besonderer_besitz_stufe: None,
             sprachbegabung: None,
+            ersatzverbilligungen: None,
         });
         anwenden(WizardAenderungDto::StartApFertigkeitenZauberUndAlter {
             alterswahl: Alterswahl::Frei {

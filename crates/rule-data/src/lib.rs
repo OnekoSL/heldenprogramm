@@ -75,7 +75,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 23))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 26))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -95,6 +95,9 @@ impl Schemaversion {
     pub const V21: Self = Self(21);
     pub const V22: Self = Self(22);
     pub const V23: Self = Self(23);
+    pub const V24: Self = Self(24);
+    pub const V25: Self = Self(25);
+    pub const V26: Self = Self(26);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -124,7 +127,10 @@ impl<'de> Deserialize<'de> for Schemaversion {
             21 => Ok(Self::V21),
             22 => Ok(Self::V22),
             23 => Ok(Self::V23),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 23 sein")),
+            24 => Ok(Self::V24),
+            25 => Ok(Self::V25),
+            26 => Ok(Self::V26),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 26 sein")),
         }
     }
 }
@@ -323,6 +329,10 @@ pub enum Paketoperation {
     Grundausruestung {
         definition: Grundausruestung,
     },
+    BesondererBesitzErsetzen {
+        optionen: Vec<RegeldatenKatalogreferenz>,
+        quelle: Quellenreferenz,
+    },
     SprachSchriftwahl {
         definition: SprachSchriftwahl,
     },
@@ -425,7 +435,7 @@ pub enum Paketoperation {
 aufzaehlung! { pub enum Sonderfertigkeitsvergabeart { Automatisch, Verbilligt } }
 
 datenstruktur! {
-/// Fester Paketbestand und ausdrückliche Einzelwahlen einer Basisprofession.
+/// Paketbestand und ausdrückliche Einzelwahlen einer Basisprofession.
 pub struct Grundausruestung {
     #[schemars(length(min = 1))]
     pub gegenstaende: Vec<Grundausruestungsgegenstand>,
@@ -436,6 +446,9 @@ datenstruktur! { pub struct Grundausruestungsgegenstand {
     pub gegenstand: RegeldatenKatalogreferenz,
     #[schemars(range(min = 1, max = 1000))]
     pub anzahl: u16,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub voraussetzungen: Vec<Bedingung>,
 } }
 datenstruktur! { pub struct Grundausruestungswahl {
     pub id: KatalogId,
@@ -443,6 +456,9 @@ datenstruktur! { pub struct Grundausruestungswahl {
     pub titel: String,
     /// Stabile ID einer Einzelwahl unter den Kampftalenten derselben Profession.
     pub talentwahl: Option<KatalogId>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<_>", optional)]
+    pub optional: bool,
     #[schemars(length(min = 1))]
     pub optionen: Vec<Grundausruestungsoption>,
 } }
@@ -1154,6 +1170,9 @@ datenstruktur! { pub struct Sonderfertigkeitseintrag {
     pub bei_generierung_waehlbar: bool,
     pub ersatzverbilligung_uebertragbar: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub ersatzverbilligungsziele: Vec<RegeldatenKatalogreferenz>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub wirkungen: Vec<Sonderfertigkeitswirkung>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aufenthalt_monate: Option<u16>,
@@ -1542,6 +1561,9 @@ datenstruktur! { pub struct Altersgrundgruppeneintrag {
     pub anzeig_name: String,
     pub minimum: f64,
     pub maximum: f64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<_>", optional)]
+    pub freies_alter_ohne_obergrenze: bool,
     pub zufallsformel: Wuerfelausdruck,
     pub allgemeiner_professionsaufschlag_enthalten: bool,
     pub quelle: Quellenreferenz,
@@ -1629,7 +1651,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v23() {
+    fn schema_version_akzeptiert_v7_bis_v26() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1698,7 +1720,19 @@ mod tests {
             serde_json::from_str::<Schemaversion>("23").unwrap(),
             Schemaversion::V23
         );
-        assert!(serde_json::from_str::<Schemaversion>("24").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("24").unwrap(),
+            Schemaversion::V24
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("25").unwrap(),
+            Schemaversion::V25
+        );
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("26").unwrap(),
+            Schemaversion::V26
+        );
+        assert!(serde_json::from_str::<Schemaversion>("27").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

@@ -4,6 +4,6 @@ import type { Grundausruestungswahl } from "./Grundausruestungswahl";
 import type { Quellenreferenz } from "./Quellenreferenz";
 
 /**
- * Fester Paketbestand und ausdrückliche Einzelwahlen einer Basisprofession.
+ * Paketbestand und ausdrückliche Einzelwahlen einer Basisprofession.
  */
 export type Grundausruestung = { gegenstaende: Array<Grundausruestungsgegenstand>, wahlen: Array<Grundausruestungswahl>, quelle: Quellenreferenz, };

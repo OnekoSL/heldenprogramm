@@ -15,11 +15,20 @@ in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
 Kultur und Profession. Alle 724 Quellpakete sind adressierbar, ihre vollständige
-fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der begrenzte
-Handwerkerpfad und die lokale MCP-Steuerung sind abgenommen. Der aktuelle
-Prüfstand und die nächsten Teilaufgaben stehen in der TODO-Liste.
+fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der aktuelle
+Arbeitsstand ist **Schema 26 / `0.2.0-alpha.48`**. Die Abnahme vom 2026-11-24
+führt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade zum regelkonformen
+Abschluss einschließlich Speicherung und Wiederöffnung. Der begrenzte
+Handwerkerpfad und die lokale MCP-Steuerung sind ebenfalls abgenommen.
+Der aktuelle Prüfstand steht in [TODO.md](TODO.md).
 
-Der begrenzte Fernhändler-Arbeitsstand verwendet Schema 14 / alpha.12.
+`RKP-Alpha48 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
+Als nächster Teilauftrag folgt **Gladiatorenstil mit ausdrücklicher Wahl
+zwischen Raufen und Ringen** als weitere passende Ersatzverbilligung.
+Die vollständige RKP-Freigabe bleibt davon getrennt.
+
+Der historische begrenzte Fernhändler-Arbeitsstand verwendet Schema 14 / alpha.12.
 Er ergänzt die ausdrückliche Alternative Geländekunde/Ortskenntnis mit
 getrennten Ausprägungen und Lernbelegen. Nach Programm- und privatem
 Regelpaketbau startet `RKP-Fernhaendler starten.bat` diesen Teilumfang.
@@ -27,13 +36,13 @@ Weitere offene Professionsregeln bleiben sichtbar. Dieser Alpha-12-Stand bleibt
 als historischer Prüfstand startbar.
 Der bisherige Hirten-Arbeitsstand alpha.11 bleibt separat startbar.
 
-Der aktuelle begrenzte Fernhändler-/Kauffahrer-Teilauftrag **Kommerzielles
+Der historische Fernhändler-/Kauffahrer-Teilauftrag **Kommerzielles
 Interesse** verwendet Schema 15 / alpha.14. Vier verschiedene Listentalente
 (+4/+2/+1/+1) und die vollständige Umverteilung betroffener ursprünglicher
 Professionsboni werden im Rust-Kern ausgewertet und im Wizard ausdrücklich
 gewählt. `RKP-Kommerzielles Interesse starten.bat` öffnet dieses Arbeitsregelpaket.
 [ADR 0039](docs/adr/0039-talentwahl-und-quellbonus-umverteilung.md) beschreibt den
-Vertrag; die vollständige Freigabe der Profession bleibt offen.
+Vertrag; spätere Ergänzungen und die Referenzabnahme stehen in der TODO-Liste.
 
 Das druckbare Heldendokument entsteht in M7. Der
 [Druckplan](docs/plans/heldendokument.md) beschreibt Vorlagenabgleich,
@@ -55,11 +64,12 @@ Der festgelegte Referenzpfad lautet:
 
 `mittellaender` → `mittellaendische-staedte` → `handwerker-handwerkerin`
 
-Der begrenzte Novadi-Geländekunde-Kontext verwendet das Arbeitsregelpaket
+Der historische begrenzte Novadi-Geländekunde-Kontext verwendet das Arbeitsregelpaket
 `0.2.0-alpha.13` im bestehenden Schema 14. `RKP-Novadi starten.bat` öffnet diesen
 Prüfstand. Die feste Wüstenkunde benötigt einen eigenen Aufenthaltsbeleg; beide
 belegten Geschlechtskontexte und ihre Oasenvarianten nutzen denselben Kulturplatz.
-Die übrigen Novadi-Regeln bleiben offen. Einzelheiten und Prüfstand stehen in der
+Die damals offenen Novadi-Profile und weitere Berufsregeln wurden in den
+Folgepaketen ergänzt. Einzelheiten und aktuelle Restgrenzen stehen in der
 [TODO-Liste](TODO.md).
 
 ## Technischer Rahmen
@@ -73,7 +83,7 @@ Die übrigen Novadi-Regeln bleiben offen. Einzelheiten und Prüfstand stehen in 
 
 Die Architekturentscheidungen sind unter [docs/adr](docs/adr) dokumentiert.
 
-Der begrenzte CORE-005-Referenzpfad verwendet den ausdrücklich gewählten Beruf
+Der historische CORE-005-Referenzprüfstand verwendet den ausdrücklich gewählten Beruf
 Schreiner/Tischler und das separate Arbeitsregelpaket `0.2.0-alpha.9`.
 `Handwerker-Referenz starten.bat` startet diesen Prüfstand; der normale
 Start und private Release behalten ihr bisheriges Standardpaket.
@@ -175,10 +185,10 @@ pnpm install --frozen-lockfile
 ## Entwicklung und Build
 
 Die Desktop-Anwendung benötigt das separat gebaute private Regelpaket. Für die
-Entwicklung wird ausschließlich ein absoluter Pfad akzeptiert:
+Entwicklung am aktuellen Alpha.48-Stand wird ausschließlich ein absoluter Pfad akzeptiert:
 
 ```powershell
-$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.4.rulepack.json").Path
+$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.48.rulepack.json").Path
 ```
 
 ```powershell
@@ -201,9 +211,12 @@ Umgebungsvariable im eingeschränkten Altbestandsmodus.
 
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
-aktuelle Paket im benachbarten Regelwerk-Repository. Fehlt die EXE oder das
-Paket, startet sie den eingeschränkten Altbestandsmodus und nennt den passenden
-Buildbefehl. Die Anwendung selbst lehnt relative
+bisherige Standardpaket `0.2.0-alpha.4` im benachbarten Regelwerk-Repository.
+`RKP-Alpha48 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.48`.
+Fehlt die EXE, nennt der normale Starter den Buildbefehl und beendet sich;
+fehlt sein Regelpaket, startet er den eingeschränkten Altbestandsmodus.
+Der aktuelle private Paketbau erzeugt alpha.48; ein vorhandenes alpha.4-Paket
+bleibt für den normalen Starter erhalten. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
 
@@ -308,12 +321,12 @@ Prüfsummenmanifest werden erzeugt mit:
 pnpm rules:schema:generate
 ```
 
-Der aktuelle Vertrag verwendet `schema_version: 23`. Der Reader akzeptiert
-die historischen Versionen 7 bis 22. Jede YAML-Datei enthält genau einen Eintrag mit
+Der aktuelle Vertrag verwendet `schema_version: 26`. Der Reader akzeptiert
+die Versionen 7 bis 26. Jede YAML-Datei enthält genau einen Eintrag mit
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
 `ausstehend`. Das Repository enthält auch die historischen Schema-Snapshots v1
-bis v22. Das private Regel-Repository übernimmt den aktuellen v23-Snapshot bytegleich und
+bis v25. Das private Regel-Repository übernimmt den aktuellen v26-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
@@ -362,6 +375,12 @@ Der Referenzindex bewahrt die Schemaversion der Quelldokumente getrennt von
 der Paketversion. So bleibt die belegte historische Alterszuordnung älterer
 Rassen auch im gemischten Schema-9-Paket erhalten. Neue Einträge ohne
 ausdrückliche Zuordnung oder Herkunftsnachweis erhalten keine angenommene Altersgruppe.
+
+Schema v24 ergänzt kontextgebundene Grundausrüstung, freiwillige Einzelwahlen
+und Besitzwahl-Ersetzungen durch Berufsvarianten. Schema v25 erlaubt bei
+entsprechend belegten Altersgrundgruppen eine freie Alterswahl ohne feste
+Obergrenze. Schema v26 bindet eine übertragbare SF-Verbilligung an ausdrücklich
+geprüfte Ersatzziele. Die bisherigen Schema-Snapshots bleiben erhalten.
 
 Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
 Crate. Paketformat v2 beschreibt Manifest, alle 22 Katalogmaps, Referenzindex und die
@@ -543,6 +562,16 @@ Es gibt derzeit bewusst keine öffentliche Lizenz oder Distribution. Eine
 Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
+
+Der Arbeitsstand Schema 26 / alpha.48 umfasst die nachfolgend beschriebenen
+Ausbauschritte sowie die Hirten- und Novadi-Profile, Beni Dervez, die zusätzliche
+Ausbildung der Novadischen Sharisad und die Wüstenkrieger-/Achmad’Sunni-Regeln.
+Für die sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade sind Startalter,
+Pflichtwahlen, Ausrüstung, Besonderer Besitz und Ersatzverbilligung bis zur
+wieder geöffneten Heldendatei abgenommen (2026-11-24). Dies ist keine
+Vollständigkeitsfreigabe sämtlicher RKP-Pakete. Die historischen Paketnummern
+unten bezeichnen jeweils den Zeitpunkt der Einführung; aktuelle Prüfstände
+und verbleibende Regellücken stehen in [TODO.md](TODO.md).
 
 DOC-004 ergänzt die Druckvorschau mit Abschnittsauswahl, Seitenansicht, Zoom,
 PDF-Speicherung und Windows-Druck. Optionen gelten pro geöffnetem Helden nur

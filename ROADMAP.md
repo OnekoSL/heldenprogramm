@@ -255,6 +255,15 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
+Der aktuelle Arbeitsstand ist Schema 26 / alpha.48. Die Abnahme vom
+2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
+sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha48 starten.bat`
+öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
+Als nächster begrenzter Teilauftrag folgt Gladiatorenstil mit einer Wahl
+zwischen Raufen und Ringen als weiterer Ersatzverbilligung. Die vollständige
+RKP-Freigabe bleibt offen. Die folgenden Abschnitte dokumentieren den Verlauf;
+ihre damaligen Restgrenzen werden durch die jeweils späteren Schritte ergänzt.
+
 Die begrenzte Geländekunde-Fortsetzung `DATA-008` ist am 2026-11-05 abgenommen:
 Schema 10 bindet 95 automatische oder verbilligte Vergaben in 76 bestehenden
 RKP-Profilen. Variantenbezogene Rabatte, Mehrfachbesitz und Erwerbsreihenfolge
@@ -364,4 +373,35 @@ empfohlenen und ungeeigneten Merkmale beider Noviziate. Alpha.34
 schließt die offenen Berufsmeldungen beider Noviziate einschließlich
 Karmalqueste, Liturgien, Ausrüstung, Besonderem Besitz und der
 städtischen Talentspezialisierung ab.
+Alpha.35 ergänzt den belegten Sumpfeinsatz des Wasserbüffelhirten
+als Kontext für die verbilligte Geländekunde.
+Alpha.36 ergänzt die im Hirtenpaket enthaltene Ortskenntnis für einen
+passenden, frei benannten Weidegrund einschließlich aller Berufsvarianten.
+Alpha.37 ergänzt die Hirten-Grundausrüstung für alle Berufsvarianten und
+die profilorientierte Wahl des Besonderen Besitzes.
+Alpha.38 formalisiert beide Novadi-Kulturprofile, ihre Oasenvarianten, den
+frühen Achmad’Sunni-Pfad und die belegten Professionszugänge. Alpha.39
+ergänzt den eigenständigen Stammeskrieger der Beni Dervez mit den
+belegten Kulturzugängen. Alpha.40 ergänzt für die Novadische Sharisad
+die optionale Ausbildung zur Zaubertänzerin mit den fünf enthaltenen
+Ritualen. Alpha.41 setzt die automatische Nachteilswahl des
+Novadischen Wüstenkriegers einschließlich Achmad’Sunni um. Alpha.42
+ergänzt die enthaltene Unauer Schule und Reiterkampf sowie die drei
+Sonderfertigkeitsrabatte. Alpha.43 ergänzt die Grundausrüstung mit
+leichter Rüstung und der Wahl zwischen Khunchomer und Säbel. Alpha.44
+ergänzt das Shadif-Pferd samt Zubehör als Besonderen Besitz. Alpha.45
+ergänzt die empfohlenen und ungeeigneten Berufsmerkmale einschließlich
+der beiden benannten Vorurteile. Alpha.46 ergänzt den Berufsbonus auf
+Fesseln/Entfesseln (+1) einschließlich Achmad’Sunni.
+Die anschließende Windows-Abnahme auf alpha.46 sichert und öffnet sechs
+Entwürfe mit den Novadi-Kultur- und Oasenprofilen. Für den regelkonformen
+Abschluss fehlten damals die Alterszuordnung der Tulamiden sowie bei
+Novadi-Männerwerten die Ersatzverbilligung der Unauer Schule.
+Alpha.47 schließt die Alterslücke mit 15 + W3 und freier Alterswahl ab
+16 Jahren. In der Windows-Abnahme schließen damit beide
+Achmad’Sunni-Pfade mit Frauenwerten regelkonform ab.
+Alpha.48 überträgt auf ausdrückliche Wahl die Novadi-Kulturverbilligung
+der bereits enthaltenen Unauer Schule auf Hammerfaust. Damit erreichen
+auch alle vier geprüften Pfade mit Männerwerten den regelkonformen
+Abschluss und Dateirundlauf.
 CORE-005 bleibt `in-progress`.
