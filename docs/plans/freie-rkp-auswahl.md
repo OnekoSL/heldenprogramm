@@ -1,15 +1,18 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Dokumentationsstand 2026-11-30: Schema 28 / alpha.51. Umsetzung begonnen am
+Dokumentationsstand 2026-11-30: Schema 28 / alpha.52. Umsetzung begonnen am
 2026-10-21. Vollständige RKP-Abnahme offen.
 
 ## Aktueller Abgleich
 
-Der aktuelle Arbeitsstand ist `0.2.0-alpha.51` mit Regeldatenschema 28;
+Der aktuelle Arbeitsstand ist `0.2.0-alpha.52` mit Regeldatenschema 28;
 der Reader akzeptiert die Versionen 7 bis 28. Gladiatorenstil verbindet die
 ausdrückliche Talentfestlegung Raufen/Ringen mit einem wirksamen AT-/PA-Stilbonus
 für die erworbene, einsetzbare Kenntnis. Unauer Schule und Hammerfaust liefern
-ihre festen Talentboni über denselben Berechnungsweg.
+ihre festen Talentboni über denselben Berechnungsweg. Alpha.52 ergänzt
+Bornländisch auf Ringen sowie Hruruzat und Mercenario auf Raufen mit jeweils
++1 AT und +1 PA. Damit sind die AT-/PA-Boni aller sechs waffenlosen Stile
+im bestehenden WdH3-Profil erfasst.
 Die historische Fach- und Windows-Abnahme von Alpha.48
 vom 2026-11-24 bestätigt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade
 mit regelkonformem Abschluss, Speicherung und Wiederöffnung. Die beiden
@@ -17,10 +20,10 @@ Gesamtchecks und 618 privaten Rust-Konformitätsfälle sind für diesen
 Abnahmestand dokumentiert. Spätere Konsolidierungsprüfungen stehen getrennt
 in [TODO.md](../../TODO.md).
 
-`RKP-Alpha51 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha52 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
-Als Nächstes sind die übrigen waffenlosen Stile und ihre zusätzlichen
-Kampfoptionen gesondert auszuwerten und abzunehmen. Weitere offene
+Die zusätzlichen Kampfoptionen und die vollständige Bindung der Stilvergaben
+in allen RKP-Paketen sind weiterhin gesondert auszuwerten und abzunehmen. Weitere offene
 Merkmalsdefinitionen und Pfadregeln bleiben in den privaten Abnahmematrizen
 nachvollziehbar. Die folgenden Paketabschnitte dokumentieren die Einführung
 der jeweiligen Funktionen und die damaligen Restgrenzen.
@@ -38,7 +41,7 @@ Das bedeutet noch keine vollständige freie RKP-Auswahl:
 | Bereich            | Vorhanden                                                                                                                                                                                                               | Noch offen                                                                                                                                                                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                                                                         | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                                                |
-| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Ausrüstung, Besitz, Merkmalshinweise, Alterswahl und Ersatzverbilligung mit exklusiver Variantenwahl sowie variantenabhängige Stilboni in Schema 28 | Weitere waffenlose Stile und Kampfoptionen, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                |
+| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Ausrüstung, Besitz, Merkmalshinweise, Alterswahl und Ersatzverbilligung mit exklusiver Variantenwahl sowie variantenabhängige Stilboni in Schema 28 | Weitere RKP-Stilvergaben und Kampfoptionen, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                |
 | Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                                                                           | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                                       |
 | Abnahme            | Technische Professionspfade sowie vollständige Referenzprüfungen für Handwerker, Fernhändler/Kauffahrer, beide Peraine-Noviziate und sechs Wüstenkrieger-/Achmad’Sunni-Pfade                                            | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade ersetzen nicht die sechs geforderten übergreifenden Gruppen. |
 
@@ -397,7 +400,7 @@ und des vollständigen Handwerker-Abschluss-/Datei-/Lade-/Druckrundlaufs.
 Der gesonderte Starter `RKP-Ersetzungen starten.bat` verwendet alpha.10;
 der bisherige Handwerker-Starter bleibt bei alpha.9.
 
-## Weitere RKP-Teilschritte bis alpha.51
+## Weitere RKP-Teilschritte bis alpha.52
 
 Der begrenzte Hirten-Teilauftrag ist mit Schema 13 / alpha.11 umgesetzt:
 quellengebundene Kontextangebote, getrennte Lernbelege, Rust-Auswertung,
@@ -491,6 +494,10 @@ Alpha.51 ergänzt im unveränderten Schema 28 die festen Stilboni von Unauer Sch
 und Hammerfaust. Ihre Kombination mit Gladiatorenstil verwendet den vorhandenen
 Deckel je Talent. Die Voraussetzungen folgen dem bestehenden WdH3-Regelprofil;
 abweichende WdS-Angaben und weitere Kampfoptionen sind gesondert dokumentiert.
+Alpha.52 ergänzt Bornländisch, Hruruzat und Mercenario als eigene
+Regeldateneinträge mit festen AT-/PA-Stilboni. Der gemeinsame Berechnungsweg
+und die Verträge bleiben unverändert. Die zusätzlichen Manöverwirkungen und
+die vollständige Abnahme ihrer Kultur-/Professionsbindungen bleiben offen.
 CORE-005 bleibt `in-progress`; die allgemeine RKP-Freigabe ist weiterhin offen.
 
 ## Verbindlicher Umfang
@@ -576,7 +583,7 @@ Offen sind Auswahlpfade für jeden Eintrag und die erweiterte Windows-Abnahme de
 sechs geforderten Gruppen. Der Paketwechsel bietet geprüfte Pakete aus dem
 eingerichteten Paketverzeichnis an; diese Dateien bleiben dort unverändert.
 Der normale Starter bleibt beim bisherigen Standardpaket alpha.4;
-`RKP-Alpha51 starten.bat` wählt das Arbeitsregelpaket alpha.51 ausdrücklich.
+`RKP-Alpha52 starten.bat` wählt das Arbeitsregelpaket alpha.52 ausdrücklich.
 Das historische private Release bleibt unverändert. Ein unvollständiger
 Datenbestand wird nicht zum vollständigen WdH3-Standardpaket erklärt.
 CORE-005 bleibt daher `in-progress`.

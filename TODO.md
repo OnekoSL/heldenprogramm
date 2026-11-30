@@ -191,7 +191,7 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 Stand: 2026-11-30. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 28 / 0.2.0-alpha.51**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 28 / 0.2.0-alpha.52**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -201,6 +201,8 @@ Die ausdrückliche Wahl Raufen/Ringen bindet die Vergünstigung an genau diese
 Ausprägung einer einzelnen Stilkenntnis. Alpha.50 berechnet zusätzlich die
 AT-/PA-Stilboni dieser erworbenen und einsetzbaren Kenntnis. Alpha.51 ergänzt
 Unauer Schule und Hammerfaust sowie ihre Kombination mit Gladiatorenstil.
+Alpha.52 ergänzt Bornländisch, Hruruzat und Mercenario und damit die
+AT-/PA-Stilboni aller sechs waffenlosen WdH3-Stile.
 Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
@@ -211,14 +213,14 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha51 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha52 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
-**Nächster Fachauftrag:** die übrigen waffenlosen Stile quellengebunden
-formalisierten Wirkungen zuordnen und getrennt abnehmen. Ihre Einsatzschwellen
-und zusätzlichen Kampfoptionen sind eigenständig zu klären. Weitere offene Merkmalsdefinitionen sind
+**Nächster Fachauftrag:** weitere automatische und verbilligte Stilvergaben
+in Kultur-/Professionspaketen quellengebunden anbinden. Die zusätzlichen
+Kampfoptionen der Stile sind gesondert abzunehmen. Weitere offene Merkmalsdefinitionen sind
 weiterhin gesondert nachzuweisen. Maßgeblich sind der
 [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md) und die privaten
 Abnahmematrizen.
@@ -1809,3 +1811,44 @@ und Starter geändert; Formatprüfung, normaler Windows-Build und Prüfung der
 Produktionsgrenze sind bestanden. Andere Stile, Entwinden-Erleichterungen und
 zusätzliche Kampfoptionen bleiben gesonderte Fachaufträge.
 CORE-005 bleibt `in-progress`.
+
+### Übrige waffenlose Stile: Bornländisch, Hruruzat und Mercenario (2026-11-30)
+
+`0.2.0-alpha.52` ergänzt drei eigene Regeldateneinträge im unveränderten
+Schema 28. Damit sind die AT-/PA-Boni aller sechs waffenlosen Kampfstile des
+WdH3-Profils erfasst:
+
+| Stil         | Talentbonus         | Voraussetzungen        |
+| ------------ | ------------------- | ---------------------- |
+| Bornländisch | Ringen AT +1, PA +1 | Raufen 5 und Ringen 5  |
+| Hruruzat     | Raufen AT +1, PA +1 | Raufen 10 und Ringen 7 |
+| Mercenario   | Raufen AT +1, PA +1 | Raufen 10 und Ringen 7 |
+
+Erwerb und aktuelle Einsetzbarkeit bleiben Voraussetzung für jede Wirkung;
+der vorhandene Deckel begrenzt die Summe je Talent auf +2 AT und +2 PA.
+Fachkern, Oberfläche, Druckberechnung und Verträge bleiben unverändert.
+Die Quellen und die private Abnahme stehen in `regelwerk/qa/gladiatorenstil.md`.
+
+Hruruzat hat Verbreitung 3 und benötigt bei der Generierung einen passenden
+Paketbezug. Die Kultur Dschungelstämme gewährt dafür nun die belegte
+Verbilligung. Der bisher fälschlich als automatische Vergabe geführte offene
+Platzhalter wird ersetzt; das Angebot verleiht den Stil nicht von selbst.
+Weitere automatische und verbilligte Stilvergaben in RKP-Paketen sowie
+zusätzliche Kampfoptionen bleiben gesonderte Fachaufträge. Die Kultur ist
+damit noch nicht vollständig freigegeben.
+
+Die Hruruzat-Prüffigur berechnet die Kampfwerte in Engine und Wizard. Im Druck
+bleiben die Werte wegen der offenen Kulturregeln ausdrücklich unbekannt;
+auch diese Ausgabegrenze ist geprüft. Die 45 aktuellen privaten Fachfälle
+und drei direkten Kompatibilitätsprüfungen gegen Alpha.49/50/51 sind bestanden.
+Der vollständige Regelwerk-Check besteht mit 400 Node-Tests, 2.520
+YAML-Dokumenten und zwei bytegleichen Paketbauten.
+Alle acht Windows-Fälle bestehen einschließlich Speicherung/Wiederöffnung
+und echtem PDF-Export. Alle acht Kampf-UIs und 16 PDF-Seiten sind zusätzlich
+visuell geprüft; die früheren Paketdateien und PDF-Nachweise sind unverändert.
+Auf Code-Seite sind nur Doku und Starter geändert. Formatprüfung, normaler
+Windows-Produktionsbuild und E2E-Grenzprüfung sind bestanden; der vollständige
+Code-Gesamtcheck aus Alpha.50 wurde für diese Datenfortsetzung nicht wiederholt.
+
+`RKP-Alpha52 starten.bat` öffnet den neuen Stand; die früheren Paketdateien
+und Starter bleiben erhalten. CORE-005 bleibt `in-progress`.

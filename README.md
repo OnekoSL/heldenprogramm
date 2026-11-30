@@ -16,20 +16,23 @@ in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
 Kultur und Profession. Alle 724 Quellpakete sind adressierbar, ihre vollständige
 fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der aktuelle
-Arbeitsstand ist **Schema 28 / `0.2.0-alpha.51`**. Die historische Alpha.48-Abnahme vom 2026-11-24
+Arbeitsstand ist **Schema 28 / `0.2.0-alpha.52`**. Die historische Alpha.48-Abnahme vom 2026-11-24
 führt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade zum regelkonformen
 Abschluss einschließlich Speicherung und Wiederöffnung. Der begrenzte
 Handwerkerpfad und die lokale MCP-Steuerung sind ebenfalls abgenommen.
 Der aktuelle Prüfstand steht in [TODO.md](TODO.md).
 
-`RKP-Alpha51 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha52 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Alpha.49 ergänzt **Gladiatorenstil mit ausdrücklicher Wahl zwischen Raufen
 und Ringen** als weitere passende Ersatzverbilligung. Die Talentfestlegung
 gehört zu einer einzelnen Stilkenntnis; Auswahl und Erwerb bleiben getrennt.
 Alpha.50 berechnet die AT-/PA-Stilboni für die erworbene, einsetzbare Ausprägung.
 Alpha.51 ergänzt die festen AT-/PA-Boni von Unauer Schule und Hammerfaust.
-Wizard und Druck verwenden dieselben Endwerte; weitere Stilmechaniken bleiben offen.
+Alpha.52 ergänzt Bornländisch, Hruruzat und Mercenario. Damit sind die
+AT-/PA-Stilboni aller sechs waffenlosen WdH3-Stile erfasst; sie addieren sich
+je Talent bis +2 AT und +2 PA. Wizard und Druck verwenden dieselben Endwerte.
+Weitere Stilmechaniken und die vollständige Bindung aller RKP-Vergaben bleiben offen.
 Die vollständige RKP-Freigabe bleibt davon getrennt.
 
 Der historische begrenzte Fernhändler-Arbeitsstand verwendet Schema 14 / alpha.12.
@@ -216,11 +219,11 @@ Umgebungsvariable im eingeschränkten Altbestandsmodus.
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
 bisherige Standardpaket `0.2.0-alpha.4` im benachbarten Regelwerk-Repository.
-`RKP-Alpha51 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.51`.
+`RKP-Alpha52 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.52`.
 `RKP-Alpha48 starten.bat` bleibt für den historischen Konsolidierungsstand erhalten.
 Fehlt die EXE, nennt der normale Starter den Buildbefehl und beendet sich;
 fehlt sein Regelpaket, startet er den eingeschränkten Altbestandsmodus.
-Der aktuelle private Paketbau erzeugt alpha.51; ein vorhandenes alpha.4-Paket
+Der aktuelle private Paketbau erzeugt alpha.52; ein vorhandenes alpha.4-Paket
 bleibt für den normalen Starter erhalten. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
@@ -574,7 +577,7 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
 
-Der Arbeitsstand Schema 28 / alpha.51 umfasst die nachfolgend beschriebenen
+Der Arbeitsstand Schema 28 / alpha.52 umfasst die nachfolgend beschriebenen
 Ausbauschritte sowie die Hirten- und Novadi-Profile, Beni Dervez, die zusätzliche
 Ausbildung der Novadischen Sharisad und die Wüstenkrieger-/Achmad’Sunni-Regeln.
 Für die sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade sind Startalter,
