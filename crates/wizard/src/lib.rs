@@ -8,7 +8,8 @@ mod paketvergaben;
 use heldenprogramm_contracts::{
     WizardAenderungDto, WizardAenderungsfehlercode, WizardFormularDto, WizardGrundausruestungDto,
     WizardKampfangebotDto, WizardKatalogoptionDto, WizardPruefergebnisDto, WizardPunktnachteilDto,
-    WizardSchrittDto, WizardSchrittstatus, WizardSnapshotDto, WizardWurfanforderungDto,
+    WizardSchrittDto, WizardSchrittstatus, WizardSnapshotDto, WizardStilbonusDto,
+    WizardWurfanforderungDto,
 };
 use heldenprogramm_domain::{
     AbgeleiteteWerte, Alterswahl, Alterszustand, Ausruestung, Aussehenswurf, Aussehenszustand,
@@ -19,9 +20,9 @@ use heldenprogramm_domain::{
 };
 use heldenprogramm_rule_data::{Katalogindexeintrag, Merkmalseintrag, Regelpaket, Wuerfelausdruck};
 use heldenprogramm_rule_engine::{
-    gleiche_heldenentwurf_nach_aenderung_ab, kampfangebote, Erstellungsschritt, Regelenginefehler,
-    VerworfeneFolgeentscheidung, EIGENSCHAFTSSUMME_MAXIMUM, EIGENSCHAFT_BASIS_MAXIMUM,
-    EIGENSCHAFT_BASIS_MINIMUM,
+    gleiche_heldenentwurf_nach_aenderung_ab, kampfangebote, waffenlose_stilboni,
+    Erstellungsschritt, Regelenginefehler, VerworfeneFolgeentscheidung, EIGENSCHAFTSSUMME_MAXIMUM,
+    EIGENSCHAFT_BASIS_MAXIMUM, EIGENSCHAFT_BASIS_MINIMUM,
 };
 
 pub const RASSE_ID: &str = "mittellaender";
@@ -791,19 +792,26 @@ fn formular(
         Erstellungsschritt::AbgeleiteteWerte => WizardFormularDto::AbgeleiteteWerte {
             berechnet: held.abgeleitete_werte.is_some(),
         },
-        Erstellungsschritt::Kampfwerte => WizardFormularDto::Kampfwerte {
-            bestaetigt: held.kampfwerte.is_some(),
-            angebote: kampfangebote(held, paket)
-                .into_iter()
-                .filter_map(|werte| {
-                    let id = referenz_id(&werte.talent)?;
-                    Some(WizardKampfangebotDto {
-                        talent: option(paket, Katalogart::Fertigkeit, id),
-                        werte,
+        Erstellungsschritt::Kampfwerte => {
+            let stilboni = waffenlose_stilboni(held, paket);
+            WizardFormularDto::Kampfwerte {
+                bestaetigt: held.kampfwerte.is_some(),
+                angebote: kampfangebote(held, paket)
+                    .into_iter()
+                    .filter_map(|werte| {
+                        let id = referenz_id(&werte.talent)?;
+                        Some(WizardKampfangebotDto {
+                            talent: option(paket, Katalogart::Fertigkeit, id),
+                            stilbonus: stilboni
+                                .get(&katalog_id(id))
+                                .filter(|bonus| **bonus != (0, 0))
+                                .map(|&(attacke, parade)| WizardStilbonusDto { attacke, parade }),
+                            werte,
+                        })
                     })
-                })
-                .collect(),
-        },
+                    .collect(),
+            }
+        }
         Erstellungsschritt::Ausruestung => WizardFormularDto::Ausruestung {
             bestaetigt: held.ausruestung.is_some(),
             grundausruestung: held
@@ -1315,6 +1323,11 @@ mod tests {
             panic!("Kampfwerte erwartet")
         };
         assert_eq!(angebote.len(), 1);
+        assert!(angebote[0].stilbonus.is_none());
+        assert!(serde_json::to_value(&angebote[0])
+            .unwrap()
+            .get("stilbonus")
+            .is_none());
         assert_eq!(
             (angebote[0].werte.at_anteil, angebote[0].werte.pa_anteil),
             (None, None)
@@ -1342,6 +1355,95 @@ mod tests {
             (angebote[0].werte.at_anteil, angebote[0].werte.pa_anteil),
             (Some(2), Some(1))
         );
+    }
+
+    #[test]
+    fn kampfformular_projeziert_stilboni_ohne_unbekannte_endwerte_zu_erfinden() {
+        use heldenprogramm_domain::{
+            Sonderfertigkeitsherkunft, Sonderfertigkeitszustand, Verbreitung, Zahlungswaehrung,
+        };
+        use heldenprogramm_rule_data::{
+            Fertigkeitseintrag, Kampftalentart, RegeldatenKatalogreferenz, Schemaversion,
+            Sonderfertigkeitswirkung, Talentprobe,
+        };
+        let (mut paket, mut held) = kampfformular_testfall();
+        paket.manifest.schema_version = Schemaversion::V28;
+        if let Fertigkeitseintrag::Talent { probe, .. } = paket
+            .kataloge
+            .fertigkeit
+            .get_mut(&katalog_id("neutrales-talent"))
+            .unwrap()
+        {
+            *probe = Talentprobe::Kampftechnik {
+                kampfart: Kampftalentart::WaffenloserKampf,
+            };
+        }
+        let sf = paket
+            .kataloge
+            .sonderfertigkeit
+            .get_mut(&katalog_id("neutrale-sonderfertigkeit"))
+            .unwrap();
+        sf.voraussetzungen.clear();
+        sf.wirkungen = vec![Sonderfertigkeitswirkung::WaffenloserStilbonus {
+            talent: RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Fertigkeit,
+                id: katalog_id("neutrales-talent"),
+            },
+            attacke: 1,
+            parade: 1,
+        }];
+        paket
+            .referenzindex
+            .sonderfertigkeit
+            .get_mut(&katalog_id("neutrale-sonderfertigkeit"))
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V28);
+        held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+            instanz_id: InstanzId::neu("neutraler-stil").unwrap(),
+            katalog: referenz(
+                &paket,
+                Katalogart::Sonderfertigkeit,
+                "neutrale-sonderfertigkeit",
+            )
+            .unwrap(),
+            variante: None,
+            freie_auspraegung: None,
+            lernbeleg: None,
+            herkunft: Sonderfertigkeitsherkunft::Gekauft,
+            zahlungswaehrung: Zahlungswaehrung::Ap,
+            listenpreis_ap: None,
+            rabattquellen: vec![],
+            effektive_ap_kosten: 0,
+            effektive_gp_kosten: None,
+            verbreitung: Verbreitung::Fest(4),
+            voraussetzungen_erfuellt: true,
+            erworben: true,
+            einsetzbar: true,
+        });
+        let WizardFormularDto::Kampfwerte { angebote, .. } =
+            formular(&held, &paket, Erstellungsschritt::Kampfwerte)
+        else {
+            panic!("Kampfwerte erwartet")
+        };
+        assert_eq!(
+            angebote[0].stilbonus,
+            Some(WizardStilbonusDto {
+                attacke: 1,
+                parade: 1
+            })
+        );
+        assert_eq!(angebote[0].werte.talentwert, 3);
+        assert_eq!(
+            (angebote[0].werte.attacke, angebote[0].werte.parade),
+            (None, None)
+        );
+        held.sonderfertigkeiten[0].einsetzbar = false;
+        let WizardFormularDto::Kampfwerte { angebote, .. } =
+            formular(&held, &paket, Erstellungsschritt::Kampfwerte)
+        else {
+            panic!("Kampfwerte erwartet")
+        };
+        assert!(angebote[0].stilbonus.is_none());
     }
 
     #[test]

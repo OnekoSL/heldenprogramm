@@ -1139,6 +1139,12 @@ button:disabled {
 .combat-form input {
   width: 5rem;
 }
+
+.combat-style-bonus {
+  display: block;
+  font-weight: 400;
+  white-space: nowrap;
+}
 .wizard-app > .topbar,
 .wizard-app > .file-alert,
 .wizard-app > .discard-alert {

@@ -4,4 +4,4 @@ import type { RegeldatenKatalogreferenz } from "./RegeldatenKatalogreferenz";
 import type { Ritualkurzregel } from "./Ritualkurzregel";
 import type { Sonderfertigkeitsanlass } from "./Sonderfertigkeitsanlass";
 
-export type Sonderfertigkeitswirkung = { "art": "ausweichbonus", wert: number, } | { "art": "proben-erleichterung", anlass: Sonderfertigkeitsanlass, fertigkeiten: Array<RegeldatenKatalogreferenz>, eigenschaften: Array<RegelEigenschaft>, wert: number, } | { "art": "kurzregel", regel: Ritualkurzregel, };
+export type Sonderfertigkeitswirkung = { "art": "waffenloser-stilbonus", talent: RegeldatenKatalogreferenz, attacke: number, parade: number, } | { "art": "ausweichbonus", wert: number, } | { "art": "proben-erleichterung", anlass: Sonderfertigkeitsanlass, fertigkeiten: Array<RegeldatenKatalogreferenz>, eigenschaften: Array<RegelEigenschaft>, wert: number, } | { "art": "kurzregel", regel: Ritualkurzregel, };

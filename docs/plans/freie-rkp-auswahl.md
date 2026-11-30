@@ -1,13 +1,14 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Dokumentationsstand 2026-11-29: Schema 27 / alpha.49. Umsetzung begonnen am
+Dokumentationsstand 2026-11-30: Schema 28 / alpha.50. Umsetzung begonnen am
 2026-10-21. Vollständige RKP-Abnahme offen.
 
 ## Aktueller Abgleich
 
-Der aktuelle Arbeitsstand ist `0.2.0-alpha.49` mit Regeldatenschema 27;
-der Reader akzeptiert die Versionen 7 bis 27. Gladiatorenstil ergänzt die
-Ersatzverbilligung um eine ausdrückliche Talentfestlegung Raufen/Ringen.
+Der aktuelle Arbeitsstand ist `0.2.0-alpha.50` mit Regeldatenschema 28;
+der Reader akzeptiert die Versionen 7 bis 28. Gladiatorenstil verbindet die
+ausdrückliche Talentfestlegung Raufen/Ringen mit einem wirksamen AT-/PA-Stilbonus
+für die erworbene, einsetzbare Kenntnis.
 Die historische Fach- und Windows-Abnahme von Alpha.48
 vom 2026-11-24 bestätigt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade
 mit regelkonformem Abschluss, Speicherung und Wiederöffnung. Die beiden
@@ -15,10 +16,10 @@ Gesamtchecks und 618 privaten Rust-Konformitätsfälle sind für diesen
 Abnahmestand dokumentiert. Spätere Konsolidierungsprüfungen stehen getrennt
 in [TODO.md](../../TODO.md).
 
-`RKP-Alpha49 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha50 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
-Als Nächstes sind die Kampfwertwirkungen der waffenlosen Stile gesondert
-auszuwerten und abzunehmen. Weitere offene
+Als Nächstes sind die übrigen waffenlosen Stile und ihre zusätzlichen
+Kampfoptionen gesondert auszuwerten und abzunehmen. Weitere offene
 Merkmalsdefinitionen und Pfadregeln bleiben in den privaten Abnahmematrizen
 nachvollziehbar. Die folgenden Paketabschnitte dokumentieren die Einführung
 der jeweiligen Funktionen und die damaligen Restgrenzen.
@@ -33,12 +34,12 @@ Ersetzungen/Entfernungen sind unten gesondert beschrieben.
 
 Das bedeutet noch keine vollständige freie RKP-Auswahl:
 
-| Bereich            | Vorhanden                                                                                                                                                                             | Noch offen                                                                                                                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                                       | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                                                |
-| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Ausrüstung, Besitz, Merkmalshinweise, Alterswahl und Ersatzverbilligung mit exklusiver Variantenwahl in Schema 27 | Kampfwertwirkungen der Stile, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                              |
-| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                                         | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                                       |
-| Abnahme            | Technische Professionspfade sowie vollständige Referenzprüfungen für Handwerker, Fernhändler/Kauffahrer, beide Peraine-Noviziate und sechs Wüstenkrieger-/Achmad’Sunni-Pfade          | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade ersetzen nicht die sechs geforderten übergreifenden Gruppen. |
+| Bereich            | Vorhanden                                                                                                                                                                                                               | Noch offen                                                                                                                                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                                                                         | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                                                |
+| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Ausrüstung, Besitz, Merkmalshinweise, Alterswahl und Ersatzverbilligung mit exklusiver Variantenwahl sowie variantenabhängige Stilboni in Schema 28 | Weitere waffenlose Stile und Kampfoptionen, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                |
+| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                                                                           | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                                       |
+| Abnahme            | Technische Professionspfade sowie vollständige Referenzprüfungen für Handwerker, Fernhändler/Kauffahrer, beide Peraine-Noviziate und sechs Wüstenkrieger-/Achmad’Sunni-Pfade                                            | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade ersetzen nicht die sechs geforderten übergreifenden Gruppen. |
 
 Die historischen 539 technischen Pfade umfassten die 538 Quellprofile und den
 zusätzlichen Schreiner-Teilpfad. Der Arbeitskatalog enthält inzwischen außerdem
@@ -395,7 +396,7 @@ und des vollständigen Handwerker-Abschluss-/Datei-/Lade-/Druckrundlaufs.
 Der gesonderte Starter `RKP-Ersetzungen starten.bat` verwendet alpha.10;
 der bisherige Handwerker-Starter bleibt bei alpha.9.
 
-## Weitere RKP-Teilschritte bis alpha.49
+## Weitere RKP-Teilschritte bis alpha.50
 
 Der begrenzte Hirten-Teilauftrag ist mit Schema 13 / alpha.11 umgesetzt:
 quellengebundene Kontextangebote, getrennte Lernbelege, Rust-Auswertung,
@@ -480,7 +481,11 @@ Varianten an eine einzelne SF-Kenntnis. Unvollständige Wahlen bleiben offen,
 Rücknahme und Quellenwechsel entziehen nur die nicht mehr belegte Vergünstigung.
 Eigene Käufe und historische Alpha.48-Entscheidungen bleiben erhalten.
 Vertrag und Abnahme stehen in ADR 0044 und `regelwerk/qa/gladiatorenstil.md`.
-Die Kampfwertwirkungen der Stile werden gesondert umgesetzt und abgenommen.
+Alpha.50 ergänzt in Schema 28 die direkte AT-/PA-Wirkung des gewählten
+Gladiatorenstils. Talentwert, Verteilungsanteile und Basiswerte bleiben dabei
+unverändert. Wizard, erneute Auswertung und Druck verwenden dieselbe
+Berechnung. Ungekaufte, ruhende oder unvollständig festgelegte Kenntnisse
+erzeugen keinen Stilbonus. Die übrigen Stile bleiben beschreibend.
 CORE-005 bleibt `in-progress`; die allgemeine RKP-Freigabe ist weiterhin offen.
 
 ## Verbindlicher Umfang
@@ -566,7 +571,7 @@ Offen sind Auswahlpfade für jeden Eintrag und die erweiterte Windows-Abnahme de
 sechs geforderten Gruppen. Der Paketwechsel bietet geprüfte Pakete aus dem
 eingerichteten Paketverzeichnis an; diese Dateien bleiben dort unverändert.
 Der normale Starter bleibt beim bisherigen Standardpaket alpha.4;
-`RKP-Alpha49 starten.bat` wählt das Arbeitsregelpaket alpha.49 ausdrücklich.
+`RKP-Alpha50 starten.bat` wählt das Arbeitsregelpaket alpha.50 ausdrücklich.
 Das historische private Release bleibt unverändert. Ein unvollständiger
 Datenbestand wird nicht zum vollständigen WdH3-Standardpaket erklärt.
 CORE-005 bleibt daher `in-progress`.

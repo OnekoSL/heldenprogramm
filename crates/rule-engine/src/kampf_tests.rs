@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "stilbonus_tests.rs"]
+mod stilbonus;
+
 fn id(s: &str) -> KatalogId {
     KatalogId::neu(s).unwrap()
 }

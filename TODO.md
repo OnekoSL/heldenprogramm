@@ -189,16 +189,17 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-11-29. `CORE-005` bleibt die einzige Aufgabe mit Status
+Stand: 2026-11-30. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 27 / 0.2.0-alpha.49**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 28 / 0.2.0-alpha.50**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
 Ersatzverbilligungswahl für Hammerfaust aufgelöst; die beiden Frauenwerte-Pfade
 benötigen diese Wahl nicht. Alpha.49 ergänzt Gladiatorenstil als weiteres Ziel:
 Die ausdrückliche Wahl Raufen/Ringen bindet die Vergünstigung an genau diese
-Ausprägung einer einzelnen Stilkenntnis. Die Teilnachweise und ihre verbleibenden Grenzen
+Ausprägung einer einzelnen Stilkenntnis. Alpha.50 berechnet zusätzlich die
+AT-/PA-Stilboni dieser erworbenen und einsetzbaren Kenntnis. Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
 Der Stand umfasst außerdem die Fernhändler-/Kauffahrer-Referenzen, die
@@ -208,13 +209,14 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha49 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha50 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
-**Nächster Fachauftrag:** die Kampfwertwirkungen der waffenlosen Stile
-quellengebunden auswerten und getrennt abnehmen. Weitere offene Merkmalsdefinitionen sind
+**Nächster Fachauftrag:** die übrigen waffenlosen Stile quellengebunden
+formalisierten Wirkungen zuordnen und getrennt abnehmen. Ihre Einsatzschwellen
+und zusätzlichen Kampfoptionen sind eigenständig zu klären. Weitere offene Merkmalsdefinitionen sind
 weiterhin gesondert nachzuweisen. Maßgeblich sind der
 [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md) und die privaten
 Abnahmematrizen.
@@ -1742,4 +1744,37 @@ Wüstenkrieger-/Achmad’Sunni-Abschlüsse einschließlich Dateirundlauf.
 Beide Gesamtchecks sind bestanden, einschließlich 79 Oberflächentests und
 normalem Windows-Produktionsbuild. Die private Abnahme dokumentiert den
 genauen Prüfumfang und die Paketprüfsummen.
+CORE-005 bleibt `in-progress`.
+
+### Gladiatorenstil: berechnete AT-/PA-Stilboni (2026-11-30)
+
+Schema 28 / `0.2.0-alpha.50` ergänzt typisierte Wirkungen der gewählten
+SF-Variante. Der Gladiatorenstil erhöht die AT-/PA-Endwerte ausschließlich
+seiner erworbenen und aktuell einsetzbaren Ausprägung. Fehlende Talentwahl,
+ein ungekauftes Rabattangebot und nicht erfüllte Einsatzvoraussetzungen
+liefern keine Wirkung. Eine Änderung nur der Ersatzwahl verschiebt den
+Bonus einer vorhandenen eigenen Kenntnis nicht.
+Entfällt mit der passenden Paketberechtigung die Generierungsverfügbarkeit,
+bleibt der Kauf erhalten, ist jedoch nicht einsetzbar und gewährt keinen Bonus.
+
+Talentwert, Basiswerte und Verteilungsanteile bleiben erhalten. Unvollständige
+oder ungültige AT-/PA-Aufteilungen bleiben beanstandet. Die gemeinsame
+Rust-Berechnung versorgt sowohl den Wizard als auch die erneute Auswertung
+für Speicherung und Druck. Die Kampftabelle erläutert den bereits enthaltenen
+Stilbonus. Wiederholte Auswertung addiert ihn nicht erneut.
+
+[ADR 0045](docs/adr/0045-waffenlose-stilboni-und-variantenwirkungen.md)
+beschreibt Variantenwirkungen, getrennte Talentziele und den gemeinsamen
+Deckel für waffenlose Stilboni. Die belegten Werte und die Abnahme stehen in
+`regelwerk/qa/gladiatorenstil.md`. Die alten Schema-27-Pakete erhalten keine
+neuen Wirkungen; Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben bestehen.
+
+`RKP-Alpha50 starten.bat` öffnet den neuen Arbeitsstand. Die Wirkungen anderer
+waffenloser Stile und ihre weiteren Kampfoptionen bleiben eigene Fachaufträge.
+Beide Gesamtchecks sind bestanden, einschließlich 80 Oberflächen- und
+363 Rust-Tests sowie normalem Windows-Produktionsbuild. Die private Abnahme
+umfasst sieben neue Stilbonusfälle, 25 bestehende Sonderfertigkeitsfälle und
+einen Kompatibilitätsfall gegen die unveränderte Alpha.49-Datei. Beide
+Windows-Fälle prüfen Anzeige, Dateirundlauf und echten PDF-Export; Oberfläche
+und exportierte Seiten wurden zusätzlich visuell geprüft.
 CORE-005 bleibt `in-progress`.

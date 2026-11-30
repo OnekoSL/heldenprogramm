@@ -323,6 +323,7 @@ fn regionale_testpaket() -> Regelpaket {
         voraussetzungen: vec![],
         verbreitung: None,
         kosten: None,
+        wirkungen: Vec::new(),
         quelle: quelle.clone(),
     });
     p.kataloge

@@ -100,6 +100,7 @@ fn exklusiver_ersatzfall() -> (Regelpaket, Heldenentwurf) {
             voraussetzungen: Vec::new(),
             verbreitung: None,
             kosten: None,
+            wirkungen: Vec::new(),
             quelle: ziel.quelle.clone(),
         })
         .into();

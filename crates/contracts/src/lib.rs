@@ -67,6 +67,16 @@ pub struct WizardWurfanforderungDto {
 pub struct WizardKampfangebotDto {
     pub talent: WizardKatalogoptionDto,
     pub werte: Kampfwert,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub stilbonus: Option<WizardStilbonusDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardStilbonusDto {
+    pub attacke: i32,
+    pub parade: i32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

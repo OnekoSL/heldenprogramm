@@ -37,6 +37,12 @@ pub fn sonderfertigkeitswirkungen(
         .flat_map(|(id, variante, sf)| {
             sf.wirkungen
                 .iter()
+                .chain(
+                    sf.varianten
+                        .iter()
+                        .filter(move |v| Some(&v.id) == variante)
+                        .flat_map(|v| v.wirkungen.iter()),
+                )
                 .map(move |wirkung| AngewandteSonderfertigkeitswirkung {
                     sonderfertigkeit: id.clone(),
                     variante: variante.cloned(),
@@ -44,6 +50,32 @@ pub fn sonderfertigkeitswirkungen(
                 })
         })
         .collect()
+}
+
+/// Direkte Boni der erworbenen, einsetzbaren waffenlosen Stile. Der gemeinsame
+/// Höchstbonus gilt je Talent und getrennt für Attacke und Parade.
+pub fn waffenlose_stilboni(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+) -> BTreeMap<KatalogId, (i32, i32)> {
+    let mut boni = BTreeMap::new();
+    for wirkung in sonderfertigkeitswirkungen(held, paket) {
+        if let Sonderfertigkeitswirkung::WaffenloserStilbonus {
+            talent:
+                RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Fertigkeit,
+                    id,
+                },
+            attacke,
+            parade,
+        } = wirkung.wirkung
+        {
+            let bonus = boni.entry(id).or_insert((0, 0));
+            bonus.0 = (bonus.0 + i32::from(attacke)).min(2);
+            bonus.1 = (bonus.1 + i32::from(parade)).min(2);
+        }
+    }
+    boni
 }
 
 pub fn ausweichbonus(held: &Heldenentwurf, paket: &Regelpaket) -> i32 {

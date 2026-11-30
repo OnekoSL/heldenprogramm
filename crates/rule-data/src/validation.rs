@@ -52,6 +52,7 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
                 &sf.quelle, "Eine exklusive Variantenwahl benötigt eine SF ab Schema 27 mit festen Varianten ohne eigene Kosten oder freie Ausprägung.");
         }
         pruefe_ersatzverbilligungsziele(sf, paket, &mut probleme);
+        pruefe_sf_wirkungen(sf, paket, &mut probleme);
         if let crate::Regelverbreitung::Speziell { regel } = &sf.verbreitung {
             crate::ritual_validation::pruefe_belege(
                 regel,
@@ -196,6 +197,80 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     });
     probleme.dedup();
     probleme
+}
+
+fn pruefe_sf_wirkungen(
+    sf: &Sonderfertigkeitseintrag,
+    paket: &Regelpaket,
+    probleme: &mut Vec<Regeldatenproblem>,
+) {
+    let schema_gueltig = paket.manifest.schema_version.wert() >= 28
+        && paket
+            .referenzindex
+            .sonderfertigkeit
+            .get(&sf.id)
+            .and_then(|index| index.ursprungs_schema_version)
+            .is_some_and(|version| version.wert() >= 28);
+    let basis = format!("/kataloge/sonderfertigkeit/{}", sf.id.as_str());
+    for (ordinal, variante) in sf.varianten.iter().enumerate() {
+        if !variante.wirkungen.is_empty() && !schema_gueltig {
+            problem(
+                probleme,
+                "SF_VARIANTENWIRKUNGEN_SCHEMA_UNGUELTIG",
+                &format!("{basis}/varianten/{ordinal}/wirkungen"),
+                &variante.quelle,
+                "Variantenwirkungen benötigen eine Sonderfertigkeit und ein Paket ab Schema 28.",
+            );
+        }
+    }
+    for (pfad, wirkungen, quelle) in
+        std::iter::once((format!("{basis}/wirkungen"), &sf.wirkungen, &sf.quelle)).chain(
+            sf.varianten.iter().enumerate().map(|(ordinal, variante)| {
+                (
+                    format!("{basis}/varianten/{ordinal}/wirkungen"),
+                    &variante.wirkungen,
+                    &variante.quelle,
+                )
+            }),
+        )
+    {
+        for (ordinal, wirkung) in wirkungen.iter().enumerate() {
+            let crate::Sonderfertigkeitswirkung::WaffenloserStilbonus {
+                talent,
+                attacke,
+                parade,
+            } = wirkung
+            else {
+                continue;
+            };
+            let ziel_gueltig = match talent {
+                RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Fertigkeit,
+                    id,
+                } => matches!(
+                    paket.kataloge.fertigkeit.get(id),
+                    Some(Fertigkeitseintrag::Talent {
+                        gruppe: Talentgruppe::Kampf,
+                        probe: Talentprobe::Kampftechnik {
+                            kampfart: crate::Kampftalentart::WaffenloserKampf
+                        },
+                        ..
+                    })
+                ),
+                _ => false,
+            };
+            if !schema_gueltig
+                || !ziel_gueltig
+                || !(0..=2).contains(attacke)
+                || !(0..=2).contains(parade)
+                || (*attacke == 0 && *parade == 0)
+            {
+                problem(probleme, "SF_WAFFENLOSER_STILBONUS_UNGUELTIG",
+                    &format!("{pfad}/{ordinal}"), quelle,
+                    "Ein waffenloser Stilbonus benötigt Schema 28, ein aufgelöstes waffenloses Kampftalent und AT/PA-Boni von 0 bis 2 mit mindestens einem positiven Wert.");
+            }
+        }
+    }
 }
 
 fn exklusive_variantenwahl_gueltig(sf: &Sonderfertigkeitseintrag, paket: &Regelpaket) -> bool {
@@ -712,6 +787,7 @@ mod tests {
             voraussetzungen: vec![],
             verbreitung: None,
             kosten: None,
+            wirkungen: Vec::new(),
             quelle: quelle.clone(),
         });
         let operation = Paketoperation::SonderfertigkeitVergeben {

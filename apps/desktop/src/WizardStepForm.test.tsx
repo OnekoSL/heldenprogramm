@@ -53,11 +53,17 @@ const formular: WizardFormularDto = {
   ],
 };
 
-function Form() {
-  const [draft, setDraft] = useState(erstelleFormularentwurf(formular));
+function Form({
+  formular: aktuellesFormular = formular,
+}: {
+  formular?: WizardFormularDto;
+}) {
+  const [draft, setDraft] = useState(
+    erstelleFormularentwurf(aktuellesFormular),
+  );
   return (
     <WizardStepForm
-      formular={formular}
+      formular={aktuellesFormular}
       draft={draft}
       onChange={setDraft}
       entwurf={{} as Heldenentwurf}
@@ -68,6 +74,37 @@ function Form() {
 }
 
 describe("Kampfwertaufteilung", () => {
+  it("zeigt gelieferte Stilboni getrennt von Talentwert und Anteilen, ohne Endwerte erneut zu erhöhen", () => {
+    const stilangebot = angebot("Waffenlos", "nahkampf", 2, 1);
+    stilangebot.stilbonus = { attacke: 1, parade: 1 };
+    stilangebot.werte.attacke = 10;
+    stilangebot.werte.parade = 9;
+    render(
+      <Form
+        formular={{
+          typ: "kampfwerte",
+          bestaetigt: false,
+          angebote: [stilangebot, angebot("Dolche", "nahkampf", 2, 1)],
+        }}
+      />,
+    );
+    expect(screen.getByLabelText("Stilbonus Waffenlos")).toHaveTextContent(
+      "Stilbonus: AT +1 / PA +1",
+    );
+    expect(screen.queryByLabelText("Stilbonus Dolche")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("AT Waffenlos")).toHaveTextContent("10");
+    expect(screen.getByLabelText("PA Waffenlos")).toHaveTextContent("9");
+    expect(screen.getByLabelText("AT-Anteil Waffenlos")).toHaveValue(2);
+    expect(screen.getByLabelText("PA-Anteil Waffenlos")).toHaveValue(1);
+    const zeile = screen.getByLabelText("AT Waffenlos").closest("tr")!;
+    expect(within(zeile).getByText("3")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("AT-Anteil Waffenlos"), {
+      target: { value: "" },
+    });
+    expect(screen.getByLabelText("AT Waffenlos")).toHaveTextContent("–");
+    expect(screen.getByLabelText("PA Waffenlos")).toHaveTextContent("–");
+  });
+
   it("übernimmt vorhandene Anteile und trennt Nahkampf und Fernkampf", () => {
     render(<Form />);
     expect(screen.getByLabelText("AT-Anteil Dolche")).toHaveValue(2);

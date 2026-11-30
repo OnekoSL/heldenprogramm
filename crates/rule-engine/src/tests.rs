@@ -76,6 +76,7 @@ fn parameterpaket() -> Regelpaket {
             voraussetzungen: vec![],
             verbreitung: None,
             kosten: None,
+            wirkungen: Vec::new(),
             quelle: sf.quelle.clone(),
         })
         .collect();

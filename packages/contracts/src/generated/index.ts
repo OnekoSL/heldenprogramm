@@ -425,6 +425,7 @@ export type { WizardSonderfertigkeitskontextDto } from "./WizardSonderfertigkeit
 export type { WizardSonderfertigkeitsvarianteDto } from "./WizardSonderfertigkeitsvarianteDto";
 export type { WizardSonderfertigkeitswahlDto } from "./WizardSonderfertigkeitswahlDto";
 export type { WizardSprachbegabungDto } from "./WizardSprachbegabungDto";
+export type { WizardStilbonusDto } from "./WizardStilbonusDto";
 export type { WizardVorschauAntwortDto } from "./WizardVorschauAntwortDto";
 export type { WizardWurfanforderungDto } from "./WizardWurfanforderungDto";
 export type { Wuerfelausdruck } from "./Wuerfelausdruck";

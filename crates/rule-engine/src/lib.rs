@@ -47,7 +47,7 @@ mod zugang;
 pub use output::{werte_heldenentwurf_mit_nachweis_aus, Ausgabenachweis, Nachweisstatus};
 pub use sonderfertigkeiten::{
     ausweichbonus, proben_erleichterung, proben_erleichterung_im_gelaende,
-    sonderfertigkeitswirkungen, AngewandteSonderfertigkeitswirkung,
+    sonderfertigkeitswirkungen, waffenlose_stilboni, AngewandteSonderfertigkeitswirkung,
 };
 pub use voraussetzungen::{
     eigenschaftsstartwerte, gewaehlter_professionspfad, professionsanforderungen,

@@ -23,6 +23,8 @@ mod ritual_validation;
 mod rituals;
 mod rule_package;
 pub mod schema_export;
+#[cfg(test)]
+mod sf_wirkungen_tests;
 mod spell_validation;
 mod spells;
 mod sprachbegabung;
@@ -75,7 +77,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 27))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 28))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -99,6 +101,7 @@ impl Schemaversion {
     pub const V25: Self = Self(25);
     pub const V26: Self = Self(26);
     pub const V27: Self = Self(27);
+    pub const V28: Self = Self(28);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -132,7 +135,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
             25 => Ok(Self::V25),
             26 => Ok(Self::V26),
             27 => Ok(Self::V27),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 27 sein")),
+            28 => Ok(Self::V28),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 28 sein")),
         }
     }
 }
@@ -1132,6 +1136,13 @@ aufzaehlung! { pub enum Sonderfertigkeitsquelle { Rasse, Kultur, Profession, Gek
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Sonderfertigkeitswirkung {
+    WaffenloserStilbonus {
+        talent: RegeldatenKatalogreferenz,
+        #[schemars(range(min = 0, max = 2))]
+        attacke: i16,
+        #[schemars(range(min = 0, max = 2))]
+        parade: i16,
+    },
     Ausweichbonus {
         wert: i16,
     },
@@ -1152,6 +1163,9 @@ datenstruktur! { pub struct Sonderfertigkeitsvariante {
     pub voraussetzungen: Vec<Bedingung>,
     pub verbreitung: Option<Regelverbreitung>,
     pub kosten: Option<Sonderfertigkeitskosten>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub wirkungen: Vec<Sonderfertigkeitswirkung>,
     pub quelle: Quellenreferenz,
 } }
 datenstruktur! { pub struct Sonderfertigkeitseintrag {
@@ -1657,7 +1671,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v27() {
+    fn schema_version_akzeptiert_v7_bis_v28() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1742,7 +1756,11 @@ mod tests {
             serde_json::from_str::<Schemaversion>("27").unwrap(),
             Schemaversion::V27
         );
-        assert!(serde_json::from_str::<Schemaversion>("28").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("28").unwrap(),
+            Schemaversion::V28
+        );
+        assert!(serde_json::from_str::<Schemaversion>("29").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

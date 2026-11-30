@@ -927,7 +927,7 @@ export function WizardStepForm({
                     </tr>
                   </thead>
                   <tbody>
-                    {angebote.map(({ talent, werte }) => {
+                    {angebote.map(({ talent, werte, stilbonus }) => {
                       const aufteilung = draft.aufteilungen.find(
                         (wert) => wert.talent === talent.id,
                       );
@@ -939,6 +939,15 @@ export function WizardStepForm({
                         <tr key={talent.id}>
                           <th scope="row">
                             {talent.anzeig_name}
+                            {stilbonus && (
+                              <small
+                                className="combat-style-bonus"
+                                aria-label={`Stilbonus ${talent.anzeig_name}`}
+                              >
+                                Stilbonus: AT +{stilbonus.attacke} / PA +
+                                {stilbonus.parade}
+                              </small>
+                            )}
                             {renderSource(talent.quelle)}
                           </th>
                           <td>{werte.talentwert}</td>
