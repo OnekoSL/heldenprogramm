@@ -1,14 +1,15 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Dokumentationsstand 2026-11-30: Schema 28 / alpha.50. Umsetzung begonnen am
+Dokumentationsstand 2026-11-30: Schema 28 / alpha.51. Umsetzung begonnen am
 2026-10-21. Vollständige RKP-Abnahme offen.
 
 ## Aktueller Abgleich
 
-Der aktuelle Arbeitsstand ist `0.2.0-alpha.50` mit Regeldatenschema 28;
+Der aktuelle Arbeitsstand ist `0.2.0-alpha.51` mit Regeldatenschema 28;
 der Reader akzeptiert die Versionen 7 bis 28. Gladiatorenstil verbindet die
 ausdrückliche Talentfestlegung Raufen/Ringen mit einem wirksamen AT-/PA-Stilbonus
-für die erworbene, einsetzbare Kenntnis.
+für die erworbene, einsetzbare Kenntnis. Unauer Schule und Hammerfaust liefern
+ihre festen Talentboni über denselben Berechnungsweg.
 Die historische Fach- und Windows-Abnahme von Alpha.48
 vom 2026-11-24 bestätigt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade
 mit regelkonformem Abschluss, Speicherung und Wiederöffnung. Die beiden
@@ -16,7 +17,7 @@ Gesamtchecks und 618 privaten Rust-Konformitätsfälle sind für diesen
 Abnahmestand dokumentiert. Spätere Konsolidierungsprüfungen stehen getrennt
 in [TODO.md](../../TODO.md).
 
-`RKP-Alpha50 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha51 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Als Nächstes sind die übrigen waffenlosen Stile und ihre zusätzlichen
 Kampfoptionen gesondert auszuwerten und abzunehmen. Weitere offene
@@ -396,7 +397,7 @@ und des vollständigen Handwerker-Abschluss-/Datei-/Lade-/Druckrundlaufs.
 Der gesonderte Starter `RKP-Ersetzungen starten.bat` verwendet alpha.10;
 der bisherige Handwerker-Starter bleibt bei alpha.9.
 
-## Weitere RKP-Teilschritte bis alpha.50
+## Weitere RKP-Teilschritte bis alpha.51
 
 Der begrenzte Hirten-Teilauftrag ist mit Schema 13 / alpha.11 umgesetzt:
 quellengebundene Kontextangebote, getrennte Lernbelege, Rust-Auswertung,
@@ -485,7 +486,11 @@ Alpha.50 ergänzt in Schema 28 die direkte AT-/PA-Wirkung des gewählten
 Gladiatorenstils. Talentwert, Verteilungsanteile und Basiswerte bleiben dabei
 unverändert. Wizard, erneute Auswertung und Druck verwenden dieselbe
 Berechnung. Ungekaufte, ruhende oder unvollständig festgelegte Kenntnisse
-erzeugen keinen Stilbonus. Die übrigen Stile bleiben beschreibend.
+erzeugen keinen Stilbonus. In Alpha.50 bleiben die übrigen Stile beschreibend.
+Alpha.51 ergänzt im unveränderten Schema 28 die festen Stilboni von Unauer Schule
+und Hammerfaust. Ihre Kombination mit Gladiatorenstil verwendet den vorhandenen
+Deckel je Talent. Die Voraussetzungen folgen dem bestehenden WdH3-Regelprofil;
+abweichende WdS-Angaben und weitere Kampfoptionen sind gesondert dokumentiert.
 CORE-005 bleibt `in-progress`; die allgemeine RKP-Freigabe ist weiterhin offen.
 
 ## Verbindlicher Umfang
@@ -571,7 +576,7 @@ Offen sind Auswahlpfade für jeden Eintrag und die erweiterte Windows-Abnahme de
 sechs geforderten Gruppen. Der Paketwechsel bietet geprüfte Pakete aus dem
 eingerichteten Paketverzeichnis an; diese Dateien bleiben dort unverändert.
 Der normale Starter bleibt beim bisherigen Standardpaket alpha.4;
-`RKP-Alpha50 starten.bat` wählt das Arbeitsregelpaket alpha.50 ausdrücklich.
+`RKP-Alpha51 starten.bat` wählt das Arbeitsregelpaket alpha.51 ausdrücklich.
 Das historische private Release bleibt unverändert. Ein unvollständiger
 Datenbestand wird nicht zum vollständigen WdH3-Standardpaket erklärt.
 CORE-005 bleibt daher `in-progress`.

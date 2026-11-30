@@ -191,7 +191,7 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 Stand: 2026-11-30. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 28 / 0.2.0-alpha.50**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 28 / 0.2.0-alpha.51**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -199,7 +199,9 @@ Ersatzverbilligungswahl für Hammerfaust aufgelöst; die beiden Frauenwerte-Pfad
 benötigen diese Wahl nicht. Alpha.49 ergänzt Gladiatorenstil als weiteres Ziel:
 Die ausdrückliche Wahl Raufen/Ringen bindet die Vergünstigung an genau diese
 Ausprägung einer einzelnen Stilkenntnis. Alpha.50 berechnet zusätzlich die
-AT-/PA-Stilboni dieser erworbenen und einsetzbaren Kenntnis. Die Teilnachweise und ihre verbleibenden Grenzen
+AT-/PA-Stilboni dieser erworbenen und einsetzbaren Kenntnis. Alpha.51 ergänzt
+Unauer Schule und Hammerfaust sowie ihre Kombination mit Gladiatorenstil.
+Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
 Der Stand umfasst außerdem die Fernhändler-/Kauffahrer-Referenzen, die
@@ -209,7 +211,7 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha50 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha51 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
@@ -1777,4 +1779,33 @@ umfasst sieben neue Stilbonusfälle, 25 bestehende Sonderfertigkeitsfälle und
 einen Kompatibilitätsfall gegen die unveränderte Alpha.49-Datei. Beide
 Windows-Fälle prüfen Anzeige, Dateirundlauf und echten PDF-Export; Oberfläche
 und exportierte Seiten wurden zusätzlich visuell geprüft.
+CORE-005 bleibt `in-progress`.
+
+### Unauer Schule und Hammerfaust: berechnete Stilboni (2026-11-30)
+
+`0.2.0-alpha.51` ergänzt im unveränderten Schema 28 die festen Stilboni beider
+Kenntnisse. Unauer Schule erhöht Ringen-AT und -PA um jeweils 1, Hammerfaust
+entsprechend Raufen-AT und -PA. Automatische Vergabe und eigener Erwerb verwenden
+dieselbe vorhandene Prüfung auf erworbene und einsetzbare Sonderfertigkeiten.
+
+Die Voraussetzungen bleiben an das bestehende WdH3-Regelprofil gebunden:
+Ringen 7 für Unauer Schule und Raufen 7 für Hammerfaust. Die abweichende
+Unauer-Schwelle 10 in WdS2 wird ausdrücklich dokumentiert. Die neue Datenbindung
+ändert weder Erwerbspreise noch Voraussetzungen und führt keine zweite
+Berechnung in Oberfläche oder Druck ein.
+
+Gladiatorenstil und die festen Stile addieren sich je Talent bis zum vorhandenen
+Maximum von +2 AT und +2 PA. Talentwerte, Verteilungsanteile und Basiswerte
+bleiben erhalten; historische Alpha.50-Pakete bekommen keine neuen Wirkungen.
+Der generische Fachkern aus Alpha.50 und die Verträge bleiben unverändert.
+`RKP-Alpha51 starten.bat` öffnet den neuen Arbeitsstand.
+
+Quellen, Fallmatrix und Prüfergebnisse stehen in
+`regelwerk/qa/gladiatorenstil.md`. Der Regelwerk-Gesamtcheck mit 395 Node-Tests,
+37 aktuelle und zwei historische private Fachfälle sowie vier Windows-Abläufe
+mit Speicherung und echtem PDF-Export sind bestanden. Die vier PDFs und
+Kampftabellen wurden zusätzlich visuell geprüft. Auf Code-Seite sind nur Doku
+und Starter geändert; Formatprüfung, normaler Windows-Build und Prüfung der
+Produktionsgrenze sind bestanden. Andere Stile, Entwinden-Erleichterungen und
+zusätzliche Kampfoptionen bleiben gesonderte Fachaufträge.
 CORE-005 bleibt `in-progress`.
