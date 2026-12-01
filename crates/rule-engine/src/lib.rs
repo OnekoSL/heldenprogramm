@@ -5,6 +5,7 @@ mod besonderer_besitz;
 mod ersatzverbilligung;
 pub use ersatzverbilligung::{ersatzverbilligungsangebote, ist_ersatzverbilligungswahl};
 mod freigaben;
+mod gaben;
 mod grundausruestung;
 mod kampf;
 mod kontextregeln;
@@ -187,6 +188,7 @@ fn werte_geprueftes_paket_aus(
     fuer_ausgabe: bool,
 ) -> Result<Auswertung, Regelenginefehler> {
     let mut auswertung = Auswertung::neu(entwurf.clone());
+    auswertung.setze_merkmalgebundene_gaben_zurueck(regelpaket);
     if regelpaket.manifest.schema_version.wert() >= 24 {
         auswertung.entferne_berechnete_ritualkenntnisse();
     }
@@ -1571,24 +1573,35 @@ impl Auswertung {
             return;
         };
         let talente = self.held.talente.get_or_insert_with(BTreeMap::new);
-        let eintrag = talente
-            .entry(id.clone())
-            .or_insert_with(|| Fertigkeitszustand {
-                katalog: referenz,
-                art: definition.art(),
-                basis_talent: definition.basis_talent(),
-                aktiviert: true,
-                startwert_aus_paketen: Some(0),
-                steigerungen: Vec::new(),
-                endwert: 0,
-                steigerungsspalte: definition.steigerungsspalte(),
-                eigenschaftsprobe: definition
-                    .eigenschaftsprobe()
-                    .iter()
-                    .map(|wert| regel_eigenschaft(*wert))
-                    .collect(),
-                begabung: false,
-            });
+        // Ältere/importierte Zustände können eine Gabe in der zusätzlichen
+        // Fertigkeitsliste führen. Deren Eingaben am vorhandenen Ort erneuern.
+        let weitere_gabe = self.held.weitere_fertigkeiten.iter_mut().find(|f| {
+            matches!(definition, Fertigkeitseintrag::Gabe { .. })
+                && !talente.contains_key(id)
+                && heldenreferenz_id(&f.katalog) == Some(id)
+        });
+        let eintrag = if let Some(gabe) = weitere_gabe {
+            gabe
+        } else {
+            talente
+                .entry(id.clone())
+                .or_insert_with(|| Fertigkeitszustand {
+                    katalog: referenz,
+                    art: definition.art(),
+                    basis_talent: definition.basis_talent(),
+                    aktiviert: true,
+                    startwert_aus_paketen: Some(0),
+                    steigerungen: Vec::new(),
+                    endwert: 0,
+                    steigerungsspalte: definition.steigerungsspalte(),
+                    eigenschaftsprobe: definition
+                        .eigenschaftsprobe()
+                        .iter()
+                        .map(|wert| regel_eigenschaft(*wert))
+                        .collect(),
+                    begabung: false,
+                })
+        };
         let vorher = eintrag.startwert_aus_paketen.unwrap_or(0);
         let neu = if sprachkombination && vorher != 0 {
             vorher.max(wert) + vorher.min(wert) / 2
@@ -1601,7 +1614,7 @@ impl Auswertung {
                 Fertigkeitseintrag::Talent {
                     aktivierung: Talentaktivierung::Spezial,
                     ..
-                }
+                } | Fertigkeitseintrag::Gabe { .. }
             )
         {
             eintrag.aktiviert = true;
@@ -2722,6 +2735,7 @@ impl Auswertung {
     fn werte_merkmale_aus(&mut self, paket: &Regelpaket) {
         let mut nachteil_summe = 0;
         let mut schlechte_summe = 0;
+        let mut vergebene_gaben = std::collections::BTreeSet::new();
         let kontext_held = self.held.clone();
         let hat_sprachbegabung = sprachbegabung_gewaehlt(&kontext_held, paket);
         let mut ersetzte_merkmale = std::collections::BTreeSet::new();
@@ -2777,6 +2791,19 @@ impl Auswertung {
                 let Some(definition) = paket.kataloge.merkmal.get(&id) else {
                     continue;
                 };
+                if definition.marker.gabe
+                    && (!ist_vorteil || wahl.auspraegung != Merkmalsauspraegung::Boolean(true))
+                {
+                    wahl.gp_wert_effektiv = 0;
+                    wahl.voraussetzungen_erfuellt = false;
+                    self.fehler(
+                        MERKMAL_REGEL,
+                        "GABE_VORTEIL_UNGUELTIG",
+                        &format!("/{}/{ordinal}", if ist_vorteil { "vorteile" } else { "nachteile" }),
+                        "Eine Gabe benötigt den aktiv gewählten oder automatisch vergebenen Vorteil.",
+                    );
+                    continue;
+                }
                 if wahl.automatisch && ersetzte_merkmale.contains(&id) {
                     continue;
                 }
@@ -2965,7 +2992,20 @@ impl Auswertung {
                             spaltenverschiebung,
                         } if voraussetzungen_erfuellt => {
                             for referenz in fertigkeiten {
-                                if let Some(id) = regeldatenreferenz_id(referenz) {
+                                if let Some(fertigkeit_id) = regeldatenreferenz_id(referenz) {
+                                    // Dieselbe Gabe beginnt auch bei mehreren Quellen
+                                    // desselben Vorteils nur einmal mit ihrem Startwert.
+                                    if definition.marker.gabe
+                                        && matches!(
+                                            paket.kataloge.fertigkeit.get(fertigkeit_id),
+                                            Some(Fertigkeitseintrag::Gabe { .. })
+                                        )
+                                        && !vergebene_gaben
+                                            .insert((id.clone(), fertigkeit_id.clone()))
+                                    {
+                                        continue;
+                                    }
+                                    let id = fertigkeit_id;
                                     self.fuege_fertigkeitswert_hinzu(
                                         id,
                                         i32::from(*wert),
@@ -2976,8 +3016,17 @@ impl Auswertung {
                                     {
                                         *modifikator += i32::from(*wert);
                                     }
-                                    if let Some(talent) =
-                                        self.held.talente.as_mut().and_then(|t| t.get_mut(id))
+                                    if let Some(talent) = self
+                                        .held
+                                        .talente
+                                        .as_mut()
+                                        .and_then(|t| t.get_mut(id))
+                                        .or_else(|| {
+                                            self.held.weitere_fertigkeiten.iter_mut().find(|f| {
+                                                f.art == Fertigkeitsart::Gabe
+                                                    && heldenreferenz_id(&f.katalog) == Some(id)
+                                            })
+                                        })
                                     {
                                         talent.steigerungsspalte =
                                             sonderfertigkeiten::verschiebe_spalte(
@@ -3507,9 +3556,13 @@ impl Auswertung {
         }
         let mut ausgaben = Vec::new();
         let sprachbegabung = sprachbegabung::Sprachfertigkeitsauswertung::neu(&self.held, paket);
+        let gabenmaxima = gaben::maxima(&self.held, paket);
         if let Some(talente) = &mut self.held.talente {
             for (id, talent) in talente {
-                let maximum = sprachbegabung.werte_aus(id, talent, false);
+                let maximum = gabenmaxima
+                    .get(id)
+                    .copied()
+                    .or_else(|| sprachbegabung.werte_aus(id, talent, false));
                 berechne_steigerungen(
                     id,
                     talent,
@@ -3527,7 +3580,10 @@ impl Auswertung {
                 .unwrap_or_else(|| {
                     KatalogId::neu(format!("ausstehend-{ordinal}")).expect("gültige ID")
                 });
-            let maximum = sprachbegabung.werte_aus(&id, talent, true);
+            let maximum = gabenmaxima
+                .get(&id)
+                .copied()
+                .or_else(|| sprachbegabung.werte_aus(&id, talent, true));
             berechne_steigerungen(
                 &id,
                 talent,
@@ -5231,6 +5287,25 @@ fn berechne_steigerungen(
 ) {
     let mut endwert = zustand.startwert_aus_paketen.unwrap_or(0);
     for (index, steigerung) in zustand.steigerungen.iter_mut().enumerate() {
+        if zustand.art == Fertigkeitsart::Gabe
+            && (!zustand.aktiviert || steigerung.grund == Steigerungsgrund::Aktivierung)
+        {
+            ergebnisse.push(Pruefergebnis {
+                regel_id: RegelId::neu(TALENT_REGEL).unwrap(),
+                code: Pruefcode::neu(if zustand.aktiviert {
+                    "GABE_NICHT_AKTIVIERBAR"
+                } else {
+                    "GABE_VORTEIL_FEHLT"
+                })
+                .unwrap(),
+                schweregrad: Pruefschweregrad::Fehler,
+                pfad: Pruefpfad::neu(format!("/talente/{}/{index}", id.as_str())).unwrap(),
+                meldung: "Eine Gabe kann nur durch den zugehörigen Vorteil aktiviert werden."
+                    .to_owned(),
+                quelle: quelle.clone(),
+            });
+            continue;
+        }
         let kosten = match steigerung.grund {
             Steigerungsgrund::Aktivierung | Steigerungsgrund::Negativausgleich => {
                 Some(aktivierungskosten(zustand.steigerungsspalte))

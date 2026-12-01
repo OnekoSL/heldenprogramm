@@ -1,18 +1,26 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Dokumentationsstand 2026-11-30: Schema 28 / alpha.52. Umsetzung begonnen am
+Dokumentationsstand 2026-12-01: Schema 28 / alpha.53. Umsetzung begonnen am
 2026-10-21. Vollständige RKP-Abnahme offen.
 
 ## Aktueller Abgleich
 
-Der aktuelle Arbeitsstand ist `0.2.0-alpha.52` mit Regeldatenschema 28;
+Der aktuelle Arbeitsstand ist `0.2.0-alpha.53` mit Regeldatenschema 28;
 der Reader akzeptiert die Versionen 7 bis 28. Gladiatorenstil verbindet die
 ausdrückliche Talentfestlegung Raufen/Ringen mit einem wirksamen AT-/PA-Stilbonus
 für die erworbene, einsetzbare Kenntnis. Unauer Schule und Hammerfaust liefern
 ihre festen Talentboni über denselben Berechnungsweg. Alpha.52 ergänzt
 Bornländisch auf Ringen sowie Hruruzat und Mercenario auf Raufen mit jeweils
 +1 AT und +1 PA. Damit sind die AT-/PA-Boni aller sechs waffenlosen Stile
-im bestehenden WdH3-Profil erfasst.
+im bestehenden WdH3-Profil erfasst. Alpha.53 ergänzt die Pflichtgrundlagen
+der Dschungelstämme einschließlich Varianten und enger Professionswege.
+Die bisherige Hruruzat-Drucklücke wird bei vollständigen Eingaben durch
+formalisierte Daten geschlossen; fehlende Pflichtwahlen bleiben unbekannt.
+Der kleine generische Gaben-Lebenszyklus benötigt keine Vertragsänderung.
+Alle 49 aktuellen privaten Fachfälle, vier Originalpaket-Gegentests und beide
+Gesamtchecks sind bestanden. Die drei gezielten Windows-Fälle einschließlich
+Dateirundlauf und PDF-Export sind abgenommen; drei Kampfansichten und alle
+sechs PDF-Seiten wurden visuell geprüft.
 Die historische Fach- und Windows-Abnahme von Alpha.48
 vom 2026-11-24 bestätigt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade
 mit regelkonformem Abschluss, Speicherung und Wiederöffnung. Die beiden
@@ -20,7 +28,7 @@ Gesamtchecks und 618 privaten Rust-Konformitätsfälle sind für diesen
 Abnahmestand dokumentiert. Spätere Konsolidierungsprüfungen stehen getrennt
 in [TODO.md](../../TODO.md).
 
-`RKP-Alpha52 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha53 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Die zusätzlichen Kampfoptionen und die vollständige Bindung der Stilvergaben
 in allen RKP-Paketen sind weiterhin gesondert auszuwerten und abzunehmen. Weitere offene
@@ -400,7 +408,7 @@ und des vollständigen Handwerker-Abschluss-/Datei-/Lade-/Druckrundlaufs.
 Der gesonderte Starter `RKP-Ersetzungen starten.bat` verwendet alpha.10;
 der bisherige Handwerker-Starter bleibt bei alpha.9.
 
-## Weitere RKP-Teilschritte bis alpha.52
+## Weitere RKP-Teilschritte bis alpha.53
 
 Der begrenzte Hirten-Teilauftrag ist mit Schema 13 / alpha.11 umgesetzt:
 quellengebundene Kontextangebote, getrennte Lernbelege, Rust-Auswertung,
@@ -500,6 +508,47 @@ und die Verträge bleiben unverändert. Die zusätzlichen Manöverwirkungen und
 die vollständige Abnahme ihrer Kultur-/Professionsbindungen bleiben offen.
 CORE-005 bleibt `in-progress`; die allgemeine RKP-Freigabe ist weiterhin offen.
 
+### Dschungelstämme-Pflichtgrundlagen und Gaben, alpha.53
+
+Die bisher offenen automatischen Kulturmerkmale, die Gabe, Kulturkunde und
+Professionslisten sind im bestehenden Schema 28 gebunden. Die zehn
+Professionszugänge erhalten ihre tatsächlich erlaubten Varianten und
+Pflichtprofile. Bergstämme, Haipu und Tschopukikuha ändern ausschließlich die
+belegten Kulturbeiträge und Talent-/Grundwertdeltas. Die Hitzeresistenz aus
+Utulu-Rasse bleibt trotz entfallenen Kulturbeitrags erhalten. Empfehlungen
+sind keine zusätzlichen Pflichtmerkmale, andere zugängliche Berufe bleiben
+mit ihren eigenen offenen Regeln sichtbar.
+
+Für merkmalgebundene Gaben baut der Fachkern Kenntnis und Startwert aus der
+aktuellen Bindung neu auf. Eigene Steigerungen bleiben nach deren Verlust
+als inaktive Eingaben ohne AP-Buchung erhalten und werden bei Rückkehr des
+Vorteils erneut ausgewertet. Mehrere Quellen derselben Gabe geben nur einen
+Startwert. Eine freie Aktivierungsbuchung ist unzulässig. Das Maximum folgt
+der höchsten beteiligten Probeeigenschaft plus 3. Historische ungebundene
+Gaben werden nicht nachträglich an einen Vorteil gebunden. Der Wizard hat
+keinen eigenen Gaben-Steigerungseditor; aktive Gaben erscheinen bereits in
+der Dokumentprojektion mit Wert, Probe und Spalte.
+
+Alle 49 aktuellen privaten Fachfälle sind bestanden, darunter vier neue
+Dschungelstämme-Fälle sowie die bestehenden 45 Stil-/SF-Fälle. Vier getrennte
+Gegentests gegen die unveränderten Originalpakete Alpha.49/50/51/52 bestehen;
+der originale Alpha.52-Held behält seine unbekannten Druckwerte. Der
+vollständige Code-Gesamtcheck besteht mit 370 Rust- und 80 Oberflächentests,
+550 Schemas, 1.076 gültigen und 1.653 ungültigen Prüfdokumenten sowie normalem
+Windows-Produktionsbuild.
+
+Der Regelwerk-Gesamtcheck besteht mit 407 Node-Tests, 39 Dokumenten und
+629 Links, 2.525 YAML-Einträgen, 172 ursprünglichen Spezifikationsfällen
+und zwei bytegleichen Paketbuilds. Die drei gezielten Windows-Fälle
+`hruruzat`, `hruruzat-unvollstaendig` und `ringen-dreifach` bestehen
+einschließlich Dateirundlauf und PDF-Export. Alle drei Kampfansichten und
+sechs PDF-Seiten sind visuell geprüft; die positiven Druckwerte, die
+Unvollständigkeitskontrolle und der Stilbonusdeckel stimmen. Der normale
+Produktionsbuild ist nach dem E2E-Lauf wiederhergestellt und durch
+`pnpm e2e:boundary:check` ohne WDIO-Instrumentierung bestätigt. Die endgültige
+Codebindung des privaten Nachweises folgt nach dem Commit. Heldendatei 6,
+Paketformat 2 und Druckvertrag 1 bleiben wie Schema 28 unverändert.
+
 ## Verbindlicher Umfang
 
 Vollständiges WdH3-Angebot einschließlich Varianten, Pflichtprofilen, Paketwahlen,
@@ -583,7 +632,7 @@ Offen sind Auswahlpfade für jeden Eintrag und die erweiterte Windows-Abnahme de
 sechs geforderten Gruppen. Der Paketwechsel bietet geprüfte Pakete aus dem
 eingerichteten Paketverzeichnis an; diese Dateien bleiben dort unverändert.
 Der normale Starter bleibt beim bisherigen Standardpaket alpha.4;
-`RKP-Alpha52 starten.bat` wählt das Arbeitsregelpaket alpha.52 ausdrücklich.
+`RKP-Alpha53 starten.bat` wählt das Arbeitsregelpaket alpha.53 ausdrücklich.
 Das historische private Release bleibt unverändert. Ein unvollständiger
 Datenbestand wird nicht zum vollständigen WdH3-Standardpaket erklärt.
 CORE-005 bleibt daher `in-progress`.

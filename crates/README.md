@@ -37,6 +37,13 @@
   Buchungen, Prüfergebnisse und den abgeleiteten Heldenstatus. Ein separater
   Abgleich bereinigt bei Rücksprüngen ausschließlich strukturell ungültige
   Folgeentscheidungen und liefert dazu einen typisierten Bericht.
+  Merkmalgebundene Gaben werden aus ihrer aktuellen Bindung neu aufgebaut;
+  mehrere Quellen derselben Gabe vervielfachen den Startwert nicht. Nach
+  Bindungsverlust bleiben eigene Steigerungen inaktiv und ohne AP-Buchung
+  erhalten; die Rückkehr reaktiviert sie. Freie Aktivierungsbuchungen sind
+  unzulässig, das Maximum folgt der höchsten Probeeigenschaft plus 3.
+  Historische Gaben ohne Merkmalsbindung bleiben erhalten; dafür wird kein
+  neuer Regeldatenvertrag eingeführt.
 - `hero-document` projiziert eine im Speicher gebundene Heldendatei und ihr
   Regelpaket rein in den Druckvertrag v1. Der begleitende Engine-Nachweis
   trennt berechnete Werte, fehlende Grundlagen und beanstandete Ergebnisse.

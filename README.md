@@ -16,13 +16,13 @@ in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
 Kultur und Profession. Alle 724 Quellpakete sind adressierbar, ihre vollständige
 fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der aktuelle
-Arbeitsstand ist **Schema 28 / `0.2.0-alpha.52`**. Die historische Alpha.48-Abnahme vom 2026-11-24
+Arbeitsstand ist **Schema 28 / `0.2.0-alpha.53`**. Die historische Alpha.48-Abnahme vom 2026-11-24
 führt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade zum regelkonformen
 Abschluss einschließlich Speicherung und Wiederöffnung. Der begrenzte
 Handwerkerpfad und die lokale MCP-Steuerung sind ebenfalls abgenommen.
 Der aktuelle Prüfstand steht in [TODO.md](TODO.md).
 
-`RKP-Alpha52 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha53 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Alpha.49 ergänzt **Gladiatorenstil mit ausdrücklicher Wahl zwischen Raufen
 und Ringen** als weitere passende Ersatzverbilligung. Die Talentfestlegung
@@ -32,8 +32,15 @@ Alpha.51 ergänzt die festen AT-/PA-Boni von Unauer Schule und Hammerfaust.
 Alpha.52 ergänzt Bornländisch, Hruruzat und Mercenario. Damit sind die
 AT-/PA-Stilboni aller sechs waffenlosen WdH3-Stile erfasst; sie addieren sich
 je Talent bis +2 AT und +2 PA. Wizard und Druck verwenden dieselben Endwerte.
-Weitere Stilmechaniken und die vollständige Bindung aller RKP-Vergaben bleiben offen.
-Die vollständige RKP-Freigabe bleibt davon getrennt.
+Alpha.53 ergänzt die Pflichtgrundlagen der Dschungelstämme, ihre drei Varianten
+und die belegten Professionszugänge. Vollständige Eingaben können damit auch
+für den Hruruzat-Referenzhelden bestimmte Druckwerte liefern; fehlende
+Pflichtentscheidungen bleiben sichtbar. Alle 49 aktuellen privaten Fachfälle,
+vier Gegentests mit Originalpaketen und beide Gesamtchecks sind bestanden.
+Die drei gezielten Windows-Fälle einschließlich Dateirundlauf und PDF-Export
+sind abgenommen; drei Kampfansichten und alle sechs PDF-Seiten wurden
+visuell geprüft. Weitere Stilmechaniken und die vollständige
+Bindung aller RKP-Vergaben bleiben gesonderte Aufgaben.
 
 Der historische begrenzte Fernhändler-Arbeitsstand verwendet Schema 14 / alpha.12.
 Er ergänzt die ausdrückliche Alternative Geländekunde/Ortskenntnis mit
@@ -219,11 +226,11 @@ Umgebungsvariable im eingeschränkten Altbestandsmodus.
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
 bisherige Standardpaket `0.2.0-alpha.4` im benachbarten Regelwerk-Repository.
-`RKP-Alpha52 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.52`.
+`RKP-Alpha53 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.53`.
 `RKP-Alpha48 starten.bat` bleibt für den historischen Konsolidierungsstand erhalten.
 Fehlt die EXE, nennt der normale Starter den Buildbefehl und beendet sich;
 fehlt sein Regelpaket, startet er den eingeschränkten Altbestandsmodus.
-Der aktuelle private Paketbau erzeugt alpha.52; ein vorhandenes alpha.4-Paket
+Der aktuelle private Paketbau erzeugt alpha.53; ein vorhandenes alpha.4-Paket
 bleibt für den normalen Starter erhalten. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
@@ -577,7 +584,7 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
 
-Der Arbeitsstand Schema 28 / alpha.52 umfasst die nachfolgend beschriebenen
+Der Arbeitsstand Schema 28 / alpha.53 umfasst die nachfolgend beschriebenen
 Ausbauschritte sowie die Hirten- und Novadi-Profile, Beni Dervez, die zusätzliche
 Ausbildung der Novadischen Sharisad und die Wüstenkrieger-/Achmad’Sunni-Regeln.
 Für die sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade sind Startalter,
@@ -586,6 +593,16 @@ wieder geöffneten Heldendatei unter Alpha.48 abgenommen (2026-11-24). Dies ist 
 Vollständigkeitsfreigabe sämtlicher RKP-Pakete. Die historischen Paketnummern
 unten bezeichnen jeweils den Zeitpunkt der Einführung; aktuelle Prüfstände
 und verbleibende Regellücken stehen in [TODO.md](TODO.md).
+
+Alpha.53 ergänzt außerdem den generischen Lebenszyklus merkmalgebundener
+Gaben: Ihre Kenntnis wird aus dem aktuellen Vorteil neu abgeleitet. Entfällt
+dieser, bleiben eigene Steigerungen als inaktive Eingaben ohne AP-Buchung
+erhalten; mit Rückkehr des Vorteils werden sie erneut ausgewertet. Mehrere
+Quellen derselben Gabe vervielfachen ihren Startwert nicht. Freie
+Aktivierungsbuchungen sind unzulässig; das Maximum folgt der höchsten
+Probeeigenschaft plus 3. Historische Gaben ohne Merkmalsbindung bleiben
+erhalten. Der Wizard besitzt weiterhin keinen eigenen Gaben-Steigerungseditor.
+Schema 28, Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben unverändert.
 
 DOC-004 ergänzt die Druckvorschau mit Abschnittsauswahl, Seitenansicht, Zoom,
 PDF-Speicherung und Windows-Druck. Optionen gelten pro geöffnetem Helden nur

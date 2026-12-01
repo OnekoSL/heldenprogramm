@@ -189,9 +189,9 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-11-30. `CORE-005` bleibt die einzige Aufgabe mit Status
+Stand: 2026-12-01. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 28 / 0.2.0-alpha.52**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 28 / 0.2.0-alpha.53**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -202,7 +202,12 @@ Ausprägung einer einzelnen Stilkenntnis. Alpha.50 berechnet zusätzlich die
 AT-/PA-Stilboni dieser erworbenen und einsetzbaren Kenntnis. Alpha.51 ergänzt
 Unauer Schule und Hammerfaust sowie ihre Kombination mit Gladiatorenstil.
 Alpha.52 ergänzt Bornländisch, Hruruzat und Mercenario und damit die
-AT-/PA-Stilboni aller sechs waffenlosen WdH3-Stile.
+AT-/PA-Stilboni aller sechs waffenlosen WdH3-Stile. Alpha.53 ergänzt die
+Dschungelstämme-Pflichtgrundlagen mit drei Varianten und Professionszugängen
+sowie den Lebenszyklus merkmalgebundener Gaben. Alle 49 aktuellen privaten
+Fachfälle, vier Originalpaket-Gegentests und beide Gesamtchecks sind
+bestanden. Die drei gezielten Windows-Fälle mit Dateirundlauf und PDF-Export
+sowie drei Kampfansichten und sechs PDF-Seiten sind abgenommen.
 Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
@@ -213,15 +218,17 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha52 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha53 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
-**Nächster Fachauftrag:** weitere automatische und verbilligte Stilvergaben
-in Kultur-/Professionspaketen quellengebunden anbinden. Die zusätzlichen
-Kampfoptionen der Stile sind gesondert abzunehmen. Weitere offene Merkmalsdefinitionen sind
-weiterhin gesondert nachzuweisen. Maßgeblich sind der
+**Nächster Schritt:** Weitere automatische und verbilligte Stilvergaben
+in RKP-Paketen quellengebunden ergänzen. Die Alpha.53-Abnahme bestätigt
+positiven Hruruzat-Druck, Unvollständigkeitskontrolle und Ringen-Dreifachdeckel;
+die unveränderte Alpha.52-Datei behält geprüft ihre historische Drucksperre.
+Zusätzliche Kampfoptionen und weitere offene Merkmalsdefinitionen sind
+gesondert nachzuweisen. Maßgeblich sind der
 [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md) und die privaten
 Abnahmematrizen.
 
@@ -1837,9 +1844,10 @@ Weitere automatische und verbilligte Stilvergaben in RKP-Paketen sowie
 zusätzliche Kampfoptionen bleiben gesonderte Fachaufträge. Die Kultur ist
 damit noch nicht vollständig freigegeben.
 
-Die Hruruzat-Prüffigur berechnet die Kampfwerte in Engine und Wizard. Im Druck
-bleiben die Werte wegen der offenen Kulturregeln ausdrücklich unbekannt;
-auch diese Ausgabegrenze ist geprüft. Die 45 aktuellen privaten Fachfälle
+Die historische Alpha.52-Hruruzat-Prüffigur berechnete die Kampfwerte in
+Engine und Wizard. Im damaligen Druck blieben die Werte wegen der offenen
+Kulturregeln ausdrücklich unbekannt; auch diese Ausgabegrenze wurde geprüft.
+Die 45 damaligen privaten Fachfälle
 und drei direkten Kompatibilitätsprüfungen gegen Alpha.49/50/51 sind bestanden.
 Der vollständige Regelwerk-Check besteht mit 400 Node-Tests, 2.520
 YAML-Dokumenten und zwei bytegleichen Paketbauten.
@@ -1850,5 +1858,73 @@ Auf Code-Seite sind nur Doku und Starter geändert. Formatprüfung, normaler
 Windows-Produktionsbuild und E2E-Grenzprüfung sind bestanden; der vollständige
 Code-Gesamtcheck aus Alpha.50 wurde für diese Datenfortsetzung nicht wiederholt.
 
-`RKP-Alpha52 starten.bat` öffnet den neuen Stand; die früheren Paketdateien
+`RKP-Alpha52 starten.bat` öffnet diesen historischen Stand; die früheren Paketdateien
 und Starter bleiben erhalten. CORE-005 bleibt `in-progress`.
+
+### Dschungelstämme und merkmalgebundene Gaben (2026-12-01)
+
+`0.2.0-alpha.53` vervollständigt die Pflichtgrundlagen der Dschungelstämme
+im bestehenden Schema 28. Automatische Merkmale und feste Nachteilsstufen,
+Gefahreninstinkt als echte Gabe, Kulturkunde, die zehn belegten
+Professionszugänge sowie die drei Varianten sind strukturiert. Eingeschränkte
+Professionswege bleiben an ihre passenden Profile gebunden. Empfehlungen
+und ungeeignete Merkmale bleiben beratende Referenzen; andere offene
+Professionspakete werden nicht als vollständig freigegeben.
+
+Die Varianten übernehmen die nicht geänderten Grundkulturwerte. Entfallene
+Merkmale werden nur in ihrem Kulturbeitrag entfernt; die rasseneigene
+Hitzeresistenz der Utulus bleibt beispielsweise bei Tschopukikuha erhalten.
+Pflichtwahlen und SF-Lernbelege bleiben ausdrückliche Eingaben. Mit
+vollständigen RKP-Grundlagen liefert der Hruruzat-Referenzheld auch bestimmte
+Druckwerte. Fehlende Entscheidungen und unvollständige andere Pakete müssen
+weiterhin zu unbekannten Druckwerten führen.
+
+Der Fachkern ergänzt einen generischen Lebenszyklus für Gaben, deren
+Startwert aus einer Merkmalswirkung stammt:
+
+- Die aktuelle Merkmalsbindung bestimmt Kenntnis und Startwert bei jeder
+  Neuberechnung. Derselbe Gabenstart wird durch mehrere Quellen nicht addiert.
+- Entfällt der Vorteil, bleiben eigene Steigerungen als inaktive Eingaben
+  erhalten. Sie erzeugen weder einen wirksamen Wert noch eine AP-Buchung.
+  Kehrt die Bindung zurück, werden diese Eingaben erneut ausgewertet.
+- Eine freie Aktivierungsbuchung ist unzulässig. Das Gabenmaximum beträgt
+  höchste beteiligte Probeeigenschaft plus 3; ein festes Standardmaximum
+  ersetzt diese Regel bei vollständigen Eigenschaften nicht.
+- Historische Gaben ohne solche Merkmalsbindung behalten ihren bisherigen
+  Lebenszyklus. Aktive Gaben werden im Dokument mit Probe und Spalte angezeigt.
+  Der Wizard hat weiterhin keinen eigenen Editor für Gabensteigerungen.
+
+Regeldatenschema 28, Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben
+unverändert. `RKP-Alpha53 starten.bat` startet das neue Arbeitsregelpaket;
+der normale Starter bleibt bei alpha.4. Der neue historische Übergang erhält
+die Alpha.52-Quellenbytes und die ältere Kette. Die unveränderte echte
+Alpha.52-Paketdatei muss weiterhin ihre offenen Kulturgrundlagen und die
+bisherige Hruruzat-Drucksperre zeigen.
+
+Der Alpha.53-Fachnachweis ist bestätigt:
+
+- Alle 49 aktuellen privaten Fälle bestehen: vier Dschungelstämme-, sieben
+  Gladiatoren-, fünf Unauer-/Hammerfaust-, acht weitere Stil- und 25
+  Wüstenkrieger-SF-Fälle.
+- Vier gesonderte Gegentests gegen die unveränderten Originalpakete
+  Alpha.49/50/51/52 bestehen. Der echte Alpha.52-Held behält seine unbekannten
+  Druckwerte.
+- `pnpm check` im Code-Repository ist vollständig mit Exitcode 0 bestanden,
+  einschließlich 370 Rust- und 80 Oberflächentests, 550 Schemas mit 1.076
+  gültigen und 1.653 ungültigen Prüfdokumenten sowie normalem Windows-
+  Produktionsbuild. Die sieben neutralen Gabenfälle sind darin enthalten.
+- `pnpm check` im Regelwerk ist vollständig mit Exitcode 0 bestanden:
+  407 Node-Tests, 39 Dokumente und 629 Links, 2.525 YAML-Einträge und 172
+  ursprüngliche Spezifikationsfälle. Zwei Paketbuilds sind bytegleich.
+- Die drei gezielten Windows-Fälle `hruruzat`, `hruruzat-unvollstaendig` und
+  `ringen-dreifach` bestehen einschließlich Speicherung/Wiederöffnung und
+  PDF-Export. Die drei Kampfansichten und alle sechs Seiten der drei PDFs
+  sind visuell geprüft; positive Werte, Unvollständigkeitskontrolle und
+  Stilbonusdeckel stimmen. Dies ist keine erneute vollständige Windows-Matrix.
+
+Der normale Produktionsbuild ist nach dem E2E-Lauf wiederhergestellt;
+`pnpm e2e:boundary:check` bestätigt die EXE ohne WDIO-Instrumentierung.
+Die zugehörige Codebindung steht im privaten Regelwerk in `qa/upstream-code.json`.
+Quellenbefund, Fallumfang und Ergebnisse
+stehen im privaten Nachweis `regelwerk/qa/gladiatorenstil.md`.
+CORE-005 bleibt `in-progress`.

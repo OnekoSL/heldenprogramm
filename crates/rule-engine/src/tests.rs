@@ -10,6 +10,9 @@ use super::*;
 #[path = "kampf_tests.rs"]
 mod kampf;
 
+#[path = "gaben_tests.rs"]
+mod gaben;
+
 #[path = "wahlgruppen_tests.rs"]
 mod wahlgruppen;
 

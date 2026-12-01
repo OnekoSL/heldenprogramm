@@ -255,19 +255,26 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
-Der aktuelle Arbeitsstand ist Schema 28 / alpha.52. Die historische Abnahme vom
+Der aktuelle Arbeitsstand ist Schema 28 / alpha.53. Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
-sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha52 starten.bat`
+sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha53 starten.bat`
 öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
 Gladiatorenstil ergänzt jetzt die Ersatzverbilligung um eine ausdrückliche
 Wahl zwischen Raufen und Ringen für eine einzelne Stilkenntnis. Alpha.50 berechnet
 deren AT-/PA-Stilbonus bei erworbener, einsetzbarer Kenntnis. Alpha.51 ergänzt
 die festen Boni von Unauer Schule und Hammerfaust einschließlich der Kombination
 mit Gladiatorenstil. Alpha.52 vervollständigt die AT-/PA-Stilboni mit
-Bornländisch, Hruruzat und Mercenario. Zusätzliche Kampfoptionen und die
-vollständige Bindung der Stilvergaben in allen RKP-Paketen bleiben offen.
-Die vollständige
-RKP-Freigabe bleibt offen. Die folgenden Abschnitte dokumentieren den Verlauf;
+Bornländisch, Hruruzat und Mercenario. Alpha.53 vervollständigt die
+Dschungelstämme-Pflichtgrundlagen, die drei Kulturvarianten und die belegten
+Professionswege für bestimmte Hruruzat-Druckwerte bei vollständigen Eingaben.
+Ein begrenzter generischer Gaben-Lebenszyklus ergänzt dafür den Fachkern;
+Schema und Dateiformate bleiben unverändert. Alle 49 aktuellen privaten
+Fachfälle, vier Originalpaket-Gegentests und beide Gesamtchecks sind bestanden.
+Die drei gezielten Windows-Fälle einschließlich Dateirundlauf und PDF-Export
+sind abgenommen; drei Kampfansichten und alle sechs PDF-Seiten wurden
+visuell geprüft. Zusätzliche Kampfoptionen, weitere
+Stilvergaben und die vollständige RKP-Freigabe bleiben offen.
+Die folgenden Abschnitte dokumentieren den Verlauf;
 ihre damaligen Restgrenzen werden durch die jeweils späteren Schritte ergänzt.
 
 Die begrenzte Geländekunde-Fortsetzung `DATA-008` ist am 2026-11-05 abgenommen:
