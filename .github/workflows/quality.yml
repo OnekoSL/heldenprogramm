@@ -16,6 +16,8 @@ concurrency:
 jobs:
   windows:
     name: Quality / windows
+    # Dieser Filter ist vom PR veränderbar; externe Workflow-Läufe benötigen
+    # zusätzlich die serverseitige Freigabe in den Repository-Einstellungen.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Windows, X64, helden-windows]
     timeout-minutes: 90
@@ -27,7 +29,7 @@ jobs:
 
     steps:
       - name: Repository auschecken
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
@@ -35,12 +37,13 @@ jobs:
         run: ./scripts/prepare-windows-ci.ps1
 
       - name: Node.js einrichten
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .node-version
+          package-manager-cache: false
 
       - name: pnpm einrichten
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           dest: ${{ runner.temp }}/pnpm
 
@@ -53,6 +56,7 @@ jobs:
       - name: PDF-Prüfwerkzeuge und Renderer vorbereiten
         run: |
           & $env:HELDENPROGRAMM_PDF_PYTHON -m pip install --disable-pip-version-check PyMuPDF==2.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           pnpm docs:pdf:prepare
 
       - name: Qualitätsgates ausführen
