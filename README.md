@@ -4,13 +4,36 @@ Lokale, offline nutzbare Desktop-Anwendung zur regelkonformen Erstellung von
 DSA-4.1-Helden. Das Projekt startet Windows-first, hält den Fachkern aber
 plattformunabhängig.
 
+## Öffentliche Testversion für Windows
+
+[Testversion v0.1.0 herunterladen](https://github.com/OnekoSL/heldenprogramm/releases/tag/v0.1.0)
+– wahlweise als Installer oder portables ZIP, jeweils mit Prüfsummen.
+
+Der Download enthält den bisherigen geprüften Stand vom 2. September 2026 mit
+Regelpaket `0.1.0-alpha.1` und Schema 2. Er unterstützt den nichtmagischen
+Referenzpfad Mittelländer → Mittelländische Städte → Handwerker/Handwerkerin,
+lokale Heldendateien und den lesenden HLD-Import. Die neueren Entwicklungsstände
+aus diesem README sind noch nicht Bestandteil dieses Downloads.
+
+Das Regelpaket ist enthalten; ein Zugriff auf das private Regelwerk-Repository
+ist nicht erforderlich. Installer und ZIP sind nicht digital signiert. Vor dem
+Start die SHA-256-Prüfsumme mit `SHA256SUMS.txt` auf der Release-Seite vergleichen.
+Das portable ZIP vollständig entpacken und `Heldenprogramm starten.bat` öffnen.
+Bitte mit Testhelden oder Kopien arbeiten.
+
+[Fehler melden](https://github.com/OnekoSL/heldenprogramm/issues/new/choose).
+Sicherheitsprobleme bitte über den vertraulichen Meldeweg in [SECURITY.md](SECURITY.md)
+melden. Keine privaten Heldendateien oder persönlichen Daten öffentlich anhängen.
+Die begrenzte Veröffentlichung ist in [ADR 0047](docs/adr/0047-oeffentliche-testverteilung.md)
+dokumentiert; Quellen und interne Arbeitsdaten bleiben privat.
+
 ## Projektstatus
 
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
 Regeldaten-Pipeline**, **M2 – Domänenkern**, **M3 – Heldenerstellung** und
 **M4 – Lokale Daten und Altimport** sowie **M5 – Private v0.1** sind
-abgeschlossen. Die private Windows-Ausgabe `v0.1.0` wird ausschließlich im
-privaten Regelwerk-Repository bereitgestellt. Die stabile Zielreihenfolge steht
+abgeschlossen. Die bisher private Windows-Ausgabe `v0.1.0` wird nach ausdrücklicher
+Freigabe als öffentliche Testversion bereitgestellt. Die stabile Zielreihenfolge steht
 in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,

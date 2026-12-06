@@ -14,6 +14,18 @@ ergebnisorientiert; Statusänderungen finden hier statt.
 
 ## Aufgaben
 
+Sicherheitsstand ab 2026-12-06: `heldenprogramm` bleibt öffentlich, `regelwerk`
+ist wieder privat. Der Projektinhaber hat die öffentliche Weitergabe des
+benötigten Regelpakets für den Testerdownload ausdrücklich bestätigt.
+Die begrenzte Testverteilung von `v0.1.0` und die verbleibenden Grenzen sind in
+[ADR 0047](docs/adr/0047-oeffentliche-testverteilung.md) beschrieben.
+`REL-002` bleibt für die allgemeine Lizenzierung und weitere Veröffentlichungen
+offen; die Freigabe veröffentlicht keine internen Quellen oder Arbeitsdaten.
+Die lokalen Windows-Runner bleiben auf ausdrücklichen Wunsch erhalten.
+Externe Workflow-Läufe im öffentlichen Repository benötigen jedes Mal eine
+Freigabe nach Prüfung des gesamten Beitrags. Das `if` in der Workflow-Datei
+allein ist keine Sicherheitsgrenze.
+
 CI-Betrieb ab 2026-11-15: Die Windows-Jobs verwenden getrennte lokale Runner
 und persistente Build-Caches; die Linux-Jobs bleiben bei GitHub.
 Die Zeitlimits betragen 90 Minuten für den Code-Gesamtcheck, 120 Minuten für
