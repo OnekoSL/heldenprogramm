@@ -12,7 +12,7 @@ Produktive Druckverträge entstehen erst in DOC-002 aus Rust.
 
 ## Reproduktion unter Windows
 
-Node 24.19.x, pnpm 11.19.x und Rust 1.93.1 bleiben projektweit festgelegt.
+Node 24.22.x, pnpm 11.19.x und Rust 1.93.1 bleiben projektweit festgelegt.
 `tools.json` pinnt Typst und die WebView2-SDK-Dateien; die installierte WebView2
 Runtime wird pro PDF protokolliert. `fonts/manifest.json` pinnt Regular, Bold
 und die dazugehörige OFL-Lizenz. Keine Schriften aus der installierten JAR.
@@ -37,6 +37,15 @@ Die technischen Berichte unter `evidence/` belegen den geprüften Stand.
 Das normale Gesamtgate prüft Eingabevertrag, Schriftpins und den Bezug des
 Nachweises auf den aktuellen Prototyp. Die lokale PDF-Prüfung wird separat mit
 `run-probe.ps1` ausgeführt; sie benötigt die gepinnten Werkzeuge.
+
+Der Build-Nachtrag vom 6. Dezember 2026 in `evidence/review.json` prüft die
+Common-Controls-Manifeste beider Tauri-Beispiele und den tatsächlichen Aufruf
+der Rendererprobe erneut. Typst liefert das bytegleiche, bereits visuell
+geprüfte PDF; die WebView-Ausgabe behält identische Seiteninhalte und Pixel.
+Die ursprüngliche Sichtprüfung vom 20. Oktober 2026 und ihre Berichte bleiben
+erhalten. Der Nachtrag behauptet keine neue Sicht- oder Papierprüfung.
+Die Umgebungsangaben in `tools.json` dokumentieren weiterhin den ursprünglichen
+Vergleich; die aktuelle Node-Version steht in `.node-version` des Repositorys.
 
 ## Maßhaltiger Seitenentwurf
 
