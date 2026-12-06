@@ -41,3 +41,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0041](0041-sprach-und-schriftgebundene-paketwahl.md)    | akzeptiert | Quellgebundene Fremdsprachen und abhängige Schriftwahlen mit Schema 17    |
 | [0042](0042-grundausruestung-mit-mengen-und-wahlen.md)   | akzeptiert | Paketgrundausrüstung mit Mengen und abhängigen Wahlen in Schema 18        |
 | [0043](0043-besitzwahl-mit-vorteil.md)                   | akzeptiert | Vorteilsgebundene Besitzwahl mit Variantenerweiterung und Freigabe        |
+| [0047](0047-oeffentliche-testverteilung.md)              | akzeptiert | Begrenzter öffentlicher Testerdownload und private Quellen                |
