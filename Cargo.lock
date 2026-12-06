@@ -1564,7 +1564,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "heldenprogramm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dunce",
  "heldenprogramm-contracts",
@@ -1595,7 +1595,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-contracts"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-domain",
  "heldenprogramm-hero-file",
@@ -1611,7 +1611,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-domain"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jiff",
  "schemars 1.2.2",
@@ -1623,7 +1623,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-hero-document"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-contracts",
  "heldenprogramm-rule-engine",
@@ -1632,7 +1632,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-hero-file"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-domain",
  "heldenprogramm-hld-import",
@@ -1644,7 +1644,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-hero-pdf"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-contracts",
  "heldenprogramm-hero-document",
@@ -1656,7 +1656,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-hero-print"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-contracts",
  "heldenprogramm-hero-pdf",
@@ -1667,7 +1667,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-hero-storage"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-hero-file",
  "heldenprogramm-hld-import",
@@ -1678,7 +1678,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-hld-import"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "quick-xml 0.42.0",
  "serde",
@@ -1690,7 +1690,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-rule-data"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-domain",
  "schemars 1.2.2",
@@ -1704,7 +1704,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-rule-engine"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-domain",
  "heldenprogramm-rule-data",
@@ -1716,7 +1716,7 @@ dependencies = [
 
 [[package]]
 name = "heldenprogramm-wizard"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "heldenprogramm-contracts",
  "heldenprogramm-domain",

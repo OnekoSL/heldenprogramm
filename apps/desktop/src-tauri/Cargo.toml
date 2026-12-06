@@ -1,6 +1,6 @@
 [package]
 name = "heldenprogramm"
-version = "0.1.0"
+version = "0.1.1"
 description = "Lokale Desktop-Anwendung zur Erstellung von DSA-4.1-Helden"
 authors = []
 edition = "2021"

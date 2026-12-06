@@ -4,42 +4,43 @@ Architekturentscheidungen werden als fortlaufend nummerierte ADRs dokumentiert.
 Ein akzeptiertes ADR wird nicht nachträglich umgedeutet; eine Änderung erhält ein
 neues ADR, das die vorherige Entscheidung ersetzt.
 
-| ADR                                                      | Status     | Entscheidung                                                              |
-| -------------------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
-| [0001](0001-desktop-stack.md)                            | akzeptiert | Tauri, React/Vite, TypeScript und Rust                                    |
-| [0002](0002-repository-grenzen.md)                       | akzeptiert | Getrennte Repositories für Code und private Regeldaten                    |
-| [0003](0003-rechte-und-veroeffentlichung.md)             | akzeptiert | Private Entwicklung und Veröffentlichungssperre für Regeldaten            |
-| [0004](0004-workspace-und-runtime-versionen.md)          | akzeptiert | Strukturierter Workspace, feste Laufzeiten und EXE-Build ohne Installer   |
-| [0005](0005-qualitaetsgates-und-ci.md)                   | akzeptiert | Verbindlicher Gesamtcheck und private Windows-CI                          |
-| [0006](0006-rust-domain-und-typescript-vertraege.md)     | akzeptiert | Rust-Domänenkern und generierte TypeScript-Verträge                       |
-| [0007](0007-regeldatenvertraege-und-schema-snapshot.md)  | akzeptiert | Rust-generierte Regeldatenschemas und privater Snapshot                   |
-| [0008](0008-regelpaketvertrag-und-determinismus.md)      | akzeptiert | Versionierter Regelpaketvertrag und deterministischer privater Build      |
-| [0009](0009-heldendateiformat-und-migrationen.md)        | akzeptiert | Strikte Heldendateihülle mit Paketbindung und expliziten Migrationen      |
-| [0010](0010-deterministische-regel-engine.md)            | akzeptiert | Reine kanonische Regelauswertung und abgeleiteter Heldenstatus            |
-| [0011](0011-konformitaetsvertraege.md)                   | akzeptiert | Schema- und Paketformat v2 für die vollständige Fachkonformität           |
-| [0012](0012-private-fachkonformitaet.md)                 | akzeptiert | Private ausführbare Suite für alle 172 Fachfälle                          |
-| [0013](0013-abgleich-abhaengiger-folgeentscheidungen.md) | akzeptiert | Sichtbarer Abgleich strukturell ungültiger Folgeentscheidungen            |
-| [0014](0014-wizard-shell-und-regelpaket-laufzeit.md)     | akzeptiert | Externes Regelpaket und schreibgeschützte Wizard-Shell                    |
-| [0015](0015-atomare-heldenspeicherung.md)                | akzeptiert | Atomare Speicherung, Einzelsicherung und bewusste Wiederherstellung       |
-| [0016](0016-bearbeitbarer-referenzwizard.md)             | akzeptiert | Reine Wizard-Anwendungsschicht für den bearbeitbaren Referenzpfad         |
-| [0017](0017-reproduzierbare-v01-abnahme.md)              | akzeptiert | Abnahmematrix, Invarianten und isolierte echte Windows-E2E-Prüfung        |
-| [0018](0018-sicherer-hld-import.md)                      | akzeptiert | Sicherer HLD-Import und eigenständiger editierbarer Altbestand            |
-| [0019](0019-synthetischer-hld-fixture-korpus.md)         | akzeptiert | Synthetischer, reproduzierbarer und datenschutzsicherer HLD-Testbestand   |
-| [0020](0020-private-windows-auslieferung.md)             | akzeptiert | Private Komplettpaketierung als Offline-NSIS und portables ZIP            |
-| [0021](0021-vollstaendiger-talentkatalog.md)             | akzeptiert | Vollständiger weltlicher Talentkatalog mit eigenständigem Inventar        |
-| [0022](0022-vollstaendiger-zauberkatalog.md)             | akzeptiert | Vollständiger LC2-Katalog mit typisierten Werten und belegten Kurzregeln  |
-| [0023](0023-vollstaendiger-liturgiekatalog.md)           | akzeptiert | LL2-Liturgiekatalog, Kultprofile und Schema v5                            |
-| [0024](0024-vollstaendiger-ritualkatalog.md)             | akzeptiert | WdZ2-/WdA2-Ritualkatalog, Anwendungsphasen und Schema v6                  |
-| [0029](0029-tierkatalog-und-schema-v7.md)                | akzeptiert | Tier-, Ausbildungs- und Vertrautenkatalog, Einheiten und Schema v7        |
-| [0030](0030-freie-rkp-auswahl.md)                        | akzeptiert | Freie RKP-Auswahl, revisionsgebundene Vorschau und konkrete Freigaben     |
-| [0031](0031-sonderfertigkeiten-und-schema-v9.md)         | akzeptiert | SF-Wirkungen, Erwerbsstaffeln, Schema v9 und Heldendatei v6               |
-| [0033](0033-handwerker-referenzpfad-und-schema-v11.md)   | akzeptiert | Vollständiger Handwerker-Teilpfad, Pflichtwahlen und Schema v11           |
-| [0034](0034-talentkampfwerte-und-aufteilung.md)          | akzeptiert | Explizite AT-/PA-Aufteilung und getrennte Kampftabellen                   |
-| [0035](0035-quelllokale-paket-sf-aenderungen.md)         | akzeptiert | Quelllokale SF-Ersetzungen und Entfernungen mit Schema 12                 |
-| [0036](0036-lokale-mcp-steuerung.md)                     | akzeptiert | Lokale MCP-Werkzeuge an derselben Heldensitzung mit Vorschau und Revision |
-| [0037](0037-kontextgebundene-paket-sf-auswahl.md)        | akzeptiert | Quellengebundene Kontextwahl für Paket-SF mit Schema 13                   |
-| [0041](0041-sprach-und-schriftgebundene-paketwahl.md)    | akzeptiert | Quellgebundene Fremdsprachen und abhängige Schriftwahlen mit Schema 17    |
-| [0042](0042-grundausruestung-mit-mengen-und-wahlen.md)   | akzeptiert | Paketgrundausrüstung mit Mengen und abhängigen Wahlen in Schema 18        |
-| [0043](0043-besitzwahl-mit-vorteil.md)                   | akzeptiert | Vorteilsgebundene Besitzwahl mit Variantenerweiterung und Freigabe        |
-| [0047](0047-oeffentliche-testverteilung.md)              | akzeptiert | Begrenzter öffentlicher Testerdownload und private Quellen                |
-| [0048](0048-sichere-abhaengigkeiten.md)                  | akzeptiert | Sicherheitsupdates und geprüfte Abhängigkeiten für Anwendung und Tests    |
+| ADR                                                      | Status     | Entscheidung                                                                 |
+| -------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
+| [0001](0001-desktop-stack.md)                            | akzeptiert | Tauri, React/Vite, TypeScript und Rust                                       |
+| [0002](0002-repository-grenzen.md)                       | akzeptiert | Getrennte Repositories für Code und private Regeldaten                       |
+| [0003](0003-rechte-und-veroeffentlichung.md)             | akzeptiert | Private Entwicklung und Veröffentlichungssperre für Regeldaten               |
+| [0004](0004-workspace-und-runtime-versionen.md)          | akzeptiert | Strukturierter Workspace, feste Laufzeiten und EXE-Build ohne Installer      |
+| [0005](0005-qualitaetsgates-und-ci.md)                   | akzeptiert | Verbindlicher Gesamtcheck und private Windows-CI                             |
+| [0006](0006-rust-domain-und-typescript-vertraege.md)     | akzeptiert | Rust-Domänenkern und generierte TypeScript-Verträge                          |
+| [0007](0007-regeldatenvertraege-und-schema-snapshot.md)  | akzeptiert | Rust-generierte Regeldatenschemas und privater Snapshot                      |
+| [0008](0008-regelpaketvertrag-und-determinismus.md)      | akzeptiert | Versionierter Regelpaketvertrag und deterministischer privater Build         |
+| [0009](0009-heldendateiformat-und-migrationen.md)        | akzeptiert | Strikte Heldendateihülle mit Paketbindung und expliziten Migrationen         |
+| [0010](0010-deterministische-regel-engine.md)            | akzeptiert | Reine kanonische Regelauswertung und abgeleiteter Heldenstatus               |
+| [0011](0011-konformitaetsvertraege.md)                   | akzeptiert | Schema- und Paketformat v2 für die vollständige Fachkonformität              |
+| [0012](0012-private-fachkonformitaet.md)                 | akzeptiert | Private ausführbare Suite für alle 172 Fachfälle                             |
+| [0013](0013-abgleich-abhaengiger-folgeentscheidungen.md) | akzeptiert | Sichtbarer Abgleich strukturell ungültiger Folgeentscheidungen               |
+| [0014](0014-wizard-shell-und-regelpaket-laufzeit.md)     | akzeptiert | Externes Regelpaket und schreibgeschützte Wizard-Shell                       |
+| [0015](0015-atomare-heldenspeicherung.md)                | akzeptiert | Atomare Speicherung, Einzelsicherung und bewusste Wiederherstellung          |
+| [0016](0016-bearbeitbarer-referenzwizard.md)             | akzeptiert | Reine Wizard-Anwendungsschicht für den bearbeitbaren Referenzpfad            |
+| [0017](0017-reproduzierbare-v01-abnahme.md)              | akzeptiert | Abnahmematrix, Invarianten und isolierte echte Windows-E2E-Prüfung           |
+| [0018](0018-sicherer-hld-import.md)                      | akzeptiert | Sicherer HLD-Import und eigenständiger editierbarer Altbestand               |
+| [0019](0019-synthetischer-hld-fixture-korpus.md)         | akzeptiert | Synthetischer, reproduzierbarer und datenschutzsicherer HLD-Testbestand      |
+| [0020](0020-private-windows-auslieferung.md)             | akzeptiert | Private Komplettpaketierung als Offline-NSIS und portables ZIP               |
+| [0021](0021-vollstaendiger-talentkatalog.md)             | akzeptiert | Vollständiger weltlicher Talentkatalog mit eigenständigem Inventar           |
+| [0022](0022-vollstaendiger-zauberkatalog.md)             | akzeptiert | Vollständiger LC2-Katalog mit typisierten Werten und belegten Kurzregeln     |
+| [0023](0023-vollstaendiger-liturgiekatalog.md)           | akzeptiert | LL2-Liturgiekatalog, Kultprofile und Schema v5                               |
+| [0024](0024-vollstaendiger-ritualkatalog.md)             | akzeptiert | WdZ2-/WdA2-Ritualkatalog, Anwendungsphasen und Schema v6                     |
+| [0029](0029-tierkatalog-und-schema-v7.md)                | akzeptiert | Tier-, Ausbildungs- und Vertrautenkatalog, Einheiten und Schema v7           |
+| [0030](0030-freie-rkp-auswahl.md)                        | akzeptiert | Freie RKP-Auswahl, revisionsgebundene Vorschau und konkrete Freigaben        |
+| [0031](0031-sonderfertigkeiten-und-schema-v9.md)         | akzeptiert | SF-Wirkungen, Erwerbsstaffeln, Schema v9 und Heldendatei v6                  |
+| [0033](0033-handwerker-referenzpfad-und-schema-v11.md)   | akzeptiert | Vollständiger Handwerker-Teilpfad, Pflichtwahlen und Schema v11              |
+| [0034](0034-talentkampfwerte-und-aufteilung.md)          | akzeptiert | Explizite AT-/PA-Aufteilung und getrennte Kampftabellen                      |
+| [0035](0035-quelllokale-paket-sf-aenderungen.md)         | akzeptiert | Quelllokale SF-Ersetzungen und Entfernungen mit Schema 12                    |
+| [0036](0036-lokale-mcp-steuerung.md)                     | akzeptiert | Lokale MCP-Werkzeuge an derselben Heldensitzung mit Vorschau und Revision    |
+| [0037](0037-kontextgebundene-paket-sf-auswahl.md)        | akzeptiert | Quellengebundene Kontextwahl für Paket-SF mit Schema 13                      |
+| [0041](0041-sprach-und-schriftgebundene-paketwahl.md)    | akzeptiert | Quellgebundene Fremdsprachen und abhängige Schriftwahlen mit Schema 17       |
+| [0042](0042-grundausruestung-mit-mengen-und-wahlen.md)   | akzeptiert | Paketgrundausrüstung mit Mengen und abhängigen Wahlen in Schema 18           |
+| [0043](0043-besitzwahl-mit-vorteil.md)                   | akzeptiert | Vorteilsgebundene Besitzwahl mit Variantenerweiterung und Freigabe           |
+| [0047](0047-oeffentliche-testverteilung.md)              | akzeptiert | Begrenzter öffentlicher Testerdownload und private Quellen                   |
+| [0048](0048-sichere-abhaengigkeiten.md)                  | akzeptiert | Sicherheitsupdates und geprüfte Abhängigkeiten für Anwendung und Tests       |
+| [0049](0049-testversion-0-1-1.md)                        | akzeptiert | Neue Testausgabe mit aktuellen Abhängigkeiten und unveränderten Regelquellen |

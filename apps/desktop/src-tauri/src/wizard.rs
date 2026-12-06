@@ -31,7 +31,7 @@ use tauri::{path::BaseDirectory, Manager};
 
 const RULEPACK_ENV: &str = "HELDENPROGRAMM_RULEPACK";
 #[cfg(feature = "private-release")]
-const PRIVATE_RULEPACK_RESOURCE: &str = "regeldaten/dsa-4.1-wdh3-0.2.0-alpha.4.rulepack.json";
+const PRIVATE_RULEPACK_RESOURCE: &str = "regeldaten/dsa-4.1-wdh3-0.2.0-alpha.34.rulepack.json";
 const MAX_RULEPACK_BYTES: u64 = 64 * 1024 * 1024;
 
 pub struct WizardSitzung {
