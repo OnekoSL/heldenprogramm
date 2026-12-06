@@ -255,9 +255,9 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
-Der aktuelle Arbeitsstand ist Schema 28 / alpha.53. Die historische Abnahme vom
+Der aktuelle Arbeitsstand ist Schema 28 / alpha.54. Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
-sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha53 starten.bat`
+sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha54 starten.bat`
 öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
 Gladiatorenstil ergänzt jetzt die Ersatzverbilligung um eine ausdrückliche
 Wahl zwischen Raufen und Ringen für eine einzelne Stilkenntnis. Alpha.50 berechnet
@@ -268,11 +268,13 @@ Bornländisch, Hruruzat und Mercenario. Alpha.53 vervollständigt die
 Dschungelstämme-Pflichtgrundlagen, die drei Kulturvarianten und die belegten
 Professionswege für bestimmte Hruruzat-Druckwerte bei vollständigen Eingaben.
 Ein begrenzter generischer Gaben-Lebenszyklus ergänzt dafür den Fachkern;
-Schema und Dateiformate bleiben unverändert. Alle 49 aktuellen privaten
-Fachfälle, vier Originalpaket-Gegentests und beide Gesamtchecks sind bestanden.
+Schema und Dateiformate bleiben unverändert. Zur Alpha.53-Abnahme sind alle 49 privaten
+Fachfälle, vier Originalpaket-Gegentests und beide Gesamtchecks bestanden.
 Die drei gezielten Windows-Fälle einschließlich Dateirundlauf und PDF-Export
 sind abgenommen; drei Kampfansichten und alle sechs PDF-Seiten wurden
-visuell geprüft. Zusätzliche Kampfoptionen, weitere
+visuell geprüft. Alpha.54 ergänzt den Hammerfaust-Kulturrabatt für Thorwal
+und die erbende Variante Binnenland mit dem vorhandenen Fachkern. Erwerb,
+Voraussetzungen und übrige offene Kulturregeln bleiben getrennt. Zusätzliche Kampfoptionen, weitere
 Stilvergaben und die vollständige RKP-Freigabe bleiben offen.
 Die folgenden Abschnitte dokumentieren den Verlauf;
 ihre damaligen Restgrenzen werden durch die jeweils späteren Schritte ergänzt.

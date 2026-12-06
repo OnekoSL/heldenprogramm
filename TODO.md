@@ -189,9 +189,9 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-12-01. `CORE-005` bleibt die einzige Aufgabe mit Status
+Stand: 2026-12-06. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 28 / 0.2.0-alpha.53**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 28 / 0.2.0-alpha.54**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -204,10 +204,12 @@ Unauer Schule und Hammerfaust sowie ihre Kombination mit Gladiatorenstil.
 Alpha.52 ergänzt Bornländisch, Hruruzat und Mercenario und damit die
 AT-/PA-Stilboni aller sechs waffenlosen WdH3-Stile. Alpha.53 ergänzt die
 Dschungelstämme-Pflichtgrundlagen mit drei Varianten und Professionszugängen
-sowie den Lebenszyklus merkmalgebundener Gaben. Alle 49 aktuellen privaten
-Fachfälle, vier Originalpaket-Gegentests und beide Gesamtchecks sind
+sowie den Lebenszyklus merkmalgebundener Gaben. Zur Alpha.53-Abnahme sind alle 49 privaten
+Fachfälle, vier Originalpaket-Gegentests und beide Gesamtchecks
 bestanden. Die drei gezielten Windows-Fälle mit Dateirundlauf und PDF-Export
-sowie drei Kampfansichten und sechs PDF-Seiten sind abgenommen.
+sowie drei Kampfansichten und sechs PDF-Seiten sind abgenommen. Alpha.54
+bindet Hammerfaust einmal als Kulturrabatt an Thorwal, einschließlich
+Binnenland. Die übrigen offenen Kulturregeln bleiben sichtbar.
 Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
@@ -218,13 +220,16 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha53 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha54 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
 **Nächster Schritt:** Weitere automatische und verbilligte Stilvergaben
-in RKP-Paketen quellengebunden ergänzen. Die Alpha.53-Abnahme bestätigt
+in RKP-Paketen quellengebunden ergänzen; als nächster begrenzter Quellenabgleich
+bieten sich die Hruruzat-Zuordnungen von Darna, Miniwatu, Tocamuyac und den
+Verlorenen Stämmen an. Die Thorwal-/Binnenland-Verbilligung ist in Alpha.54
+gebunden. Die Alpha.53-Abnahme bestätigt
 positiven Hruruzat-Druck, Unvollständigkeitskontrolle und Ringen-Dreifachdeckel;
 die unveränderte Alpha.52-Datei behält geprüft ihre historische Drucksperre.
 Zusätzliche Kampfoptionen und weitere offene Merkmalsdefinitionen sind
@@ -1928,3 +1933,46 @@ Die zugehörige Codebindung steht im privaten Regelwerk in `qa/upstream-code.jso
 Quellenbefund, Fallumfang und Ergebnisse
 stehen im privaten Nachweis `regelwerk/qa/gladiatorenstil.md`.
 CORE-005 bleibt `in-progress`.
+
+### Hammerfaust für Thorwal und Binnenland (2026-12-06)
+
+`0.2.0-alpha.54` bindet die vorhandene Hammerfaust-Definition als verbilligtes
+Angebot an Thorwal. Binnenland erbt dasselbe Angebot genau einmal; seine
+Geländekunde-Ersetzung beeinflusst diesen Rabatt nicht. Die vorhandene
+Preislogik berechnet 75 AP beziehungsweise 2 GP. Ein eigener Erwerb bleibt
+nötig; der AT-/PA-Bonus auf Raufen wirkt erst ab TaW 7. Mit Schlangenmensch
+kumuliert die Vergünstigung auf gerundet 38 AP beziehungsweise 1 GP.
+
+Ein Wechsel nach Binnenland erhält den Rabatt. Beim Wechsel in eine andere
+Kultur bleibt der eigene Kauf bestehen und wird mit dem dort gültigen Preis
+neu berechnet. Wiederholte Auswertung und Dateirundlauf dürfen weder Rabatt,
+Kenntnis noch Bonus vervielfachen. Historische Alpha.53-Dateien behalten mit
+ihrem Originalpaket den bisherigen Preis; erst ein ausdrücklicher Paketwechsel
+bindet die neuen Daten.
+
+Die Umsetzung benötigt keine Änderung an Fachkern oder Oberfläche. Schema 28,
+Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben unverändert.
+`RKP-Alpha54 starten.bat` startet das neue Paket mit der bestehenden Anwendung.
+Thorwals automatische Merkmale, Kulturkunde, bedingte Professionszugänge und
+die Binnenland-Handwerkswahl sind weitere Aufgaben. Die Druckprojektion weist
+wegen dieser offenen Grundlagen weiterhin unbekannte Endwerte aus.
+
+Der Alpha.54-Teilnachweis ist bestätigt:
+
+- 33 gezielte private Rust-Fälle bestehen: sechs neue aktuelle Thorwal-Fälle,
+  ein Gegentest mit dem Originalpaket Alpha.53, 21 bestehende Geländekunde-
+  Ersetzungsfälle und fünf bestehende Unauer-/Hammerfaust-Stilfälle.
+- `pnpm check` im Regelwerk besteht vollständig mit Exitcode 0: 412 Node-Tests,
+  39 Dokumente und 631 Links, 2.525 YAML-Dokumente, 172 ursprüngliche
+  Spezifikationsfälle und zwei bytegleiche Paketbuilds.
+- Im Code-Repository sind nur Dokumentation und Starter geändert.
+  Formatprüfung und `pnpm e2e:boundary:check` bestehen; die Zielpfade des
+  Starters sind vorhanden. Ein erneuter Desktop-Build oder Windows-/PDF-
+  Sichtnachweis gehört nicht zu diesem begrenzten Datenauftrag.
+- Die Originalpakete Alpha.49 bis Alpha.53 und die Binnenland-Variantendatei
+  sind bytegleich erhalten. Das strenge RKP-Vollständigkeitsgate meldet
+  weiterhin 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.
+
+Der private Nachweis mit Quellen, Prüffällen, Paketprüfsummen und Protokollen
+steht in `regelwerk/qa/thorwal-hammerfaust.md`; die gemeinsame Codebindung
+in `regelwerk/qa/upstream-code.json`. CORE-005 bleibt `in-progress`.
