@@ -6,14 +6,15 @@ plattformunabhängig.
 
 ## Öffentliche Testversion für Windows
 
-[Testversion v0.1.0 herunterladen](https://github.com/OnekoSL/heldenprogramm/releases/tag/v0.1.0)
+[Testversion v0.1.1 herunterladen](https://github.com/OnekoSL/heldenprogramm/releases/tag/v0.1.1)
 – wahlweise als Installer oder portables ZIP, jeweils mit Prüfsummen.
 
-Der Download enthält den bisherigen geprüften Stand vom 2. September 2026 mit
-Regelpaket `0.1.0-alpha.1` und Schema 2. Er unterstützt den nichtmagischen
-Referenzpfad Mittelländer → Mittelländische Städte → Handwerker/Handwerkerin,
-lokale Heldendateien und den lesenden HLD-Import. Die neueren Entwicklungsstände
-aus diesem README sind noch nicht Bestandteil dieses Downloads.
+Die Testversion `0.1.1` enthält die aktualisierten Abhängigkeiten und das
+Regelpaket `0.2.0-alpha.34` mit Schema 23. Sie bietet lokale Heldendateien,
+lesenden HLD-Import, PDF-Ausgabe und die lokale MCP-Anbindung. Die vollständige
+fachliche Freigabe aller Rassen, Kulturen und Professionen steht weiterhin aus;
+der verfügbare Katalog ist keine Zusicherung vollständig geprüfter Erstellungswege.
+Das historische Release `v0.1.0` bleibt unverändert erhalten.
 
 Das Regelpaket ist enthalten; ein Zugriff auf das private Regelwerk-Repository
 ist nicht erforderlich. Installer und ZIP sind nicht digital signiert. Vor dem
@@ -24,7 +25,7 @@ Bitte mit Testhelden oder Kopien arbeiten.
 [Fehler melden](https://github.com/OnekoSL/heldenprogramm/issues/new/choose).
 Sicherheitsprobleme bitte über den vertraulichen Meldeweg in [SECURITY.md](SECURITY.md)
 melden. Keine privaten Heldendateien oder persönlichen Daten öffentlich anhängen.
-Die begrenzte Veröffentlichung ist in [ADR 0047](docs/adr/0047-oeffentliche-testverteilung.md)
+Die begrenzte Veröffentlichung ist in [ADR 0049](docs/adr/0049-testversion-0-1-1.md)
 dokumentiert; Quellen und interne Arbeitsdaten bleiben privat.
 
 ## Projektstatus
@@ -32,7 +33,7 @@ dokumentiert; Quellen und interne Arbeitsdaten bleiben privat.
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
 Regeldaten-Pipeline**, **M2 – Domänenkern**, **M3 – Heldenerstellung** und
 **M4 – Lokale Daten und Altimport** sowie **M5 – Private v0.1** sind
-abgeschlossen. Die bisher private Windows-Ausgabe `v0.1.0` wird nach ausdrücklicher
+abgeschlossen. Die Windows-Ausgabe `v0.1.1` wird nach ausdrücklicher
 Freigabe als öffentliche Testversion bereitgestellt. Die stabile Zielreihenfolge steht
 in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
@@ -99,7 +100,8 @@ Die Architekturentscheidungen sind unter [docs/adr](docs/adr) dokumentiert.
 Der begrenzte CORE-005-Referenzpfad verwendet den ausdrücklich gewählten Beruf
 Schreiner/Tischler und das separate Arbeitsregelpaket `0.2.0-alpha.9`.
 `Handwerker-Referenz starten.bat` startet diesen Prüfstand; der normale
-Start und private Release behalten ihr bisheriges Standardpaket.
+Entwicklungsstart und historische Paketbindungen bleiben davon getrennt.
+Die Testausgabe `0.1.1` bündelt den aktuellen Quellenstand `0.2.0-alpha.34`.
 Haupt-/Hilfstalente, Waffenwahl, Ortskenntnis und Aufenthaltsbelege sind
 explizite Eingaben. Die noch offene allgemeine RKP-Abnahme wird dadurch
 nicht ersetzt. Einzelheiten stehen in [ADR 0033](docs/adr/0033-handwerker-referenzpfad-und-schema-v11.md).
@@ -163,12 +165,12 @@ Anwendung; [ADR 0036](docs/adr/0036-lokale-mcp-steuerung.md) beschreibt die Gren
 
 - Windows 10 oder neuer mit Microsoft Edge WebView2
 - Microsoft C++ Build Tools mit „Desktopentwicklung mit C++“
-- Node.js 24.19 LTS (siehe `.node-version`)
+- Node.js 24.22 LTS (siehe `.node-version`)
 - pnpm 11.19
 - Rust 1.93.1 für `x86_64-pc-windows-msvc`
 
 Node-, pnpm- und Rust-Versionen sind im Repository festgeschrieben. Eine
-Node-Version außerhalb von 24.19.x wird wegen `engine-strict` abgelehnt.
+Node-Version außerhalb von 24.22.x wird wegen `engine-strict` abgelehnt.
 
 ## Workspace
 
@@ -201,7 +203,7 @@ Die Desktop-Anwendung benötigt das separat gebaute private Regelpaket. Für die
 Entwicklung wird ausschließlich ein absoluter Pfad akzeptiert:
 
 ```powershell
-$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.4.rulepack.json").Path
+$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.34.rulepack.json").Path
 ```
 
 ```powershell
@@ -258,7 +260,7 @@ Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 | `pnpm rust:clippy`            | Clippy für alle Targets und Features      |
 | `pnpm test:rust`              | Rust-Unit-Tests                           |
 | `pnpm e2e:boundary:check`     | Ausschluss der E2E-Instrumentierung       |
-| `pnpm release:versions:check` | Einheitliche App-Version `0.1.0`          |
+| `pnpm release:versions:check` | Einheitliche App-Version `0.1.1`          |
 | `pnpm release:boundary:check` | Datenfreier normaler Produktionsbuild     |
 
 ## Private Windows-Auslieferung
@@ -280,7 +282,8 @@ Der Installer verwendet NSIS, installiert ohne Administratorrechte nur für den
 aktuellen Benutzer und bringt die vollständige WebView2-Offline-Laufzeit mit.
 MSI, Updater und Codesignatur gehören nicht zu v0.1. Das private
 Release-Handbuch und die Prüfsummen liegen zusammen mit den Binärdateien im
-weiterhin privaten Regelwerk-Release.
+privaten Regelwerk. Für die freigegebene Testausgabe werden ausschließlich
+die vier geprüften Release-Dateien im öffentlichen Code-Repository angeboten.
 
 Die private Windows-Abnahme wird aus dem Regel-Repository gestartet. Sie baut
 ein temporäres Regelpaket sowie eine ausschließlich für den Test
@@ -551,7 +554,7 @@ Einrichtung, Voraussetzungen, Start und Stopp stehen im
 [Windows-Runner-Handbuch](docs/windows-runner.md).
 Der Workflow liest ausschließlich dieses Code-Repository und lädt weder die
 erzeugte EXE noch private Regeldaten als Artefakt hoch. Bei einem Fehler sollte
-zuerst das im Workflow genannte Einzelgate lokal mit Node 24.19 und den
+zuerst das im Workflow genannte Einzelgate lokal mit Node 24.22 und den
 festgeschriebenen Lockfiles wiederholt werden.
 
 ## Repository-Grenzen
