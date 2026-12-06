@@ -49,6 +49,9 @@ mod paket_sf_alternativen;
 #[path = "kulturkontext_sf_tests.rs"]
 mod kulturkontext_sf;
 
+#[path = "kulturwahlgruppen_tests.rs"]
+mod kulturwahlgruppen;
+
 fn paket() -> Regelpaket {
     serde_json::from_slice(include_bytes!("../tests/fixtures/neutral.rulepack.json")).unwrap()
 }

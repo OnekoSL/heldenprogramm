@@ -191,7 +191,7 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 Stand: 2026-12-06. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 28 / 0.2.0-alpha.54**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 29 / 0.2.0-alpha.55**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -209,7 +209,10 @@ Fachfälle, vier Originalpaket-Gegentests und beide Gesamtchecks
 bestanden. Die drei gezielten Windows-Fälle mit Dateirundlauf und PDF-Export
 sowie drei Kampfansichten und sechs PDF-Seiten sind abgenommen. Alpha.54
 bindet Hammerfaust einmal als Kulturrabatt an Thorwal, einschließlich
-Binnenland. Die übrigen offenen Kulturregeln bleiben sichtbar.
+Binnenland. Alpha.55 ergänzt die Thorwal-Pflichtgrundlagen, bedingte
+Professionszugänge, die ausdrückliche Binnenland-Handwerkswahl und Jähzorn 6
+der Rasse Thorwaler. Vollständige Pflichtangaben liefern bestimmte Druckwerte;
+fehlende oder ungültige Handwerkswahlen bleiben sichtbar.
 Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
@@ -220,7 +223,7 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha54 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha55 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
@@ -229,7 +232,7 @@ Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 in RKP-Paketen quellengebunden ergänzen; als nächster begrenzter Quellenabgleich
 bieten sich die Hruruzat-Zuordnungen von Darna, Miniwatu, Tocamuyac und den
 Verlorenen Stämmen an. Die Thorwal-/Binnenland-Verbilligung ist in Alpha.54
-gebunden. Die Alpha.53-Abnahme bestätigt
+gebunden und ihre Pflichtgrundlagen sind in Alpha.55 ergänzt. Die Alpha.53-Abnahme bestätigt
 positiven Hruruzat-Druck, Unvollständigkeitskontrolle und Ringen-Dreifachdeckel;
 die unveränderte Alpha.52-Datei behält geprüft ihre historische Drucksperre.
 Zusätzliche Kampfoptionen und weitere offene Merkmalsdefinitionen sind
@@ -1976,3 +1979,56 @@ Der Alpha.54-Teilnachweis ist bestätigt:
 Der private Nachweis mit Quellen, Prüffällen, Paketprüfsummen und Protokollen
 steht in `regelwerk/qa/thorwal-hammerfaust.md`; die gemeinsame Codebindung
 in `regelwerk/qa/upstream-code.json`. CORE-005 bleibt `in-progress`.
+
+### Thorwal-Pflichtgrundlagen und Binnenland-Druck (2026-12-06)
+
+`0.2.0-alpha.55` ergänzt Aberglaube 5, kostenlose Kulturkunde (Thorwal),
+die sechs belegten Professionskategorien mit Ork-Bedingungen, Seltenheit und
+Ausschlüssen sowie Binnenlands ausdrückliche Wahl von zwei verschiedenen
+Handwerken aus neun Optionen mit jeweils +1. Die Rasse Thorwaler erhält den
+enthaltenen Jähzorn 6. Die Punktmerkmale erzeugen keine zusätzliche GP-Gutschrift.
+Bestehende Variantenwerte, Geländekunde-Ersetzung und der einmalige
+Hammerfaust-Rabatt bleiben erhalten. Erwerb und Einsetzbarkeit bleiben getrennt.
+
+Schema 29 ergänzt Talentwahlgruppen an Kulturvarianten mit eigenem Ursprung.
+Nur gültige aktive Varianten liefern Angebote und vollständige gültige Wahlen
+ihre Boni. Variantenverlust entfernt die Folgeentscheidung; eigener Erwerb
+bleibt erhalten. Wizard und Druck verwenden dieselben Endwerte. Fehlende,
+doppelte, überzählige oder fremde Handwerkswahlen liefern keine Teilboni und
+bleiben auch im Druck sichtbar. [ADR 0046](docs/adr/0046-kulturvarianten-talentwahlen.md)
+beschreibt den Vertrag. Reader lesen Schema 7–29; Heldendatei 6, Paketformat 2
+und Druckvertrag 1 bleiben unverändert.
+
+Die Quellen WdH3 S.26, 39, 58–59 und 276 sind vollständig gesichtet.
+Der private Nachweis `regelwerk/qa/thorwal-grundlagen.md` bindet die Daten,
+Prüffälle und Artefakte. Originalpakete bleiben unverändert; eine Alpha.54-Datei
+erhält erst nach ausdrücklichem Paketwechsel die neuen Regeln. Binnenland
+benötigt dann die neue Handwerkswahl. `RKP-Alpha55 starten.bat` öffnet den
+aktuellen Arbeitsstand.
+
+Weitere freiwillige Merkmalsdefinitionen und vollständige Thorwal-Referenzhelden
+über alle zwölf Schritte bleiben offen. Die begrenzten Fach- und Druckfälle
+sind keine vollständige RKP-Abnahme. Als nächste Stilzuordnungen stehen
+Hruruzat bei Darna, Miniwatu, Tocamuyac und Verlorenen Stämmen an.
+
+Der Alpha.55-Teilnachweis bestätigt:
+
+- 45 gezielte private Rust-Fälle: acht Thorwal-Grundlagenfälle einschließlich
+  Original Alpha.54, sieben bisherige Thorwal-Rabattfälle einschließlich
+  Original Alpha.53 und 30 bestehende Dschungelstämme-, Geländekunde- und
+  Unauer-/Hammerfaust-Fälle. Vier neutrale Tests sichern den neuen Vertrag.
+- `pnpm check` im Regelwerk besteht vollständig: 417 Node-Tests, 39 Dokumente,
+  632 Links, 2.526 YAML-Dokumente, 172 ursprüngliche Spezifikationsfälle und
+  zwei bytegleiche Paketbuilds.
+- `pnpm check` im Code-Repository besteht vollständig einschließlich des
+  normalen Desktop-Builds: 374 Rust-Tests, 80 Web-Tests und 571 Schemas mit
+  1.132 gültigen und 1.739 ungültigen Fixtures. Die Produktions- und
+  Release-Grenzen sind geprüft; der Build enthält keine WDIO-Instrumentierung.
+- Drei Windows-Fälle bestehen mit tatsächlicher Binnenland-Handwerkswahl,
+  Speicherung, Wiederöffnung und PDF-Export. Drei Kampfansichten, die
+  Handwerksauswahl und alle sechs PDF-Seiten wurden visuell geprüft.
+  Raufen zeigt in beiden positiven Fällen AT 13 / PA 12, Ringen AT 10 / PA 9;
+  ohne Handwerkswahl bleiben die Druckwerte unbekannt.
+- Die Originalpakete Alpha.49–54 sind bytegleich erhalten. Das gesonderte
+  strenge RKP-Gate bleibt mit 0 fehlenden und 724 nicht vollständig
+  freigegebenen Quellpaketen offen. CORE-005 bleibt `in-progress`.

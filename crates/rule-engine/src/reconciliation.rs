@@ -538,6 +538,7 @@ pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<
     ergebnis.extend(super::regionale_sprachschriftwahl::angebote(held, paket));
     ergebnis.extend(super::grundausruestung::angebote(held, paket));
     ergebnis.extend(super::punktmerkmale::angebote(held, paket));
+    ergebnis.extend(super::kulturvarianten::talentwahlen(held, paket));
     ergebnis
 }
 
@@ -591,6 +592,7 @@ fn sammle_aktive_wahlgruppen(
     }
     for angebot in super::talentumverteilung::angebote(held, paket)
         .into_iter()
+        .chain(super::kulturvarianten::talentwahlen(held, paket))
         .chain(super::punktmerkmale::angebote(held, paket))
         .chain(super::sprachschriftwahl::angebote(held, paket))
         .chain(super::regionale_sprachschriftwahl::angebote(held, paket))

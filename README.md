@@ -16,13 +16,13 @@ in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
 Kultur und Profession. Alle 724 Quellpakete sind adressierbar, ihre vollständige
 fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der aktuelle
-Arbeitsstand ist **Schema 28 / `0.2.0-alpha.54`**. Die historische Alpha.48-Abnahme vom 2026-11-24
+Arbeitsstand ist **Schema 29 / `0.2.0-alpha.55`**. Die historische Alpha.48-Abnahme vom 2026-11-24
 führt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade zum regelkonformen
 Abschluss einschließlich Speicherung und Wiederöffnung. Der begrenzte
 Handwerkerpfad und die lokale MCP-Steuerung sind ebenfalls abgenommen.
 Der aktuelle Prüfstand steht in [TODO.md](TODO.md).
 
-`RKP-Alpha54 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha55 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Alpha.49 ergänzt **Gladiatorenstil mit ausdrücklicher Wahl zwischen Raufen
 und Ringen** als weitere passende Ersatzverbilligung. Die Talentfestlegung
@@ -41,7 +41,13 @@ Die drei gezielten Windows-Fälle einschließlich Dateirundlauf und PDF-Export
 sind abgenommen; drei Kampfansichten und alle sechs PDF-Seiten wurden
 visuell geprüft. Alpha.54 bindet Hammerfaust als verbilligtes Angebot an Thorwal
 und die erbende Variante Binnenland. Erwerb und wirksamer Stilbonus bleiben
-getrennt; die weiteren Kulturregeln sind noch offen. Weitere Stilmechaniken und die vollständige
+getrennt. Alpha.55 ergänzt Aberglaube 5, Kulturkunde, die belegten
+Professionszugänge und die ausdrückliche Binnenland-Wahl von zwei verschiedenen
+Handwerken mit jeweils +1. Die Rasse Thorwaler erhält ihren enthaltenen Jähzorn 6.
+Bei vollständigen Pflichtangaben erscheinen die Kampfendwerte samt erworbenem
+Hammerfaust-Bonus auch im Druck. Schema 29 ergänzt dafür Talentwahlen an
+Kulturvarianten; fehlende Wahlen liefern weiterhin unbekannte Druckwerte.
+Weitere freiwillige Merkmalsdefinitionen, Stilmechaniken und die vollständige
 Bindung aller RKP-Vergaben bleiben gesonderte Aufgaben.
 
 Der historische begrenzte Fernhändler-Arbeitsstand verwendet Schema 14 / alpha.12.
@@ -228,11 +234,11 @@ Umgebungsvariable im eingeschränkten Altbestandsmodus.
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
 bisherige Standardpaket `0.2.0-alpha.4` im benachbarten Regelwerk-Repository.
-`RKP-Alpha54 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.54`.
+`RKP-Alpha55 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.55`.
 `RKP-Alpha48 starten.bat` bleibt für den historischen Konsolidierungsstand erhalten.
 Fehlt die EXE, nennt der normale Starter den Buildbefehl und beendet sich;
 fehlt sein Regelpaket, startet er den eingeschränkten Altbestandsmodus.
-Der aktuelle private Paketbau erzeugt alpha.54; ein vorhandenes alpha.4-Paket
+Der aktuelle private Paketbau erzeugt alpha.55; ein vorhandenes alpha.4-Paket
 bleibt für den normalen Starter erhalten. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
@@ -338,12 +344,12 @@ Prüfsummenmanifest werden erzeugt mit:
 pnpm rules:schema:generate
 ```
 
-Der aktuelle Vertrag verwendet `schema_version: 28`. Der Reader akzeptiert
-die Versionen 7 bis 28. Jede YAML-Datei enthält genau einen Eintrag mit
+Der aktuelle Vertrag verwendet `schema_version: 29`. Der Reader akzeptiert
+die Versionen 7 bis 29. Jede YAML-Datei enthält genau einen Eintrag mit
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
 `ausstehend`. Das Repository enthält auch die historischen Schema-Snapshots v1
-bis v27. Das private Regel-Repository übernimmt den aktuellen v28-Snapshot bytegleich und
+bis v28. Das private Regel-Repository übernimmt den aktuellen v29-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
@@ -404,6 +410,9 @@ Bindung, Erwerb und Kompatibilität. Schema v28 ergänzt typisierte waffenlose
 Stilboni mit explizitem Talentbezug und Wirkungen der gewählten SF-Variante.
 [ADR 0045](docs/adr/0045-waffenlose-stilboni-und-variantenwirkungen.md) beschreibt
 die gemeinsame Berechnung und die unveränderten historischen Snapshots.
+Schema v29 ergänzt Talentwahlen aktiver Kulturvarianten mit eigenem Ursprung.
+[ADR 0046](docs/adr/0046-kulturvarianten-talentwahlen.md) beschreibt gültige
+Entscheidungen, Variantenverlust und historische Paketbindungen.
 
 Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
 Crate. Paketformat v2 beschreibt Manifest, alle 22 Katalogmaps, Referenzindex und die
@@ -586,7 +595,7 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
 
-Der Arbeitsstand Schema 28 / alpha.54 umfasst die nachfolgend beschriebenen
+Der Arbeitsstand Schema 29 / alpha.55 umfasst die nachfolgend beschriebenen
 Ausbauschritte sowie die Hirten- und Novadi-Profile, Beni Dervez, die zusätzliche
 Ausbildung der Novadischen Sharisad und die Wüstenkrieger-/Achmad’Sunni-Regeln.
 Für die sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade sind Startalter,

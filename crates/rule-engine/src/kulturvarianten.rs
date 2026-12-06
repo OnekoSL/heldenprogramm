@@ -1,5 +1,29 @@
 use super::*;
 
+pub(super) fn talentwahlen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Paketwahlangebot> {
+    wirksame_auswahl(held, paket)
+        .into_iter()
+        .filter(|(art, id)| {
+            *art == Katalogart::Kulturvariante
+                && heldenprogramm_rule_data::kulturvarianten_wahlgruppen_gueltig(paket, id)
+        })
+        .flat_map(|(_, id)| {
+            let ursprung = heldenreferenz_aus_index(paket, Katalogart::Kulturvariante, &id);
+            paket.kataloge.kulturvariante[&id]
+                .wahlgruppen
+                .iter()
+                .filter_map(move |gruppe| {
+                    Some(Paketwahlangebot {
+                        ursprung: ursprung.clone()?,
+                        gruppe: gruppe.clone(),
+                        titel: None,
+                    })
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 pub(super) fn gepruefte_kulturvariante(paket: &Regelpaket, id: &KatalogId) -> bool {
     paket
         .referenzindex

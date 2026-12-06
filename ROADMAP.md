@@ -255,9 +255,9 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
-Der aktuelle Arbeitsstand ist Schema 28 / alpha.54. Die historische Abnahme vom
+Der aktuelle Arbeitsstand ist Schema 29 / alpha.55. Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
-sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha54 starten.bat`
+sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha55 starten.bat`
 öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
 Gladiatorenstil ergänzt jetzt die Ersatzverbilligung um eine ausdrückliche
 Wahl zwischen Raufen und Ringen für eine einzelne Stilkenntnis. Alpha.50 berechnet
@@ -274,7 +274,12 @@ Die drei gezielten Windows-Fälle einschließlich Dateirundlauf und PDF-Export
 sind abgenommen; drei Kampfansichten und alle sechs PDF-Seiten wurden
 visuell geprüft. Alpha.54 ergänzt den Hammerfaust-Kulturrabatt für Thorwal
 und die erbende Variante Binnenland mit dem vorhandenen Fachkern. Erwerb,
-Voraussetzungen und übrige offene Kulturregeln bleiben getrennt. Zusätzliche Kampfoptionen, weitere
+Voraussetzungen und Rabatt bleiben getrennt. Alpha.55 ergänzt Thorwals
+Aberglaube 5, Kulturkunde, bedingte Professionszugänge, zwei ausdrücklich
+gewählte Binnenland-Handwerke je +1 sowie Jähzorn 6 der Rasse Thorwaler.
+Schema 29 bindet Talentwahlen an Kulturvarianten; vollständige Pflichtangaben
+liefern bestimmte Druckwerte, fehlende Wahlen weiterhin unbekannte Werte.
+Zusätzliche Kampfoptionen, weitere
 Stilvergaben und die vollständige RKP-Freigabe bleiben offen.
 Die folgenden Abschnitte dokumentieren den Verlauf;
 ihre damaligen Restgrenzen werden durch die jeweils späteren Schritte ergänzt.

@@ -77,7 +77,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 28))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 29))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -102,6 +102,7 @@ impl Schemaversion {
     pub const V26: Self = Self(26);
     pub const V27: Self = Self(27);
     pub const V28: Self = Self(28);
+    pub const V29: Self = Self(29);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -136,7 +137,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
             26 => Ok(Self::V26),
             27 => Ok(Self::V27),
             28 => Ok(Self::V28),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 28 sein")),
+            29 => Ok(Self::V29),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 29 sein")),
         }
     }
 }
@@ -855,6 +857,10 @@ datenstruktur! { pub struct Kulturvariante {
     pub konflikte: BTreeSet<KatalogId>,
     pub kombinationsstatus: Kombinationsstatus,
     pub operationen: Vec<Paketoperation>,
+    /// Zusätzliche Talentwahlen dieser Variante, mit eigenem Paketursprung.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub wahlgruppen: Vec<Wahlgruppe>,
     pub quelle: Quellenreferenz,
 } }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
@@ -1671,7 +1677,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v28() {
+    fn schema_version_akzeptiert_v7_bis_v29() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1760,7 +1766,11 @@ mod tests {
             serde_json::from_str::<Schemaversion>("28").unwrap(),
             Schemaversion::V28
         );
-        assert!(serde_json::from_str::<Schemaversion>("29").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("29").unwrap(),
+            Schemaversion::V29
+        );
+        assert!(serde_json::from_str::<Schemaversion>("30").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

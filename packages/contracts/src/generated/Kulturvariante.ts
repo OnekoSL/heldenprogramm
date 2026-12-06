@@ -5,5 +5,10 @@ import type { Kombinationsstatus } from "./Kombinationsstatus";
 import type { Paketoperation } from "./Paketoperation";
 import type { Quellenreferenz } from "./Quellenreferenz";
 import type { RkpAuswahlmetadaten } from "./RkpAuswahlmetadaten";
+import type { Wahlgruppe } from "./Wahlgruppe";
 
-export type Kulturvariante = { auswahlmetadaten?: RkpAuswahlmetadaten | null, id: KatalogId, anzeig_name: string, basis_id: KatalogId, gp_aufschlag: number, voraussetzungen: Array<Bedingung>, konflikte: Array<KatalogId>, kombinationsstatus: Kombinationsstatus, operationen: Array<Paketoperation>, quelle: Quellenreferenz, };
+export type Kulturvariante = { auswahlmetadaten?: RkpAuswahlmetadaten | null, id: KatalogId, anzeig_name: string, basis_id: KatalogId, gp_aufschlag: number, voraussetzungen: Array<Bedingung>, konflikte: Array<KatalogId>, kombinationsstatus: Kombinationsstatus, operationen: Array<Paketoperation>,
+/**
+ * Zusätzliche Talentwahlen dieser Variante, mit eigenem Paketursprung.
+ */
+wahlgruppen?: Array<Wahlgruppe>, quelle: Quellenreferenz, };

@@ -1,12 +1,12 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Dokumentationsstand 2026-12-06: Schema 28 / alpha.54. Umsetzung begonnen am
+Dokumentationsstand 2026-12-06: Schema 29 / alpha.55. Umsetzung begonnen am
 2026-10-21. Vollständige RKP-Abnahme offen.
 
 ## Aktueller Abgleich
 
-Der aktuelle Arbeitsstand ist `0.2.0-alpha.54` mit Regeldatenschema 28;
-der Reader akzeptiert die Versionen 7 bis 28. Gladiatorenstil verbindet die
+Der aktuelle Arbeitsstand ist `0.2.0-alpha.55` mit Regeldatenschema 29;
+der Reader akzeptiert die Versionen 7 bis 29. Gladiatorenstil verbindet die
 ausdrückliche Talentfestlegung Raufen/Ringen mit einem wirksamen AT-/PA-Stilbonus
 für die erworbene, einsetzbare Kenntnis. Unauer Schule und Hammerfaust liefern
 ihre festen Talentboni über denselben Berechnungsweg. Alpha.52 ergänzt
@@ -21,8 +21,11 @@ Zur Alpha.53-Abnahme sind alle 49 privaten Fachfälle, vier Originalpaket-Gegent
 Gesamtchecks bestanden. Die drei gezielten Windows-Fälle einschließlich
 Dateirundlauf und PDF-Export sind abgenommen; drei Kampfansichten und alle
 sechs PDF-Seiten wurden visuell geprüft. Alpha.54 bindet Hammerfaust einmal
-als Kulturrabatt an Thorwal, einschließlich Binnenland; die übrigen offenen
-Grundlagen dieser Kultur bleiben eigene Fachaufträge.
+als Kulturrabatt an Thorwal, einschließlich Binnenland. Alpha.55 ergänzt
+die Pflichtgrundlagen, Professionszugänge und zwei ausdrücklich gewählte
+Binnenland-Handwerke sowie Jähzorn 6 der Rasse Thorwaler. Bei vollständigen
+Pflichtangaben erscheinen die Kampfendwerte auch im Druck. Fehlende Wahlen
+bleiben unbekannt; weitere freiwillige Merkmalsdefinitionen bleiben offen.
 Die historische Fach- und Windows-Abnahme von Alpha.48
 vom 2026-11-24 bestätigt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade
 mit regelkonformem Abschluss, Speicherung und Wiederöffnung. Die beiden
@@ -30,7 +33,7 @@ Gesamtchecks und 618 privaten Rust-Konformitätsfälle sind für diesen
 Abnahmestand dokumentiert. Spätere Konsolidierungsprüfungen stehen getrennt
 in [TODO.md](../../TODO.md).
 
-`RKP-Alpha54 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha55 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Die zusätzlichen Kampfoptionen und die vollständige Bindung der Stilvergaben
 in allen RKP-Paketen sind weiterhin gesondert auszuwerten und abzunehmen. Weitere offene
@@ -48,12 +51,12 @@ Ersetzungen/Entfernungen sind unten gesondert beschrieben.
 
 Das bedeutet noch keine vollständige freie RKP-Auswahl:
 
-| Bereich            | Vorhanden                                                                                                                                                                                                               | Noch offen                                                                                                                                                                                                                            |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                                                                         | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                                                |
-| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Ausrüstung, Besitz, Merkmalshinweise, Alterswahl und Ersatzverbilligung mit exklusiver Variantenwahl sowie variantenabhängige Stilboni in Schema 28 | Weitere RKP-Stilvergaben und Kampfoptionen, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                |
-| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                                                                           | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                                       |
-| Abnahme            | Technische Professionspfade sowie vollständige Referenzprüfungen für Handwerker, Fernhändler/Kauffahrer, beide Peraine-Noviziate und sechs Wüstenkrieger-/Achmad’Sunni-Pfade                                            | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade ersetzen nicht die sechs geforderten übergreifenden Gruppen. |
+| Bereich            | Vorhanden                                                                                                                                                                                                                                                | Noch offen                                                                                                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                                                                                                          | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                                                |
+| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Ausrüstung, Besitz, Merkmalshinweise, Alterswahl und Ersatzverbilligung mit exklusiver Variantenwahl sowie variantenabhängige Stilboni und Kulturvarianten-Talentwahlen in Schema 29 | Weitere RKP-Stilvergaben und Kampfoptionen, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                |
+| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                                                                                                            | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                                       |
+| Abnahme            | Technische Professionspfade sowie vollständige Referenzprüfungen für Handwerker, Fernhändler/Kauffahrer, beide Peraine-Noviziate und sechs Wüstenkrieger-/Achmad’Sunni-Pfade                                                                             | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade ersetzen nicht die sechs geforderten übergreifenden Gruppen. |
 
 Die historischen 539 technischen Pfade umfassten die 538 Quellprofile und den
 zusätzlichen Schreiner-Teilpfad. Der Arbeitskatalog enthält inzwischen außerdem
@@ -410,7 +413,7 @@ und des vollständigen Handwerker-Abschluss-/Datei-/Lade-/Druckrundlaufs.
 Der gesonderte Starter `RKP-Ersetzungen starten.bat` verwendet alpha.10;
 der bisherige Handwerker-Starter bleibt bei alpha.9.
 
-## Weitere RKP-Teilschritte bis alpha.54
+## Weitere RKP-Teilschritte bis alpha.55
 
 Der begrenzte Hirten-Teilauftrag ist mit Schema 13 / alpha.11 umgesetzt:
 quellengebundene Kontextangebote, getrennte Lernbelege, Rust-Auswertung,
@@ -567,6 +570,27 @@ Druckendwerte folgen daraus wegen der übrigen offenen Kulturregeln nicht.
 Der private Nachweis steht in `regelwerk/qa/thorwal-hammerfaust.md`;
 der aktuelle Prüfstatus in [TODO.md](../../TODO.md).
 
+### Thorwal-Pflichtgrundlagen und Binnenland-Talentwahl, alpha.55
+
+WdH3 S.26, 39, 58–59 und 276 belegen Aberglaube 5, die eigene Kulturkunde,
+die bedingten Professionszugänge, Binnenlands zwei verschiedene Handwerke
+mit jeweils +1 und den enthaltenen Jähzorn 6 der Rasse Thorwaler. Bestehende
+Variantenänderungen, Geländekunde-Ersetzung und ausdrücklicher Hammerfaust-
+Erwerb bleiben erhalten. Die neun Handwerksoptionen werden nicht vorgewählt.
+
+Schema 29 ergänzt dafür `Kulturvariante.wahlgruppen` mit eigenem Ursprung.
+Fachkern, Wizard und Abgleich verwenden die vorhandene Talentwahlauswertung;
+bei Variantenverlust entfällt der Beitrag samt Folgeentscheidung. Historische
+Pakete behalten ihre Werte bis zum ausdrücklichen Wechsel. Der Reader liest
+Schema 7–29; Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben erhalten.
+
+Die Drucklücke wird durch formalisierte Pflichtregeln geschlossen. Fehlende,
+doppelte oder ungültige Handwerkswahlen liefern keine Teilboni und sperren
+weiterhin bestimmte Druckendwerte. Der private Nachweis steht in
+`regelwerk/qa/thorwal-grundlagen.md`; aktuelle Prüfungen in [TODO.md](../../TODO.md).
+Dies ist keine Abnahme aller zwölf Erstellungsschritte jedes Thorwal-Profils
+oder eine Vollfreigabe der noch offenen RKP-Pakete.
+
 ## Verbindlicher Umfang
 
 Vollständiges WdH3-Angebot einschließlich Varianten, Pflichtprofilen, Paketwahlen,
@@ -650,7 +674,7 @@ Offen sind Auswahlpfade für jeden Eintrag und die erweiterte Windows-Abnahme de
 sechs geforderten Gruppen. Der Paketwechsel bietet geprüfte Pakete aus dem
 eingerichteten Paketverzeichnis an; diese Dateien bleiben dort unverändert.
 Der normale Starter bleibt beim bisherigen Standardpaket alpha.4;
-`RKP-Alpha54 starten.bat` wählt das Arbeitsregelpaket alpha.54 ausdrücklich.
+`RKP-Alpha55 starten.bat` wählt das Arbeitsregelpaket alpha.55 ausdrücklich.
 Das historische private Release bleibt unverändert. Ein unvollständiger
 Datenbestand wird nicht zum vollständigen WdH3-Standardpaket erklärt.
 CORE-005 bleibt daher `in-progress`.

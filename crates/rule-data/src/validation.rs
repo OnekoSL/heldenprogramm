@@ -163,6 +163,15 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
         }
     }
     for (id, variante) in &paket.kataloge.kulturvariante {
+        if !kulturvarianten_wahlgruppen_gueltig(paket, id) {
+            problem(
+                &mut probleme,
+                "KULTURVARIANTE_WAHLGRUPPEN_UNGUELTIG",
+                &format!("/kataloge/kulturvariante/{}/wahlgruppen", id.as_str()),
+                &variante.quelle,
+                "Talentwahlen benötigen Schema 29, eindeutige Gruppen und gültige Talentoptionen.",
+            );
+        }
         pruefe_operationen(
             &variante.operationen,
             &format!("/kataloge/kulturvariante/{}/operationen", id.as_str()),
@@ -197,6 +206,57 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     });
     probleme.dedup();
     probleme
+}
+
+/// Historische leere Listen bleiben unverändert; neue Talentwahlen sind an
+/// Paket- und Ursprungsschema gebunden und dürfen keine fremden Kataloge wählen.
+pub fn kulturvarianten_wahlgruppen_gueltig(
+    paket: &Regelpaket,
+    id: &heldenprogramm_domain::KatalogId,
+) -> bool {
+    let Some(v) = paket.kataloge.kulturvariante.get(id) else {
+        return false;
+    };
+    if v.wahlgruppen.is_empty() {
+        return true;
+    }
+    let mut ids = BTreeSet::new();
+    paket.manifest.schema_version.wert() >= 29
+        && paket
+            .referenzindex
+            .kulturvariante
+            .get(id)
+            .and_then(|i| i.ursprungs_schema_version)
+            .is_some_and(|s| s.wert() >= 29)
+        && v.wahlgruppen.iter().all(|g| {
+            let optionen: BTreeSet<_> = g
+                .optionen
+                .iter()
+                .filter_map(|r| match r {
+                    RegeldatenKatalogreferenz::Aufgeloest {
+                        katalogart: Katalogart::Fertigkeit,
+                        id,
+                    } if matches!(
+                        paket.kataloge.fertigkeit.get(id),
+                        Some(Fertigkeitseintrag::Talent { .. })
+                    ) =>
+                    {
+                        Some(id)
+                    }
+                    _ => None,
+                })
+                .collect();
+            ids.insert(&g.id)
+                && g.minimum <= g.maximum
+                && usize::from(g.maximum) <= optionen.len()
+                && optionen.len() == g.optionen.len()
+                && g.ausgeschlossene_optionen
+                    .iter()
+                    .all(|id| optionen.contains(id))
+                && g.ausschluss_wahlgruppen
+                    .iter()
+                    .all(|id| id != &g.id && v.wahlgruppen.iter().any(|andere| &andere.id == id))
+        })
 }
 
 fn pruefe_sf_wirkungen(

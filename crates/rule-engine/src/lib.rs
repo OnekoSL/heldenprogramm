@@ -1334,6 +1334,45 @@ impl Auswertung {
             );
         }
 
+        for angebot in kulturvarianten::talentwahlen(&self.held, paket) {
+            let ursprung =
+                heldenreferenz_id(&angebot.ursprung).expect("Geprüfter Variantenursprung");
+            let wahlen = self
+                .held
+                .auswahlen
+                .as_ref()
+                .unwrap()
+                .paketwahlen
+                .iter()
+                .filter(|w| {
+                    heldenreferenz_id(&w.ursprung) == Some(ursprung)
+                        && w.wahlgruppen_id == angebot.gruppe.id
+                })
+                .collect::<Vec<_>>();
+            if wahlen.len() > 1
+                || wahlen.iter().any(|w| {
+                    !matches!(
+                        &w.ursprung,
+                        Katalogreferenz::Aufgeloest {
+                            katalogart: Katalogart::Kulturvariante,
+                            ..
+                        }
+                    )
+                })
+            {
+                self.fehler(KULTUR_REGEL, "KULTUR_WAHLGRUPPE_UNGUELTIG", "/auswahlen/paketwahlen",
+                    "Eine Variantenwahl benötigt genau eine Eingabe am richtigen Kulturvariantenursprung.");
+                continue;
+            }
+            self.werte_wahlgruppe_aus(
+                ursprung,
+                &angebot.gruppe,
+                paket,
+                KULTUR_REGEL,
+                "KULTUR_WAHLGRUPPE_UNGUELTIG",
+            );
+        }
+
         let mut professionen = Vec::new();
         if let Some(id) = auswahlen.profession.as_ref().and_then(heldenreferenz_id) {
             if let Some(eintrag) = paket.kataloge.profession.get(id) {

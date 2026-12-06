@@ -43,3 +43,4 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0043](0043-besitzwahl-mit-vorteil.md)                     | akzeptiert | Vorteilsgebundene Besitzwahl mit Variantenerweiterung und Freigabe           |
 | [0044](0044-exklusive-sf-varianten-und-ersatzwahl.md)      | akzeptiert | Ausdrückliche Ausprägung einer Ersatzverbilligung und exklusive SF-Varianten |
 | [0045](0045-waffenlose-stilboni-und-variantenwirkungen.md) | akzeptiert | Variantenabhängige waffenlose Stilboni und gemeinsame AT-/PA-Berechnung      |
+| [0046](0046-kulturvarianten-talentwahlen.md)               | akzeptiert | Quellgebundene Talentwahlen aktiver Kulturvarianten mit Schema 29            |
