@@ -18,7 +18,7 @@ heldenprogramm-hld-import = { path = "crates/hld-import" }
 heldenprogramm-rule-data = { path = "crates/rule-data" }
 heldenprogramm-rule-engine = { path = "crates/rule-engine" }
 heldenprogramm-wizard = { path = "crates/wizard" }
-jiff = "0.2.35"
+jiff = "1.1.0"
 proptest = "=1.11.0"
 schemars = "=1.2.2"
 serde = { version = "1", features = ["derive"] }
