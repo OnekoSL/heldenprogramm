@@ -26,6 +26,15 @@ Externe Workflow-Läufe im öffentlichen Repository benötigen jedes Mal eine
 Freigabe nach Prüfung des gesamten Beitrags. Das `if` in der Workflow-Datei
 allein ist keine Sicherheitsgrenze.
 
+Die Abhängigkeitswartung vom 2026-12-06 aktualisiert die betroffenen npm- und
+Rust-Pakete in beiden Repositories. Die Audits melden für die aktualisierten
+Lockfiles keine bekannten Schwachstellen. Sicherheitsregressionen für die
+Browser-Archive und Testwerkzeuge sind dauerhaft im Gesamtcheck enthalten;
+der HLD-Import prüft widersprüchliche ZIP-Metadaten und gültige Streaming-Archive.
+Die vollständigen Builds, Fachprüfungen und Windows-Funktionen werden gegen
+denselben festgeschriebenen Code-Stand abgenommen. Entscheidungen und Grenzen
+stehen in [ADR 0048](docs/adr/0048-sichere-abhaengigkeiten.md).
+
 CI-Betrieb ab 2026-11-15: Die Windows-Jobs verwenden getrennte lokale Runner
 und persistente Build-Caches; die Linux-Jobs bleiben bei GitHub.
 Die Zeitlimits betragen 90 Minuten für den Code-Gesamtcheck, 120 Minuten für

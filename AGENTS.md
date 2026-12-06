@@ -32,7 +32,7 @@ Dieses Repository enthält eine offline nutzbare DSA-4.1-Desktopanwendung: Rust 
 
 ## Befehle und Prüfung
 
-Versionsdateien und `package.json` sind maßgeblich. Der geprüfte Stand verwendet Node 24.19.x und pnpm 11.19.x; Rust ist in `rust-toolchain.toml` festgelegt. Abhängigkeiten bei Bedarf mit `pnpm install --frozen-lockfile` installieren; Lockfiles nicht beiläufig erneuern.
+Versionsdateien und `package.json` sind maßgeblich. Der geprüfte Stand verwendet Node 24.22.x und pnpm 11.19.x; Rust ist in `rust-toolchain.toml` festgelegt. Abhängigkeiten bei Bedarf mit `pnpm install --frozen-lockfile` installieren; Lockfiles nicht beiläufig erneuern.
 
 Die folgenden Befehle laufen im Wurzelverzeichnis dieses Repositorys:
 

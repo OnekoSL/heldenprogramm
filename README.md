@@ -163,12 +163,12 @@ Anwendung; [ADR 0036](docs/adr/0036-lokale-mcp-steuerung.md) beschreibt die Gren
 
 - Windows 10 oder neuer mit Microsoft Edge WebView2
 - Microsoft C++ Build Tools mit „Desktopentwicklung mit C++“
-- Node.js 24.19 LTS (siehe `.node-version`)
+- Node.js 24.22 LTS (siehe `.node-version`)
 - pnpm 11.19
 - Rust 1.93.1 für `x86_64-pc-windows-msvc`
 
 Node-, pnpm- und Rust-Versionen sind im Repository festgeschrieben. Eine
-Node-Version außerhalb von 24.19.x wird wegen `engine-strict` abgelehnt.
+Node-Version außerhalb von 24.22.x wird wegen `engine-strict` abgelehnt.
 
 ## Workspace
 
@@ -551,7 +551,7 @@ Einrichtung, Voraussetzungen, Start und Stopp stehen im
 [Windows-Runner-Handbuch](docs/windows-runner.md).
 Der Workflow liest ausschließlich dieses Code-Repository und lädt weder die
 erzeugte EXE noch private Regeldaten als Artefakt hoch. Bei einem Fehler sollte
-zuerst das im Workflow genannte Einzelgate lokal mit Node 24.19 und den
+zuerst das im Workflow genannte Einzelgate lokal mit Node 24.22 und den
 festgeschriebenen Lockfiles wiederholt werden.
 
 ## Repository-Grenzen
