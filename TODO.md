@@ -189,9 +189,9 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-12-06. `CORE-005` bleibt die einzige Aufgabe mit Status
+Stand: 2026-12-07. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 29 / 0.2.0-alpha.56**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 29 / 0.2.0-alpha.57**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -214,8 +214,10 @@ Professionszugänge, die ausdrückliche Binnenland-Handwerkswahl und Jähzorn 6
 der Rasse Thorwaler. Vollständige Pflichtangaben liefern bestimmte Druckwerte;
 fehlende oder ungültige Handwerkswahlen bleiben sichtbar. Alpha.56 bindet
 Hruruzat einmal als Rabatt an Darna, Miniwatu, Tocamuyac und die Verlorenen
-Stämme einschließlich Chirakah und Shokubunga. Ihre übrigen Pflichtregeln
-bleiben offen.
+Stämme einschließlich Chirakah und Shokubunga. Alpha.57 ergänzt die
+Miniwatu-Pflichtgrundlagen, Professionszugänge und die ausdrückliche Sprachwahl
+Garethi oder Tulamidya +4. Vollständige Eingaben liefern bestimmte
+Hruruzat-Druckwerte; fehlende Pflichtwahlen bleiben unbekannt.
 Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
@@ -226,17 +228,16 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha56 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha57 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
-**Nächster Schritt:** Die offenen Pflichtgrundlagen der neu angebundenen
-Kulturen quellengebunden ergänzen, beginnend mit Miniwatu. Die vier
-Hruruzat-Zuordnungen sind in Alpha.56 gebunden; vollständige Kulturregeln und
-Referenzpfade fehlen weiterhin. Darna benötigt dabei zusätzlich die
-Viertelzauberer-Regeln. Die Thorwal-/Binnenland-Pflichtgrundlagen sind in
-Alpha.55 ergänzt; die damaligen Fach- und Drucknachweise bleiben erhalten.
+**Nächster Schritt:** Die offenen Tocamuyac-Pflichtgrundlagen quellengebunden
+ergänzen und ihren Hruruzat-Druckpfad abnehmen. Danach bleiben Darna mit den
+zusätzlichen Viertelzauberer-Regeln sowie die Verlorenen Stämme samt Varianten.
+Die Miniwatu-Pflichtgrundlagen sind in Alpha.57 ergänzt; vollständige
+Referenzhelden aller Kulturen und Professionen bleiben offen.
 Zusätzliche Kampfoptionen und weitere offene Merkmalsdefinitionen sind
 gesondert nachzuweisen. Maßgeblich sind der
 [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md) und die privaten
@@ -2071,3 +2072,45 @@ Der Alpha.56-Teilnachweis bestätigt:
 - Originalpakete Alpha.50–55, die Hruruzat-Definition und beide Stammesvarianten
   sind bytegleich erhalten. Das strenge RKP-Vollständigkeitsgate bleibt mit
   0 fehlenden und 724 nicht vollständig freigegebenen Quellpaketen offen.
+
+### Miniwatu-Pflichtgrundlagen und Hruruzat-Druck (2026-12-07)
+
+`0.2.0-alpha.57` ergänzt Entfernungssinn, Hitzeresistenz, Aberglaube 5,
+Eitelkeit 5, Neugier 5, Kulturkunde (Waldmenschen), elf belegte Professionszugänge
+und genau eine ausdrücklich gewählte Sprache: Garethi (südlicher Dialekt)
+oder Tulamidya +4. Die bisherige Waffenwahl und alle vorhandenen Talentwerte
+bleiben erhalten. Empfohlene und ungeeignete Merkmale sind quellengetreu getrennt.
+Freiwillige Definitionslücken bleiben offen.
+
+Hruruzat bleibt ein gesonderter verbilligter Kauf. Bei vollständigen
+Pflichtangaben erscheinen seine Kampfendwerte auch im Druck; eine fehlende
+Sprach- oder Waffenwahl bleibt dort unbekannt. Die Probenhilfe Entfernungssinn
+ist beschrieben; ihre automatische situative Auswertung ist ein eigener Auftrag.
+
+Schema 29, Reader 7–29, Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben
+unverändert. `RKP-Alpha57 starten.bat` öffnet den neuen Stand. Der private
+Nachweis `regelwerk/qa/miniwatu-grundlagen.md` enthält Quellen, Prüfungen und
+Artefakte. CORE-005 bleibt `in-progress`; als nächster begrenzter Kulturpfad
+folgen die Tocamuyac-Pflichtgrundlagen.
+
+- Alle sechs neuen privaten Rust-Fälle einschließlich des Originalpakets
+  Alpha.56 bestehen. Geprüft sind Vergaben, Sprachen und Waffenalternativen,
+  ungültige Wahlen, Berufsunterpfade, Kulturwechsel, Wizard, Datei und Druck.
+- Mit den Hruruzat-, Dschungelstämme-, Stil- und historischen Vertragsprüfungen
+  bestehen insgesamt 27 private Rust-Fälle. Zwei zusätzliche historische
+  Stilfälle für Alpha.51/52 wurden in diesem Lauf nicht erneut ausgeführt.
+- Alle 426 Node-Tests bestehen mit begrenzter Parallelität. Nach der Korrektur
+  des historischen Rassentransfers bestehen 16 gezielte Nachprüfungen und alle
+  verbleibenden Schritte des privaten Gesamtchecks. Geprüft sind 2527 YAML-
+  Dokumente, 172 Spezifikationsfälle und zwei bytegleiche Paketbauten.
+- Drei Windows-Fälle bestehen mit tatsächlicher Sprachwahl, Speicherung,
+  Wiederöffnung und PDF-Export. Drei Kampfansichten, die Sprachwahl und alle
+  sechs PDF-Seiten wurden visuell geprüft. Die positiven Fälle zeigen Raufen
+  AT 14 / PA 14 und Ringen AT 12 / PA 11; ohne Sprache bleiben die Druckwerte
+  unbekannt und die fehlende Entscheidung wird benannt.
+- Die endgültige Prüffigur besitzt GP-Saldo 0 und AP-Saldo 259. Der normale
+  Desktop-Build und die Produktionsgrenze ohne WDIO-Instrumentierung bestehen.
+- Originalpakete Alpha.50–56 bleiben unverändert. Die vollständige RKP-Abnahme
+  und vollständige Referenzhelden aller Kulturen bleiben weiterhin offen.
+  Das strenge RKP-Gate meldet weiterhin 0 fehlende und 724 nicht vollständig
+  freigegebene Quellpakete.

@@ -16,13 +16,13 @@ in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
 Kultur und Profession. Alle 724 Quellpakete sind adressierbar, ihre vollständige
 fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der aktuelle
-Arbeitsstand ist **Schema 29 / `0.2.0-alpha.56`**. Die historische Alpha.48-Abnahme vom 2026-11-24
+Arbeitsstand ist **Schema 29 / `0.2.0-alpha.57`**. Die historische Alpha.48-Abnahme vom 2026-11-24
 führt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade zum regelkonformen
 Abschluss einschließlich Speicherung und Wiederöffnung. Der begrenzte
 Handwerkerpfad und die lokale MCP-Steuerung sind ebenfalls abgenommen.
 Der aktuelle Prüfstand steht in [TODO.md](TODO.md).
 
-`RKP-Alpha56 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha57 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Alpha.49 ergänzt **Gladiatorenstil mit ausdrücklicher Wahl zwischen Raufen
 und Ringen** als weitere passende Ersatzverbilligung. Die Talentfestlegung
@@ -49,7 +49,12 @@ Hammerfaust-Bonus auch im Druck. Schema 29 ergänzt dafür Talentwahlen an
 Kulturvarianten; fehlende Wahlen liefern weiterhin unbekannte Druckwerte.
 Alpha.56 ergänzt die Hruruzat-Verbilligung für Darna, Miniwatu, Tocamuyac
 und die Verlorenen Stämme samt Chirakah und Shokubunga. Der eigene Erwerb
-bleibt erforderlich; offene Pflichtregeln dieser Kulturen begrenzen den Druck.
+bleibt erforderlich. Alpha.57 ergänzt die Miniwatu-Pflichtgrundlagen mit
+Entfernungssinn, Hitzeresistenz, drei schlechten Eigenschaften, Kulturkunde,
+Professionszugängen und der ausdrücklichen Sprachwahl Garethi oder Tulamidya +4.
+Vollständige Pflichtangaben liefern bestimmte Hruruzat-Druckwerte; ohne
+Sprachwahl bleiben sie unbekannt. Darna, Tocamuyac und Verlorene Stämme
+benötigen weiterhin ihre übrigen Pflichtregeln.
 Weitere freiwillige Merkmalsdefinitionen, Stilmechaniken und die vollständige
 Bindung aller RKP-Vergaben bleiben gesonderte Aufgaben.
 
@@ -237,11 +242,11 @@ Umgebungsvariable im eingeschränkten Altbestandsmodus.
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
 bisherige Standardpaket `0.2.0-alpha.4` im benachbarten Regelwerk-Repository.
-`RKP-Alpha56 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.56`.
+`RKP-Alpha57 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.57`.
 `RKP-Alpha48 starten.bat` bleibt für den historischen Konsolidierungsstand erhalten.
 Fehlt die EXE, nennt der normale Starter den Buildbefehl und beendet sich;
 fehlt sein Regelpaket, startet er den eingeschränkten Altbestandsmodus.
-Der aktuelle private Paketbau erzeugt alpha.56; ein vorhandenes alpha.4-Paket
+Der aktuelle private Paketbau erzeugt alpha.57; ein vorhandenes alpha.4-Paket
 bleibt für den normalen Starter erhalten. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
@@ -598,7 +603,7 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
 
-Der Arbeitsstand Schema 29 / alpha.56 umfasst die nachfolgend beschriebenen
+Der Arbeitsstand Schema 29 / alpha.57 umfasst die nachfolgend beschriebenen
 Ausbauschritte sowie die Hirten- und Novadi-Profile, Beni Dervez, die zusätzliche
 Ausbildung der Novadischen Sharisad und die Wüstenkrieger-/Achmad’Sunni-Regeln.
 Für die sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade sind Startalter,

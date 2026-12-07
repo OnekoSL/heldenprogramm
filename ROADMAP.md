@@ -255,9 +255,9 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
-Der aktuelle Arbeitsstand ist Schema 29 / alpha.56. Die historische Abnahme vom
+Der aktuelle Arbeitsstand ist Schema 29 / alpha.57. Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
-sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha56 starten.bat`
+sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha57 starten.bat`
 öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
 Gladiatorenstil ergänzt jetzt die Ersatzverbilligung um eine ausdrückliche
 Wahl zwischen Raufen und Ringen für eine einzelne Stilkenntnis. Alpha.50 berechnet
@@ -281,7 +281,10 @@ Schema 29 bindet Talentwahlen an Kulturvarianten; vollständige Pflichtangaben
 liefern bestimmte Druckwerte, fehlende Wahlen weiterhin unbekannte Werte.
 Alpha.56 ergänzt Hruruzat als verbilligtes Angebot für Darna, Miniwatu,
 Tocamuyac und die Verlorenen Stämme einschließlich beider Varianten. Die
-übrigen Pflichtregeln dieser Kulturen bleiben offen.
+Miniwatu-Pflichtgrundlagen folgen in Alpha.57: enthaltene Merkmale,
+Kulturkunde, Professionszugänge und genau eine Sprache (Garethi oder Tulamidya
++4). Vollständige Pflichtangaben liefern bestimmte Hruruzat-Druckwerte;
+fehlende Wahlen weiterhin unbekannte Werte. Die übrigen drei Kulturen bleiben offen.
 Zusätzliche Kampfoptionen, weitere
 Stilvergaben und die vollständige RKP-Freigabe bleiben offen.
 Die folgenden Abschnitte dokumentieren den Verlauf;
