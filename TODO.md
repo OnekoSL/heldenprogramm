@@ -191,7 +191,7 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 Stand: 2026-12-07. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 31 / 0.2.0-alpha.59**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 32 / 0.2.0-alpha.60**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -224,6 +224,9 @@ binäre Rassenmerkmale. Der Tocamuyac-Fischer liefert bestimmte Hruruzat-Druckwe
 Alpha.59 ergänzt die Darna-Pflichtgrundlagen mit Viertelzauberer, den beiden
 ausdrücklichen Sprach-/Handwerkswahlen und bestimmten AsP-/Hruruzat-Druckwerten.
 Schema 31 bindet die magische Grundlage und getrennte Begabungsoptionen.
+Alpha.60 ergänzt die Pflichtgrundlagen der Verlorenen Stämme samt Chirakah und
+Shokubunga. Schema 32 bindet geerbte Kulturwahl-Ersetzungen; alle drei
+Hirtenpfade liefern bei vollständigen Angaben bestimmte Hruruzat-Druckwerte.
 Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
@@ -234,16 +237,15 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha59 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha60 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
-**Nächster Schritt:** Darna mit den zusätzlichen Viertelzauberer-Regeln
-quellengebunden ergänzen und den Hruruzat-Druckpfad abnehmen. Danach bleiben
-die Verlorenen Stämme samt Varianten. Miniwatu und Tocamuyac sind in Alpha.57/58
-ergänzt; vollständige
-Referenzhelden aller Kulturen und Professionen bleiben offen.
+**Nächster Schritt:** Die noch offenen freiwilligen Merkmalsdefinitionen und
+Kulturkunde-Erwerbsregeln priorisieren. Die Hruruzat-Pflichtpfade einschließlich
+Darna und der Verlorenen Stämme sind ergänzt; vollständige Referenzhelden aller
+Kulturen und Professionen bleiben offen.
 Zusätzliche Kampfoptionen und weitere offene Merkmalsdefinitionen sind
 gesondert nachzuweisen. Maßgeblich sind der
 [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md) und die privaten
@@ -2142,7 +2144,7 @@ Schema 30 / Reader 7–30 ergänzt Einzelbegabung, ersetzende Kulturzugänge und
 binäre automatische Merkmalsersetzungen an Rassenvarianten. Heldendatei 6,
 Paketformat 2 und Druckvertrag 1 bleiben erhalten. ADR 0047 beschreibt die
 Verträge; `regelwerk/qa/tocamuyac-grundlagen.md` enthält Quellen und Fachnachweise.
-`RKP-Alpha58 starten.bat` öffnet den Stand. Alte Pakete behalten ihre Bindungen.
+`RKP-Alpha60 starten.bat` öffnet den Stand. Alte Pakete behalten ihre Bindungen.
 
 Alle sechs neuen privaten Rust-Fälle einschließlich Original Alpha.57 und alle
 431 Node-Tests bestehen. Der private Gesamtcheck bestätigt 2546 YAML-Dokumente,
@@ -2182,7 +2184,7 @@ dieser Grundlage unzulässig.
 Schema 31 / Reader 7–31 bindet die neuen Verträge. Heldendatei 6, Paketformat 2
 und Druckvertrag 1 bleiben unverändert. ADR 0048 beschreibt den Fachkern;
 `regelwerk/qa/darna-grundlagen.md` enthält die private Fachabnahme.
-`RKP-Alpha59 starten.bat` öffnet den Stand. Die Originalpakete Alpha.49–58
+`RKP-Alpha60 starten.bat` öffnet den Stand. Die Originalpakete Alpha.49–58
 bleiben bytegleich; erst ein ausdrücklicher Paketwechsel ergänzt die Grundlage.
 
 Der Darna-Hirte besitzt 13 AsP, GP-Saldo 5 und AP-Saldo 153. Mit erworbenem
@@ -2206,3 +2208,28 @@ Clippy-Korrektur über die protokollierte Fortsetzung, einschließlich 172 Fachk
 und 27 Wizard-Tests. Der private Gesamtprüfumfang bestätigt 2547 YAML-Dokumente,
 172 Spezifikationsfälle und zwei bytegleiche Paketbauten. Nachweise liegen unter
 `../tmp/darna-grundlagen-20261207`.
+
+## 2026-12-07 – Verlorene Stämme einschließlich Chirakah und Shokubunga
+
+Alpha.60 ergänzt die Pflichtgrundlagen aller drei Kulturpfade. Gefahreninstinkt,
+enthaltene Nachteile, Kulturkunde, Gelände- und Berufszuordnungen sind formalisiert.
+Chirakah ersetzt die geerbte Waffenwahl, erhält eine ausdrückliche Handwerkswahl
+und die belegten additiven Talent-/MR-Änderungen. Shokubunga nimmt die automatische
+Kulturvergabe eines Vorteils aus; unabhängig erworbene Merkmale bleiben erhalten.
+
+Schema 32 / Reader 7–32 ergänzt allgemeine Kulturwahl-Ersetzungen (ADR 0049).
+Berechnung, Wizard und Auswahlabgleich verwenden dasselbe Angebot. Bestehende
+Wahl-IDs und Ursprünge bleiben erhalten. Heldendatei 6 und Paketformat 2 bleiben
+unverändert; Originalpakete und ältere Schema-Snapshots werden erhalten.
+
+Die privaten Referenzentwürfe liefern bei vollständigen Pflichtangaben bestimmte
+Hruruzat-Druckwerte. Fehlende oder ungültige Wahlen bleiben unbestimmt. Quellen,
+Gegenprüfungen, Speicher- und Windows-/PDF-Abnahme dokumentiert das Schwesterrepo
+in `qa/verlorene-staemme-grundlagen.md`. Die vollständige Freigabe sämtlicher
+RKP-Pakete, freiwillige Merkmale und freie Kulturkunde-Erwerbsregeln bleiben offen.
+
+Sieben private Fachfälle, 175 neutrale Fachkern- und 27 Wizard-Tests sowie alle
+vier Windows-Fälle bestehen. Zwölf PDF-Seiten und vier Kampfansichten sind visuell
+geprüft. Historische Verträge und die bisherigen Kulturpfade sind gegengeprüft;
+der normale Desktop-Build ist wiederhergestellt. Beide Gesamtprüfumfänge bestehen
+mit den im privaten Abnahmebericht dokumentierten Korrekturen und Fortsetzungen.

@@ -221,3 +221,29 @@ pub(super) fn wirksame_auswahl(
         }
     }
 }
+
+/// Eine Ersetzung behält die Gruppen-ID und den Ursprung der Grundkultur.
+/// Mehrere aktive Ersetzungen sind ein Konflikt und vergeben keine Werte.
+pub(super) fn kulturwahlgruppe<'a>(
+    held: &Heldenentwurf,
+    paket: &'a Regelpaket,
+    basis: &'a Wahlgruppe,
+) -> Option<&'a Wahlgruppe> {
+    let mut ersatz = None;
+    for (art, id) in wirksame_auswahl(held, paket) {
+        if art != Katalogart::Kulturvariante
+            || !heldenprogramm_rule_data::kulturvarianten_wahlgruppen_gueltig(paket, &id)
+        {
+            continue;
+        }
+        for gruppe in &paket.kataloge.kulturvariante[&id].ersetzte_kulturwahlgruppen {
+            if gruppe.id == basis.id {
+                if ersatz.is_some() {
+                    return None;
+                }
+                ersatz = Some(gruppe);
+            }
+        }
+    }
+    Some(ersatz.unwrap_or(basis))
+}

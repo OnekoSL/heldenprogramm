@@ -7,7 +7,11 @@ import type { Quellenreferenz } from "./Quellenreferenz";
 import type { RkpAuswahlmetadaten } from "./RkpAuswahlmetadaten";
 import type { Wahlgruppe } from "./Wahlgruppe";
 
-export type Kulturvariante = { auswahlmetadaten?: RkpAuswahlmetadaten | null, id: KatalogId, anzeig_name: string, basis_id: KatalogId, gp_aufschlag: number, voraussetzungen: Array<Bedingung>, konflikte: Array<KatalogId>, kombinationsstatus: Kombinationsstatus, operationen: Array<Paketoperation>,
+export type Kulturvariante = {
+/**
+ * Ersetzt Talentwahlen der Grundkultur anhand ihrer Gruppen-ID; der Ursprung bleibt erhalten.
+ */
+ersetzte_kulturwahlgruppen?: Array<Wahlgruppe>, auswahlmetadaten?: RkpAuswahlmetadaten | null, id: KatalogId, anzeig_name: string, basis_id: KatalogId, gp_aufschlag: number, voraussetzungen: Array<Bedingung>, konflikte: Array<KatalogId>, kombinationsstatus: Kombinationsstatus, operationen: Array<Paketoperation>,
 /**
  * Zusätzliche Talentwahlen dieser Variante, mit eigenem Paketursprung.
  */

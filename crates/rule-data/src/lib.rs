@@ -81,7 +81,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 31))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 32))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -109,6 +109,7 @@ impl Schemaversion {
     pub const V29: Self = Self(29);
     pub const V30: Self = Self(30);
     pub const V31: Self = Self(31);
+    pub const V32: Self = Self(32);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -146,7 +147,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
             29 => Ok(Self::V29),
             30 => Ok(Self::V30),
             31 => Ok(Self::V31),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 31 sein")),
+            32 => Ok(Self::V32),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 32 sein")),
         }
     }
 }
@@ -866,6 +868,10 @@ datenstruktur! { pub struct Kultureintrag {
 } }
 aufzaehlung! { pub enum Kombinationsstatus { Erlaubt, Verboten, Spielleiterentscheid } }
 datenstruktur! { pub struct Kulturvariante {
+    /// Ersetzt Talentwahlen der Grundkultur anhand ihrer Gruppen-ID; der Ursprung bleibt erhalten.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub ersetzte_kulturwahlgruppen: Vec<Wahlgruppe>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auswahlmetadaten: Option<RkpAuswahlmetadaten>,
     pub id: KatalogId,
@@ -1703,7 +1709,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v31() {
+    fn schema_version_akzeptiert_v7_bis_v32() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1804,7 +1810,11 @@ mod tests {
             serde_json::from_str::<Schemaversion>("31").unwrap(),
             Schemaversion::V31
         );
-        assert!(serde_json::from_str::<Schemaversion>("32").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("32").unwrap(),
+            Schemaversion::V32
+        );
+        assert!(serde_json::from_str::<Schemaversion>("33").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

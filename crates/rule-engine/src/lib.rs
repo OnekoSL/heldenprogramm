@@ -1334,6 +1334,17 @@ impl Auswertung {
                         }
                     }
                     WertOderWahlgruppe::Wahl { gruppe } => {
+                        let held = self.held.clone();
+                        let Some(gruppe) = kulturvarianten::kulturwahlgruppe(&held, paket, gruppe)
+                        else {
+                            self.fehler(
+                                KULTUR_REGEL,
+                                "KULTUR_WAHLGRUPPE_UNGUELTIG",
+                                "/auswahlen/kulturvarianten",
+                                "Mehrere aktive Varianten ersetzen dieselbe Kulturwahl.",
+                            );
+                            continue;
+                        };
                         self.werte_wahlgruppe_aus(
                             &kultur.id,
                             gruppe,

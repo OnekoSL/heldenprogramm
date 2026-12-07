@@ -1,12 +1,12 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Dokumentationsstand 2026-12-07: Schema 31 / alpha.59. Umsetzung begonnen am
+Dokumentationsstand 2026-12-07: Schema 32 / alpha.60. Umsetzung begonnen am
 2026-10-21. Vollständige RKP-Abnahme offen.
 
 ## Aktueller Abgleich
 
-Der aktuelle Arbeitsstand ist `0.2.0-alpha.59` mit Regeldatenschema 31;
-der Reader akzeptiert die Versionen 7 bis 31. Gladiatorenstil verbindet die
+Der aktuelle Arbeitsstand ist `0.2.0-alpha.60` mit Regeldatenschema 32;
+der Reader akzeptiert die Versionen 7 bis 32. Gladiatorenstil verbindet die
 ausdrückliche Talentfestlegung Raufen/Ringen mit einem wirksamen AT-/PA-Stilbonus
 für die erworbene, einsetzbare Kenntnis. Unauer Schule und Hammerfaust liefern
 ihre festen Talentboni über denselben Berechnungsweg. Alpha.52 ergänzt
@@ -39,8 +39,8 @@ Steinschneider/Juwelier +2 werden ausdrücklich gewählt. Die enthaltenen
 Punktnachteile, Kulturkunde und Berufszuordnungen sind gebunden. Bei vollständigen
 Angaben erscheinen AsP und die erworbenen Hruruzat-Endwerte auch im Druck.
 Schema 31 bindet die magische Grundlage und 45 mögliche Übernatürliche Begabungen,
-ohne Zauber oder Zusatzvorteile automatisch zu vergeben. Verlorene Stämme bleiben
-der nächste begrenzte Kulturpfad. Freier Viertelzauberer-Erwerb, magische
+ohne Zauber oder Zusatzvorteile automatisch zu vergeben. Alpha.60 ergänzt die Pflichtgrundlagen der Verlorenen Stämme, Chirakah und
+Shokubunga bis zur Hruruzat-Druckausgabe. Freier Viertelzauberer-Erwerb, magische
 Zusatzvorteile und vollständige schamanische Berufsregeln bleiben offen.
 Die historische Fach- und Windows-Abnahme von Alpha.48
 vom 2026-11-24 bestätigt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade
@@ -49,7 +49,7 @@ Gesamtchecks und 618 privaten Rust-Konformitätsfälle sind für diesen
 Abnahmestand dokumentiert. Spätere Konsolidierungsprüfungen stehen getrennt
 in [TODO.md](../../TODO.md).
 
-`RKP-Alpha59 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha60 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Die zusätzlichen Kampfoptionen und die vollständige Bindung der Stilvergaben
 in allen RKP-Paketen sind weiterhin gesondert auszuwerten und abzunehmen. Weitere offene
@@ -741,7 +741,7 @@ Offen sind Auswahlpfade für jeden Eintrag und die erweiterte Windows-Abnahme de
 sechs geforderten Gruppen. Der Paketwechsel bietet geprüfte Pakete aus dem
 eingerichteten Paketverzeichnis an; diese Dateien bleiben dort unverändert.
 Der normale Starter bleibt beim bisherigen Standardpaket alpha.4;
-`RKP-Alpha59 starten.bat` wählt das Arbeitsregelpaket alpha.59 ausdrücklich.
+`RKP-Alpha60 starten.bat` wählt das Arbeitsregelpaket alpha.60 ausdrücklich.
 Das historische private Release bleibt unverändert. Ein unvollständiger
 Datenbestand wird nicht zum vollständigen WdH3-Standardpaket erklärt.
 CORE-005 bleibt daher `in-progress`.
@@ -849,11 +849,36 @@ Steinschneider/Juwelier +2 werden ausdrücklich gewählt. Die enthaltenen
 Punktnachteile, Kulturkunde und Berufszuordnungen sind gebunden. Bei vollständigen
 Angaben erscheinen AsP und die erworbenen Hruruzat-Endwerte auch im Druck.
 Schema 31 bindet die magische Grundlage und 45 mögliche Übernatürliche Begabungen,
-ohne Zauber oder Zusatzvorteile automatisch zu vergeben. Verlorene Stämme bleiben
-der nächste begrenzte Kulturpfad. Freier Viertelzauberer-Erwerb, magische
+ohne Zauber oder Zusatzvorteile automatisch zu vergeben. Alpha.60 ergänzt die Pflichtgrundlagen der Verlorenen Stämme, Chirakah und
+Shokubunga bis zur Hruruzat-Druckausgabe. Freier Viertelzauberer-Erwerb, magische
 Zusatzvorteile und vollständige schamanische Berufsregeln bleiben offen.
 
 Der Darna-Hirte dient als begrenzter Referenzfall. Quellen und Abnahme stehen
 in `regelwerk/qa/darna-grundlagen.md`; der generische Vertrag in ADR 0048.
 Die bekannte bzw. unentdeckte freie Begabung und die automatische Prüfung aller
 Metallberufs-/Weiheverbote gehören zum weiteren Magieausbau.
+
+## 2026-12-07 – Verlorene Stämme einschließlich Chirakah und Shokubunga
+
+Alpha.60 ergänzt die Pflichtgrundlagen aller drei Kulturpfade. Gefahreninstinkt,
+enthaltene Nachteile, Kulturkunde, Gelände- und Berufszuordnungen sind formalisiert.
+Chirakah ersetzt die geerbte Waffenwahl, erhält eine ausdrückliche Handwerkswahl
+und die belegten additiven Talent-/MR-Änderungen. Shokubunga nimmt die automatische
+Kulturvergabe eines Vorteils aus; unabhängig erworbene Merkmale bleiben erhalten.
+
+Schema 32 / Reader 7–32 ergänzt allgemeine Kulturwahl-Ersetzungen (ADR 0049).
+Berechnung, Wizard und Auswahlabgleich verwenden dasselbe Angebot. Bestehende
+Wahl-IDs und Ursprünge bleiben erhalten. Heldendatei 6 und Paketformat 2 bleiben
+unverändert; Originalpakete und ältere Schema-Snapshots werden erhalten.
+
+Die privaten Referenzentwürfe liefern bei vollständigen Pflichtangaben bestimmte
+Hruruzat-Druckwerte. Fehlende oder ungültige Wahlen bleiben unbestimmt. Quellen,
+Gegenprüfungen, Speicher- und Windows-/PDF-Abnahme dokumentiert das Schwesterrepo
+in `qa/verlorene-staemme-grundlagen.md`. Die vollständige Freigabe sämtlicher
+RKP-Pakete, freiwillige Merkmale und freie Kulturkunde-Erwerbsregeln bleiben offen.
+
+Sieben private Fachfälle, 175 neutrale Fachkern- und 27 Wizard-Tests sowie alle
+vier Windows-Fälle bestehen. Zwölf PDF-Seiten und vier Kampfansichten sind visuell
+geprüft. Historische Verträge und die bisherigen Kulturpfade sind gegengeprüft;
+der normale Desktop-Build ist wiederhergestellt. Beide Gesamtprüfumfänge bestehen
+mit den im privaten Abnahmebericht dokumentierten Korrekturen und Fortsetzungen.

@@ -1,3 +1,4 @@
+use crate::WertOderWahlgruppe;
 use std::collections::{BTreeMap, BTreeSet};
 
 use heldenprogramm_domain::{Katalogart, Pruefcode, Pruefpfad, Quellenreferenz};
@@ -198,7 +199,7 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
                 "KULTURVARIANTE_WAHLGRUPPEN_UNGUELTIG",
                 &format!("/kataloge/kulturvariante/{}/wahlgruppen", id.as_str()),
                 &variante.quelle,
-                "Talentwahlen benötigen Schema 29, eindeutige Gruppen und gültige Talentoptionen.",
+                "Talentwahlen benötigen Schema 29; Ersetzungen Schema 32 und eine passende Grundkulturwahl. Gruppen und Talentoptionen müssen eindeutig und gültig sein.",
             );
         }
         pruefe_operationen(
@@ -246,7 +247,7 @@ pub fn kulturvarianten_wahlgruppen_gueltig(
     let Some(v) = paket.kataloge.kulturvariante.get(id) else {
         return false;
     };
-    if v.wahlgruppen.is_empty() {
+    if v.wahlgruppen.is_empty() && v.ersetzte_kulturwahlgruppen.is_empty() {
         return true;
     }
     let mut ids = BTreeSet::new();
@@ -257,7 +258,16 @@ pub fn kulturvarianten_wahlgruppen_gueltig(
             .get(id)
             .and_then(|i| i.ursprungs_schema_version)
             .is_some_and(|s| s.wert() >= 29)
-        && v.wahlgruppen.iter().all(|g| {
+        && (v.ersetzte_kulturwahlgruppen.is_empty() || (
+            paket.manifest.schema_version.wert() >= 32
+            && paket.referenzindex.kulturvariante.get(id).and_then(|i| i.ursprungs_schema_version).is_some_and(|s| s.wert() >= 32)
+            && v.ersetzte_kulturwahlgruppen.iter().all(|g| {
+                g.ausschluss_wahlgruppen.is_empty() && paket.kataloge.kultur.get(&v.basis_id).is_some_and(|k| {
+                    k.varianten.contains(id) && k.talentwerte.iter().any(|w| matches!(w, WertOderWahlgruppe::Wahl { gruppe } if gruppe.id == g.id && g.optionen.iter().all(|o| gruppe.optionen.contains(o))))
+                })
+            })
+        ))
+        && v.wahlgruppen.iter().chain(&v.ersetzte_kulturwahlgruppen).all(|g| {
             let optionen: BTreeSet<_> = g
                 .optionen
                 .iter()

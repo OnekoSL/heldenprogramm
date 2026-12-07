@@ -512,7 +512,7 @@ pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<
         match referenz_katalogart(ursprung) {
             Katalogart::Kultur => {
                 if let Some(kultur) = paket.kataloge.kultur.get(id) {
-                    sammle_kulturwahlgruppen(id, kultur, &mut gruppen);
+                    sammle_kulturwahlgruppen(held, paket, id, kultur, &mut gruppen);
                 }
             }
             Katalogart::Profession | Katalogart::Professionsvariante => {
@@ -555,7 +555,7 @@ fn sammle_aktive_wahlgruppen(
     };
     if let Some(id) = auswahlen.kultur.as_ref().and_then(heldenreferenz_id) {
         if let Some(kultur) = paket.kataloge.kultur.get(id) {
-            sammle_kulturwahlgruppen(id, kultur, &mut gruppen);
+            sammle_kulturwahlgruppen(held, paket, id, kultur, &mut gruppen);
         }
     }
     for referenz in auswahlen
@@ -607,13 +607,17 @@ fn sammle_aktive_wahlgruppen(
 }
 
 fn sammle_kulturwahlgruppen(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
     id: &KatalogId,
     kultur: &Kultureintrag,
     gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
 ) {
     for wert in &kultur.talentwerte {
         if let WertOderWahlgruppe::Wahl { gruppe } = wert {
-            fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+            if let Some(gruppe) = super::kulturvarianten::kulturwahlgruppe(held, paket, gruppe) {
+                fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+            }
         }
     }
     sammle_referenzwahlgruppen(id, &kultur.ausruestung, gruppen);

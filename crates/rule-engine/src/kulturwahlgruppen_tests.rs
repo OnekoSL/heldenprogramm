@@ -235,3 +235,165 @@ fn kulturvariantenwahl_benoetigt_schema_und_gueltige_definition() {
         .get("wahlgruppen")
         .is_none());
 }
+fn mit_ersetzter_basiswahl() -> (Regelpaket, Heldenentwurf) {
+    let (mut p, h) = vorbereitet();
+    p.manifest.schema_version = Schemaversion::V32;
+    p.referenzindex
+        .kulturvariante
+        .get_mut(&id(VARIANTE))
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V32);
+    let v = p.kataloge.kulturvariante.get_mut(&id(VARIANTE)).unwrap();
+    let mut basis = v.wahlgruppen.remove(0);
+    basis.minimum = 1;
+    basis.maximum = 1;
+    let mut ersatz = basis.clone();
+    ersatz.optionen.remove(0);
+    ersatz.wert_je_wahl = Wertausdruck::Ganzzahl { wert: 3 };
+    v.ersetzte_kulturwahlgruppen = vec![ersatz];
+    p.kataloge
+        .kultur
+        .get_mut(&id("neutrale-kultur"))
+        .unwrap()
+        .talentwerte
+        .push(WertOderWahlgruppe::Wahl { gruppe: basis });
+    (p, h)
+}
+#[test]
+fn kulturwahlersetzung_berechnet_nur_neue_wahl_und_behaelt_ursprung() {
+    let (p, mut h) = mit_ersetzter_basiswahl();
+    let mut w = wahl(&p, &["zweites-talent"]);
+    w.ursprung = referenz(&p, Katalogart::Kultur, "neutrale-kultur");
+    h.auswahlen.as_mut().unwrap().paketwahlen.push(w);
+    let angebote = aktive_paketwahlgruppen(&h, &p);
+    let a = angebote
+        .iter()
+        .find(|a| a.gruppe.id == id("handwerk"))
+        .unwrap();
+    assert_eq!(heldenreferenz_id(&a.ursprung), Some(&id("neutrale-kultur")));
+    assert_eq!(a.gruppe.optionen.len(), 1);
+    let fertig = werte_heldenentwurf_aus(&h, &p).unwrap();
+    assert_eq!(
+        fertig.talente.as_ref().unwrap()[&id("zweites-talent")].startwert_aus_paketen,
+        Some(3)
+    );
+    assert_eq!(
+        serde_json::to_value(werte_heldenentwurf_aus(&fertig, &p).unwrap()).unwrap(),
+        serde_json::to_value(&fertig).unwrap()
+    );
+    h.auswahlen
+        .as_mut()
+        .unwrap()
+        .paketwahlen
+        .last_mut()
+        .unwrap()
+        .gewaehlt = vec![referenz(&p, Katalogart::Fertigkeit, "neutrales-talent")];
+    let falsch = werte_heldenentwurf_aus(&h, &p).unwrap();
+    assert!(falsch
+        .pruefergebnisse
+        .iter()
+        .any(|e| e.code.as_str() == "KULTUR_WAHLGRUPPE_UNGUELTIG"));
+    let mut ziel = h.clone();
+    ziel.auswahlen.as_mut().unwrap().kulturvarianten.clear();
+    let basis = aktive_paketwahlgruppen(&ziel, &p);
+    assert_eq!(
+        basis
+            .iter()
+            .find(|a| a.gruppe.id == id("handwerk"))
+            .unwrap()
+            .gruppe
+            .optionen
+            .len(),
+        2
+    );
+}
+#[test]
+fn kulturwahlersetzung_verwirft_alte_fremde_und_doppelte_definitionen() {
+    let (p, h) = mit_ersetzter_basiswahl();
+    assert!(heldenprogramm_rule_data::kulturvarianten_wahlgruppen_gueltig(&p, &id(VARIANTE)));
+    for fall in 0..5 {
+        let mut falsch = p.clone();
+        match fall {
+            0 => falsch.manifest.schema_version = Schemaversion::V31,
+            1 => {
+                falsch
+                    .referenzindex
+                    .kulturvariante
+                    .get_mut(&id(VARIANTE))
+                    .unwrap()
+                    .ursprungs_schema_version = Some(Schemaversion::V31)
+            }
+            2 => {
+                falsch
+                    .kataloge
+                    .kulturvariante
+                    .get_mut(&id(VARIANTE))
+                    .unwrap()
+                    .ersetzte_kulturwahlgruppen[0]
+                    .id = id("fremde-gruppe")
+            }
+            3 => {
+                let v = falsch
+                    .kataloge
+                    .kulturvariante
+                    .get_mut(&id(VARIANTE))
+                    .unwrap();
+                v.ersetzte_kulturwahlgruppen
+                    .push(v.ersetzte_kulturwahlgruppen[0].clone());
+            }
+            _ => {
+                falsch
+                    .kataloge
+                    .kulturvariante
+                    .get_mut(&id(VARIANTE))
+                    .unwrap()
+                    .basis_id = id("fremde-kultur")
+            }
+        }
+        assert!(
+            !heldenprogramm_rule_data::kulturvarianten_wahlgruppen_gueltig(&falsch, &id(VARIANTE)),
+            "{fall}"
+        );
+        assert_eq!(
+            aktive_paketwahlgruppen(&h, &falsch)
+                .iter()
+                .find(|a| a.gruppe.id == id("handwerk"))
+                .unwrap()
+                .gruppe
+                .optionen
+                .len(),
+            2
+        );
+    }
+}
+#[test]
+fn gleichzeitige_kulturwahlersetzungen_bleiben_ein_konflikt() {
+    let (mut p, mut h) = mit_ersetzter_basiswahl();
+    let mut zweite = p.kataloge.kulturvariante[&id(VARIANTE)].clone();
+    zweite.id = id("zweite-kulturvariante");
+    p.kataloge.kulturvariante.insert(zweite.id.clone(), zweite);
+    p.referenzindex.kulturvariante.insert(
+        id("zweite-kulturvariante"),
+        p.referenzindex.kulturvariante[&id(VARIANTE)].clone(),
+    );
+    p.kataloge
+        .kultur
+        .get_mut(&id("neutrale-kultur"))
+        .unwrap()
+        .varianten
+        .push(id("zweite-kulturvariante"));
+    p.manifest.eintragsanzahlen.kulturvariante = p.kataloge.kulturvariante.len() as u32;
+    h.auswahlen.as_mut().unwrap().kulturvarianten.push(referenz(
+        &p,
+        Katalogart::Kulturvariante,
+        "zweite-kulturvariante",
+    ));
+    assert!(!aktive_paketwahlgruppen(&h, &p)
+        .iter()
+        .any(|a| a.gruppe.id == id("handwerk")));
+    let e = werte_heldenentwurf_aus(&h, &p).unwrap();
+    assert!(e
+        .pruefergebnisse
+        .iter()
+        .any(|e| e.code.as_str() == "KULTUR_WAHLGRUPPE_UNGUELTIG"));
+}

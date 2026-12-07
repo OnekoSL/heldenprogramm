@@ -255,9 +255,9 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
-Der aktuelle Arbeitsstand ist Schema 31 / alpha.59. Die historische Abnahme vom
+Der aktuelle Arbeitsstand ist Schema 32 / alpha.60. Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
-sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha58 starten.bat`
+sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha60 starten.bat`
 öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
 Gladiatorenstil ergänzt jetzt die Ersatzverbilligung um eine ausdrückliche
 Wahl zwischen Raufen und Ringen für eine einzelne Stilkenntnis. Alpha.50 berechnet
@@ -293,8 +293,8 @@ Steinschneider/Juwelier +2 werden ausdrücklich gewählt. Die enthaltenen
 Punktnachteile, Kulturkunde und Berufszuordnungen sind gebunden. Bei vollständigen
 Angaben erscheinen AsP und die erworbenen Hruruzat-Endwerte auch im Druck.
 Schema 31 bindet die magische Grundlage und 45 mögliche Übernatürliche Begabungen,
-ohne Zauber oder Zusatzvorteile automatisch zu vergeben. Verlorene Stämme bleiben
-der nächste begrenzte Kulturpfad. Freier Viertelzauberer-Erwerb, magische
+ohne Zauber oder Zusatzvorteile automatisch zu vergeben. Alpha.60 ergänzt die Pflichtgrundlagen der Verlorenen Stämme, Chirakah und
+Shokubunga bis zur Hruruzat-Druckausgabe. Freier Viertelzauberer-Erwerb, magische
 Zusatzvorteile und vollständige schamanische Berufsregeln bleiben offen.
 Zusätzliche Kampfoptionen, weitere
 Stilvergaben und die vollständige RKP-Freigabe bleiben offen.

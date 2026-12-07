@@ -5,7 +5,8 @@
 - `contracts` bündelt öffentliche Transporttypen und erzeugt daraus die
   versionierten TypeScript-Verträge.
 - `rule-data` definiert Regeldaten- und Regelpaketverträge sowie die daraus
-  erzeugten JSON-Schemas. Der aktuelle Snapshot v31 ergänzt die paketgebundene Viertelzauberer-Grundlage
+  erzeugten JSON-Schemas. Der aktuelle Snapshot v32 ergänzt die Ersetzung von Kultur-Talentwahlen durch
+  gültige Kulturvarianten (ADR 0049). v31 ergänzte die paketgebundene Viertelzauberer-Grundlage
   und optionale Begabungsreferenzen. Snapshot v30 ergänzt Einzelbegabung sowie
   ersetzende Kulturzugänge und automatische Merkmale an Rassenvarianten.
   Snapshot v29 ergänzt quellgebundene
