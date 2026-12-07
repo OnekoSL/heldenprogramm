@@ -32,6 +32,7 @@ mod sprachschriftwahl;
 mod talentbegabung;
 mod talentumverteilung;
 mod validation;
+mod viertelzauberer;
 mod weihevergabe;
 
 pub use animals::*;
@@ -57,6 +58,7 @@ pub use sprachschriftwahl::sprachschriftwahl_gueltig;
 pub use talentbegabung::talentbegabung_ziel;
 pub use talentumverteilung::talentumverteilung_gueltig;
 pub use validation::*;
+pub use viertelzauberer::viertelzauberer_modifikation;
 pub use weihevergabe::weihevergabe;
 
 macro_rules! datenstruktur {
@@ -79,7 +81,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 30))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 31))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -106,6 +108,7 @@ impl Schemaversion {
     pub const V28: Self = Self(28);
     pub const V29: Self = Self(29);
     pub const V30: Self = Self(30);
+    pub const V31: Self = Self(31);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -142,7 +145,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
             28 => Ok(Self::V28),
             29 => Ok(Self::V29),
             30 => Ok(Self::V30),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 30 sein")),
+            31 => Ok(Self::V31),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 31 sein")),
         }
     }
 }
@@ -823,6 +827,10 @@ pub enum ReferenzOderWahlgruppe {
     Wahl { gruppe: Wahlgruppe },
 }
 datenstruktur! { pub struct Magiepaket {
+    /// Zulässige freiwillige Begabungen; keine Vergabe oder Aktivierung von Zaubern.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub optionale_uebernatuerliche_begabungen: Vec<RegeldatenKatalogreferenz>,
     pub zauberlisten: Vec<ReferenzOderWahlgruppe>,
     pub hauszauber_wahlen: Vec<Wahlgruppe>,
     pub leittalent_wahlen: Vec<Wahlgruppe>,
@@ -1051,6 +1059,9 @@ datenstruktur! { pub struct Merkmalseintrag {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Merkmalswirkung {
+    ViertelzaubererGrundlage {
+        asp_modifikation: i16,
+    },
     Talentbegabung {
         talent: RegeldatenKatalogreferenz,
     },
@@ -1692,7 +1703,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v30() {
+    fn schema_version_akzeptiert_v7_bis_v31() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1789,7 +1800,11 @@ mod tests {
             serde_json::from_str::<Schemaversion>("30").unwrap(),
             Schemaversion::V30
         );
-        assert!(serde_json::from_str::<Schemaversion>("31").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("31").unwrap(),
+            Schemaversion::V31
+        );
+        assert!(serde_json::from_str::<Schemaversion>("32").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

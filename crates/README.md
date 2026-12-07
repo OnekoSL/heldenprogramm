@@ -5,7 +5,10 @@
 - `contracts` bündelt öffentliche Transporttypen und erzeugt daraus die
   versionierten TypeScript-Verträge.
 - `rule-data` definiert Regeldaten- und Regelpaketverträge sowie die daraus
-  erzeugten JSON-Schemas. Der aktuelle Snapshot v29 ergänzt quellgebundene
+  erzeugten JSON-Schemas. Der aktuelle Snapshot v31 ergänzt die paketgebundene Viertelzauberer-Grundlage
+  und optionale Begabungsreferenzen. Snapshot v30 ergänzt Einzelbegabung sowie
+  ersetzende Kulturzugänge und automatische Merkmale an Rassenvarianten.
+  Snapshot v29 ergänzt quellgebundene
   Talentwahlen aktiver Kulturvarianten. Snapshot v28 ergänzt typisierte waffenlose Stilboni und Wirkungen
   der ausdrücklich gewählten SF-Variante. Snapshot v27 ergänzt ausdrücklich gewählte
   Varianten von Ersatzverbilligungszielen und exklusive Varianten einer einzelnen
@@ -31,7 +34,7 @@
   den Handwerker-Teilpfad und Wahlgruppenausschlüsse; v10 bindet parametrisierte
   Paketvergaben an stabile lokale IDs und Ausschlussbezüge. Schema v9 enthält
   SF-Wirkungen, Erwerbsstaffeln und explizite Aufenthaltsvoraussetzungen. Die
-  Versionen 7 bis 29 sind lesbar. Schema v7 umfasst auch Tier-, Ausbildungs-, Fähigkeits-,
+  Versionen 7 bis 31 sind lesbar. Schema v7 umfasst auch Tier-, Ausbildungs-, Fähigkeits-,
   Vertrauten- und gemeinsame Tierregelverträge; individuelle Begleiter folgen CORE-004.
 - `rule-engine` wertet einen Heldenentwurf rein und deterministisch gegen ein
   unveränderliches Regelpaket aus. Es erzeugt kanonische Berechnungen,

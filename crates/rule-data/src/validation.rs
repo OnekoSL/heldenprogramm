@@ -56,6 +56,7 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     crate::besonderer_besitz::pruefe(paket, &mut probleme);
     crate::sprachbegabung::pruefe(paket, &mut probleme);
     crate::talentbegabung::pruefe(paket, &mut probleme);
+    crate::viertelzauberer::pruefe(paket, &mut probleme);
     crate::punktmerkmale::pruefe(paket, &mut probleme);
     crate::weihevergabe::pruefe(paket, &mut probleme);
     crate::animal_validation::pruefe_tierkataloge(paket, &mut probleme);

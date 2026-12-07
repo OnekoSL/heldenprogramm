@@ -16,6 +16,9 @@ mod gaben;
 #[path = "talentbegabung_tests.rs"]
 mod talentbegabung;
 
+#[path = "viertelzauberer_tests.rs"]
+mod viertelzauberer;
+
 #[path = "rassenkultur_tests.rs"]
 mod rassenkultur;
 

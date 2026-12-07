@@ -3,4 +3,8 @@ import type { ReferenzOderWahlgruppe } from "./ReferenzOderWahlgruppe";
 import type { RegeldatenKatalogreferenz } from "./RegeldatenKatalogreferenz";
 import type { Wahlgruppe } from "./Wahlgruppe";
 
-export type Magiepaket = { zauberlisten: Array<ReferenzOderWahlgruppe>, hauszauber_wahlen: Array<Wahlgruppe>, leittalent_wahlen: Array<Wahlgruppe>, magische_sonderfertigkeiten: Array<RegeldatenKatalogreferenz>, ausruestung: Array<ReferenzOderWahlgruppe>, besonderer_besitz: Array<ReferenzOderWahlgruppe>, };
+export type Magiepaket = {
+/**
+ * Zulässige freiwillige Begabungen; keine Vergabe oder Aktivierung von Zaubern.
+ */
+optionale_uebernatuerliche_begabungen?: Array<RegeldatenKatalogreferenz>, zauberlisten: Array<ReferenzOderWahlgruppe>, hauszauber_wahlen: Array<Wahlgruppe>, leittalent_wahlen: Array<Wahlgruppe>, magische_sonderfertigkeiten: Array<RegeldatenKatalogreferenz>, ausruestung: Array<ReferenzOderWahlgruppe>, besonderer_besitz: Array<ReferenzOderWahlgruppe>, };

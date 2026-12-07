@@ -16,13 +16,13 @@ in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
 Kultur und Profession. Alle 724 Quellpakete sind adressierbar, ihre vollständige
 fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der aktuelle
-Arbeitsstand ist **Schema 30 / `0.2.0-alpha.58`**. Die historische Alpha.48-Abnahme vom 2026-11-24
+Arbeitsstand ist **Schema 31 / `0.2.0-alpha.59`**. Die historische Alpha.48-Abnahme vom 2026-11-24
 führt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade zum regelkonformen
 Abschluss einschließlich Speicherung und Wiederöffnung. Der begrenzte
 Handwerkerpfad und die lokale MCP-Steuerung sind ebenfalls abgenommen.
 Der aktuelle Prüfstand steht in [TODO.md](TODO.md).
 
-`RKP-Alpha58 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha59 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Alpha.49 ergänzt **Gladiatorenstil mit ausdrücklicher Wahl zwischen Raufen
 und Ringen** als weitere passende Ersatzverbilligung. Die Talentfestlegung
@@ -58,7 +58,15 @@ und den Fischerberuf: enthaltene Merkmale, Schwimmbegabung, Kulturkunde, Seefisc
 Professionszugänge, Lernbelege und ausdrückliche Pflichtwahlen. Garethi oder Tulamidya
 erhält +5. Mit vollständigen Angaben erscheinen die Hruruzat-Endwerte auch im Druck.
 Schema 30 ergänzt Einzelbegabung sowie ersetzende Kulturzugänge und automatische
-Merkmale an Rassenvarianten. Darna und Verlorene Stämme bleiben offen.
+Merkmale an Rassenvarianten. Alpha.59 ergänzt die Darna-Pflichtgrundlagen und die paketgebundene
+Viertelzauberer-Grundlage. Garethi oder Tulamidya +3 und Ackerbau oder
+Steinschneider/Juwelier +2 werden ausdrücklich gewählt. Die enthaltenen
+Punktnachteile, Kulturkunde und Berufszuordnungen sind gebunden. Bei vollständigen
+Angaben erscheinen AsP und die erworbenen Hruruzat-Endwerte auch im Druck.
+Schema 31 bindet die magische Grundlage und 45 mögliche Übernatürliche Begabungen,
+ohne Zauber oder Zusatzvorteile automatisch zu vergeben. Verlorene Stämme bleiben
+der nächste begrenzte Kulturpfad. Freier Viertelzauberer-Erwerb, magische
+Zusatzvorteile und vollständige schamanische Berufsregeln bleiben offen.
 Weitere freiwillige Merkmalsdefinitionen, Stilmechaniken und die vollständige
 Bindung aller RKP-Vergaben bleiben gesonderte Aufgaben.
 
@@ -219,10 +227,10 @@ pnpm install --frozen-lockfile
 ## Entwicklung und Build
 
 Die Desktop-Anwendung benötigt das separat gebaute private Regelpaket. Für die
-Entwicklung am aktuellen Alpha.58-Stand wird ausschließlich ein absoluter Pfad akzeptiert:
+Entwicklung am aktuellen Alpha.59-Stand wird ausschließlich ein absoluter Pfad akzeptiert:
 
 ```powershell
-$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.51.rulepack.json").Path
+$env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.59.rulepack.json").Path
 ```
 
 ```powershell
@@ -246,11 +254,11 @@ Umgebungsvariable im eingeschränkten Altbestandsmodus.
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
 bisherige Standardpaket `0.2.0-alpha.4` im benachbarten Regelwerk-Repository.
-`RKP-Alpha58 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.58`.
+`RKP-Alpha59 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.59`.
 `RKP-Alpha48 starten.bat` bleibt für den historischen Konsolidierungsstand erhalten.
 Fehlt die EXE, nennt der normale Starter den Buildbefehl und beendet sich;
 fehlt sein Regelpaket, startet er den eingeschränkten Altbestandsmodus.
-Der aktuelle private Paketbau erzeugt alpha.58; ein vorhandenes alpha.4-Paket
+Der aktuelle private Paketbau erzeugt alpha.59; ein vorhandenes alpha.4-Paket
 bleibt für den normalen Starter erhalten. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
@@ -356,12 +364,12 @@ Prüfsummenmanifest werden erzeugt mit:
 pnpm rules:schema:generate
 ```
 
-Der aktuelle Vertrag verwendet `schema_version: 30`. Der Reader akzeptiert
-die Versionen 7 bis 30. Jede YAML-Datei enthält genau einen Eintrag mit
+Der aktuelle Vertrag verwendet `schema_version: 31`. Der Reader akzeptiert
+die Versionen 7 bis 31. Jede YAML-Datei enthält genau einen Eintrag mit
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
 `ausstehend`. Das Repository enthält auch die historischen Schema-Snapshots v1
-bis v29. Das private Regel-Repository übernimmt den aktuellen v30-Snapshot bytegleich und
+bis v30. Das private Regel-Repository übernimmt den aktuellen v31-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
@@ -428,6 +436,9 @@ Entscheidungen, Variantenverlust und historische Paketbindungen.
 Schema v30 ergänzt Einzelbegabung und ersetzende Rassenvarianten.
 [ADR 0047](docs/adr/0047-einzelbegabung-und-rassenvarianten.md) beschreibt
 Lernregeln, Kulturzugänge, automatische Merkmale und historische Grenzen.
+Schema v31 ergänzt die paketgebundene Viertelzauberer-Grundlage und getrennte
+Begabungsoptionen. [ADR 0048](docs/adr/0048-viertelzauberer-grundlage.md)
+beschreibt Lebenszyklus, AsP und die Abgrenzung zu regulären Zaubern.
 
 Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
 Crate. Paketformat v2 beschreibt Manifest, alle 22 Katalogmaps, Referenzindex und die
@@ -610,7 +621,7 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
 
-Der Arbeitsstand Schema 30 / alpha.58 umfasst die nachfolgend beschriebenen
+Der Arbeitsstand Schema 31 / alpha.59 umfasst die nachfolgend beschriebenen
 Ausbauschritte sowie die Hirten- und Novadi-Profile, Beni Dervez, die zusätzliche
 Ausbildung der Novadischen Sharisad und die Wüstenkrieger-/Achmad’Sunni-Regeln.
 Für die sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade sind Startalter,

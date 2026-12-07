@@ -29,5 +29,5 @@ fn ausfuehren() -> Result<(), String> {
 }
 
 fn hilfe() -> String {
-    "Aufruf: export-json-schema <generate|check> <pfad-zu-schemas/regeldaten/v30>".to_owned()
+    "Aufruf: export-json-schema <generate|check> <pfad-zu-schemas/regeldaten/v31>".to_owned()
 }

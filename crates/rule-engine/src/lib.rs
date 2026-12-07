@@ -11,6 +11,7 @@ mod kampf;
 mod kontextregeln;
 mod kulturvarianten;
 mod talentbegabung;
+mod viertelzauberer;
 pub use kulturvarianten::kulturmerkmalshinweise;
 mod liturgiepaket;
 pub use besonderer_besitz::{
@@ -222,7 +223,9 @@ fn werte_geprueftes_paket_aus(
     auswertung.werte_regionale_sprachschriftwahlen_aus(regelpaket);
     auswertung.werte_grundausruestung_aus(regelpaket);
     auswertung.werte_aussehen_aus(regelpaket);
+    auswertung.bereinige_viertelzauberer_grundlage(regelpaket);
     auswertung.werte_merkmale_aus(regelpaket);
+    auswertung.werte_viertelzauberer_grundlage_aus(regelpaket);
     auswertung.werte_talentbegabungen_aus(regelpaket);
     auswertung.werte_besonderen_besitz_aus(regelpaket);
     auswertung.werte_abgeleitete_werte_aus();
@@ -3165,6 +3168,7 @@ impl Auswertung {
                             );
                         }
                         Merkmalswirkung::Talentbegabung { .. }
+                        | Merkmalswirkung::ViertelzaubererGrundlage { .. }
                         | Merkmalswirkung::FertigkeitsmaximumBonus { .. }
                         | Merkmalswirkung::WeitereProfession { .. }
                         | Merkmalswirkung::FreieWahlVerboten
@@ -5273,6 +5277,9 @@ fn magiestatus(paket: &Regelpaket, held: &Heldenentwurf) -> Option<Magiestatus> 
         .iter()
         .filter_map(|id| paket.kataloge.merkmal.get(id))
     {
+        if viertelzauberer_modifikation(m, paket).is_some() {
+            stati.push(Magiestatus::Viertelzauberer);
+        }
         for w in &m.wirkungen {
             if let Merkmalswirkung::MagiestatusSetzen { status } = w {
                 stati.push(*status);

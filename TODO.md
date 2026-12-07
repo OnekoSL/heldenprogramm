@@ -191,7 +191,7 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 Stand: 2026-12-07. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 30 / 0.2.0-alpha.58**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 31 / 0.2.0-alpha.59**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -221,6 +221,9 @@ Hruruzat-Druckwerte; fehlende Pflichtwahlen bleiben unbekannt.
 Alpha.58 ergänzt Tocamuyac samt Rassenvariante und Fischergrundlagen.
 Schema 30 bindet Einzelbegabung, ersetzende Kulturzugänge und automatische
 binäre Rassenmerkmale. Der Tocamuyac-Fischer liefert bestimmte Hruruzat-Druckwerte.
+Alpha.59 ergänzt die Darna-Pflichtgrundlagen mit Viertelzauberer, den beiden
+ausdrücklichen Sprach-/Handwerkswahlen und bestimmten AsP-/Hruruzat-Druckwerten.
+Schema 31 bindet die magische Grundlage und getrennte Begabungsoptionen.
 Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
@@ -231,7 +234,7 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha58 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha59 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
@@ -2161,3 +2164,45 @@ Darunter bestehen 168 Fachkern-, 27 Wizard- und 80 Webtests sowie Formatierung,
 Clippy, Vertrags-/Schemaexport und Release-Grenzen. Der normale Desktop-Build
 ist wiederhergestellt; die Produktionsgrenze ohne WDIO-Instrumentierung besteht.
 Originalpakete Alpha.49–57 bleiben bytegleich erhalten.
+
+## CORE-005: Darna und Viertelzauberer-Grundlage (2026-12-07)
+
+`0.2.0-alpha.59` ergänzt die Darna-Pflichtgrundlagen mit Viertelzauberer,
+Aberglaube 5, Eitelkeit 5, Neugier 5, Kulturkunde und zehn Berufszuordnungen.
+Die bestehende Sprachwahl bleibt Garethi oder Tulamidya +3; zusätzlich ist
+Ackerbau oder Steinschneider/Juwelier +2 ausdrücklich zu wählen. Keine Wahl
+wird vorbelegt. Vollständige Pflichtangaben ermöglichen bestimmte Druckwerte.
+
+Die enthaltene Viertelzauberer-Grundlage berechnet AsP ohne weitere GP-Kosten.
+Höhere magische Professionen ersetzen sie; ein Kulturwechsel entfernt sie.
+45 mögliche Übernatürliche Begabungen bleiben Quelloptionen, ohne automatisch
+Zauber oder Zusatzvorteile zu vergeben. Reguläre Zauberkenntnisse sind mit
+dieser Grundlage unzulässig.
+
+Schema 31 / Reader 7–31 bindet die neuen Verträge. Heldendatei 6, Paketformat 2
+und Druckvertrag 1 bleiben unverändert. ADR 0048 beschreibt den Fachkern;
+`regelwerk/qa/darna-grundlagen.md` enthält die private Fachabnahme.
+`RKP-Alpha59 starten.bat` öffnet den Stand. Die Originalpakete Alpha.49–58
+bleiben bytegleich; erst ein ausdrücklicher Paketwechsel ergänzt die Grundlage.
+
+Der Darna-Hirte besitzt 13 AsP, GP-Saldo 5 und AP-Saldo 153. Mit erworbenem
+Hruruzat liefert Raufen TaW 10 (5/5) AT 14 / PA 14; Ringen TaW 7 (4/3)
+bleibt AT 12 / PA 11. Ohne Pflichtwahlen bleiben die Druckwerte unbekannt.
+Vier neutrale Kernfälle, alle sechs neuen privaten Rust-Fälle einschließlich
+Original Alpha.58 sowie alle 436 privaten Node-Tests bestehen.
+
+Die freie bekannte/unentdeckte Viertelzauberer-Wahl, magische Zusatzvorteile,
+vollständige Metallberufs-/Weiheprüfungen und schamanische Berufsgrundlagen
+bleiben offen. Die Abnahme dieses Kulturpfads ersetzt keine vollständige
+RKP-Freigabe. Als nächster begrenzter Kulturpfad folgen die Verlorenen Stämme
+mit Chirakah und Shokubunga.
+
+Alle drei Windows-Fälle bestehen: Garethi/Ackerbau, Tulamidya/Steinschneider
+und beide Wahlen offen. Speicherung, Wiederöffnung und PDF-Export erhalten den
+Zustand. Neun PDF-Seiten und acht UI-Ansichten sind visuell geprüft; vollständige
+Wahlen liefern 13 AsP und die genannten Kampfwerte, offene Wahlen unbekannte
+Druckwerte mit konkreten Hinweisen. Der Code-Gesamtprüfumfang besteht nach einer
+Clippy-Korrektur über die protokollierte Fortsetzung, einschließlich 172 Fachkern-
+und 27 Wizard-Tests. Der private Gesamtprüfumfang bestätigt 2547 YAML-Dokumente,
+172 Spezifikationsfälle und zwei bytegleiche Paketbauten. Nachweise liegen unter
+`../tmp/darna-grundlagen-20261207`.

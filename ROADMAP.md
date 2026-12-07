@@ -255,7 +255,7 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
-Der aktuelle Arbeitsstand ist Schema 30 / alpha.58. Die historische Abnahme vom
+Der aktuelle Arbeitsstand ist Schema 31 / alpha.59. Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
 sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha58 starten.bat`
 öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
@@ -287,7 +287,15 @@ Kulturkunde, Professionszugänge und genau eine Sprache (Garethi oder Tulamidya
 fehlende Wahlen weiterhin unbekannte Werte. Alpha.58 ergänzt Tocamuyac samt
 Rassenvariante und Fischergrundlagen für bestimmte Hruruzat-Druckwerte.
 Einzelbegabung, ersetzende Kulturzugänge und binäre Rassenmerkmale werden mit
-Schema 30 ausgewertet. Darna und Verlorene Stämme bleiben offen.
+Schema 30 ausgewertet. Alpha.59 ergänzt die Darna-Pflichtgrundlagen und die paketgebundene
+Viertelzauberer-Grundlage. Garethi oder Tulamidya +3 und Ackerbau oder
+Steinschneider/Juwelier +2 werden ausdrücklich gewählt. Die enthaltenen
+Punktnachteile, Kulturkunde und Berufszuordnungen sind gebunden. Bei vollständigen
+Angaben erscheinen AsP und die erworbenen Hruruzat-Endwerte auch im Druck.
+Schema 31 bindet die magische Grundlage und 45 mögliche Übernatürliche Begabungen,
+ohne Zauber oder Zusatzvorteile automatisch zu vergeben. Verlorene Stämme bleiben
+der nächste begrenzte Kulturpfad. Freier Viertelzauberer-Erwerb, magische
+Zusatzvorteile und vollständige schamanische Berufsregeln bleiben offen.
 Zusätzliche Kampfoptionen, weitere
 Stilvergaben und die vollständige RKP-Freigabe bleiben offen.
 Die folgenden Abschnitte dokumentieren den Verlauf;
