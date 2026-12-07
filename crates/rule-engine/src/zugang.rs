@@ -115,11 +115,26 @@ fn rkp_zugangshinweise_fuer_pfad(
                 .and_then(heldenreferenz_id)
                 .and_then(|r| paket.kataloge.rasse.get(r));
             if let Some(rasse) = rasse {
-                let zuordnungen = rasse
-                    .uebliche_kulturen
-                    .iter()
-                    .chain(&rasse.moegliche_kulturen)
-                    .collect::<Vec<_>>();
+                let ersatz: Vec<_> = auswahlen
+                    .into_iter()
+                    .flat_map(|a| &a.rassenvarianten)
+                    .filter_map(heldenreferenz_id)
+                    .filter_map(|id| paket.kataloge.rassenvariante.get(id))
+                    .filter_map(|v| v.kulturzugaenge.as_ref())
+                    .collect();
+                if ersatz.len() > 1 {
+                    return vec![hinweis(
+                        RkpZugangsstatus::Gesperrt,
+                        "RASSEN_KULTURZUGANG_MEHRDEUTIG",
+                        "Mehrere gewählte Rassenvarianten ersetzen die Kulturzugänge.",
+                    )];
+                }
+                let (ueblich, moeglich) = ersatz
+                    .first()
+                    .map_or((&rasse.uebliche_kulturen, &rasse.moegliche_kulturen), |z| {
+                        (&z.ueblich, &z.moeglich)
+                    });
+                let zuordnungen = ueblich.iter().chain(moeglich).collect::<Vec<_>>();
                 let passend = zuordnungen
                     .iter()
                     .filter(|z| regeldatenreferenz_id(&z.referenz) == Some(id))

@@ -10,6 +10,7 @@ mod grundausruestung;
 mod kampf;
 mod kontextregeln;
 mod kulturvarianten;
+mod talentbegabung;
 pub use kulturvarianten::kulturmerkmalshinweise;
 mod liturgiepaket;
 pub use besonderer_besitz::{
@@ -222,6 +223,7 @@ fn werte_geprueftes_paket_aus(
     auswertung.werte_grundausruestung_aus(regelpaket);
     auswertung.werte_aussehen_aus(regelpaket);
     auswertung.werte_merkmale_aus(regelpaket);
+    auswertung.werte_talentbegabungen_aus(regelpaket);
     auswertung.werte_besonderen_besitz_aus(regelpaket);
     auswertung.werte_abgeleitete_werte_aus();
     auswertung.werte_steigerungen_aus(regelpaket);
@@ -553,6 +555,45 @@ impl Auswertung {
                 RASSE_REGEL,
             ) {
                 if let Some(variante) = paket.kataloge.rassenvariante.get(&id) {
+                    // Erst Schema 30 wertet ersetzende binäre Rassenmerkmale aus.
+                    // Alte Pakete behalten ihre bisherige Auswertung.
+                    if paket.manifest.schema_version.wert() >= 30
+                        && paket
+                            .referenzindex
+                            .rassenvariante
+                            .get(&id)
+                            .and_then(|i| i.ursprungs_schema_version)
+                            .is_some_and(|v| v.wert() >= 30)
+                    {
+                        for operation in &variante.operationen {
+                            if let Paketoperation::SammlungErsetzen { ziel, referenzen } = operation
+                            {
+                                let als_vorteil = match ziel {
+                                    Sammlungsziel::Vorteile => true,
+                                    Sammlungsziel::Nachteile => false,
+                                    _ => continue,
+                                };
+                                let merkmale = if als_vorteil {
+                                    &mut self.held.vorteile
+                                } else {
+                                    &mut self.held.nachteile
+                                };
+                                if let Some(merkmale) = merkmale {
+                                    merkmale.retain(|m| {
+                                        m.herkunft != Merkmalsherkunft::Rasse || !m.automatisch
+                                    });
+                                }
+                                for referenz in referenzen {
+                                    self.vergebe_binaeres_paketmerkmal(
+                                        referenz,
+                                        paket,
+                                        Merkmalsherkunft::Rasse,
+                                        als_vorteil,
+                                    );
+                                }
+                            }
+                        }
+                    }
                     let variantenpreis = match variante.kostenart {
                         Kostenart::Aufschlag => i32::from(variante.gp_angabe),
                         Kostenart::Gesamt => {
@@ -3123,7 +3164,8 @@ impl Auswertung {
                                 quelle.clone(),
                             );
                         }
-                        Merkmalswirkung::FertigkeitsmaximumBonus { .. }
+                        Merkmalswirkung::Talentbegabung { .. }
+                        | Merkmalswirkung::FertigkeitsmaximumBonus { .. }
                         | Merkmalswirkung::WeitereProfession { .. }
                         | Merkmalswirkung::FreieWahlVerboten
                         | Merkmalswirkung::Paketgebunden
@@ -3596,11 +3638,13 @@ impl Auswertung {
         let mut ausgaben = Vec::new();
         let sprachbegabung = sprachbegabung::Sprachfertigkeitsauswertung::neu(&self.held, paket);
         let gabenmaxima = gaben::maxima(&self.held, paket);
+        let begabungsmaxima = talentbegabung::maxima(&self.held, paket);
         if let Some(talente) = &mut self.held.talente {
             for (id, talent) in talente {
                 let maximum = gabenmaxima
                     .get(id)
                     .copied()
+                    .or_else(|| begabungsmaxima.get(id).copied())
                     .or_else(|| sprachbegabung.werte_aus(id, talent, false));
                 berechne_steigerungen(
                     id,
@@ -4504,7 +4548,12 @@ impl Auswertung {
         } else {
             Merkmalsart::Nachteil
         };
-        let (code, pfad) = if herkunft == Merkmalsherkunft::Kultur {
+        let (code, pfad) = if herkunft == Merkmalsherkunft::Rasse {
+            (
+                "AUTOMATISCHES_RASSENMERKMAL_UNGUELTIG",
+                "/auswahlen/rassenvarianten",
+            )
+        } else if herkunft == Merkmalsherkunft::Kultur {
             ("AUTOMATISCHES_KULTURMERKMAL_UNGUELTIG", "/auswahlen/kultur")
         } else {
             (

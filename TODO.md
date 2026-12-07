@@ -191,7 +191,7 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 Stand: 2026-12-07. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 29 / 0.2.0-alpha.57**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 30 / 0.2.0-alpha.58**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -218,6 +218,9 @@ Stämme einschließlich Chirakah und Shokubunga. Alpha.57 ergänzt die
 Miniwatu-Pflichtgrundlagen, Professionszugänge und die ausdrückliche Sprachwahl
 Garethi oder Tulamidya +4. Vollständige Eingaben liefern bestimmte
 Hruruzat-Druckwerte; fehlende Pflichtwahlen bleiben unbekannt.
+Alpha.58 ergänzt Tocamuyac samt Rassenvariante und Fischergrundlagen.
+Schema 30 bindet Einzelbegabung, ersetzende Kulturzugänge und automatische
+binäre Rassenmerkmale. Der Tocamuyac-Fischer liefert bestimmte Hruruzat-Druckwerte.
 Die Teilnachweise und ihre verbleibenden Grenzen
 stehen in den datierten Abschnitten unten.
 
@@ -228,15 +231,15 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha57 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
+`RKP-Alpha58 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
 und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
 `HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
 Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
 
-**Nächster Schritt:** Die offenen Tocamuyac-Pflichtgrundlagen quellengebunden
-ergänzen und ihren Hruruzat-Druckpfad abnehmen. Danach bleiben Darna mit den
-zusätzlichen Viertelzauberer-Regeln sowie die Verlorenen Stämme samt Varianten.
-Die Miniwatu-Pflichtgrundlagen sind in Alpha.57 ergänzt; vollständige
+**Nächster Schritt:** Darna mit den zusätzlichen Viertelzauberer-Regeln
+quellengebunden ergänzen und den Hruruzat-Druckpfad abnehmen. Danach bleiben
+die Verlorenen Stämme samt Varianten. Miniwatu und Tocamuyac sind in Alpha.57/58
+ergänzt; vollständige
 Referenzhelden aller Kulturen und Professionen bleiben offen.
 Zusätzliche Kampfoptionen und weitere offene Merkmalsdefinitionen sind
 gesondert nachzuweisen. Maßgeblich sind der
@@ -2114,3 +2117,47 @@ folgen die Tocamuyac-Pflichtgrundlagen.
   und vollständige Referenzhelden aller Kulturen bleiben weiterhin offen.
   Das strenge RKP-Gate meldet weiterhin 0 fehlende und 724 nicht vollständig
   freigegebene Quellpakete.
+
+## CORE-005: Tocamuyac-Grundlagen und Fischer-Druckpfad (2026-12-07)
+
+`0.2.0-alpha.58` ergänzt die Kultur Tocamuyac, ihre Rassenvariante und die
+nötigen Fischergrundlagen. Begabung (Schwimmen) wirkt mit einem Startpunkt,
+einer günstigeren Lernspalte und dem erhöhten Eigenschaftsmaximum. Die
+Rassenvariante ersetzt ihre Kulturzugänge und vergibt Kleinwüchsig. Enthaltene
+Kulturmerkmale, Kulturkunde, Seefischerei und sechs Professionszugänge sind
+gebunden. Die ausdrückliche Sprachwahl Garethi oder Tulamidya +5 bleibt erhalten.
+
+Der Fischer verlangt zwei verschiedene Nahkampftalente (+2/+1), die vorhandene
+Fernkampfwahl, zwei Ausrüstungswahlen und einen benannten Fischgrund mit Lernbeleg.
+Kampf im Wasser und sieben feste Gegenstände sind enthalten; ein Boot gehört
+weiterhin zum eigenen Besonderen Besitz. Ein erworbener und einsetzbarer Hruruzat
+liefert beim Referenzhelden Raufen AT 14 / PA 14; Ringen bleibt AT 12 / PA 11.
+Ohne Sprachwahl bleiben die Druckwerte unbekannt. Schwimmen beträgt 13 mit
+Lernspalte C; GS beträgt 7. Die Prüffigur besitzt GP-Saldo 3 und AP-Saldo 114.
+
+Schema 30 / Reader 7–30 ergänzt Einzelbegabung, ersetzende Kulturzugänge und
+binäre automatische Merkmalsersetzungen an Rassenvarianten. Heldendatei 6,
+Paketformat 2 und Druckvertrag 1 bleiben erhalten. ADR 0047 beschreibt die
+Verträge; `regelwerk/qa/tocamuyac-grundlagen.md` enthält Quellen und Fachnachweise.
+`RKP-Alpha58 starten.bat` öffnet den Stand. Alte Pakete behalten ihre Bindungen.
+
+Alle sechs neuen privaten Rust-Fälle einschließlich Original Alpha.57 und alle
+431 Node-Tests bestehen. Der private Gesamtcheck bestätigt 2546 YAML-Dokumente,
+172 Spezifikationsfälle und zwei bytegleiche Paketbauten. Der Paketvergleich
+enthält genau drei geänderte Einträge und 19 neue Definitionen. Vollständige
+RKP-Freigabe, Vallusa-Nachweis, Fischer-Untervarianten und situative Kampfmechaniken
+bleiben offen. Nächster begrenzter Kulturpfad ist Darna.
+
+Drei Windows-Fälle bestehen mit tatsächlicher Sprachwahl, Speicherung,
+Wiederöffnung und PDF-Export. Alle sechs PDF-Seiten und sechs UI-Ansichten sind
+visuell geprüft. Die positiven Druckfälle zeigen Raufen AT 14 / PA 14 und Ringen
+AT 12 / PA 11; die offene Sprachwahl lässt die Druckwerte unbekannt und wird in
+den Hinweisen benannt. Der Referenzheld bleibt ein Entwurf, keine vollständige
+Abnahme aller zwölf Erstellungsschritte.
+
+Der Code-Gesamtprüfumfang aus `pnpm check` besteht nach Korrektur der neuen
+Schema- und Rassenvarianten-Fixtures über die protokollierten Fortsetzungen.
+Darunter bestehen 168 Fachkern-, 27 Wizard- und 80 Webtests sowie Formatierung,
+Clippy, Vertrags-/Schemaexport und Release-Grenzen. Der normale Desktop-Build
+ist wiederhergestellt; die Produktionsgrenze ohne WDIO-Instrumentierung besteht.
+Originalpakete Alpha.49–57 bleiben bytegleich erhalten.

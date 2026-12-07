@@ -29,6 +29,7 @@ mod spell_validation;
 mod spells;
 mod sprachbegabung;
 mod sprachschriftwahl;
+mod talentbegabung;
 mod talentumverteilung;
 mod validation;
 mod weihevergabe;
@@ -53,6 +54,7 @@ pub use rule_package::*;
 pub use spells::*;
 pub use sprachbegabung::{merkmalshinweis_ursprung, sprachbegabung, SPRACHBEGABUNG_ID};
 pub use sprachschriftwahl::sprachschriftwahl_gueltig;
+pub use talentbegabung::talentbegabung_ziel;
 pub use talentumverteilung::talentumverteilung_gueltig;
 pub use validation::*;
 pub use weihevergabe::weihevergabe;
@@ -77,7 +79,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 29))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 30))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -103,6 +105,7 @@ impl Schemaversion {
     pub const V27: Self = Self(27);
     pub const V28: Self = Self(28);
     pub const V29: Self = Self(29);
+    pub const V30: Self = Self(30);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -138,7 +141,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
             27 => Ok(Self::V27),
             28 => Ok(Self::V28),
             29 => Ok(Self::V29),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 29 sein")),
+            30 => Ok(Self::V30),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 30 sein")),
         }
     }
 }
@@ -719,7 +723,15 @@ datenstruktur! { pub struct Rasseneintrag {
     pub besonderheiten: Vec<BedingteRegel>,
     pub quelle: Quellenreferenz,
 } }
+datenstruktur! { pub struct Rassenkulturzugaenge {
+    pub ueblich: Vec<BedingteReferenz>,
+    pub moeglich: Vec<BedingteReferenz>,
+} }
+
 datenstruktur! { pub struct Rassenvariante {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kulturzugaenge: Option<Rassenkulturzugaenge>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auswahlmetadaten: Option<RkpAuswahlmetadaten>,
     pub id: KatalogId,
@@ -1039,6 +1051,9 @@ datenstruktur! { pub struct Merkmalseintrag {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Merkmalswirkung {
+    Talentbegabung {
+        talent: RegeldatenKatalogreferenz,
+    },
     Sprachschriftbegabung,
     MerkmalErsetzen {
         merkmal: KatalogId,
@@ -1677,7 +1692,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v29() {
+    fn schema_version_akzeptiert_v7_bis_v30() {
         assert_eq!(
             serde_json::from_str::<Schemaversion>("7").unwrap(),
             Schemaversion::V7
@@ -1770,7 +1785,11 @@ mod tests {
             serde_json::from_str::<Schemaversion>("29").unwrap(),
             Schemaversion::V29
         );
-        assert!(serde_json::from_str::<Schemaversion>("30").is_err());
+        assert_eq!(
+            serde_json::from_str::<Schemaversion>("30").unwrap(),
+            Schemaversion::V30
+        );
+        assert!(serde_json::from_str::<Schemaversion>("31").is_err());
         assert!(serde_json::from_str::<Schemaversion>("2").is_err());
         assert!(serde_json::from_str::<Schemaversion>("4").is_err());
         assert!(serde_json::from_str::<Schemaversion>("5").is_err());

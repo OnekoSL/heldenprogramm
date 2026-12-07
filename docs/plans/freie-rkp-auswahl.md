@@ -1,12 +1,12 @@
 # Freie Auswahl von Rasse, Kultur und Profession
 
-Dokumentationsstand 2026-12-07: Schema 29 / alpha.57. Umsetzung begonnen am
+Dokumentationsstand 2026-12-07: Schema 30 / alpha.58. Umsetzung begonnen am
 2026-10-21. Vollständige RKP-Abnahme offen.
 
 ## Aktueller Abgleich
 
-Der aktuelle Arbeitsstand ist `0.2.0-alpha.57` mit Regeldatenschema 29;
-der Reader akzeptiert die Versionen 7 bis 29. Gladiatorenstil verbindet die
+Der aktuelle Arbeitsstand ist `0.2.0-alpha.58` mit Regeldatenschema 30;
+der Reader akzeptiert die Versionen 7 bis 30. Gladiatorenstil verbindet die
 ausdrückliche Talentfestlegung Raufen/Ringen mit einem wirksamen AT-/PA-Stilbonus
 für die erworbene, einsetzbare Kenntnis. Unauer Schule und Hammerfaust liefern
 ihre festen Talentboni über denselben Berechnungsweg. Alpha.52 ergänzt
@@ -31,7 +31,9 @@ Tocamuyac und den Verlorenen Stämmen samt Chirakah und Shokubunga. Die
 Miniwatu-Pflichtgrundlagen werden in Alpha.57 durch enthaltene Merkmale,
 Kulturkunde, Professionszugänge und die ausdrückliche Sprachwahl Garethi oder
 Tulamidya +4 ergänzt. Damit liefert dieser Pfad bestimmte Hruruzat-Druckwerte
-bei vollständigen Angaben. Die übrigen drei Kulturen bleiben offen.
+bei vollständigen Angaben. Alpha.58 ergänzt Tocamuyac samt Rassenvariante und
+Fischergrundlagen. Schema 30 bindet Einzelbegabung, ersetzende Kulturzugänge
+und automatische binäre Rassenmerkmale. Darna und Verlorene Stämme bleiben offen.
 Die historische Fach- und Windows-Abnahme von Alpha.48
 vom 2026-11-24 bestätigt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade
 mit regelkonformem Abschluss, Speicherung und Wiederöffnung. Die beiden
@@ -39,7 +41,7 @@ Gesamtchecks und 618 privaten Rust-Konformitätsfälle sind für diesen
 Abnahmestand dokumentiert. Spätere Konsolidierungsprüfungen stehen getrennt
 in [TODO.md](../../TODO.md).
 
-`RKP-Alpha57 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha58 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Die zusätzlichen Kampfoptionen und die vollständige Bindung der Stilvergaben
 in allen RKP-Paketen sind weiterhin gesondert auszuwerten und abzunehmen. Weitere offene
@@ -57,12 +59,12 @@ Ersetzungen/Entfernungen sind unten gesondert beschrieben.
 
 Das bedeutet noch keine vollständige freie RKP-Auswahl:
 
-| Bereich            | Vorhanden                                                                                                                                                                                                                                                | Noch offen                                                                                                                                                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                                                                                                          | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                                                |
-| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Ausrüstung, Besitz, Merkmalshinweise, Alterswahl und Ersatzverbilligung mit exklusiver Variantenwahl sowie variantenabhängige Stilboni und Kulturvarianten-Talentwahlen in Schema 29 | Weitere RKP-Stilvergaben und Kampfoptionen, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                |
-| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                                                                                                            | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                                       |
-| Abnahme            | Technische Professionspfade sowie vollständige Referenzprüfungen für Handwerker, Fernhändler/Kauffahrer, beide Peraine-Noviziate und sechs Wüstenkrieger-/Achmad’Sunni-Pfade                                                                             | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade ersetzen nicht die sechs geforderten übergreifenden Gruppen. |
+| Bereich            | Vorhanden                                                                                                                                                                                                                                                                         | Noch offen                                                                                                                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quellen und Pakete | 33 Rassen-, 153 Kultur- und 538 Professionspakete; zusätzlich der technische Schreiner-Teilpfad                                                                                                                                                                                   | Vollständige Einzelprüfung aller Inhalte, Varianten und transitiven Referenzen. Das strenge Gate meldet 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.                                                                |
+| Fachkern           | Paketauflösung, quellgebundene SF und Punktmerkmale, Pflichtwahlen, Ausrüstung, Besitz, Merkmalshinweise, Alterswahl und Ersatzverbilligung mit exklusiver Variantenwahl sowie Stilboni, Kulturvarianten-Talentwahlen, Einzelbegabung und ersetzende Rassenvarianten in Schema 30 | Weitere RKP-Stilvergaben und Kampfoptionen, weitere Sonderwahlformen, noch nicht belegte Gelände-Kontexte und offene Wirkungen der vorhandenen Pakete.                                                                                |
+| Oberfläche         | Suchlisten, Vorschau, revisionsgeprüfte Übernahme, Freigaben und Paketwechsel                                                                                                                                                                                                     | Sämtliche tatsächlich erforderlichen Eingaben für jeden weiteren Paketpfad; feste Aufenthaltsbelege und bestätigte Verluste beim Quellenwechsel sind umgesetzt.                                                                       |
+| Abnahme            | Technische Professionspfade sowie vollständige Referenzprüfungen für Handwerker, Fernhändler/Kauffahrer, beide Peraine-Noviziate und sechs Wüstenkrieger-/Achmad’Sunni-Pfade                                                                                                      | Vollständig gewählte Helden je eigenständig wählbarem Profil sowie negative Kombinationen und die erweiterte Windows-Matrix. Die sechs Wüstenkrieger-/Achmad’Sunni-Pfade ersetzen nicht die sechs geforderten übergreifenden Gruppen. |
 
 Die historischen 539 technischen Pfade umfassten die 538 Quellprofile und den
 zusätzlichen Schreiner-Teilpfad. Der Arbeitskatalog enthält inzwischen außerdem
@@ -419,7 +421,7 @@ und des vollständigen Handwerker-Abschluss-/Datei-/Lade-/Druckrundlaufs.
 Der gesonderte Starter `RKP-Ersetzungen starten.bat` verwendet alpha.10;
 der bisherige Handwerker-Starter bleibt bei alpha.9.
 
-## Weitere RKP-Teilschritte bis alpha.57
+## Weitere RKP-Teilschritte bis alpha.58
 
 Der begrenzte Hirten-Teilauftrag ist mit Schema 13 / alpha.11 umgesetzt:
 quellengebundene Kontextangebote, getrennte Lernbelege, Rust-Auswertung,
@@ -631,6 +633,23 @@ Der private Nachweis steht in `regelwerk/qa/miniwatu-grundlagen.md`.
 Schema 29 und die Dateiformate bleiben unverändert. Als nächster begrenzter
 Kulturpfad folgt Tocamuyac; Darna und Verlorene Stämme bleiben ebenfalls offen.
 
+### Tocamuyac und Fischer, alpha.58
+
+Die Kultur vergibt ihre enthaltenen Merkmale, Schwimmen +5 plus einen separaten
+Begabungspunkt, Kulturkunde, Seefischerei und sechs Professionszugänge. Genau
+Garethi oder Tulamidya +5 bleibt ausdrücklich zu wählen. Die Rassenvariante
+ersetzt die Kulturzugänge und vergibt Kleinwüchsig. Der Fischer ergänzt die
+zweite, verschiedene Nahkampfwahl +1, Kampf im Wasser, benannte Ortskenntnis
+mit Lernbeleg, Startausrüstung und zwei Ausrüstungswahlen. Ein Boot setzt
+weiterhin eigenen Besonderen Besitz voraus.
+
+Schema 30 ergänzt die generische Einzelbegabung, ersetzende Kulturzugänge und
+binäre automatische Rassenmerkmale. Vollständige Pflichtangaben liefern bestimmte
+Hruruzat-Druckwerte; ohne Sprachwahl bleiben sie unbekannt. Der private Nachweis
+steht in `regelwerk/qa/tocamuyac-grundlagen.md`. Vallusa benötigt weiterhin einen
+regionalen Zugangsnachweis; Fischer-Untervarianten und situative Kampfregeln
+sind nicht allgemein freigegeben. Darna ist der nächste begrenzte Kulturpfad.
+
 ## Verbindlicher Umfang
 
 Vollständiges WdH3-Angebot einschließlich Varianten, Pflichtprofilen, Paketwahlen,
@@ -714,7 +733,7 @@ Offen sind Auswahlpfade für jeden Eintrag und die erweiterte Windows-Abnahme de
 sechs geforderten Gruppen. Der Paketwechsel bietet geprüfte Pakete aus dem
 eingerichteten Paketverzeichnis an; diese Dateien bleiben dort unverändert.
 Der normale Starter bleibt beim bisherigen Standardpaket alpha.4;
-`RKP-Alpha57 starten.bat` wählt das Arbeitsregelpaket alpha.57 ausdrücklich.
+`RKP-Alpha58 starten.bat` wählt das Arbeitsregelpaket alpha.58 ausdrücklich.
 Das historische private Release bleibt unverändert. Ein unvollständiger
 Datenbestand wird nicht zum vollständigen WdH3-Standardpaket erklärt.
 CORE-005 bleibt daher `in-progress`.

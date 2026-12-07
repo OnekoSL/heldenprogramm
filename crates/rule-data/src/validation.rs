@@ -22,12 +22,40 @@ pub struct Regeldatenproblem {
 /// bedeutet, dass keine der implementierten Strukturprüfungen verletzt ist.
 pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     let mut probleme = Vec::new();
+    for (id, variante) in &paket.kataloge.rassenvariante {
+        if let Some(z) = &variante.kulturzugaenge {
+            let mut ids = BTreeSet::new();
+            let gueltig = paket.manifest.schema_version.wert() >= 30
+                && paket
+                    .referenzindex
+                    .rassenvariante
+                    .get(id)
+                    .and_then(|i| i.ursprungs_schema_version)
+                    .is_some_and(|s| s.wert() >= 30)
+                && !z.ueblich.is_empty()
+                && z.ueblich
+                    .iter()
+                    .chain(&z.moeglich)
+                    .all(|r| match &r.referenz {
+                        RegeldatenKatalogreferenz::Aufgeloest {
+                            katalogart: Katalogart::Kultur,
+                            id,
+                        } => paket.kataloge.kultur.contains_key(id) && ids.insert(id),
+                        _ => false,
+                    });
+            if !gueltig {
+                problem(&mut probleme, "RASSEN_KULTURZUGANG_UNGUELTIG", &format!("/kataloge/rassenvariante/{}/kulturzugaenge",id.as_str()), &variante.quelle,
+                "Ersetzende Kulturzugänge benötigen Ursprungsschema 30, mindestens eine übliche Kultur und eindeutige Kulturziele.");
+            }
+        }
+    }
     crate::talentumverteilung::pruefe(paket, &mut probleme);
     crate::sprachschriftwahl::pruefe(paket, &mut probleme);
     crate::regionale_sprachschriftwahl::pruefe(paket, &mut probleme);
     crate::grundausruestung::pruefe(paket, &mut probleme);
     crate::besonderer_besitz::pruefe(paket, &mut probleme);
     crate::sprachbegabung::pruefe(paket, &mut probleme);
+    crate::talentbegabung::pruefe(paket, &mut probleme);
     crate::punktmerkmale::pruefe(paket, &mut probleme);
     crate::weihevergabe::pruefe(paket, &mut probleme);
     crate::animal_validation::pruefe_tierkataloge(paket, &mut probleme);

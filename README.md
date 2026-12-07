@@ -16,13 +16,13 @@ in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
 Kultur und Profession. Alle 724 Quellpakete sind adressierbar, ihre vollständige
 fachliche Freigabe und Auswahlpfadabnahme stehen noch aus. Der aktuelle
-Arbeitsstand ist **Schema 29 / `0.2.0-alpha.57`**. Die historische Alpha.48-Abnahme vom 2026-11-24
+Arbeitsstand ist **Schema 30 / `0.2.0-alpha.58`**. Die historische Alpha.48-Abnahme vom 2026-11-24
 führt alle sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade zum regelkonformen
 Abschluss einschließlich Speicherung und Wiederöffnung. Der begrenzte
 Handwerkerpfad und die lokale MCP-Steuerung sind ebenfalls abgenommen.
 Der aktuelle Prüfstand steht in [TODO.md](TODO.md).
 
-`RKP-Alpha57 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
+`RKP-Alpha58 starten.bat` öffnet gezielt diesen Arbeitsstand nach Programm-
 und privatem Regelpaketbau. Der normale Starter bleibt bei alpha.4.
 Alpha.49 ergänzt **Gladiatorenstil mit ausdrücklicher Wahl zwischen Raufen
 und Ringen** als weitere passende Ersatzverbilligung. Die Talentfestlegung
@@ -53,8 +53,12 @@ bleibt erforderlich. Alpha.57 ergänzt die Miniwatu-Pflichtgrundlagen mit
 Entfernungssinn, Hitzeresistenz, drei schlechten Eigenschaften, Kulturkunde,
 Professionszugängen und der ausdrücklichen Sprachwahl Garethi oder Tulamidya +4.
 Vollständige Pflichtangaben liefern bestimmte Hruruzat-Druckwerte; ohne
-Sprachwahl bleiben sie unbekannt. Darna, Tocamuyac und Verlorene Stämme
-benötigen weiterhin ihre übrigen Pflichtregeln.
+Sprachwahl bleiben sie unbekannt. Alpha.58 ergänzt Tocamuyac samt Rassenvariante
+und den Fischerberuf: enthaltene Merkmale, Schwimmbegabung, Kulturkunde, Seefischerei,
+Professionszugänge, Lernbelege und ausdrückliche Pflichtwahlen. Garethi oder Tulamidya
+erhält +5. Mit vollständigen Angaben erscheinen die Hruruzat-Endwerte auch im Druck.
+Schema 30 ergänzt Einzelbegabung sowie ersetzende Kulturzugänge und automatische
+Merkmale an Rassenvarianten. Darna und Verlorene Stämme bleiben offen.
 Weitere freiwillige Merkmalsdefinitionen, Stilmechaniken und die vollständige
 Bindung aller RKP-Vergaben bleiben gesonderte Aufgaben.
 
@@ -215,7 +219,7 @@ pnpm install --frozen-lockfile
 ## Entwicklung und Build
 
 Die Desktop-Anwendung benötigt das separat gebaute private Regelpaket. Für die
-Entwicklung am aktuellen Alpha.51-Stand wird ausschließlich ein absoluter Pfad akzeptiert:
+Entwicklung am aktuellen Alpha.58-Stand wird ausschließlich ein absoluter Pfad akzeptiert:
 
 ```powershell
 $env:HELDENPROGRAMM_RULEPACK = (Resolve-Path "..\regelwerk\generated\dsa-4.1-wdh3-0.2.0-alpha.51.rulepack.json").Path
@@ -242,11 +246,11 @@ Umgebungsvariable im eingeschränkten Altbestandsmodus.
 Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
 bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
 bisherige Standardpaket `0.2.0-alpha.4` im benachbarten Regelwerk-Repository.
-`RKP-Alpha57 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.57`.
+`RKP-Alpha58 starten.bat` wählt dagegen ausdrücklich `0.2.0-alpha.58`.
 `RKP-Alpha48 starten.bat` bleibt für den historischen Konsolidierungsstand erhalten.
 Fehlt die EXE, nennt der normale Starter den Buildbefehl und beendet sich;
 fehlt sein Regelpaket, startet er den eingeschränkten Altbestandsmodus.
-Der aktuelle private Paketbau erzeugt alpha.57; ein vorhandenes alpha.4-Paket
+Der aktuelle private Paketbau erzeugt alpha.58; ein vorhandenes alpha.4-Paket
 bleibt für den normalen Starter erhalten. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
@@ -352,12 +356,12 @@ Prüfsummenmanifest werden erzeugt mit:
 pnpm rules:schema:generate
 ```
 
-Der aktuelle Vertrag verwendet `schema_version: 29`. Der Reader akzeptiert
-die Versionen 7 bis 29. Jede YAML-Datei enthält genau einen Eintrag mit
+Der aktuelle Vertrag verwendet `schema_version: 30`. Der Reader akzeptiert
+die Versionen 7 bis 30. Jede YAML-Datei enthält genau einen Eintrag mit
 `katalogart` und `eintrag`. Bedingungen, Berechnungen und Paketoperationen sind
 diskriminierte Typen; noch nicht formalisierte Angaben bleiben ausdrücklich
 `ausstehend`. Das Repository enthält auch die historischen Schema-Snapshots v1
-bis v28. Das private Regel-Repository übernimmt den aktuellen v29-Snapshot bytegleich und
+bis v29. Das private Regel-Repository übernimmt den aktuellen v30-Snapshot bytegleich und
 checksum-gesichert. Für den fallbezogenen DATA-004-Ausschnitt ergänzte v2 typisierte Varianten- und
 Punktewahlgruppen, Kombinationsprioritäten, aktive Zielbedingungen,
 mehrstufige Würfelauswertungen sowie geschlossene Ersetzungsoperationen für
@@ -421,6 +425,9 @@ die gemeinsame Berechnung und die unveränderten historischen Snapshots.
 Schema v29 ergänzt Talentwahlen aktiver Kulturvarianten mit eigenem Ursprung.
 [ADR 0046](docs/adr/0046-kulturvarianten-talentwahlen.md) beschreibt gültige
 Entscheidungen, Variantenverlust und historische Paketbindungen.
+Schema v30 ergänzt Einzelbegabung und ersetzende Rassenvarianten.
+[ADR 0047](docs/adr/0047-einzelbegabung-und-rassenvarianten.md) beschreibt
+Lernregeln, Kulturzugänge, automatische Merkmale und historische Grenzen.
 
 Der öffentliche Vertrag für ein erzeugtes Regelpaket gehört ebenfalls zu diesem
 Crate. Paketformat v2 beschreibt Manifest, alle 22 Katalogmaps, Referenzindex und die
@@ -603,7 +610,7 @@ Community-Veröffentlichung bleibt bis zur Rechteprüfung gesperrt.
 
 ## Aktueller Funktionsumfang
 
-Der Arbeitsstand Schema 29 / alpha.57 umfasst die nachfolgend beschriebenen
+Der Arbeitsstand Schema 30 / alpha.58 umfasst die nachfolgend beschriebenen
 Ausbauschritte sowie die Hirten- und Novadi-Profile, Beni Dervez, die zusätzliche
 Ausbildung der Novadischen Sharisad und die Wüstenkrieger-/Achmad’Sunni-Regeln.
 Für die sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade sind Startalter,

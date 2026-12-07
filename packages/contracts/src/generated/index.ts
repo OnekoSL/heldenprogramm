@@ -208,6 +208,7 @@ export type { Rabattbeleg } from "./Rabattbeleg";
 export type { Rabattregel } from "./Rabattregel";
 export type { Rassendokument } from "./Rassendokument";
 export type { Rasseneintrag } from "./Rasseneintrag";
+export type { Rassenkulturzugaenge } from "./Rassenkulturzugaenge";
 export type { Rassenvariante } from "./Rassenvariante";
 export type { ReferenzOderWahlgruppe } from "./ReferenzOderWahlgruppe";
 export type { Referenzdokument } from "./Referenzdokument";

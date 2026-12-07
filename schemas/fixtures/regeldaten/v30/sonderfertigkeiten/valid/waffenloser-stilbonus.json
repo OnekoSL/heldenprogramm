@@ -1,0 +1,80 @@
+{
+  "schema_version": 28,
+  "katalogart": "sonderfertigkeit",
+  "eintrag": {
+    "anzeig_name": "Neutrale Sonderfertigkeit",
+    "bei_generierung_waehlbar": true,
+    "ersatzverbilligung_uebertragbar": false,
+    "id": "neutrale-sonderfertigkeit",
+    "kategorie": "allgemein",
+    "kosten": {
+      "ap_berechnung": {
+        "typ": "ganzzahl",
+        "wert": 100
+      },
+      "gp_bei_generierung": {
+        "typ": "ganzzahl",
+        "wert": 2
+      },
+      "rabattregeln": []
+    },
+    "marker": [],
+    "quelle": {
+      "buchseiten": [
+        {
+          "bis": 1,
+          "von": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "bis": 2,
+          "von": 2
+        }
+      ],
+      "quelle_id": "wdh3"
+    },
+    "varianten": [
+      {
+        "id": "neutrale-auspraegung",
+        "anzeig_name": "Neutrale Ausprägung",
+        "voraussetzungen": [],
+        "verbreitung": null,
+        "kosten": null,
+        "quelle": {
+          "buchseiten": [
+            {
+              "bis": 1,
+              "von": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "bis": 2,
+              "von": 2
+            }
+          ],
+          "quelle_id": "wdh3"
+        },
+        "wirkungen": [
+          {
+            "art": "waffenloser-stilbonus",
+            "talent": {
+              "status": "aufgeloest",
+              "katalogart": "fertigkeit",
+              "id": "neutrales-talent"
+            },
+            "attacke": 1,
+            "parade": 1
+          }
+        ]
+      }
+    ],
+    "verbreitung": {
+      "art": "fest",
+      "wert": 4
+    },
+    "voraussetzungen": [],
+    "exklusive_variantenwahl": true
+  }
+}

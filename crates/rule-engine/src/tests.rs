@@ -13,6 +13,12 @@ mod kampf;
 #[path = "gaben_tests.rs"]
 mod gaben;
 
+#[path = "talentbegabung_tests.rs"]
+mod talentbegabung;
+
+#[path = "rassenkultur_tests.rs"]
+mod rassenkultur;
+
 #[path = "wahlgruppen_tests.rs"]
 mod wahlgruppen;
 
