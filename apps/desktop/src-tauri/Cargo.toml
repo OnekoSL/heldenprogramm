@@ -43,7 +43,7 @@ tauri = { version = "2.13.0", features = [] }
 tauri-plugin-opener = "2"
 # GTK 0.18 in the older dialog backend conflicts with Tauri's patched GTK stack.
 # Keep the Rust 1.93-compatible release and use the supported Linux portal backend.
-tauri-plugin-dialog = { version = "=2.8.4", default-features = false, features = ["xdg-portal"] }
+tauri-plugin-dialog = { version = "=2.9.0", default-features = false, features = ["xdg-portal"] }
 tauri-plugin-wdio = { version = "=2.0.0-next.1", optional = true }
 tauri-plugin-wdio-webdriver = { version = "=2.0.0-next.1", optional = true }
 
