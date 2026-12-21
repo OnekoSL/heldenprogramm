@@ -144,3 +144,19 @@ test("Mochas Serializer maskiert ein schließendes script-Tag am Funktionsende",
   const output = serialize({ example }, { space: 2 });
   assert.equal(/<\/script/iu.test(output), false);
 });
+
+test("Beide Cheerio-Selektorpfade von WebdriverIO laden den korrigierten CSS-Parser", () => {
+  const wdio = createRequire(import.meta.resolve("webdriverio"));
+  const cheerio = createRequire(wdio.resolve("cheerio"));
+  const select = createRequire(cheerio.resolve("cheerio-select"));
+  const css = createRequire(select.resolve("css-select"));
+  for (const consumer of [select, css]) {
+    const { version } = consumer("css-what/package.json");
+    assert.equal(version, "8.1.0");
+  }
+  const $ = wdio("cheerio").load(
+    '<ul><li class="held">A</li><li class="held">B</li><li>C</li></ul>',
+  );
+  assert.equal($("ul > li.held:first").text(), "A");
+  assert.equal($("li:not(.held)").text(), "C");
+});

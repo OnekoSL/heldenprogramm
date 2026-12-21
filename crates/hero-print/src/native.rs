@@ -55,7 +55,7 @@ fn stream(bytes: &[u8]) -> Result<InMemoryRandomAccessStream, Fehler> {
     let s = InMemoryRandomAccessStream::new().map_err(error)?;
     let w = DataWriter::CreateDataWriter(&s).map_err(error)?;
     w.WriteBytes(bytes).map_err(error)?;
-    w.StoreAsync().map_err(error)?.get().map_err(error)?;
+    w.StoreAsync().map_err(error)?.join().map_err(error)?;
     w.DetachStream().map_err(error)?;
     s.Seek(0).map_err(error)?;
     Ok(s)
@@ -63,7 +63,7 @@ fn stream(bytes: &[u8]) -> Result<InMemoryRandomAccessStream, Fehler> {
 fn document(bytes: &[u8]) -> Result<PdfDocument, Fehler> {
     PdfDocument::LoadFromStreamAsync(&stream(bytes)?)
         .map_err(error)?
-        .get()
+        .join()
         .map_err(error)
 }
 fn infos(d: &PdfDocument) -> Result<Vec<AusgabeseiteDto>, Fehler> {
@@ -102,7 +102,7 @@ fn render(d: &PdfDocument, nummer: u32, breite: u32) -> Result<InMemoryRandomAcc
     let s = InMemoryRandomAccessStream::new().map_err(error)?;
     p.RenderWithOptionsToStreamAsync(&s, &o)
         .map_err(error)?
-        .get()
+        .join()
         .map_err(error)?;
     p.Close().map_err(error)?;
     s.Seek(0).map_err(error)?;
@@ -123,7 +123,11 @@ pub fn seitenbild(bytes: &[u8], nummer: u32, breite: u32) -> Result<Vec<u8>, Feh
     }
     let reader =
         DataReader::CreateDataReader(&s.GetInputStreamAt(0).map_err(error)?).map_err(error)?;
-    reader.LoadAsync(len).map_err(error)?.get().map_err(error)?;
+    reader
+        .LoadAsync(len)
+        .map_err(error)?
+        .join()
+        .map_err(error)?;
     let mut data = vec![0; len as usize];
     reader.ReadBytes(&mut data).map_err(error)?;
     Ok(data)
@@ -388,7 +392,7 @@ fn spool(
             let image = render(doc, n, (p.breite_mm / 25.4 * 600.0).round() as u32)?;
             let decoder = BitmapDecoder::CreateAsync(&image)
                 .map_err(error)?
-                .get()
+                .join()
                 .map_err(error)?;
             let width = (p.breite_mm / 25.4 * 600.0).round() as u32;
             let height = (p.hoehe_mm / 25.4 * 600.0).round() as u32;
@@ -404,7 +408,7 @@ fn spool(
                     ColorManagementMode::DoNotColorManage,
                 )
                 .map_err(error)?
-                .get()
+                .join()
                 .map_err(error)?
                 .DetachPixelData()
                 .map_err(error)?;
