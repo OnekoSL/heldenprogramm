@@ -3,4 +3,4 @@ import type { KatalogId } from "./KatalogId";
 import type { Quellenreferenz } from "./Quellenreferenz";
 import type { Wuerfelausdruck } from "./Wuerfelausdruck";
 
-export type Altersgrundgruppeneintrag = { id: KatalogId, anzeig_name: string, minimum: number, maximum: number, zufallsformel: Wuerfelausdruck, allgemeiner_professionsaufschlag_enthalten: boolean, quelle: Quellenreferenz, };
+export type Altersgrundgruppeneintrag = { id: KatalogId, anzeig_name: string, minimum: number, maximum: number, freies_alter_ohne_obergrenze?: boolean, zufallsformel: Wuerfelausdruck, allgemeiner_professionsaufschlag_enthalten: boolean, quelle: Quellenreferenz, };

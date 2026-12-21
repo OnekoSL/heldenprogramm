@@ -22,6 +22,7 @@ fn definition(p: &mut Regelpaket) -> &mut SprachSchriftwahl {
 }
 fn wahl(p: &Regelpaket, g: &str, ziele: &[&str]) -> Paketwahl {
     Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung: referenz(p, Katalogart::Profession, "neutrale-profession"),
         wahlgruppen_id: id(&format!("sprachblock-{g}")),
         gewaehlt: ziele
@@ -322,6 +323,7 @@ fn regionale_testpaket() -> Regelpaket {
         voraussetzungen: vec![],
         verbreitung: None,
         kosten: None,
+        wirkungen: Vec::new(),
         quelle: quelle.clone(),
     });
     p.kataloge
@@ -567,6 +569,7 @@ fn zusatz_held(p: &Regelpaket, erste: &[&str], schrift: &[&str], zweite: &[&str]
     let ursprung = referenz(p, Katalogart::Professionsvariante, PROFIL);
     a.professionsvarianten = vec![ursprung.clone()];
     a.paketwahlen.push(Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung,
         wahlgruppen_id: id(ZWEITSPRACHE),
         gewaehlt: zweite
@@ -749,5 +752,32 @@ fn regionaler_sprachschriftzusatz_prueft_herkunft_und_maxima() {
             .iter()
             .any(|angebot| angebot.gruppe.id == id(ZWEITSPRACHE)));
         assert!(werte_heldenentwurf_aus(&h, &p).is_err());
+    }
+}
+
+#[test]
+fn nur_feste_schriftboni_enden_ab_schema_59_an_der_komplexitaet() {
+    let mut p = testpaket();
+    for (schema, bonus, erwartet) in [
+        (Schemaversion::V58, 21, 21),
+        (Schemaversion::V59, 21, 20),
+        (Schemaversion::V59, 20, 20),
+        (Schemaversion::V59, 11, 11),
+    ] {
+        p.manifest.schema_version = schema;
+        let mut a = Auswertung::neu(held(&p));
+        a.fuege_fertigkeitswert_hinzu(&id("schrift-x"), 2, false, &p);
+        a.talentmodifikatoren.insert(id("schrift-x"), bonus - 2);
+        a.talentmodifikatoren.insert(id("sprache-b"), 21);
+        a.wende_talentmodifikatoren_an(&p);
+        assert_eq!(wert(&a.held, "schrift-x"), erwartet);
+        assert_eq!(wert(&a.held, "sprache-b"), 21);
+        assert_eq!(
+            a.held
+                .pruefergebnisse
+                .iter()
+                .any(|e| e.code.as_str() == "SCHRIFT_PAKETWERT_BEGRENZT"),
+            erwartet < bonus
+        );
     }
 }

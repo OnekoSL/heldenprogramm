@@ -156,6 +156,24 @@ fn auswahl_ordnert_abschnitte_und_behaelt_nur_zugehoerige_feldhinweise() {
 }
 
 #[test]
+fn bildflaeche_erscheint_nur_bei_ausgewaehlten_stammdaten() {
+    let d = dokument();
+    let o = PdfoptionenDto::default();
+    let l = layout::aufbauen(&d, &o).unwrap();
+    let mut flaechen = l.sections[0].blocks.iter().filter(|b| b.drawing);
+    assert_eq!(flaechen.next().unwrap().title, "Bild / Zeichen / Wappen");
+    assert!(flaechen.next().is_none());
+    assert!(l.felder.iter().any(|f| f.id == "identitaet.bild"));
+    let nur_besitz = layout::aufbauen_auswahl(&d, &o, &[Ausgabeabschnitt::Besitz]).unwrap();
+    assert!(!nur_besitz
+        .sections
+        .iter()
+        .flat_map(|s| &s.blocks)
+        .any(|b| b.drawing));
+    assert!(!nur_besitz.felder.iter().any(|f| f.id == "identitaet.bild"));
+}
+
+#[test]
 fn vollauswahl_erhaelt_bisheriges_layout() {
     let d = dokument();
     let o = PdfoptionenDto::default();
@@ -439,4 +457,105 @@ mod windows {
             .unwrap();
         }
     }
+}
+
+#[test]
+fn zauberliste_zeigt_hausstatus_probe_repraesentation_spalte_und_endwert() {
+    let mut p = common::paket();
+    let id = KatalogId::neu("neutraler-zauber").unwrap();
+    let h = common::vollstaendiger_held(&p);
+    p.manifest.schema_version = Schemaversion::V37;
+    let r = |katalogart, id| RegeldatenKatalogreferenz::Aufgeloest { katalogart, id };
+    let spruch = r(Katalogart::Zauber, id);
+    let rep = KatalogId::neu("neutrale-repraesentation").unwrap();
+    let prof = KatalogId::neu("neutrale-profession").unwrap();
+    let titel = &p.kataloge.repraesentation[&rep].anzeig_name;
+    for haus in [true, false] {
+        let liste = if haus {
+            vec![ReferenzOderWahlgruppe::Referenz {
+                referenz: spruch.clone(),
+            }]
+        } else {
+            vec![]
+        };
+        p.kataloge.profession.get_mut(&prof).unwrap().magiepaket = Some(ProfessionsMagiepaket {
+            akademielehre: None,
+            fremdzauber: vec![],
+            magiestatus: Some(Magiestatus::Vollzauberer),
+            asp_modifikation: None,
+            repraesentation: Some(r(Katalogart::Repraesentation, rep.clone())),
+            ritualkenntnis: None,
+            merkmale: vec![],
+            hauszauber: liste,
+            zauber: vec![WertOderWahlgruppe::Wert {
+                vergabe: Wertvergabe {
+                    referenz: spruch.clone(),
+                    wert: Wertausdruck::Ganzzahl { wert: 5 },
+                },
+            }],
+            verbilligte_zauber: vec![],
+            sonderfertigkeiten: vec![],
+        });
+        let d = heldenprogramm_hero_document::projiziere_heldendokument(
+            &Heldendatei::neu(h.clone(), &p.manifest).unwrap(),
+            &p,
+            &DruckoptionenDto::default(),
+        )
+        .unwrap();
+        assert_eq!(d.zauber.as_ref().unwrap().len(), 1);
+        let l =
+            layout::aufbauen_auswahl(&d, &PdfoptionenDto::default(), &[Ausgabeabschnitt::Talente])
+                .unwrap();
+        let gruppe = if haus { "Hauszauber" } else { "Weitere Zauber" };
+        let block = l.sections[0]
+            .blocks
+            .iter()
+            .find(|b| b.title == gruppe)
+            .unwrap();
+        assert_eq!(
+            block.rows,
+            [vec![
+                "Neutraler Zauber",
+                titel.as_str(),
+                "MU/KL/IN",
+                if haus { "B" } else { "C" },
+                "5"
+            ]]
+        );
+    }
+}
+
+#[test]
+fn sonderfertigkeit_druckt_nur_die_bereits_genannte_variante_einmal() {
+    fn feld<T>(id: &str, wert: T) -> DruckfeldDto<T> {
+        DruckfeldDto {
+            id: id.into(),
+            beschriftung: id.into(),
+            wert: DruckwertDto::Bekannt { wert },
+            einheit: None,
+            herkunft: vec![],
+            schreibfeld: false,
+        }
+    }
+    let mut d = dokument();
+    d.stammdaten.sonderfertigkeiten = ["Nord", "Süd", "Nor"]
+        .map(|ort| DrucksonderfertigkeitDto {
+            id: format!("sf-{ort}"),
+            name: feld("name", "Region (Nord)".into()),
+            variante: Some(feld("variante", ort.into())),
+            kategorie: None,
+            einsetzbar: feld("einsetzbar", true),
+        })
+        .into();
+    let l = layout::aufbauen_auswahl(&d, &PdfoptionenDto::default(), &[Ausgabeabschnitt::Talente])
+        .unwrap();
+    let sf = l.sections[0]
+        .blocks
+        .iter()
+        .find(|b| b.title == "Erworbene Sonderfertigkeiten")
+        .unwrap();
+    assert_eq!(
+        sf.rows.iter().map(|z| z[0].as_str()).collect::<Vec<_>>(),
+        ["Region (Nord)", "Region (Nord)\nSüd", "Region (Nord)\nNor"]
+    );
 }

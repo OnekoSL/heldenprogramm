@@ -917,6 +917,21 @@ button:disabled {
   grid-template-columns: 15rem minmax(30rem, 1fr) 20rem;
 }
 
+.hld-herkunft {
+  margin: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.hld-herkunft dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hld-herkunft dd {
+  margin: 0.1rem 0 0.6rem;
+}
+
 .xml-node,
 .xml-leaf {
   margin: 0.45rem 0 0.45rem 0.7rem;
@@ -1057,11 +1072,90 @@ button:disabled {
 .paket-option.gesperrt small {
   font-weight: 600;
 }
+.paket-option.profiltreffer {
+  display: block;
+  width: 100%;
+  margin-block: 0.35rem;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.profiltreffer[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+}
+.paket-details .ausbildungszeit p {
+  white-space: pre-line;
+}
+.ausbildungszeit .lehrzauber {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.ausbildungszeit input,
+.ausbildungszeit select {
+  display: block;
+  max-width: 100%;
+  margin-top: 0.3rem;
+}
+.paket-details .ausbildungszeit fieldset {
+  min-width: 0;
+  margin-inline: 0;
+}
+.talentsteigerungen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.9rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.talentsteigerungen li {
+  min-width: 0;
+  align-self: end;
+}
+
+.talentsteigerungen small {
+  color: var(--muted);
+}
+
+.talentsteigerungen select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tiergestalten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.6rem;
+}
+.tiergestalten input,
+.tiergestalten select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ausbildungszeit input:is([type="radio"], [type="checkbox"]) {
+  display: inline-block;
+  margin: 0 0.4rem 0 0;
+}
 .paket-details {
   min-width: 0;
 }
 .paket-wahloption {
   padding-block: 0.25rem;
+}
+.zauberdetails,
+.startzauber strong {
+  display: block;
+}
+.startzauber {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
 }
 .paket-vorschau {
   margin-block: 1rem;
@@ -1139,6 +1233,12 @@ button:disabled {
 .combat-form input {
   width: 5rem;
 }
+
+.combat-style-bonus {
+  display: block;
+  font-weight: 400;
+  white-space: nowrap;
+}
 .wizard-app > .topbar,
 .wizard-app > .file-alert,
 .wizard-app > .discard-alert {
@@ -1175,4 +1275,67 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 0.35rem;
   background: var(--surface-raised);
+}
+
+.freie-merkmale details {
+  border-block-start: 1px solid var(--border);
+  padding-block: 0.6rem;
+}
+.freie-merkmale summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+.freie-wahl {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem 0.65rem;
+}
+.freie-wahl:has(input:checked) {
+  background: var(--surface-soft);
+  border-radius: 0.4rem;
+}
+.freie-wahl fieldset {
+  max-height: 15rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+}
+.freie-wahl .form-help {
+  margin: 0;
+}
+
+.sf-angebote {
+  min-inline-size: 0;
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.sf-angebote .freie-wahl {
+  border-block-start: 1px solid var(--border-soft);
+  overflow-wrap: anywhere;
+}
+.sf-angebote .freie-wahl[data-gewaehlt="true"] {
+  background: var(--surface-soft);
+}
+.sf-angebote .sf-kauf {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: center;
+  color: var(--text);
+}
+.sf-kauf small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.sf-angebote details {
+  padding: 0;
+  border: 0;
+  font-size: 0.8rem;
+}
+.sf-angebote .freie-wahl fieldset {
+  display: grid;
+  gap: 0.55rem;
+  max-height: none;
+  min-inline-size: 0;
 }

@@ -72,3 +72,7 @@ export async function message(
   }
   return result;
 }
+
+export function fehlermeldung(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}

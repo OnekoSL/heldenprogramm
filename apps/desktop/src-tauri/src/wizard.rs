@@ -1,7 +1,7 @@
 use std::{
     env, fs,
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{Arc, Mutex},
 };
 
 pub(crate) mod paketwechsel;
@@ -20,9 +20,7 @@ use heldenprogramm_hero_storage::{
     speichere_heldendatei_atomar, Dateifingerabdruck, GeleseneHeldendatei, Heldenspeicherfehler,
 };
 use heldenprogramm_rule_data::{pruefe_regelpaket_bytes, Regelpaket, Regelpaketprueffehler};
-use heldenprogramm_rule_engine::{
-    werte_heldenentwurf_aus, Regelenginefehler, VerworfeneFolgeentscheidung,
-};
+use heldenprogramm_rule_engine::{werte_heldenentwurf_aus, Regelenginefehler};
 use heldenprogramm_wizard::{
     projiziere_wizard, pruefe_unterstuetzungsprofil, wende_wizardaenderung_an,
 };
@@ -33,6 +31,12 @@ const RULEPACK_ENV: &str = "HELDENPROGRAMM_RULEPACK";
 #[cfg(feature = "private-release")]
 const PRIVATE_RULEPACK_RESOURCE: &str = "regeldaten/dsa-4.1-wdh3-0.2.0-alpha.34.rulepack.json";
 const MAX_RULEPACK_BYTES: u64 = 64 * 1024 * 1024;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Dateiquelle {
+    Hauptdatei,
+    Sicherung,
+}
 
 pub struct WizardSitzung {
     zustand: Mutex<Option<Sitzungszustand>>,
@@ -47,14 +51,13 @@ struct Dateibindung {
 #[derive(Clone)]
 struct Sitzungszustand {
     revision: u64,
-    paket: Regelpaket,
+    paket: Arc<Regelpaket>,
     paketverzeichnis: Option<PathBuf>,
     snapshot: WizardSnapshotDto,
     bindung: Option<Dateibindung>,
     ungespeichert: bool,
     aus_sicherung: bool,
     migrationen: Vec<Migrationsschritt>,
-    letzte_verwerfungen: Vec<VerworfeneFolgeentscheidung>,
 }
 
 impl Default for WizardSitzung {
@@ -99,7 +102,8 @@ impl WizardSitzung {
 
     pub(crate) fn druckeingabe(
         &self,
-    ) -> Result<(String, Heldendatei, Regelpaket), heldenprogramm_contracts::AusgabefehlerDto> {
+    ) -> Result<(String, Heldendatei, Arc<Regelpaket>), heldenprogramm_contracts::AusgabefehlerDto>
+    {
         let guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
         let s = guard
             .as_ref()
@@ -167,46 +171,53 @@ impl WizardSitzung {
         }
     }
 
-    fn oeffnen(&self, pfad: PathBuf) -> HeldendateiaktionDto {
+    fn oeffnen(
+        &self,
+        legacy: &crate::legacy::LegacySitzung,
+        pfad: PathBuf,
+        quelle: Dateiquelle,
+    ) -> HeldendateiaktionDto {
         let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
-        let Some(alt) = guard.as_ref() else {
-            return aktionsfehler(
-                Heldendateiaktionsfehlercode::SitzungNichtBereit,
-                "Der Wizard ist noch nicht initialisiert.",
-                None,
-            );
+        let gelesen = match quelle {
+            Dateiquelle::Hauptdatei => lade_heldendatei_von_pfad(&pfad),
+            Dateiquelle::Sicherung => lade_sicherung_von_pfad(&pfad),
         };
-        match lade_heldendatei_von_pfad(&pfad) {
-            Ok(gelesen) => {
-                match zustand_aus_gebundener_datei(alt, gelesen, Some(pfad.clone()), false) {
-                    Ok(neu) => {
-                        let antwort = bereit(&neu);
-                        *guard = Some(neu);
-                        antwort
-                    }
-                    Err(fehler) => HeldendateiaktionDto::Fehler { fehler },
-                }
+        let gelesen = match gelesen {
+            Ok(datei) => datei,
+            Err(error) if quelle == Dateiquelle::Sicherung => {
+                return HeldendateiaktionDto::Fehler {
+                    fehler: speicherfehler(&error, Some(&sicherungspfad(&pfad))),
+                };
             }
             Err(error) => {
                 let fehler = speicherfehler(&error, Some(&pfad));
-                if lade_sicherung_von_pfad(&pfad)
-                    .ok()
-                    .and_then(|gelesen| zustand_aus_gebundener_datei(alt, gelesen, None, true).ok())
-                    .is_some()
-                {
+                // Ein Angebot darf keine der beiden laufenden Sitzungen ersetzen.
+                let verfuegbar = lade_sicherung_von_pfad(&pfad).is_ok_and(|sicherung| {
+                    sicherung.geladen.dokument.hld_altbestand().is_some()
+                        || guard.as_ref().is_some_and(|alt| {
+                            zustand_aus_gebundener_datei(alt, sicherung, None, true).is_ok()
+                        })
+                });
+                return if verfuegbar {
                     HeldendateiaktionDto::WiederherstellungVerfuegbar {
                         fehler,
                         sicherungsname: dateiname(&sicherungspfad(&pfad)),
                     }
                 } else {
                     HeldendateiaktionDto::Fehler { fehler }
-                }
+                };
             }
+        };
+        let bindung = (quelle == Dateiquelle::Hauptdatei).then_some(pfad);
+        if let heldenprogramm_hero_file::Heldendateiinhalt::HldAltbestand { altbestand } =
+            gelesen.geladen.dokument.inhalt
+        {
+            return legacy.uebernehmen(
+                *altbestand,
+                bindung.map(|p| (p, gelesen.fingerabdruck)),
+                gelesen.geladen.migrationen,
+            );
         }
-    }
-
-    fn sicherung_oeffnen(&self, ursprungspfad: PathBuf) -> HeldendateiaktionDto {
-        let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
         let Some(alt) = guard.as_ref() else {
             return aktionsfehler(
                 Heldendateiaktionsfehlercode::SitzungNichtBereit,
@@ -214,13 +225,12 @@ impl WizardSitzung {
                 None,
             );
         };
-        match lade_sicherung_von_pfad(&ursprungspfad)
-            .map_err(|error| speicherfehler(&error, Some(&sicherungspfad(&ursprungspfad))))
-            .and_then(|gelesen| zustand_aus_gebundener_datei(alt, gelesen, None, true))
+        match zustand_aus_gebundener_datei(alt, gelesen, bindung, quelle == Dateiquelle::Sicherung)
         {
             Ok(neu) => {
                 let antwort = bereit(&neu);
                 *guard = Some(neu);
+                legacy.leeren();
                 antwort
             }
             Err(fehler) => HeldendateiaktionDto::Fehler { fehler },
@@ -229,7 +239,7 @@ impl WizardSitzung {
 
     fn speichern(&self, neuer_pfad: Option<PathBuf>) -> HeldendateiaktionDto {
         let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
-        let Some(alt) = guard.as_ref() else {
+        let Some(alt) = guard.as_mut() else {
             return aktionsfehler(
                 Heldendateiaktionsfehlercode::SitzungNichtBereit,
                 "Der Wizard ist noch nicht initialisiert.",
@@ -256,17 +266,14 @@ impl WizardSitzung {
             };
         match speichere_heldendatei_atomar(&pfad, &dokument, erwartet) {
             Ok(ergebnis) => {
-                let mut neu = alt.clone();
-                neu.bindung = Some(Dateibindung {
+                alt.bindung = Some(Dateibindung {
                     pfad,
                     fingerabdruck: ergebnis.fingerabdruck,
                 });
-                neu.ungespeichert = false;
-                neu.aus_sicherung = false;
-                neu.migrationen.clear();
-                let antwort = bereit(&neu);
-                *guard = Some(neu);
-                antwort
+                alt.ungespeichert = false;
+                alt.aus_sicherung = false;
+                alt.migrationen.clear();
+                bereit(alt)
             }
             Err(error) => HeldendateiaktionDto::Fehler {
                 fehler: speicherfehler(&error, Some(&pfad)),
@@ -286,7 +293,7 @@ impl WizardSitzung {
         vorschau: bool,
     ) -> WizardAenderungsantwortDto {
         let mut guard = self.zustand.lock().expect("Wizard-Sitzung vergiftet");
-        let Some(alt) = guard.as_ref() else {
+        let Some(alt) = guard.as_mut() else {
             return WizardAenderungsantwortDto::Fehler {
                 fehler: WizardAenderungsfehlerDto {
                     code: WizardAenderungsfehlercode::SitzungNichtBereit,
@@ -295,9 +302,22 @@ impl WizardSitzung {
                 },
             };
         };
+        let paketauswahl = match &aenderung {
+            WizardAenderungDto::Paketauswahl { auswahl }
+            | WizardAenderungDto::Professionszeit { auswahl, .. } => {
+                Some((auswahl.bereich, auswahl.eintrag.clone()))
+            }
+            _ => None,
+        };
         if basisrevision.is_some_and(|revision| revision != alt.revision.to_string())
-            || (matches!(aenderung, WizardAenderungDto::Paketauswahl { .. })
-                && basisrevision.is_none())
+            || (basisrevision.is_none()
+                && (paketauswahl.is_some()
+                    || matches!(
+                        aenderung,
+                        WizardAenderungDto::TiergestaltenSteigern { .. }
+                            | WizardAenderungDto::LehrzauberSteigern { .. }
+                            | WizardAenderungDto::SpezialisierungSteigern { .. }
+                    )))
         {
             return WizardAenderungsantwortDto::Fehler {
                 fehler: WizardAenderungsfehlerDto {
@@ -309,27 +329,18 @@ impl WizardSitzung {
                 },
             };
         }
-        let paketauswahl = match &aenderung {
-            WizardAenderungDto::Paketauswahl { auswahl } => {
-                Some((auswahl.bereich, auswahl.eintrag.clone()))
-            }
-            _ => None,
-        };
         match wende_wizardaenderung_an(&alt.snapshot.heldenentwurf, &alt.paket, aenderung) {
             Ok(ergebnis) => {
-                let mut neu = alt.clone();
-                neu.letzte_verwerfungen = ergebnis.verworfene_folgeentscheidungen;
-                neu.snapshot = projiziere_wizard(
+                let mut snapshot = projiziere_wizard(
                     &ergebnis.heldenentwurf,
-                    &neu.paket,
-                    neu.letzte_verwerfungen.clone(),
+                    &alt.paket,
+                    ergebnis.verworfene_folgeentscheidungen,
                 );
                 if !vorschau {
                     if let Some((bereich, Some(key))) = &paketauswahl {
                         if let Some(heldenprogramm_contracts::WizardFormularDto::Paketauswahl {
                             formular,
-                        }) = neu
-                            .snapshot
+                        }) = snapshot
                             .schritte
                             .iter()
                             .find(|s| s.schritt == bereich.schritt())
@@ -351,18 +362,18 @@ impl WizardSitzung {
                         }
                     }
                 }
-                if ergebnis.geaendert && !vorschau {
-                    neu.revision = naechste_revision();
-                    neu.ungespeichert = true;
+                if !vorschau && ergebnis.geaendert {
+                    alt.revision = naechste_revision();
+                    alt.ungespeichert = true;
                 }
-                let antwort = WizardAenderungsantwortDto::Bereit {
-                    snapshot: Box::new(snapshot_mit_revision(&neu)),
-                    datei: dateisitzung(&neu),
-                };
                 if !vorschau {
-                    *guard = Some(neu);
+                    alt.snapshot = snapshot.clone();
                 }
-                antwort
+                snapshot.sitzungsrevision = Some(alt.revision.to_string());
+                WizardAenderungsantwortDto::Bereit {
+                    snapshot: Box::new(snapshot),
+                    datei: dateisitzung(alt),
+                }
             }
             Err(error) => WizardAenderungsantwortDto::Fehler {
                 fehler: WizardAenderungsfehlerDto {
@@ -439,18 +450,7 @@ pub fn oeffne_heldendatei(
     pfad: String,
 ) -> HeldendateiaktionDto {
     crate::mcp::trenne_mcp(&app);
-    let pfad = PathBuf::from(pfad);
-    if let Some(antwort) = legacy.oeffnen(&pfad) {
-        return antwort;
-    }
-    if let Some(antwort) = legacy.wiederherstellung_anbieten(&pfad) {
-        return antwort;
-    }
-    let antwort = sitzung.oeffnen(pfad);
-    if matches!(antwort, HeldendateiaktionDto::Bereit { .. }) {
-        legacy.leeren();
-    }
-    antwort
+    sitzung.oeffnen(&legacy, PathBuf::from(pfad), Dateiquelle::Hauptdatei)
 }
 
 #[tauri::command]
@@ -461,11 +461,11 @@ pub fn oeffne_heldendatei_sicherung(
     ursprungspfad: String,
 ) -> HeldendateiaktionDto {
     crate::mcp::trenne_mcp(&app);
-    let ursprungspfad = PathBuf::from(ursprungspfad);
-    if let Some(antwort) = legacy.sicherung_oeffnen(&ursprungspfad) {
-        return antwort;
-    }
-    sitzung.sicherung_oeffnen(ursprungspfad)
+    sitzung.oeffnen(
+        &legacy,
+        PathBuf::from(ursprungspfad),
+        Dateiquelle::Sicherung,
+    )
 }
 
 #[tauri::command]
@@ -524,7 +524,7 @@ fn snapshot_mit_revision(zustand: &Sitzungszustand) -> WizardSnapshotDto {
     snapshot
 }
 
-fn lade_paket(pfad: Option<&Path>) -> Result<Regelpaket, WizardInitialisierungsfehlerDto> {
+fn lade_paket(pfad: Option<&Path>) -> Result<Arc<Regelpaket>, WizardInitialisierungsfehlerDto> {
     let pfad = pfad.ok_or_else(|| fehler(
         WizardInitialisierungsfehlercode::UmgebungsvariableFehlt,
         "Der Regelpaketpfad ist noch nicht eingerichtet. Setze HELDENPROGRAMM_RULEPACK oder starte die Anwendung über die Start-BAT.",
@@ -581,7 +581,9 @@ fn lade_paket(pfad: Option<&Path>) -> Result<Regelpaket, WizardInitialisierungsf
         ));
     }
 
-    pruefe_regelpaket_bytes(&bytes).map_err(|error| paketfehler(error, detail))
+    pruefe_regelpaket_bytes(&bytes)
+        .map(Arc::new)
+        .map_err(|error| paketfehler(error, detail))
 }
 
 #[cfg(test)]
@@ -593,7 +595,9 @@ fn lade_snapshot(
         .map(|zustand| zustand.snapshot)
 }
 
-fn neuer_zustand(paket: Regelpaket) -> Result<Sitzungszustand, WizardInitialisierungsfehlerDto> {
+fn neuer_zustand(
+    paket: Arc<Regelpaket>,
+) -> Result<Sitzungszustand, WizardInitialisierungsfehlerDto> {
     pruefe_unterstuetzungsprofil(&paket).map_err(|error| {
         fehler(
             WizardInitialisierungsfehlercode::ReferenzpfadNichtVerfuegbar,
@@ -619,7 +623,6 @@ fn neuer_zustand(paket: Regelpaket) -> Result<Sitzungszustand, WizardInitialisie
         ungespeichert: false,
         aus_sicherung: false,
         migrationen: Vec::new(),
-        letzte_verwerfungen: Vec::new(),
     })
 }
 
@@ -675,7 +678,7 @@ fn zustand_aus_gebundener_datei(
 }
 
 fn zustand_aus_datei(
-    paket: &Regelpaket,
+    paket: &Arc<Regelpaket>,
     gelesen: GeleseneHeldendatei,
     pfad: Option<PathBuf>,
     aus_sicherung: bool,
@@ -718,7 +721,6 @@ fn zustand_aus_datei(
         ungespeichert,
         aus_sicherung,
         migrationen: gelesen.geladen.migrationen,
-        letzte_verwerfungen: Vec::new(),
     })
 }
 
@@ -794,7 +796,7 @@ fn dateiaktionsfehler_von_heldendatei(
     dateiaktionsfehler(code, error.to_string(), pfad)
 }
 
-fn speicherfehler(
+pub(crate) fn speicherfehler(
     error: &Heldenspeicherfehler,
     pfad: Option<&Path>,
 ) -> HeldendateiaktionsfehlerDto {
@@ -965,6 +967,62 @@ pub(crate) mod tests {
             },
         };
         let revision = vorher.revision.to_string();
+        let WizardAenderungDto::Paketauswahl { auswahl } = &aenderung else {
+            unreachable!()
+        };
+        let zeit = WizardAenderungDto::Professionszeit {
+            auswahl: auswahl.clone(),
+            zeit: None,
+        };
+        // Auch die kombinierte Änderung benötigt eine aktuelle Revision.
+        // Mit gültiger Revision darf sie keine Rassenauswahl einschleusen.
+        for basis in [None, Some("veraltet")] {
+            assert!(matches!(
+                sitzung.aendern(zeit.clone(), basis, false),
+                WizardAenderungsantwortDto::Fehler { fehler }
+                    if fehler.code == WizardAenderungsfehlercode::VeralteteRevision
+            ));
+            let steigerung = WizardAenderungDto::TiergestaltenSteigern {
+                alterswahl: Alterswahl::Gewuerfelt {
+                    ergebnisse: vec![1],
+                },
+                ziele: Default::default(),
+            };
+            assert!(matches!(
+                sitzung.aendern(steigerung, basis, false),
+                WizardAenderungsantwortDto::Fehler { fehler }
+                    if fehler.code == WizardAenderungsfehlercode::VeralteteRevision
+            ));
+            let talent = WizardAenderungDto::SpezialisierungSteigern {
+                alterswahl: Alterswahl::Gewuerfelt {
+                    ergebnisse: vec![1],
+                },
+                talent: KatalogId::neu("neutrales-talent").unwrap(),
+                variante: KatalogId::neu("gebiet").unwrap(),
+                steigern: true,
+            };
+            assert!(matches!(
+                sitzung.aendern(talent, basis, true),
+                WizardAenderungsantwortDto::Fehler { fehler }
+                    if fehler.code == WizardAenderungsfehlercode::VeralteteRevision
+            ));
+            let formeln = WizardAenderungDto::LehrzauberSteigern {
+                alterswahl: Alterswahl::Gewuerfelt {
+                    ergebnisse: vec![1],
+                },
+                ziele: Default::default(),
+            };
+            assert!(matches!(
+                sitzung.aendern(formeln, basis, false),
+                WizardAenderungsantwortDto::Fehler { fehler }
+                    if fehler.code == WizardAenderungsfehlercode::VeralteteRevision
+            ));
+        }
+        assert!(matches!(
+            sitzung.aendern(zeit, Some(&revision), true),
+            WizardAenderungsantwortDto::Fehler { fehler }
+                if fehler.feldpfad.as_deref() == Some("/auswahlen/profession/ausbildungszeit")
+        ));
         let vorschau = sitzung.aendern(aenderung.clone(), Some(&revision), true);
         assert!(matches!(
             vorschau,
@@ -1028,7 +1086,7 @@ pub(crate) mod tests {
             "{initialisierung:?}"
         );
         assert!(matches!(
-            sitzung.oeffnen(heldpfad),
+            sitzung.oeffnen(&Default::default(), heldpfad, Dateiquelle::Hauptdatei),
             HeldendateiaktionDto::Bereit { .. }
         ));
         assert_eq!(
@@ -1235,7 +1293,9 @@ pub(crate) mod tests {
             gebildet: Some(6),
             punkte_nachteile: Default::default(),
             besonderer_besitz_stufe: None,
+            freie_merkmale: None,
             sprachbegabung: None,
+            ersatzverbilligungen: None,
         });
         anwenden(WizardAenderungDto::StartApFertigkeitenZauberUndAlter {
             alterswahl: Alterswahl::Frei {
@@ -1276,7 +1336,7 @@ pub(crate) mod tests {
         let gespeichert = sitzung.speichern(Some(pfad.clone()));
         assert!(matches!(gespeichert, HeldendateiaktionDto::Bereit { .. }));
 
-        let geoeffnet = sitzung.oeffnen(pfad.clone());
+        let geoeffnet = sitzung.oeffnen(&Default::default(), pfad.clone(), Dateiquelle::Hauptdatei);
         match geoeffnet {
             HeldendateiaktionDto::Bereit { datei, .. } => {
                 assert_eq!(datei.dateiname.as_deref(), Some("Alrik.held.json"));
@@ -1326,7 +1386,7 @@ pub(crate) mod tests {
         let original = serde_json::to_vec_pretty(&wert).unwrap();
         fs::write(&pfad, &original).unwrap();
 
-        match sitzung.oeffnen(pfad.clone()) {
+        match sitzung.oeffnen(&Default::default(), pfad.clone(), Dateiquelle::Hauptdatei) {
             HeldendateiaktionDto::Bereit { datei, .. } => {
                 assert!(datei.gebunden);
                 assert!(datei.ungespeichert);
@@ -1370,10 +1430,10 @@ pub(crate) mod tests {
         fs::write(&pfad, b"kaputt").unwrap();
 
         assert!(matches!(
-            sitzung.oeffnen(pfad.clone()),
+            sitzung.oeffnen(&Default::default(), pfad.clone(), Dateiquelle::Hauptdatei),
             HeldendateiaktionDto::WiederherstellungVerfuegbar { .. }
         ));
-        match sitzung.sicherung_oeffnen(pfad) {
+        match sitzung.oeffnen(&Default::default(), pfad, Dateiquelle::Sicherung) {
             HeldendateiaktionDto::Bereit { datei, .. } => {
                 assert!(!datei.gebunden);
                 assert!(datei.ungespeichert);
@@ -1381,6 +1441,87 @@ pub(crate) mod tests {
             }
             andere => panic!("unerwartete Antwort: {andere:?}"),
         }
+    }
+
+    #[test]
+    fn sicherungen_wechseln_den_dokumenttyp_erst_nach_bestaetigung() {
+        use heldenprogramm_hld_import::{
+            analysiere_hld_archiv, importiere_hld_eintrag, HldEintragsauswahl,
+        };
+        let archiv =
+            include_bytes!("../../../../crates/hld-import/tests/fixtures/gueltig-dsa553.hld");
+        let analyse = analysiere_hld_archiv(archiv).unwrap();
+        let eintrag = &analyse.eintraege[0];
+        let auswahl = HldEintragsauswahl {
+            archivdateiname: "gueltig-dsa553.hld".into(),
+            archiv_pruefsumme: analyse.archiv_pruefsumme,
+            eintragsname: eintrag.eintragsname.clone(),
+            eintrag_pruefsumme: eintrag.eintrag_pruefsumme.clone(),
+        };
+        let temp = tempfile::tempdir().unwrap();
+        let altpfad = temp.path().join("Altbestand.held.json");
+        let dokument =
+            Heldendatei::aus_hld_altbestand(importiere_hld_eintrag(archiv, &auswahl).unwrap());
+        fs::write(
+            sicherungspfad(&altpfad),
+            serialisiere_heldendatei(&dokument).unwrap(),
+        )
+        .unwrap();
+        fs::write(&altpfad, b"kaputt").unwrap();
+        let legacy = crate::legacy::LegacySitzung::default();
+        let ohne_paket = WizardSitzung::default();
+        assert!(matches!(
+            ohne_paket.oeffnen(&legacy, altpfad.clone(), Dateiquelle::Hauptdatei),
+            HeldendateiaktionDto::WiederherstellungVerfuegbar { .. }
+        ));
+        assert!(!legacy.aktiv());
+        let HeldendateiaktionDto::Bereit { datei, .. } =
+            ohne_paket.oeffnen(&legacy, altpfad.clone(), Dateiquelle::Sicherung)
+        else {
+            panic!("Altbestand erwartet")
+        };
+        assert!(legacy.aktiv() && datei.ungespeichert && datei.aus_sicherung && !datei.gebunden);
+        let ziel = temp.path().join("Kopie.held.json");
+        assert!(matches!(
+            legacy.speichern(Some(ziel.clone())),
+            Some(HeldendateiaktionDto::Bereit { .. })
+        ));
+        assert_eq!(fs::read(&altpfad).unwrap(), b"kaputt");
+        legacy.leeren();
+        let sitzung = initialisierte_sitzung();
+        let pfad = temp.path().join("Wizard.held.json");
+        assert!(matches!(
+            sitzung.speichern(Some(pfad.clone())),
+            HeldendateiaktionDto::Bereit { .. }
+        ));
+        fs::rename(&pfad, sicherungspfad(&pfad)).unwrap();
+        fs::write(&pfad, b"kaputt").unwrap();
+        assert!(matches!(
+            sitzung.oeffnen(&legacy, ziel, Dateiquelle::Hauptdatei),
+            HeldendateiaktionDto::Bereit { .. }
+        ));
+        assert!(matches!(
+            sitzung.oeffnen(&legacy, pfad.clone(), Dateiquelle::Hauptdatei),
+            HeldendateiaktionDto::WiederherstellungVerfuegbar { .. }
+        ));
+        assert!(legacy.aktiv());
+        assert!(matches!(
+            sitzung.oeffnen(&legacy, pfad.clone(), Dateiquelle::Sicherung),
+            HeldendateiaktionDto::Bereit { .. }
+        ));
+        assert!(legacy.speichern(None).is_none());
+        let kopie = temp.path().join("Wizard-Kopie.held.json");
+        assert!(matches!(
+            sitzung.speichern(Some(kopie.clone())),
+            HeldendateiaktionDto::Bereit { .. }
+        ));
+        assert!(lade_heldendatei_von_pfad(&kopie)
+            .unwrap()
+            .geladen
+            .dokument
+            .heldenentwurf()
+            .is_some());
+        assert_eq!(fs::read(&pfad).unwrap(), b"kaputt");
     }
 
     #[test]
@@ -1401,7 +1542,7 @@ pub(crate) mod tests {
             include_bytes!("../../../../crates/hero-file/tests/fixtures/aktuell-v3.held.json"),
         )
         .unwrap();
-        match sitzung.oeffnen(pfad) {
+        match sitzung.oeffnen(&Default::default(), pfad, Dateiquelle::Hauptdatei) {
             HeldendateiaktionDto::Fehler { fehler } => assert_eq!(
                 fehler.code,
                 Heldendateiaktionsfehlercode::RegelpaketAbweichend

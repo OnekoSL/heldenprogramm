@@ -50,10 +50,11 @@ export const config = {
   reporters: ["spec"],
   mochaOpts: {
     ui: "bdd",
-    // Der WDIO-Wrapper verwendet diese Grenze auch bei individuellen Mocha-Limits.
-    // Gekoppelte Sprach-/Schriftwahlen samt Verlustabbruch und Dateirundlauf
-    // benötigen dieselben fünf Minuten wie ihr individuelles Mocha-Limit.
-    timeout: 300_000,
+    // Vollständige Referenzhelden samt Dateirundlauf benötigen bis zu zehn Minuten.
+    // WDIO liest das Runnable-Limit vor Testbeginn; ein this.timeout(...) im
+    // Testkörper verlängert seinen bereits gestarteten Timer nicht.
+    // Vorab registrierte kleinere .timeout(...)-Grenzen bleiben wirksam.
+    timeout: 600_000,
     retries: 0,
     grep: process.env.HELDENPROGRAMM_E2E_GREP,
   },

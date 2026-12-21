@@ -50,6 +50,7 @@ fn basiswerte(held: &Heldenentwurf) -> Option<(i32, i32, i32)> {
 /// TaW 0. Modus, Talentwert und Referenz sind kanonisch. Nur bereits eingegebene
 /// Anteile werden erhalten; positive Nahkampf-TaW erhalten keine Vorauswahl.
 pub fn kampfangebote(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Kampfwert> {
+    let stilboni = waffenlose_stilboni(held, paket);
     paket.kataloge.fertigkeit.iter().filter_map(|(id, definition)| {
         let modus = kampfmodus(definition)?;
         let talentwert = aktiver_talentwert(held, id, definition)?;
@@ -65,14 +66,18 @@ pub fn kampfangebote(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Kampfwert>
             pa_anteil = Some(0);
         }
         let mut zeile = Kampfwert { talent, modus, talentwert, at_anteil, pa_anteil, attacke: None, parade: None, fernkampf: None };
-        berechne_zeile(&mut zeile, basiswerte(held));
+        berechne_zeile(&mut zeile, basiswerte(held), stilboni.get(id).copied().unwrap_or_default());
         Some(zeile)
     }).collect()
 }
 
 type Kampfdiagnose = (&'static str, &'static str);
 
-fn berechne_zeile(zeile: &mut Kampfwert, basis: Option<(i32, i32, i32)>) -> Vec<Kampfdiagnose> {
+fn berechne_zeile(
+    zeile: &mut Kampfwert,
+    basis: Option<(i32, i32, i32)>,
+    stilbonus: (i32, i32),
+) -> Vec<Kampfdiagnose> {
     zeile.attacke = None;
     zeile.parade = None;
     zeile.fernkampf = None;
@@ -112,11 +117,13 @@ fn berechne_zeile(zeile: &mut Kampfwert, basis: Option<(i32, i32, i32)>) -> Vec<
     let Some((at_basis, pa_basis, fk_basis)) = basis else {
         return fehler;
     };
-    let addiere = |basis, anteil| i32::try_from(i64::from(basis) + i64::from(anteil)).ok();
+    let addiere = |basis, anteil, bonus| {
+        i32::try_from(i64::from(basis) + i64::from(anteil) + i64::from(bonus)).ok()
+    };
     match zeile.modus {
         Kampfmodus::Nahkampf => {
-            zeile.attacke = addiere(at_basis, at);
-            zeile.parade = addiere(pa_basis, pa);
+            zeile.attacke = addiere(at_basis, at, stilbonus.0);
+            zeile.parade = addiere(pa_basis, pa, stilbonus.1);
             if zeile.attacke.is_none() || zeile.parade.is_none() {
                 fehler.push((
                     "KAMPFWERT_AUSSERHALB_BEREICH",
@@ -125,7 +132,7 @@ fn berechne_zeile(zeile: &mut Kampfwert, basis: Option<(i32, i32, i32)>) -> Vec<
             }
         }
         Kampfmodus::Fernkampf => {
-            zeile.fernkampf = addiere(fk_basis, zeile.talentwert);
+            zeile.fernkampf = addiere(fk_basis, zeile.talentwert, 0);
             if zeile.fernkampf.is_none() {
                 fehler.push((
                     "KAMPFWERT_AUSSERHALB_BEREICH",
@@ -134,7 +141,7 @@ fn berechne_zeile(zeile: &mut Kampfwert, basis: Option<(i32, i32, i32)>) -> Vec<
             }
         }
         Kampfmodus::ReineAttacke => {
-            zeile.attacke = addiere(at_basis, zeile.talentwert);
+            zeile.attacke = addiere(at_basis, zeile.talentwert, 0);
             if zeile.attacke.is_none() {
                 fehler.push((
                     "KAMPFWERT_AUSSERHALB_BEREICH",
@@ -142,6 +149,11 @@ fn berechne_zeile(zeile: &mut Kampfwert, basis: Option<(i32, i32, i32)>) -> Vec<
                 ));
             }
         }
+    }
+    if !fehler.is_empty() {
+        zeile.attacke = None;
+        zeile.parade = None;
+        zeile.fernkampf = None;
     }
     fehler
 }
@@ -196,6 +208,7 @@ impl Auswertung {
         }
         let mut diagnosen = Vec::new();
         let basis = basiswerte(&self.held);
+        let stilboni = waffenlose_stilboni(&self.held, paket);
         for (ordinal, k) in eingaben.iter_mut().enumerate() {
             let angebot = match &k.talent {
                 Katalogreferenz::Aufgeloest {
@@ -230,7 +243,8 @@ impl Auswertung {
                 k.at_anteil = Some(0);
                 k.pa_anteil = Some(0);
             }
-            let mut fehler = berechne_zeile(k, basis);
+            let mut fehler =
+                berechne_zeile(k, basis, stilboni.get(id).copied().unwrap_or_default());
             if anteile_unzulaessig {
                 fehler.push(("KAMPFANTEILE_NICHT_ANWENDBAR", "Fernkampf- und reine Attacketechniken besitzen keine verteilbaren AT/PA-Anteile."));
             }

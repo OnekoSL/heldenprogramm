@@ -1,9 +1,79 @@
 # Plan: Druckbares Heldendokument
 
-Stand: 2026-10-21. DOC-001 liefert geprüfte Referenzen, DOC-002 die reine Projektion.
+Stand vom 13. Dezember 2026. DOC-001 liefert geprüfte Referenzen, DOC-002 die reine Projektion.
 DOC-003 liefert den abgenommenen PDF-Dienst. DOC-004 ergänzt die Druckbedienung;
 seine native Druckdialogabnahme bleibt technisch blockiert.
 Die Arbeitspakete und ihr Status stehen in [TODO](../../TODO.md).
+
+## Erweiterung aus CORE-005 in Alpha.74
+
+Nach dem Ritualkauf entfällt der verbrauchte Rabatt im Ausdruck.
+Die Sonderfertigkeit zeigt den erworbenen Stand und die Einsetzbarkeit.
+Die Ritualkenntnis und die druidische Zusatzformel erhalten eigene Werte.
+Die gespeicherte Figur und der erneut erzeugte Bogen müssen übereinstimmen.
+
+## Erweiterung aus CORE-005 in Alpha.73
+
+Für Drakonia nennt der Ausdruck das Konzil, den gewählten Ausbildungszweig
+und die zusätzlichen Lehrjahre. Die Prinzipien und die zwei Bereiche von
+Weltfremd bleiben getrennt lesbar. Die Zaubertabellen führen Hauszauber,
+Repräsentation, Probe, aktuellen Wert und die Spalte der nächsten
+Steigerung. Die Werte stammen aus der Berechnung des Entwurfs.
+
+## Erweiterung aus CORE-005 in Alpha.72
+
+Im elementaren Zweig von Rashdul zeigt der Bogen im Umsturzjahr die
+Einordnung des Abschlusses und die Reihenfolge der Verpflichtungen.
+Betroffene Zauber tragen den Zusatz „Selbststudium“. Der Bogen übernimmt
+die effektive Lernspalte und den erreichten Wert aus dem Regelkern.
+Die Hauszaubermarkierung des Pentagramma bleibt erhalten.
+
+## Erweiterung aus CORE-005 in Alpha.71
+
+Bei mehrstufigen Magierprofilen führt der Erstellungsbogen Schule und
+Zweig zusammen. Für den historischen dämonischen Zweig von Rashdul
+erscheinen Abschluss, Spielbeginn und die Bindung an Akademie und Graue
+Gilde. Die Verpflichtung stammt vom aktiven Profil und entfällt bei einem
+Wechsel. Domäne, Spezialisierung und Wahlzauber folgen dem ausgewerteten
+Entwurf. Ab Alpha.80 bleibt der Kreis gegen niedere Dämonen enthalten.
+Der Kreis gegen gehörnte Dämonen erscheint vor dem Kauf als verbilligtes
+Ritual und danach als erworbene Sonderfertigkeit. Die Abwahl stellt
+die Vergünstigung wieder her.
+
+## Erweiterung aus CORE-005 in Alpha.70
+
+Der Erstellungsbogen zeigt für Elburum den Abschlussweg und bei der
+Fertigstellung nach der Flucht den Lehrmeister. Die Angaben in den
+Grenzjahren unterscheiden Eröffnung und Auflösung. Der Geltungsbereich
+von Gesucht II stammt aus dem gewählten Schulprofil und entfällt bei
+einem Wechsel des Profils. Ab Alpha.79 erscheinen bei einem vereinbarten
+Stigma der GP-Wert und die Beschreibung zusammen auf dem Bogen.
+Die Reisekleidung richtet sich nach der Kultur.
+
+## Erweiterung aus CORE-005 in Alpha.69
+
+Die drei Gestalten erscheinen mit Tierart, Hauszauberstatus, aktuellem
+Zauberwert und Lernspalte für den nächsten Punkt. Der Schulnachteil enthält
+den konkreten Bezug. Bei gewählter Kultursprachfolge stammen Mutter- und
+Zweitsprache im Druck aus den wirksamen Kulturwahlen.
+
+## Erweiterung aus CORE-005 in Alpha.68
+
+Der Erstellungsbogen zeigt bei historischen Ausbildungen in den Stammdaten
+die Schule, das Abschlussjahr, gegebenenfalls die Lage zur Schließung und
+den Spielbeginn. Die Stammdaten unterscheiden auch enthaltene und
+verbilligte Rituale der Profession. Ein Rabatt ist kein Erwerb.
+Unter „Talente“ stehen aktive Hauszauber und weitere
+aktive Zauber getrennt, jeweils mit Repräsentation, Probe, wirksamer
+Lernspalte und ZfW. Der Druckvertrag enthält dafür eine optionale Liste.
+Ein Bogen ohne aktive Zauber erhält keine leeren Tabellen. Die Projektion
+liest ausschließlich das Ergebnis des Fachkerns.
+
+Die [Beispiele aus Ysilia](historische-magierschulen.md) prüfen je 22
+aktivierte Formeln mit sieben Hauszaubern. Der allgemeine Magieabschnitt
+in DOC-006 bleibt für Kurzregeln, Rituale, liturgische Angaben und die
+weiteren Referenzprofile offen. Der historische Prüfstand unten gilt
+weiterhin für die dort genannten Muster.
 
 ## Ziel und festgelegte Gestaltung
 
@@ -55,7 +125,7 @@ zusätzliche Seiten erzeugen; es gibt keine starre Gesamtseitenzahl.
 | Talente und Sonderfertigkeiten | Gruppierte bekannte Talente, Proben, Talentwerte, Behinderung, Sprachen/Schriften, Spezialisierungen und SF                               | Grunddokument; Regeln aus dem Talentkatalog                                                   |
 | Kampf                          | Basiswerte und Talentverteilung; anschließend Waffen, Schilde/Parierwaffen, Rüstung, Ausweichen, Initiative, Wunden und Ressourcenleisten | Zunächst belegte Werte und beschriftete Schreibfelder; vollständige Berechnung nach DOC-005   |
 | Ausrüstung und Besitz          | Vorhandene Gegenstände, Mengen, Notizen; anschließend Gewichte, Trageorte, Verbrauchsgüter, Vermögen und Verbindungen                     | Startausrüstung und Restbudget klar als solche benennen; vollständige Ausrüstung nach DOC-005 |
-| Zauber                         | Bekannte Zauber, Repräsentation, Probe, ZfW, Dauer, Kosten, Reichweite, Wirkungsdauer, Merkmale, Hauszauber und Lernangaben               | Erweiterung DOC-006; keine Ausgabe des gesamten Katalogs                                      |
+| Zauber                         | Bekannte Zauber, Repräsentation, Probe, ZfW, Dauer, Kosten, Reichweite, Wirkungsdauer, Merkmale, Hauszauber und Lernangaben               | Aktive Formeln im Talentabschnitt ab Alpha.68, weitere Angaben in DOC-006                     |
 | Rituale und Magie              | Ritualkenntnisse, erlernte Rituale, Proben, Zeiten, Kosten, Wirkung, magische SF, Artefakte und Notizen                                   | DOC-006, abhängig von DATA-005D und den individuellen Heldenzuständen                         |
 | Liturgien und Weihe            | Gottheit/Tradition, Liturgiekenntnis, erlernte Liturgien, Grade, Proben, Kosten und Dauer                                                 | DOC-006, abhängig von DATA-005C und den individuellen Heldenzuständen                         |
 | Hintergrund und Notizen        | Biografie, Motivation und ausgewählte Freitexte                                                                                           | Optionaler Anhang; lange Texte mit Fortsetzungsseiten                                         |
@@ -151,9 +221,10 @@ Druckfassung.
 DOC-001 verglich Typst 0.15.1 mit WebView2 PrintToPdf anhand identischer neutraler
 JSON-Eingaben und lokaler Noto-Sans-Schriften. Text, Schrifteinbettung, Umbrüche,
 lange Einzelzeilen, A4-/Duplex-Ränder und Hoch-/Querformat wurden praktisch geprüft.
-[ADR 0025](../adr/0025-heldendokument-rendererprobe.md) wählt Typst. Der Tauri-Aufruf
-ist als isoliertes Beispiel nachgewiesen; das normale Wizard-Frontend hat noch
-keinen Druckbefehl. Die Vorschau entsteht aus dem erzeugten PDF.
+[ADR 0025](../adr/0025-heldendokument-rendererprobe.md) dokumentiert die
+Entscheidung für Typst. Damals war der Tauri-Aufruf ein isoliertes Beispiel.
+Seit DOC-004 bietet der Wizard Vorschau, PDF-Export und Windows-Druck.
+Die Vorschau entsteht aus dem erzeugten PDF.
 
 Der produktive Dienst und die Ressourcenbereitstellung sind in
 [ADR 0027](../adr/0027-a4-pdf-dienst.md) beschrieben.
@@ -241,12 +312,13 @@ Referenz-PDFs werden nicht in den normalen Code-Build übernommen.
 | DOC-008  | Begleiterübersicht und eigenständige Bögen         | UI-003 und DOC-004; Feld-/PDF-/Sichtprüfung einschließlich Vertrauter                                                                                                                             |
 | QA-004   | Vollständige Druckabnahme                          | DOC-004/005/006/007/008; Feld-, Layout-, PDF- und Windows-Prüfungen sowie protokollierter Papierprobedruck einschließlich Begleitern bestanden                                                    |
 
-DATA-005B/C/D und M6 sind abgeschlossen; das Regelpaket bleibt
-`0.2.0-alpha.3`. DOC-001 bis DOC-003 sind abgenommen. Neun neutrale und sieben
-private PDF-Profile mit 112 Seiten wurden technisch und visuell geprüft;
-149 Fachfelder besitzen Rendernachweise. Installer und portable Ausgabe liefern
-über dieselbe Ressourcenauflösung bytegleiche PDFs. Der nächste vertikale
-Schnitt implementiert DOC-004: Vorschau, PDF speichern und Windows-Druck.
+Zum Zeitpunkt der Abnahme von DOC-001 bis DOC-003 galt das Regelpaket
+`0.2.0-alpha.3`. Damals wurden neun neutrale und sieben private PDF-Profile
+mit 112 Seiten technisch und visuell geprüft. 149 Fachfelder besaßen
+Rendernachweise. Installer und portable Ausgabe lieferten über dieselbe
+Ressourcenauflösung bytegleiche PDFs. Den aktuellen Stand der Druckfunktionen
+und Regelpakete beschreibt die [Aufgabenliste](../../TODO.md).
+
 DOC-005 schließt die fachlichen Lücken des Grundbogens. DOC-006 verwendet die
 vollständigen Kataloge und ergänzt die noch fehlenden individuellen Zustände.
 

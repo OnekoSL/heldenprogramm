@@ -4,5 +4,6 @@ import type { KatalogId } from "./KatalogId";
 import type { Quellenreferenz } from "./Quellenreferenz";
 import type { Regelverbreitung } from "./Regelverbreitung";
 import type { Sonderfertigkeitskosten } from "./Sonderfertigkeitskosten";
+import type { Sonderfertigkeitswirkung } from "./Sonderfertigkeitswirkung";
 
-export type Sonderfertigkeitsvariante = { id: KatalogId, anzeig_name: string, voraussetzungen: Array<Bedingung>, verbreitung: Regelverbreitung | null, kosten: Sonderfertigkeitskosten | null, quelle: Quellenreferenz, };
+export type Sonderfertigkeitsvariante = { id: KatalogId, anzeig_name: string, voraussetzungen: Array<Bedingung>, verbreitung: Regelverbreitung | null, kosten: Sonderfertigkeitskosten | null, wirkungen?: Array<Sonderfertigkeitswirkung>, quelle: Quellenreferenz, };

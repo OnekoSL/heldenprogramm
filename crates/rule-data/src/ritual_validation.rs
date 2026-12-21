@@ -1,3 +1,4 @@
+use crate::validation::referenzziel_vorhanden;
 use std::collections::BTreeSet;
 
 use heldenprogramm_domain::{Fertigkeitsart, Katalogart, Quellenreferenz};
@@ -895,39 +896,6 @@ fn pruefe_referenz(
                     "Interne Ritual-, Traditions- und Repräsentationsverweise müssen aufgelöst sein; offene Fremdverweise benötigen ID, Begründung und Quelle und dürfen kein bereits vorhandenes Ziel adressieren.");
             }
         }
-    }
-}
-
-pub(crate) fn referenzziel_vorhanden(
-    katalogart: Katalogart,
-    id: &KatalogId,
-    paket: &Regelpaket,
-) -> bool {
-    match katalogart {
-        Katalogart::Rasse => paket.kataloge.rasse.contains_key(id),
-        Katalogart::Rassenvariante => paket.kataloge.rassenvariante.contains_key(id),
-        Katalogart::Kultur => paket.kataloge.kultur.contains_key(id),
-        Katalogart::Kulturvariante => paket.kataloge.kulturvariante.contains_key(id),
-        Katalogart::Profession => paket.kataloge.profession.contains_key(id),
-        Katalogart::Professionsvariante => paket.kataloge.professionsvariante.contains_key(id),
-        Katalogart::Professionsgruppe => false,
-        Katalogart::Merkmal => paket.kataloge.merkmal.contains_key(id),
-        Katalogart::Sonderfertigkeit => paket.kataloge.sonderfertigkeit.contains_key(id),
-        Katalogart::Fertigkeit => paket.kataloge.fertigkeit.contains_key(id),
-        Katalogart::Zauber => paket.kataloge.zauber.contains_key(id),
-        Katalogart::Repraesentation => paket.kataloge.repraesentation.contains_key(id),
-        Katalogart::Liturgie => paket.kataloge.liturgie.contains_key(id),
-        Katalogart::Ritual => paket.kataloge.ritual.contains_key(id),
-        Katalogart::Tier => paket.kataloge.tier.contains_key(id),
-        Katalogart::Tierausbildung => paket.kataloge.tierausbildung.contains_key(id),
-        Katalogart::Tierfaehigkeit => paket.kataloge.tierfaehigkeit.contains_key(id),
-        Katalogart::Vertrautenprofil => paket.kataloge.vertrautenprofil.contains_key(id),
-        Katalogart::Tierregel => paket.kataloge.tierregel.contains_key(id),
-
-        Katalogart::Tradition => paket.kataloge.tradition.contains_key(id),
-        Katalogart::Weihe => paket.kataloge.weihe.contains_key(id),
-        Katalogart::Altersgrundgruppe => paket.kataloge.altersgrundgruppe.contains_key(id),
-        Katalogart::Ausruestung => paket.kataloge.ausruestung.contains_key(id),
     }
 }
 

@@ -10,6 +10,29 @@ use super::*;
 #[path = "kampf_tests.rs"]
 mod kampf;
 
+#[path = "gaben_tests.rs"]
+mod gaben;
+
+#[path = "talentbegabung_tests.rs"]
+mod talentbegabung;
+
+#[path = "talentvoraussetzungen_tests.rs"]
+mod talentvoraussetzungen;
+
+#[path = "historische_ausbildung_tests.rs"]
+mod historische_ausbildung_tests;
+#[path = "magische_ausbildung_tests.rs"]
+mod magische_ausbildung_tests;
+#[path = "merkmalskenntnisse_tests.rs"]
+mod merkmalskenntnisse_tests;
+#[path = "professionszauber_tests.rs"]
+mod professionszauber_tests;
+#[path = "viertelzauberer_tests.rs"]
+mod viertelzauberer;
+
+#[path = "rassenkultur_tests.rs"]
+mod rassenkultur;
+
 #[path = "wahlgruppen_tests.rs"]
 mod wahlgruppen;
 
@@ -21,6 +44,9 @@ mod weihe_tests;
 
 #[path = "talentumverteilung_tests.rs"]
 mod talentumverteilung;
+
+#[path = "sprachrollen_tests.rs"]
+mod sprachrollen_tests;
 
 #[path = "sprachschriftwahl_tests.rs"]
 mod sprachschriftwahl;
@@ -46,8 +72,87 @@ mod paket_sf_alternativen;
 #[path = "kulturkontext_sf_tests.rs"]
 mod kulturkontext_sf;
 
+#[path = "kulturwahlgruppen_tests.rs"]
+mod kulturwahlgruppen;
+
 fn paket() -> Regelpaket {
     serde_json::from_slice(include_bytes!("../tests/fixtures/neutral.rulepack.json")).unwrap()
+}
+
+#[test]
+fn schulgebundene_merkmale_erscheinen_ab_schema_59_je_einmal() {
+    let mut p = paket();
+    for (schema, anzahl) in [(Schemaversion::V58, 0), (Schemaversion::V59, 1)] {
+        p.manifest.schema_version = schema;
+        for name in ["speisegebote", "wesen-der-nacht", "fluch-der-finsternis"] {
+            assert_eq!(
+                merkmale_regulaerer_lehre(&p)
+                    .filter(|&id| id == name)
+                    .count(),
+                anzahl
+            );
+        }
+    }
+}
+
+#[test]
+fn gesellschaftliche_unfaehigkeit_ab_schema_69_einmal_anbieten() {
+    let mut p = paket();
+    for (schema, anzahl) in [(Schemaversion::V68, 0), (Schemaversion::V69, 1)] {
+        p.manifest.schema_version = schema;
+        assert_eq!(
+            merkmale_regulaerer_lehre(&p)
+                .filter(|&id| id == "unfaehigkeit-gesellschaftliche-talente")
+                .count(),
+            anzahl
+        );
+    }
+}
+
+#[test]
+fn empfohlene_unfaehigkeiten_erst_ab_schema_60_einmal_anbieten() {
+    let mut p = paket();
+    for (schema, anzahl) in [(Schemaversion::V59, 0), (Schemaversion::V60, 1)] {
+        p.manifest.schema_version = schema;
+        for name in akademie::EMPFOHLENE_UNFAEHIGKEITEN {
+            assert_eq!(
+                merkmale_regulaerer_lehre(&p)
+                    .filter(|&id| id == name)
+                    .count(),
+                anzahl
+            );
+        }
+    }
+}
+
+#[test]
+fn gluecksvorteile_erst_ab_schema_72_einmal_anbieten() {
+    let mut p = paket();
+    for (schema, anzahl) in [(Schemaversion::V71, 0), (Schemaversion::V72, 1)] {
+        p.manifest.schema_version = schema;
+        for name in akademie::GLUECKSVORTEILE {
+            assert_eq!(
+                merkmale_regulaerer_lehre(&p)
+                    .filter(|&id| id == name)
+                    .count(),
+                anzahl
+            );
+        }
+    }
+}
+
+#[test]
+fn tollpatsch_erst_ab_schema_73_einmal_anbieten() {
+    let mut p = paket();
+    for (schema, anzahl) in [(Schemaversion::V72, 0), (Schemaversion::V73, 1)] {
+        p.manifest.schema_version = schema;
+        assert_eq!(
+            merkmale_regulaerer_lehre(&p)
+                .filter(|&id| id == akademie::TOLLPATSCH)
+                .count(),
+            anzahl
+        );
+    }
 }
 
 fn parameterpaket() -> Regelpaket {
@@ -76,6 +181,7 @@ fn parameterpaket() -> Regelpaket {
             voraussetzungen: vec![],
             verbreitung: None,
             kosten: None,
+            wirkungen: Vec::new(),
             quelle: sf.quelle.clone(),
         })
         .collect();
@@ -585,6 +691,7 @@ fn zusatzprofessionszugang_prueft_bedingungen_und_ausschluesse_ohne_offene_grupp
             &paket,
             Katalogart::Professionsvariante,
             &varianten_id,
+            &[],
         )
         .iter()
         .any(
@@ -1179,6 +1286,7 @@ fn abgleich_entfernt_nur_nicht_mehr_aktive_bedingte_ritualwahlen() {
             .unwrap()
             .paketwahlen
             .push(Paketwahl {
+                sonderfertigkeitsvariante: None,
                 ursprung: referenz(&paket, Katalogart::Profession, ursprung.as_str()),
                 wahlgruppen_id: wahl_id,
                 gewaehlt: vec![referenz(&paket, Katalogart::Ritual, "neutrales-ritual")],
@@ -1329,6 +1437,7 @@ fn liturgiepaket_prueft_auch_fehlende_verbilligte_und_gewaehlte_liturgien() {
                 .unwrap()
                 .paketwahlen
                 .push(Paketwahl {
+                    sonderfertigkeitsvariante: None,
                     ursprung: referenz(&paket, Katalogart::Profession, ursprung.as_str()),
                     wahlgruppen_id: gruppe.id.clone(),
                     gewaehlt: vec![referenz(&paket, Katalogart::Liturgie, id.as_str())],
@@ -1658,6 +1767,49 @@ fn lehnt_systemische_regelversions_und_paketfehler_ab() {
 }
 
 #[test]
+fn gemeinsame_vorgaben_entsprechen_den_einzelabfragen_und_pruefen_jeden_neuen_stand() {
+    let mut paket = paket();
+    let mut held = vollstaendiger_held(&paket);
+    let vorgaben = erstellungsvorgaben(&held, &paket);
+    assert_eq!(
+        vorgaben.vor_profession,
+        zustand_vor_profession(&held, &paket)
+    );
+    assert_eq!(vorgaben.sozialstatus, sozialstatusrahmen(&held, &paket));
+    assert_eq!(
+        vorgaben.eigenschaften,
+        eigenschaftsstartwerte(&held, &paket)
+    );
+    let mut ohne = held.clone();
+    ohne.regelprofil.spielleiterentscheidungen.clear();
+    assert_eq!(
+        vorgaben.ohne_freigaben.unwrap(),
+        werte_heldenentwurf_aus(&ohne, &paket)
+            .unwrap()
+            .pruefergebnisse
+    );
+
+    held.regelversion = Regelversion::neu("dsa-4.1-anders").unwrap();
+    let pruefe_fehler = |held: &Heldenentwurf, paket: &Regelpaket| {
+        let fehler = werte_heldenentwurf_aus(held, paket).unwrap_err();
+        let vorgaben = erstellungsvorgaben(held, paket);
+        assert_eq!(vorgaben.sozialstatus.unwrap_err(), fehler);
+        assert_eq!(vorgaben.eigenschaften.unwrap_err(), fehler);
+        assert_eq!(vorgaben.vor_profession.unwrap_err(), fehler);
+        assert_eq!(vorgaben.ohne_freigaben.unwrap_err(), fehler);
+        assert_eq!(
+            gleiche_heldenentwurf_nach_aenderung_ab(held, paket, Erstellungsschritt::Konzept)
+                .unwrap_err(),
+            fehler
+        );
+    };
+    pruefe_fehler(&held, &paket);
+    held.regelversion = paket.manifest.regelversion.clone();
+    paket.manifest.eintragsanzahlen.rasse += 1;
+    pruefe_fehler(&held, &paket);
+}
+
+#[test]
 fn auswertung_ist_rein_kanonisch_und_bytegleich() {
     let paket = paket();
     let held = vollstaendiger_held(&paket);
@@ -1869,6 +2021,19 @@ fn akzeptierte_sl_entscheidung_schliesst_nur_passende_freigabe() {
         auswertung.held.pruefergebnisse[0].schweregrad,
         Pruefschweregrad::Hinweis
     );
+    let meldungen = auswertung.held.pruefergebnisse.clone();
+    auswertung.leite_status_ab();
+    assert_eq!(auswertung.held.status, Heldenstatus::Freigegeben);
+    assert_eq!(auswertung.held.pruefergebnisse, meldungen);
+
+    auswertung.fehler(
+        KULTUR_REGEL,
+        "SL_TEST_FEHLER",
+        "/auswahlen/kultur",
+        "Fehler",
+    );
+    auswertung.leite_status_ab();
+    assert_eq!(auswertung.held.status, Heldenstatus::Pruefbar);
 }
 
 #[test]
@@ -2084,6 +2249,7 @@ fn paketwahloption_und_punkteverteilung_werden_gemeinsam_bereinigt() {
     let mut held = vollstaendiger_held(&paket);
     let unzulaessig = referenz(&paket, Katalogart::Ausruestung, "neutrales-werkzeug");
     held.auswahlen.as_mut().unwrap().paketwahlen = vec![Paketwahl {
+        sonderfertigkeitsvariante: None,
         ursprung: referenz(&paket, Katalogart::Kultur, "neutrale-kultur"),
         wahlgruppen_id: KatalogId::neu("neutrale-wahl").unwrap(),
         gewaehlt: vec![

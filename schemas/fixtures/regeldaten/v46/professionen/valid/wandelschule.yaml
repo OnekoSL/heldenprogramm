@@ -1,0 +1,86 @@
+schema_version: 38
+katalogart: profession
+eintrag:
+  id: neutrale-profession
+  anzeig_name: Neutrale Profession
+  auswahlstatus: standard
+  gp_angabe: { art: fest, wert: 0 }
+  paketrolle: eigenstaendig
+  kostenart: gesamt
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  operationen: []
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz: []
+  magiepaket:
+    magiestatus: vollzauberer
+    asp_modifikation: null
+    repraesentation:
+      { status: aufgeloest, katalogart: repraesentation, id: gildenmagisch }
+    ritualkenntnis: null
+    merkmale: []
+    hauszauber:
+      - typ: referenz
+        referenz: { status: aufgeloest, katalogart: zauber, id: gestalt-a }
+    zauber:
+      - typ: wert
+        vergabe:
+          referenz: { status: aufgeloest, katalogart: zauber, id: gestalt-a }
+          wert: { typ: ganzzahl, wert: 5 }
+      - typ: wert
+        vergabe:
+          referenz: { status: aufgeloest, katalogart: zauber, id: gestalt-b }
+          wert: { typ: ganzzahl, wert: 4 }
+      - typ: wert
+        vergabe:
+          referenz: { status: aufgeloest, katalogart: zauber, id: gestalt-c }
+          wert: { typ: ganzzahl, wert: 3 }
+    verbilligte_zauber: []
+    sonderfertigkeiten: []
+  historische_ausbildung:
+    wandelschule:
+      grundzauber: { status: aufgeloest, katalogart: zauber, id: grundzauber }
+      formen:
+        - { status: aufgeloest, katalogart: zauber, id: gestalt-a }
+        - { status: aufgeloest, katalogart: zauber, id: gestalt-b }
+        - { status: aufgeloest, katalogart: zauber, id: gestalt-c }
+      tierarten: [Hase, Fuchs, Rabe]
+      nachteile:
+        - merkmal: { status: aufgeloest, katalogart: merkmal, id: nachteil-a }
+          wert: 5
+          bezug: Erstes Thema
+        - merkmal: { status: aufgeloest, katalogart: merkmal, id: nachteil-b }
+          wert: 6
+          bezug: Zweites Thema
+      verbotene_merkmale: [temporal]
+      erschwerte_merkmale: [form]
+      ausnahmen: []
+      ausgeschlossen: []
+      besondere_lehre: []
+      mu_minimum: 10
+      in_minimum: 10
+      leiterzauber: []
+      leiterrepraesentation:
+        { status: aufgeloest, katalogart: repraesentation, id: elfisch }
+    ab_bf: 40
+    schliessung_bf: 80
+    ereignis: Ende der Ausbildung
+    hinweis: Neutrale Schule
+    uebliche_kulturen:
+      - { status: aufgeloest, katalogart: kultur, id: neutrale-kultur }
+    lehrangebot:
+      repraesentation:
+        { status: aufgeloest, katalogart: repraesentation, id: gildenmagisch }
+      ab_verbreitung: 5
+      ausgeschlossen: []
+      gilde_ab_bf: null
+      gildenzauber: []
+      hinweis: Neutrales Angebot
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

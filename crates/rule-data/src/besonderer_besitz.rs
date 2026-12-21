@@ -44,6 +44,32 @@ pub fn besitzgegenstand(paket: &Regelpaket, id: &KatalogId) -> bool {
 }
 
 pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) {
+    for ursprung in paketsonderfertigkeitsurspruenge(paket) {
+        let mut ersetzungen = ursprung
+            .operationen
+            .into_iter()
+            .filter(|op| matches!(op, Paketoperation::BesondererBesitzErsetzen { .. }));
+        let Some(ersetzung @ Paketoperation::BesondererBesitzErsetzen { optionen, quelle }) =
+            ersetzungen.next()
+        else {
+            continue;
+        };
+        if ursprung.art != Katalogart::Professionsvariante
+            || paket.manifest.schema_version.wert() < 24
+            || ursprung.schema_version.is_none_or(|v| v.wert() < 24)
+            || ersetzungen.next().is_some()
+            || !ersetzung_gueltig(paket, ursprung.id, ersetzung, optionen)
+        {
+            validation::problem(
+                probleme,
+                "BESONDERER_BESITZ_ERSETZUNG_UNGUELTIG",
+                &format!("/kataloge/operationen/{}", ursprung.id.as_str()),
+                quelle,
+                "Eine Besitzwahl-Ersetzung benötigt Schema 24, eine direkte Berufsvariante oder ab Schema 74 ein Pflichtprofil und eindeutige zulässige Gegenstände.",
+            );
+        }
+    }
+
     for (art, pfad, eintraege) in [
         (
             Katalogart::Profession,
@@ -94,6 +120,76 @@ pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) 
             );
         }
     }
+}
+
+/// Liefert die gemeinsame Profession einer direkten Variante oder eines
+/// verpflichtenden Zweigs mit eigener Besitzwahl.
+pub fn besitzbasis_id<'a>(
+    paket: &'a Regelpaket,
+    variante: &'a Professionseintrag,
+) -> Option<&'a KatalogId> {
+    let mut basis = &variante.basisreferenz;
+    if let Some(RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Professionsvariante,
+        id,
+    }) = basis
+    {
+        let schule = paket.kataloge.professionsvariante.get(id)?;
+        let version = paket
+            .referenzindex
+            .professionsvariante
+            .get(&variante.id)?
+            .ursprungs_schema_version?;
+        if paket.manifest.schema_version.wert() < 74
+            || version.wert() < 74
+            || variante.paketrolle != Paketrolle::Pflichtprofil
+            || schule.paketrolle != Paketrolle::BasisMitPflichtprofil
+            || schule
+                .operationen
+                .iter()
+                .any(|o| matches!(o, Paketoperation::BesondererBesitzErsetzen { .. }))
+            || !schule
+                .variantenwahlgruppen
+                .iter()
+                .any(|g| g.minimum == 1 && g.maximum == 1 && g.optionen.contains(&variante.id))
+        {
+            return None;
+        }
+        basis = &schule.basisreferenz;
+    }
+    match basis {
+        Some(RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Profession,
+            id,
+        }) => Some(id),
+        _ => None,
+    }
+}
+
+fn ersetzung_gueltig(
+    paket: &Regelpaket,
+    id: &KatalogId,
+    ersetzung: &Paketoperation,
+    optionen: &[RegeldatenKatalogreferenz],
+) -> bool {
+    let Some(variante) = paket.kataloge.professionsvariante.get(id) else {
+        return false;
+    };
+    let Some(basis_id) = besitzbasis_id(paket, variante) else {
+        return false;
+    };
+    variante.besonderer_besitz.is_empty()
+        && variante
+            .operationen
+            .iter()
+            .any(|op| std::ptr::eq(op, ersetzung))
+        && besitzwahl_ursprung(paket, Katalogart::Profession, basis_id)
+        && paket
+            .kataloge
+            .profession
+            .get(basis_id)
+            .is_some_and(|basis| basis_gueltig(paket, basis))
+        && eindeutige_gegenstaende(paket, optionen.iter())
 }
 
 fn basis_gueltig(paket: &Regelpaket, basis: &Professionseintrag) -> bool {

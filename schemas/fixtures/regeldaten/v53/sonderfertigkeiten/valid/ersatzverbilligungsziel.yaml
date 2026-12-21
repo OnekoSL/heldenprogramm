@@ -1,0 +1,26 @@
+schema_version: 26
+katalogart: sonderfertigkeit
+eintrag:
+  id: neutrale-sonderfertigkeit
+  anzeig_name: Neutrale Sonderfertigkeit
+  kategorie: kampf
+  marker: []
+  voraussetzungen: []
+  verbreitung: { art: fest, wert: 4 }
+  kosten:
+    ap_berechnung: { typ: ganzzahl, wert: 150 }
+    rabattregeln: []
+    gp_bei_generierung: { typ: ganzzahl, wert: 3 }
+  varianten: []
+  bei_generierung_waehlbar: true
+  ersatzverbilligung_uebertragbar: true
+  ersatzverbilligungsziele:
+    - {
+        status: aufgeloest,
+        katalogart: sonderfertigkeit,
+        id: neutrale-ersatzfertigkeit,
+      }
+  quelle:
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

@@ -92,7 +92,8 @@ impl<'a> Sprachfertigkeitsauswertung<'a> {
         zustand: &mut Fertigkeitszustand,
         aus_liste: bool,
     ) -> Option<i32> {
-        let definition = self.paket?.kataloge.fertigkeit.get(id)?;
+        let paket = self.paket?;
+        let definition = paket.kataloge.fertigkeit.get(id)?;
         let (eigenschaften, komplexitaet) = sprachprobe(definition)?;
         let basis = definition.steigerungsspalte();
         if aus_liste {
@@ -113,7 +114,16 @@ impl<'a> Sprachfertigkeitsauswertung<'a> {
         Some(match (a, b, c) {
             (Some(a), Some(b), Some(c)) => {
                 let zuschlag = if self.begabung { 5 } else { 3 };
-                obergrenze.min(a.max(b).max(c).saturating_add(zuschlag))
+                let steigerungsgrenze = a.max(b).max(c).saturating_add(zuschlag);
+                // WdH3 S. 17–18: Erst die festen Boni addieren. Die
+                // Eigenschaftsgrenze gilt für Steigerungen mit Start-AP.
+                // Ein Paketwert darf die Sprachkomplexität nie überschreiten.
+                let start = if !aus_liste && paket.manifest.schema_version.wert() >= 51 {
+                    zustand.startwert_aus_paketen.unwrap_or_default()
+                } else {
+                    0
+                };
+                obergrenze.min(steigerungsgrenze.max(start))
             }
             _ => obergrenze,
         })

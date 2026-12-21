@@ -2,4 +2,4 @@
 import type { KatalogId } from "./KatalogId";
 import type { WizardKatalogschluesselDto } from "./WizardKatalogschluesselDto";
 
-export type WizardPaketentscheidungDto = { ursprung: WizardKatalogschluesselDto, wahlgruppen_id: KatalogId, gewaehlt: Array<WizardKatalogschluesselDto>, punkteverteilung: { [key in KatalogId]: number } | null, };
+export type WizardPaketentscheidungDto = { sonderfertigkeitsvariante?: KatalogId | null, ursprung: WizardKatalogschluesselDto, wahlgruppen_id: KatalogId, gewaehlt: Array<WizardKatalogschluesselDto>, punkteverteilung: { [key in KatalogId]: number } | null, };

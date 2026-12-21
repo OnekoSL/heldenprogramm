@@ -113,6 +113,88 @@ fn alternative_hat_keine_stille_wahl_und_keinen_automatischen_erwerb() {
 }
 
 #[test]
+fn profilwechsel_meldet_nur_ungekaufte_feste_rabattwahl_ohne_beleg_als_entfallen() {
+    let (mut p, mut h) = fall();
+    let profil = "neutrale-professionsvariante";
+    let mut op = p
+        .kataloge
+        .kultur
+        .get_mut(&id("neutrale-kultur"))
+        .unwrap()
+        .modifikationen
+        .pop()
+        .unwrap();
+    let Paketoperation::SonderfertigkeitAlternative { optionen, .. } = &mut op else {
+        unreachable!()
+    };
+    optionen[0].variante = Sonderfertigkeitsparameterbindung::Fest {
+        id: id("parameter-a"),
+    };
+    p.kataloge
+        .professionsvariante
+        .get_mut(&id(profil))
+        .unwrap()
+        .operationen
+        .push(op);
+    p.referenzindex
+        .professionsvariante
+        .get_mut(&id(profil))
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V14);
+    assert!(
+        pruefe_regeldaten(&p).is_empty(),
+        "{:?}",
+        pruefe_regeldaten(&p)
+    );
+    let platz =
+        InstanzId::neu(format!("paket-sf:professionsvariante:{profil}:alternative")).unwrap();
+    h.auswahlen
+        .as_mut()
+        .unwrap()
+        .professionsvarianten
+        .push(referenz(&p, Katalogart::Professionsvariante, profil));
+    waehle_paketsonderfertigkeitsalternative(&mut h, &p, &platz, Some(&id("katalog"))).unwrap();
+    let abgleich = |h: &Heldenentwurf| {
+        gleiche_heldenentwurf_nach_aenderung_ab(h, &p, Erstellungsschritt::Profession).unwrap()
+    };
+    let vorhanden =
+        |h: &Heldenentwurf| h.sonderfertigkeiten.iter().any(|sf| sf.instanz_id == platz);
+    let mut h = werte_heldenentwurf_aus(&h, &p).unwrap();
+    assert!(vorhanden(&abgleich(&h).heldenentwurf));
+    h.auswahlen.as_mut().unwrap().professionsvarianten.clear();
+    assert!(vorhanden(&werte_heldenentwurf_aus(&h, &p).unwrap()));
+    let wechsel = abgleich(&h);
+    assert!(!vorhanden(&wechsel.heldenentwurf));
+    assert!(wechsel.verworfene_folgeentscheidungen.iter().any(|v| v.art
+        == Folgeentscheidungsart::Sonderfertigkeitsvariante
+        && v.grund == Verwerfungsgrund::UrsprungEntfallen));
+    assert!(!wechsel
+        .heldenentwurf
+        .pruefergebnisse
+        .iter()
+        .any(|e| e.code.as_str() == "SF_VERGABE_VERWAIST"));
+    for fall in 0..3 {
+        let mut erhalten = h.clone();
+        let sf = erhalten
+            .sonderfertigkeiten
+            .iter_mut()
+            .find(|s| s.instanz_id == platz)
+            .unwrap();
+        match fall {
+            0 => sf.erworben = true,
+            1 => sf.lernbeleg = Some(beleg(12)),
+            _ => sf.variante = Some(parameterreferenz(&p, "parameter-b")),
+        }
+        let neu = abgleich(&erhalten).heldenentwurf;
+        assert!(vorhanden(&neu));
+        assert!(neu
+            .pruefergebnisse
+            .iter()
+            .any(|e| e.code.as_str() == "SF_VERGABE_VERWAIST"));
+    }
+}
+
+#[test]
 fn zweigwechsel_loescht_nur_eigene_unbezahlte_parameter_und_belege() {
     let (p, mut h) = fall();
     wahl(&mut h, &p, "katalog");

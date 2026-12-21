@@ -1,0 +1,44 @@
+{
+  "schema_version": 30,
+  "katalogart": "rassenvariante",
+  "eintrag": {
+    "id": "neutrale-abstammung",
+    "anzeig_name": "Neutrale Abstammung",
+    "basis_id": "neutrale-rasse",
+    "auswaehlbar_als_eintrag": true,
+    "kostenart": "gesamt",
+    "gp_angabe": 0,
+    "effektive_gp": 0,
+    "operationen": [],
+    "erbt_unveraendert": [],
+    "kompatibel_mit": [],
+    "unvereinbar_mit": [],
+    "kulturzugaenge": {
+      "ueblich": [
+        {
+          "referenz": {
+            "status": "aufgeloest",
+            "katalogart": "kultur",
+            "id": "neutrale-kultur"
+          }
+        }
+      ],
+      "moeglich": []
+    },
+    "quelle": {
+      "quelle_id": "wdh3",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ]
+    }
+  }
+}

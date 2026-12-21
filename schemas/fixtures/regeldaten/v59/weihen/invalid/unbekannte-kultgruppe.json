@@ -1,0 +1,123 @@
+{
+  "schema_version": 8,
+  "katalogart": "weihe",
+  "eintrag": {
+    "id": "neutrale-weihe",
+    "anzeig_name": "Neutrale Weihe",
+    "aliasnamen": [],
+    "gruppen": ["unbelegte-gruppe"],
+    "liturgiekenntnis": {
+      "status": "aufgeloest",
+      "katalogart": "fertigkeit",
+      "id": "neutrale-liturgiekenntnis"
+    },
+    "mirakel_plus": [
+      {
+        "ziel": {
+          "art": "eigenschaft",
+          "eigenschaft": "mu"
+        },
+        "regel": {
+          "text": "Neutrale Begünstigung.",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        }
+      },
+      {
+        "ziel": {
+          "art": "auswahl",
+          "anzahl": 1,
+          "moeglichkeiten": [
+            {
+              "art": "fertigkeit",
+              "referenz": {
+                "status": "aufgeloest",
+                "katalogart": "fertigkeit",
+                "id": "neutrales-talent"
+              }
+            },
+            {
+              "art": "gruppe",
+              "bezeichnung": "Neutrale Talentgruppe"
+            }
+          ]
+        },
+        "regel": {
+          "text": "Eine Möglichkeit aus der belegten Auswahl wählen.",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        }
+      }
+    ],
+    "mirakel_minus": [
+      {
+        "ziel": {
+          "art": "grundwert",
+          "id": "neutraler-grundwert"
+        },
+        "regel": {
+          "text": "Neutraler erschwerter Grundwert.",
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        }
+      }
+    ],
+    "primaere_segnung": null,
+    "ergaenzende_regeln": [],
+    "offene_angaben": [],
+    "quelle": {
+      "buchseiten": [
+        {
+          "bis": 1,
+          "von": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "bis": 2,
+          "von": 2
+        }
+      ],
+      "quelle_id": "wdh3"
+    }
+  }
+}

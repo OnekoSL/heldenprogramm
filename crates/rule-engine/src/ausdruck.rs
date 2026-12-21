@@ -103,6 +103,7 @@ impl Auswertungskontext<'_> {
             .talente
             .as_ref()
             .and_then(|werte| werte.get(id))
+            .filter(|wert| wert.aktiviert || wert.basis_talent)
             .map(|wert| f64::from(wert.endwert))
             .ok_or(Ausdrucksfehler::FehlenderWert("Fertigkeit"))
     }
@@ -120,7 +121,7 @@ pub(crate) fn werte_ausdruck_aus(
         Wertausdruck::Eigenschaft { eigenschaft } => {
             Ausdruckswert::Zahl(kontext.eigenschaft(*eigenschaft)?)
         }
-        Wertausdruck::IniBasis => {
+        Wertausdruck::IniBasis | Wertausdruck::PaBasis => {
             // Die Engine baut alle Grundwerte vor den SF neu auf. Ein
             // unvollständiger Entwurf darf keinen historischen Cache verwenden.
             for eigenschaft in [
@@ -135,13 +136,15 @@ pub(crate) fn werte_ausdruck_aus(
             ] {
                 kontext.eigenschaft(eigenschaft)?;
             }
+            let werte = kontext.held.abgeleitete_werte.as_ref();
+            let (basis, name) = if matches!(ausdruck, Wertausdruck::PaBasis) {
+                (werte.map(|w| &w.pa_basis), "PA-Basis")
+            } else {
+                (werte.map(|w| &w.ini_basis), "INI-Basis")
+            };
             Ausdruckswert::Zahl(
-                kontext
-                    .held
-                    .abgeleitete_werte
-                    .as_ref()
-                    .ok_or(Ausdrucksfehler::FehlenderWert("INI-Basis"))?
-                    .ini_basis
+                basis
+                    .ok_or(Ausdrucksfehler::FehlenderWert(name))?
                     .endwert
                     .wert(),
             )
@@ -191,6 +194,17 @@ pub(crate) fn werte_ausdruck_aus(
         ),
         Wertausdruck::Merkmalswert { merkmal } => {
             Ausdruckswert::Zahl(kontext.merkmalswert(merkmal)?)
+        }
+        Wertausdruck::Zauberwert { zauber } => {
+            let id = referenz_id(zauber)?;
+            let zfw = kontext
+                .held
+                .zauber
+                .as_ref()
+                .and_then(|liste| liste.get(id))
+                .filter(|z| z.aktiviert && heldenreferenz_id(&z.katalog) == Some(id))
+                .map_or(0, |z| z.endwert);
+            Ausdruckswert::Zahl(f64::from(zfw))
         }
         Wertausdruck::Fertigkeitswert { fertigkeit } => {
             Ausdruckswert::Zahl(kontext.fertigkeitswert(fertigkeit)?)
@@ -269,12 +283,22 @@ pub(crate) fn pruefe_bedingung(
             Ok(true)
         }
         Bedingung::MindestensEine { bedingungen } => {
+            // Eine unbekannte Alternative, etwa die erste von mehreren
+            // Ritualkenntnissen, darf einen belegten Treffer nicht verdecken.
+            let mut ergebnis = Ok(false);
             for bedingung in bedingungen {
-                if pruefe_bedingung(bedingung, kontext)? {
-                    return Ok(true);
+                match pruefe_bedingung(bedingung, kontext) {
+                    Ok(true) => return Ok(true),
+                    Ok(false) => {}
+                    Err(fehlt @ Ausdrucksfehler::FehlenderWert(_)) => {
+                        if ergebnis.is_ok() {
+                            ergebnis = Err(fehlt);
+                        }
+                    }
+                    Err(fehler) => return Err(fehler),
                 }
             }
-            Ok(false)
+            ergebnis
         }
         Bedingung::Nicht { bedingung } => Ok(!pruefe_bedingung(bedingung, kontext)?),
         Bedingung::Vergleich {
@@ -462,6 +486,60 @@ mod tests {
             },
         )]));
         (held, BTreeSet::new())
+    }
+
+    #[test]
+    fn fehlendes_talent_verdeckt_keine_andere_erfuellte_voraussetzung() {
+        let (held, gewaehlt) = kontext();
+        let k = Auswertungskontext {
+            held: &held,
+            gewaehlt,
+            magiestatus: None,
+        };
+        let fehlt = Bedingung::Vergleich {
+            links: Wertausdruck::Fertigkeitswert {
+                fertigkeit: RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Fertigkeit,
+                    id: KatalogId::neu("andere-kenntnis").unwrap(),
+                },
+            },
+            operator: Vergleichsoperator::Mindestens,
+            rechts: Wertausdruck::Ganzzahl { wert: 1 },
+        };
+        let mutprobe = |wert| Bedingung::Vergleich {
+            links: Wertausdruck::Eigenschaft {
+                eigenschaft: RegelEigenschaft::Mu,
+            },
+            operator: Vergleichsoperator::Mindestens,
+            rechts: Wertausdruck::Ganzzahl { wert },
+        };
+        let oder = |a, b| Bedingung::MindestensEine {
+            bedingungen: vec![a, b],
+        };
+        assert_eq!(
+            pruefe_bedingung(&oder(fehlt.clone(), mutprobe(12)), &k),
+            Ok(true)
+        );
+        assert_eq!(
+            pruefe_bedingung(&oder(mutprobe(12), fehlt.clone()), &k),
+            Ok(true)
+        );
+        assert_eq!(
+            pruefe_bedingung(&oder(mutprobe(13), mutprobe(14)), &k),
+            Ok(false)
+        );
+        let unbekannt = oder(fehlt, mutprobe(13));
+        assert_eq!(
+            pruefe_bedingung(&unbekannt, &k),
+            Err(Ausdrucksfehler::FehlenderWert("Fertigkeit"))
+        );
+        let nicht = Bedingung::Nicht {
+            bedingung: Box::new(unbekannt),
+        };
+        assert_eq!(
+            pruefe_bedingung(&nicht, &k),
+            Err(Ausdrucksfehler::FehlenderWert("Fertigkeit"))
+        );
     }
 
     #[test]

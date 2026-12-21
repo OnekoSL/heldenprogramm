@@ -10,10 +10,7 @@ use heldenprogramm_contracts::{
     HldEintragsauswahl,
 };
 use heldenprogramm_hero_file::{Heldendatei, Migrationsschritt};
-use heldenprogramm_hero_storage::{
-    lade_heldendatei_von_pfad, lade_sicherung_von_pfad, sicherungspfad,
-    speichere_heldendatei_atomar, Dateifingerabdruck,
-};
+use heldenprogramm_hero_storage::{speichere_heldendatei_atomar, Dateifingerabdruck};
 use heldenprogramm_hld_import::{
     analysiere_hld_archiv as analysiere_bytes, importiere_hld_eintrag as importiere_bytes,
     wende_hld_aenderung_an, HldAltbestand, HldImportfehler, MAX_ARCHIV_BYTES,
@@ -23,7 +20,6 @@ pub struct LegacySitzung {
     zustand: Mutex<Option<LegacyZustand>>,
 }
 
-#[derive(Clone)]
 struct LegacyZustand {
     altbestand: HldAltbestand,
     bindung: Option<(PathBuf, Dateifingerabdruck)>,
@@ -51,61 +47,28 @@ impl LegacySitzung {
         *self.zustand.lock().expect("Altbestandssitzung vergiftet") = None;
     }
 
-    pub fn oeffnen(&self, pfad: &Path) -> Option<HeldendateiaktionDto> {
-        let gelesen = match lade_heldendatei_von_pfad(pfad) {
-            Ok(gelesen) => gelesen,
-            Err(_) => return None,
-        };
-        let altbestand = gelesen.geladen.dokument.hld_altbestand().cloned()?;
+    pub(crate) fn uebernehmen(
+        &self,
+        altbestand: HldAltbestand,
+        bindung: Option<(PathBuf, Dateifingerabdruck)>,
+        migrationen: Vec<Migrationsschritt>,
+    ) -> HeldendateiaktionDto {
+        let aus_sicherung = bindung.is_none();
         let zustand = LegacyZustand {
             altbestand,
-            bindung: Some((pfad.to_path_buf(), gelesen.fingerabdruck)),
-            ungespeichert: !gelesen.geladen.migrationen.is_empty(),
-            aus_sicherung: false,
-            migrationen: gelesen.geladen.migrationen,
+            bindung,
+            ungespeichert: aus_sicherung || !migrationen.is_empty(),
+            aus_sicherung,
+            migrationen,
         };
         let antwort = bereit(&zustand);
         *self.zustand.lock().expect("Altbestandssitzung vergiftet") = Some(zustand);
-        Some(antwort)
-    }
-
-    pub fn wiederherstellung_anbieten(&self, pfad: &Path) -> Option<HeldendateiaktionDto> {
-        if lade_heldendatei_von_pfad(pfad).is_ok() {
-            return None;
-        }
-        let gelesen = lade_sicherung_von_pfad(pfad).ok()?;
-        gelesen.geladen.dokument.hld_altbestand()?;
-        Some(HeldendateiaktionDto::WiederherstellungVerfuegbar {
-            fehler: HeldendateiaktionsfehlerDto {
-                code: Heldendateiaktionsfehlercode::DateiUngueltig,
-                meldung: "Die Hauptdatei ist nicht lesbar; eine gültige Altbestandssicherung ist verfügbar.".to_owned(),
-                pfaddetail: Some(pfad.display().to_string()),
-            },
-            sicherungsname: sicherungspfad(pfad)
-                .file_name()
-                .map(|name| name.to_string_lossy().into_owned())
-                .unwrap_or_else(|| "Heldendatei.bak".to_owned()),
-        })
-    }
-
-    pub fn sicherung_oeffnen(&self, ursprungspfad: &Path) -> Option<HeldendateiaktionDto> {
-        let gelesen = lade_sicherung_von_pfad(ursprungspfad).ok()?;
-        let altbestand = gelesen.geladen.dokument.hld_altbestand().cloned()?;
-        let zustand = LegacyZustand {
-            altbestand,
-            bindung: None,
-            ungespeichert: true,
-            aus_sicherung: true,
-            migrationen: gelesen.geladen.migrationen,
-        };
-        let antwort = bereit(&zustand);
-        *self.zustand.lock().expect("Altbestandssitzung vergiftet") = Some(zustand);
-        Some(antwort)
+        antwort
     }
 
     pub fn speichern(&self, neuer_pfad: Option<PathBuf>) -> Option<HeldendateiaktionDto> {
         let mut guard = self.zustand.lock().expect("Altbestandssitzung vergiftet");
-        let alt = guard.as_ref()?;
+        let alt = guard.as_mut()?;
         let (pfad, erwartet) = if let Some(pfad) = neuer_pfad {
             (pfad, None)
         } else if let Some((pfad, fingerabdruck)) = &alt.bindung {
@@ -120,27 +83,15 @@ impl LegacySitzung {
         let dokument = Heldendatei::aus_hld_altbestand(alt.altbestand.clone());
         match speichere_heldendatei_atomar(&pfad, &dokument, erwartet) {
             Ok(gespeichert) => {
-                let mut neu = alt.clone();
-                neu.bindung = Some((pfad, gespeichert.fingerabdruck));
-                neu.ungespeichert = false;
-                neu.aus_sicherung = false;
-                neu.migrationen.clear();
-                let antwort = bereit(&neu);
-                *guard = Some(neu);
-                Some(antwort)
+                alt.bindung = Some((pfad, gespeichert.fingerabdruck));
+                alt.ungespeichert = false;
+                alt.aus_sicherung = false;
+                alt.migrationen.clear();
+                Some(bereit(alt))
             }
-            Err(error) => Some(fehler(
-                if matches!(
-                    error,
-                    heldenprogramm_hero_storage::Heldenspeicherfehler::ExternGeaendert
-                ) {
-                    Heldendateiaktionsfehlercode::ExternGeaendert
-                } else {
-                    Heldendateiaktionsfehlercode::Schreibfehler
-                },
-                error.to_string(),
-                Some(pfad.display().to_string()),
-            )),
+            Err(error) => Some(HeldendateiaktionDto::Fehler {
+                fehler: crate::wizard::speicherfehler(&error, Some(&pfad)),
+            }),
         }
     }
 
@@ -164,7 +115,7 @@ impl LegacySitzung {
 
     fn aktualisieren(&self, aenderung: HldAenderung) -> HeldendateiaktionDto {
         let mut guard = self.zustand.lock().expect("Altbestandssitzung vergiftet");
-        let Some(alt) = guard.as_ref() else {
+        let Some(alt) = guard.as_mut() else {
             return fehler(
                 Heldendateiaktionsfehlercode::SitzungNichtBereit,
                 "Es ist kein HLD-Altbestand geöffnet.",
@@ -173,14 +124,11 @@ impl LegacySitzung {
         };
         match wende_hld_aenderung_an(&alt.altbestand, aenderung) {
             Ok(altbestand) => {
-                let mut neu = alt.clone();
                 if altbestand != alt.altbestand {
-                    neu.ungespeichert = true;
-                    neu.altbestand = altbestand;
+                    alt.ungespeichert = true;
+                    alt.altbestand = altbestand;
                 }
-                let antwort = bereit(&neu);
-                *guard = Some(neu);
-                antwort
+                bereit(alt)
             }
             Err(error) => fehler(
                 Heldendateiaktionsfehlercode::DateiUngueltig,

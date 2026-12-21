@@ -76,8 +76,8 @@ pub fn gleiche_heldenentwurf_nach_aenderung_ab(
     regelpaket: &Regelpaket,
     geaenderter_schritt: Erstellungsschritt,
 ) -> Result<Entwurfsabgleich, Regelenginefehler> {
-    // Die bestehende Auswertung bleibt die verbindliche Prüfung für Paket- und
-    // Regelversionsinvarianten. Das Ergebnis wird hier noch nicht übernommen.
+    // Auch vor dem Bereinigen müssen ungültige Ausgangsreferenzen auffallen.
+    // Alle Folgestände verwenden dasselbe unveränderliche Paket und dieselbe Regelversion.
     werte_heldenentwurf_aus(entwurf, regelpaket)?;
 
     let mut arbeitsstand = entwurf.clone();
@@ -101,7 +101,7 @@ pub fn gleiche_heldenentwurf_nach_aenderung_ab(
     )?);
     sortiere_verwerfungen(&mut verworfen);
 
-    let mut heldenentwurf = werte_heldenentwurf_aus(&arbeitsstand, regelpaket)?;
+    let mut heldenentwurf = werte_geprueftes_paket_aus(&arbeitsstand, regelpaket, false)?.held;
     for eintrag in &verworfen {
         heldenentwurf.pruefergebnisse.push(Pruefergebnis {
             regel_id: eintrag.regel_id.clone(),
@@ -143,7 +143,13 @@ fn bereinige_strukturelle_folgeentscheidungen(
     bereinige_aussehenswuerfe(held, paket, &mut verworfen);
     bereinige_sonderfertigkeitsvarianten(held, paket, &mut verworfen);
 
-    let kanonisch = werte_intern(held, paket, false)?;
+    let kanonisch = werte_geprueftes_paket_aus(held, paket, false)?;
+    bereinige_ersatzverbilligungen(
+        held,
+        &kanonisch.ersatzverbilligungsangebote,
+        paket,
+        &mut verworfen,
+    );
     if let Some(werte) = &mut held.nachteile {
         let mut behalten = Vec::new();
         for (ordinal, w) in werte.drain(..).enumerate() {
@@ -165,19 +171,37 @@ fn bereinige_strukturelle_folgeentscheidungen(
         }
         *werte = behalten;
     }
-    bereinige_aufgehobene_paket_sf(held, &kanonisch, &mut verworfen);
+    bereinige_aufgehobene_paket_sf(held, paket, &kanonisch, &mut verworfen);
     bereinige_kampfwerte(held, &kanonisch.held, paket, &mut verworfen);
     Ok(verworfen)
 }
 
 fn bereinige_aufgehobene_paket_sf(
     held: &mut Heldenentwurf,
+    paket: &Regelpaket,
     kanonisch: &Auswertung,
     verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
 ) {
     let mut behalten = Vec::new();
     for (ordinal, sf) in held.sonderfertigkeiten.drain(..).enumerate() {
         let instanz = sf.instanz_id.as_str();
+        if !kanonisch.paket_sf_alternativen.contains_key(instanz)
+            && held
+                .auswahlen
+                .as_ref()
+                .is_some_and(|a| paket_sf_aufloesung::entfallene_rabattalternative(paket, a, &sf))
+        {
+            verworfen.push(verwerfung_fuer_referenz(
+                Erstellungsschritt::Profession,
+                Folgeentscheidungsart::Sonderfertigkeitsvariante,
+                Verwerfungsgrund::UrsprungEntfallen,
+                &format!("/sonderfertigkeiten/{ordinal}/variante"),
+                &sf.katalog,
+                SF_REGEL,
+                "Die gewählte Verbilligung entfällt mit dem früheren Berufsprofil.",
+            ));
+            continue;
+        }
         let zuordnung = kanonisch
             .paket_sf_aufhebbar
             .get(instanz)
@@ -483,6 +507,26 @@ pub fn ausgeschlossene_paketwahloptionen(
     gesperrt
 }
 
+pub(super) fn ausbildungen<'a>(
+    held: &'a Heldenentwurf,
+    paket: &'a Regelpaket,
+) -> impl Iterator<Item = (&'a Katalogreferenz, &'a Professionseintrag)> {
+    held.auswahlen
+        .iter()
+        .flat_map(|a| a.profession.iter().chain(&a.professionsvarianten))
+        .filter_map(|r| {
+            let Katalogreferenz::Aufgeloest { katalogart, id, .. } = r else {
+                return None;
+            };
+            let e = match katalogart {
+                Katalogart::Profession => paket.kataloge.profession.get(id),
+                Katalogart::Professionsvariante => paket.kataloge.professionsvariante.get(id),
+                _ => None,
+            }?;
+            Some((r, e))
+        })
+}
+
 pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<Paketwahlangebot> {
     let Some(auswahlen) = &held.auswahlen else {
         return Vec::new();
@@ -506,7 +550,7 @@ pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<
         match referenz_katalogart(ursprung) {
             Katalogart::Kultur => {
                 if let Some(kultur) = paket.kataloge.kultur.get(id) {
-                    sammle_kulturwahlgruppen(id, kultur, &mut gruppen);
+                    sammle_kulturwahlgruppen(held, paket, id, kultur, &mut gruppen);
                 }
             }
             Katalogart::Profession | Katalogart::Professionsvariante => {
@@ -528,10 +572,13 @@ pub fn aktive_paketwahlgruppen(held: &Heldenentwurf, paket: &Regelpaket) -> Vec<
         }));
     }
     ergebnis.extend(super::talentumverteilung::angebote(held, paket));
+    ergebnis.extend(super::sprachrollen::angebote(held, paket));
+    ergebnis.extend(super::merkmalskenntnisse::angebote(held, paket));
     ergebnis.extend(super::sprachschriftwahl::angebote(held, paket));
     ergebnis.extend(super::regionale_sprachschriftwahl::angebote(held, paket));
     ergebnis.extend(super::grundausruestung::angebote(held, paket));
     ergebnis.extend(super::punktmerkmale::angebote(held, paket));
+    ergebnis.extend(super::kulturvarianten::talentwahlen(held, paket));
     ergebnis
 }
 
@@ -548,7 +595,7 @@ fn sammle_aktive_wahlgruppen(
     };
     if let Some(id) = auswahlen.kultur.as_ref().and_then(heldenreferenz_id) {
         if let Some(kultur) = paket.kataloge.kultur.get(id) {
-            sammle_kulturwahlgruppen(id, kultur, &mut gruppen);
+            sammle_kulturwahlgruppen(held, paket, id, kultur, &mut gruppen);
         }
     }
     for referenz in auswahlen
@@ -585,7 +632,10 @@ fn sammle_aktive_wahlgruppen(
     }
     for angebot in super::talentumverteilung::angebote(held, paket)
         .into_iter()
+        .chain(super::kulturvarianten::talentwahlen(held, paket))
         .chain(super::punktmerkmale::angebote(held, paket))
+        .chain(super::sprachrollen::angebote(held, paket))
+        .chain(super::merkmalskenntnisse::angebote(held, paket))
         .chain(super::sprachschriftwahl::angebote(held, paket))
         .chain(super::regionale_sprachschriftwahl::angebote(held, paket))
         .chain(super::grundausruestung::angebote(held, paket))
@@ -599,13 +649,27 @@ fn sammle_aktive_wahlgruppen(
 }
 
 fn sammle_kulturwahlgruppen(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
     id: &KatalogId,
     kultur: &Kultureintrag,
     gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
 ) {
+    let profil = super::sprachrollen::profil(held, paket).ok().flatten();
     for wert in &kultur.talentwerte {
+        if profil
+            .as_ref()
+            .is_some_and(|p| super::sprachrollen::entfaellt(p.daten, wert))
+        {
+            continue;
+        }
         if let WertOderWahlgruppe::Wahl { gruppe } = wert {
-            fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+            if let Some(gruppe) = super::kulturvarianten::kulturwahlgruppe(held, paket, gruppe) {
+                if super::kulturvarianten::wahl_entfaellt(held, paket, id, gruppe) {
+                    continue;
+                }
+                fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+            }
         }
     }
     sammle_referenzwahlgruppen(id, &kultur.ausruestung, gruppen);
@@ -632,7 +696,8 @@ fn sammle_professionswahlgruppen(
     gruppen: &mut BTreeMap<Wahlgruppenschluessel, AktiveWahlgruppe>,
 ) {
     for gruppe in &profession.wahlgruppen {
-        fuege_wahlgruppe_hinzu(id, gruppe, gruppen);
+        let auswahl = sprachschriftwahl::professionswahl(kontext.held, paket, profession, gruppe);
+        fuege_wahlgruppe_hinzu(id, &auswahl, gruppen);
     }
     sammle_referenzwahlgruppen(id, &profession.ausruestung, gruppen);
     if ![Katalogart::Profession, Katalogart::Professionsvariante]
@@ -711,6 +776,10 @@ fn bereinige_paketwahlen(
 ) {
     let mut behalten = Vec::new();
     for (ordinal, mut wahl) in paketwahlen.drain(..).enumerate() {
+        if ist_ersatzverbilligungswahl(&wahl) {
+            behalten.push(wahl);
+            continue;
+        }
         let pfad = format!("/auswahlen/paketwahlen/{ordinal}");
         let besitzwahl = ist_besitzwahl(&wahl);
         let schritt = if besitzwahl {
@@ -730,7 +799,7 @@ fn bereinige_paketwahlen(
                         &format!("{pfad}/gewaehlt/{index}"),
                         referenz,
                         regel_fuer_ursprung(&wahl.ursprung),
-                        "Die Wahl für Besonderen Besitz entfällt mit dem Vorteil oder dem Professionspaket.",
+                        "Die Wahl für Besonderen Besitz entfällt, weil der Vorteil oder das Berufsangebot nicht mehr aktiv ist.",
                     ));
                 }
                 continue;
@@ -786,6 +855,54 @@ fn bereinige_paketwahlen(
         behalten.push(wahl);
     }
     *paketwahlen = behalten;
+}
+
+fn bereinige_ersatzverbilligungen(
+    held: &mut Heldenentwurf,
+    angebote: &[Paketwahlangebot],
+    paket: &Regelpaket,
+    verworfen: &mut Vec<VerworfeneFolgeentscheidung>,
+) {
+    let Some(auswahlen) = &mut held.auswahlen else {
+        return;
+    };
+    let schluessel = |wahl: &Paketwahl| {
+        (
+            referenz_katalogart(&wahl.ursprung),
+            heldenreferenz_id(&wahl.ursprung).cloned(),
+            wahl.wahlgruppen_id.clone(),
+        )
+    };
+    let mut anzahl = BTreeMap::new();
+    for wahl in auswahlen
+        .paketwahlen
+        .iter()
+        .filter(|w| ist_ersatzverbilligungswahl(w))
+    {
+        *anzahl.entry(schluessel(wahl)).or_insert(0) += 1;
+    }
+    let mut behalten = Vec::new();
+    for (ordinal, wahl) in auswahlen.paketwahlen.drain(..).enumerate() {
+        if !ist_ersatzverbilligungswahl(&wahl)
+            || (anzahl[&schluessel(&wahl)] == 1
+                && super::ersatzverbilligung::aktive_ersatzverbilligungswahl(
+                    &wahl, angebote, paket,
+                ))
+        {
+            behalten.push(wahl);
+            continue;
+        }
+        verworfen.push(verwerfung_fuer_referenz(
+            Erstellungsschritt::VorNachteileUndSonderfertigkeiten,
+            Folgeentscheidungsart::Paketwahl,
+            Verwerfungsgrund::OptionNichtMehrZulaessig,
+            &format!("/auswahlen/paketwahlen/{ordinal}"),
+            wahl.gewaehlt.first().unwrap_or(&wahl.ursprung),
+            SF_REGEL,
+            "Die Ersatzverbilligungswahl ist im aktuellen Profil nicht mehr gültig.",
+        ));
+    }
+    auswahlen.paketwahlen = behalten;
 }
 
 fn bereinige_aussehenswuerfe(
@@ -904,13 +1021,16 @@ fn bereinige_spielleiterentscheidungen(
     held: &mut Heldenentwurf,
     paket: &Regelpaket,
 ) -> Result<Vec<VerworfeneFolgeentscheidung>, Regelenginefehler> {
+    if held.regelprofil.spielleiterentscheidungen.is_empty() || held.entscheidungen.is_empty() {
+        return Ok(Vec::new());
+    }
     let mut ohne_entscheidungen = held.clone();
     ohne_entscheidungen.entscheidungen.clear();
     ohne_entscheidungen
         .regelprofil
         .spielleiterentscheidungen
         .clear();
-    let ausgewertet = werte_heldenentwurf_aus(&ohne_entscheidungen, paket)?;
+    let ausgewertet = werte_geprueftes_paket_aus(&ohne_entscheidungen, paket, false)?.held;
     let mut verworfen = Vec::new();
     for (ordinal, entscheidung) in held.entscheidungen.iter().enumerate() {
         if !held

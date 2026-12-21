@@ -1,0 +1,50 @@
+schema_version: 14
+katalogart: profession
+eintrag:
+  id: neutrale-profession
+  anzeig_name: Neutrale Profession
+  auswahlstatus: standard
+  gp_angabe:
+    art: fest
+    wert: 0
+  paketrolle: eigenstaendig
+  kostenart: gesamt
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  operationen:
+    - operation: sonderfertigkeit-alternative
+      id: kenntnis
+      beschreibung: Genau eine Kenntnis
+      vergabe: verbilligt
+      optionen:
+        - id: a
+          sonderfertigkeit:
+            status: aufgeloest
+            katalogart: sonderfertigkeit
+            id: kenntnis-a
+          variante:
+            art: auswahl
+            optionen:
+              - parameter-a
+        - id: b
+          sonderfertigkeit:
+            status: aufgeloest
+            katalogart: sonderfertigkeit
+            id: kenntnis-b
+          variante:
+            art: benannt
+      quelle: &a1
+        quelle_id: wdh3
+        buchseiten:
+          - von: 1
+            bis: 1
+        pdf_seiten:
+          - von: 2
+            bis: 2
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz: []
+  quelle: *a1

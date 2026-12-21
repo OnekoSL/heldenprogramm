@@ -38,7 +38,25 @@ pub enum WizardAuswahlstatus {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub struct WizardSonderfertigkeitsvarianteDto {
+    pub id: KatalogId,
+    pub anzeig_name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct WizardPaketoptionDto {
+    /// Für einen untergeordneten Suchtreffer die Basis und alle Varianten bis zum Ziel.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub profilpfad: Vec<WizardKatalogschluesselDto>,
+    /// Fachlich berechnete Vergabe dieser Wahl, ohne eigene Steigerungen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub startzauber_vorschau: Option<Box<Zauberzustand>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub sonderfertigkeitsvarianten: Vec<WizardSonderfertigkeitsvarianteDto>,
     pub schluessel: WizardKatalogschluesselDto,
     pub anzeig_name: String,
     pub kategorie: String,
@@ -53,6 +71,9 @@ pub struct WizardPaketoptionDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WizardPaketentscheidungDto {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional = nullable)]
+    pub sonderfertigkeitsvariante: Option<KatalogId>,
     pub ursprung: WizardKatalogschluesselDto,
     pub wahlgruppen_id: KatalogId,
     pub gewaehlt: Vec<WizardKatalogschluesselDto>,
@@ -117,7 +138,142 @@ pub struct WizardFreigabeanlassDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub struct WizardTalentgrenzenDto {
+    pub merkmal: String,
+    pub maximum: u8,
+    pub belegt: usize,
+    pub talente: Vec<WizardLerntalentDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub grundlagen: Vec<WizardLerntalentDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardLerntalentDto {
+    pub talent: KatalogId,
+    pub name: String,
+    pub start: i32,
+    pub wert: i32,
+    pub ziele: Vec<i32>,
+    pub ap: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardRitualkenntnisDto {
+    pub talent: KatalogId,
+    pub name: String,
+    pub start: i32,
+    pub wert: i32,
+    pub maximum: i32,
+    pub ap: i32,
+    pub sperrgrund: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardSpezialisierungDto {
+    pub talent: KatalogId,
+    pub variante: KatalogId,
+    pub name: String,
+    pub gebiet: String,
+    pub start: i32,
+    pub ziel: i32,
+    pub ap: i32,
+    pub gesteigert: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardTiergestaltDto {
+    pub zauber: KatalogId,
+    pub tierart: String,
+    pub start: i32,
+    pub wert: i32,
+    pub maximum: Option<i32>,
+    pub ap: i32,
+    pub sperrgrund: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WizardGestaltzielDto {
+    pub tierart: String,
+    pub erwartet: i32,
+    pub ziel: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardLehrzauberDto {
+    pub id: KatalogId,
+    pub anzeig_name: String,
+    pub ap: i32,
+    pub freigabe: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<_>", optional)]
+    pub abgeraten: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<_>", optional)]
+    pub selbststudium: bool,
+    pub repraesentation: String,
+    pub spalte: Steigerungsspalte,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WizardLehrzielDto {
+    pub erwartet: i32,
+    pub ziel: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardLehrsteigerungDto {
+    pub zauber: KatalogId,
+    pub name: String,
+    pub repraesentation: String,
+    pub eigene_repraesentation: bool,
+    pub start: i32,
+    pub hauszauber: bool,
+    pub wert: i32,
+    pub maximum: Option<i32>,
+    pub aktivierung_ap: i32,
+    pub steigerung_ap: i32,
+    pub spalte: Steigerungsspalte,
+    pub selbststudium: bool,
+    pub sperrgrund: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardAusbildungszeitDto {
+    pub profil: KatalogId,
+    pub regel: HistorischeAusbildung,
+    pub zeit: Option<Ausbildungszeit>,
+    #[serde(default)]
+    pub lehrzauber: Vec<WizardLehrzauberDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub lehrsteigerungen: Vec<WizardLehrsteigerungDto>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub bezeichnungen: BTreeMap<KatalogId, String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub gebundene_tierformen: Vec<KatalogId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct WizardPaketformularDto {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub profilsuche: Vec<WizardPaketoptionDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub historische_ausbildung: Option<WizardAusbildungszeitDto>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<_>", optional)]
     pub sonderfertigkeitsalternativen: Vec<WizardSonderfertigkeitsalternativeDto>,

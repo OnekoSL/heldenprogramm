@@ -6,4 +6,4 @@ export type Grundausruestungswahl = { id: KatalogId, titel: string,
 /**
  * Stabile ID einer Einzelwahl unter den Kampftalenten derselben Profession.
  */
-talentwahl: KatalogId | null, optionen: Array<Grundausruestungsoption>, };
+talentwahl: KatalogId | null, optional?: boolean, optionen: Array<Grundausruestungsoption>, };

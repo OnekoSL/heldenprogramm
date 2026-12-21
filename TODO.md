@@ -217,68 +217,413 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-11-18. `CORE-005` bleibt die einzige Aufgabe mit Status
-`in-progress` und Priorität P0. Nach dem Novadi-Geländekunde-Kontext ist der
-begrenzte Fernhändler-/Kauffahrer-Teilauftrag **Kommerzielles Interesse** umgesetzt
-(Schema 15 / alpha.14): Quellen- und Fallmatrix, Talentwahl +4/+2/+1/+1,
-quellgebundene Umverteilung ursprünglicher Professionsboni, Rust-Auswertung,
-Wizard und Regressionstests. Der aktuelle Abnahmestand steht im eigenen
-Abschnitt unten. Die 724 RKP-Pakete erhalten dadurch keine Gesamtfreigabe.
+Stand: 2026-12-20. `CORE-005` bleibt die einzige Aufgabe mit Status
+`in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
+**Schema 78 / 0.2.0-alpha.112**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
+Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
+die doppelte Vergabe der Unauer Schule durch die ausdrückliche
+Ersatzverbilligungswahl für Hammerfaust aufgelöst; die beiden Frauenwerte-Pfade
+benötigen diese Wahl nicht. Alpha.49 ergänzt Gladiatorenstil als weiteres Ziel:
+Die ausdrückliche Wahl Raufen/Ringen bindet die Vergünstigung an genau diese
+Ausprägung einer einzelnen Stilkenntnis. Alpha.50 berechnet zusätzlich die
+AT-/PA-Stilboni dieser erworbenen und einsetzbaren Kenntnis. Alpha.51 ergänzt
+Unauer Schule und Hammerfaust sowie ihre Kombination mit Gladiatorenstil.
+Alpha.52 ergänzt Bornländisch, Hruruzat und Mercenario und damit die
+AT-/PA-Stilboni aller sechs waffenlosen WdH3-Stile. Alpha.53 ergänzt die
+Dschungelstämme-Pflichtgrundlagen mit drei Varianten und Professionszugängen
+sowie den Lebenszyklus merkmalgebundener Gaben. Zur Alpha.53-Abnahme sind alle 49 privaten
+Fachfälle, vier Originalpaket-Gegentests und beide Gesamtchecks
+bestanden. Die drei gezielten Windows-Fälle mit Dateirundlauf und PDF-Export
+sowie drei Kampfansichten und sechs PDF-Seiten sind abgenommen. Alpha.54
+bindet Hammerfaust einmal als Kulturrabatt an Thorwal, einschließlich
+Binnenland. Alpha.55 ergänzt die Thorwal-Pflichtgrundlagen, bedingte
+Professionszugänge, die ausdrückliche Binnenland-Handwerkswahl und Jähzorn 6
+der Rasse Thorwaler. Vollständige Pflichtangaben liefern bestimmte Druckwerte;
+fehlende oder ungültige Handwerkswahlen bleiben sichtbar. Alpha.56 bindet
+Hruruzat einmal als Rabatt an Darna, Miniwatu, Tocamuyac und die Verlorenen
+Stämme einschließlich Chirakah und Shokubunga. Alpha.57 ergänzt die
+Miniwatu-Pflichtgrundlagen, Professionszugänge und die ausdrückliche Sprachwahl
+Garethi oder Tulamidya +4. Vollständige Eingaben liefern bestimmte
+Hruruzat-Druckwerte; fehlende Pflichtwahlen bleiben unbekannt.
+Alpha.58 ergänzt Tocamuyac samt Rassenvariante und Fischergrundlagen.
+Schema 30 bindet Einzelbegabung, ersetzende Kulturzugänge und automatische
+binäre Rassenmerkmale. Der Tocamuyac-Fischer liefert bestimmte Hruruzat-Druckwerte.
+Alpha.59 ergänzt die Darna-Pflichtgrundlagen mit Viertelzauberer, den beiden
+ausdrücklichen Sprach-/Handwerkswahlen und bestimmten AsP-/Hruruzat-Druckwerten.
+Schema 31 bindet die magische Grundlage und getrennte Begabungsoptionen.
+Alpha.60 ergänzt die Pflichtgrundlagen der Verlorenen Stämme samt Chirakah und
+Shokubunga. Schema 32 bindet geerbte Kulturwahl-Ersetzungen; alle drei
+Hirtenpfade liefern bei vollständigen Angaben bestimmte Hruruzat-Druckwerte.
+Die Teilnachweise und ihre verbleibenden Grenzen
+stehen in den datierten Abschnitten unten.
 
-Die anschließende Quellenabgrenzung ist abgeschlossen: Alle 32 offenen Stellen
-von Fernhändler und Kauffahrer sind fünf getrennten Teilaufträgen zugeordnet.
-Begabung (Sprachen) ist eine Empfehlung, keine Pflichtalternative.
+Der Stand umfasst außerdem die Fernhändler-/Kauffahrer-Referenzen, die
+Professionszugänge der Mittelländischen Landbevölkerung, beide Peraine-Noviziate,
+die erweiterten Hirtenprofile, Novadi-Kulturprofile und Oasen, Beni Dervez,
+die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
+Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
+Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-Der Teilauftrag **Neugier 5 oder Goldgier 5** ist in Schema 16 / alpha.15
-implementiert: ausdrückliche automatische Wahl einschließlich Kauffahrer,
-quellgebundene Punkteanteile, freiwillige Erhöhungen, GP-/Limits, Wizard,
-Verlustabgleich und Dateirundlauf. Alle 21 Abnahmefälle, beide Gesamtprüfungen
-und die vollständige Windows-Regression bestehen (Prüfstand im Abschnitt unten).
-Der anschließende Teilauftrag **Fremdsprachen und Schriften** einschließlich
-Kauffahrer ist in Schema 17 / alpha.16 implementiert: Quellen- und Fallmatrix,
-vier verschiedene Fremdsprachen, ausdrückliche Schriftwahl, additive Boni,
-Komplexitätsgrenzen, Rust-Auswertung und Wizard. Der Prüfstand der 32 Fälle
-steht im eigenen Abschnitt unten.
+Der [RKP-Plan](docs/plans/freie-rkp-auswahl.md) führt seit dem 20. Dezember
+2026 Alpha.112 als Prüfstand. `RKP-Alpha112 starten.bat` öffnet ihn nach dem
+Programmbau und `node scripts/build-rkp-abgleich.mjs` im privaten Regelwerk.
+Die bisherigen Starter für Alpha.60 bis Alpha.111 bleiben verfügbar. Der
+normale Start verwendet weiterhin alpha.4, sofern kein anderes Paket über
+`HELDENPROGRAMM_RULEPACK` festgelegt ist.
 
-**Grundausrüstung einschließlich Kauffahrer** schließt 15 Pfade in Schema 18 /
-alpha.17. Fester Bestand und zwei ausdrückliche Wahlen werden in Rust
-berechnet und im Wizard angezeigt. Der anschließende Teilauftrag
-**Besonderer Besitz einschließlich Kauffahrer** schließt zwei weitere Pfade
-in Schema 19 / alpha.18. Schema 20 / alpha.19 ordnet die zehn **empfohlenen
-und ungeeigneten Merkmale** einschließlich Kauffahrer zu. Die Begabung für
-Sprachen und Schriften ist freiwillig erwerbbar. Beide Referenzpfade sind
-bis zum wieder geöffneten Entwurf geprüft. In alpha.20 stehen die beiden
-**Handwerkswahlen der Mittelländischen Landbevölkerung** mit +2 und +1 für
-verschiedene Handwerke zur Verfügung. Sie schließen 14 Meldungen.
-Alpha.21 vergibt die **Kulturkunde der Heimatregion** automatisch.
-Alpha.22 formalisiert den Zugang zu **reisenden und Wildnis-Professionen**.
-Die beiden Referenzpfade sind damit nach allen Pflichtwahlen regelkonform.
-Alpha.23 formalisiert die **kriegerischen Professionen** einschließlich
-der Ausnahmen für Gladiator, Schwertgeselle und Stammeskrieger.
-Alpha.24 erfasst die **gesellschaftlichen Professionen** einschließlich
-der Ausnahmen und der kostenfreien Adelshof-Angabe im Kulturschritt.
-Alpha.25 erfasst die **handwerklichen Professionen** mit den Ausschlüssen
-für Gelehrte und Edelhandwerker sowie der Adelshof-Bedingung für Domestik.
-Alpha.26 erfasst die **magischen Professionen** mit sieben
-Laufzeitbasen und der ausdrücklichen Sperre für das Sumupriester-Profil.
-Alpha.27 schließt die Professionsgruppen mit dem **priesterlichen Zugang**
-zum Zwölfgötterkult. Der Regelkern prüft die typisierten Bedingungen und
-Ausschlüsse auch bei Zusatzprofessionen mit geschlossener Liste.
-Alpha.28 bereinigt **Peraine mit ländlichem Noviziat** anhand von
-WdH3 S. 222. Alpha.34 schließt die Berufsmeldungen beider Peraine-Noviziate.
-Weitere Hirtenkontexte und vollständige Novadi-Profile bleiben gesondert offen.
-Maßgeblich ist der [aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md).
+Für den Standardmagier, 44 direkte Ausbildungen und 18 weitere Zweige werden
+die Startzauber einschließlich Hauszaubermarkierung, Pflichtwahlen und
+Ausschlüssen ausgewertet. Das spätere Lehrangebot ist getrennt. Empfehlungen
+eines konkreten Zweigs haben Vorrang vor gegenteiligen Hinweisen seiner
+Grundprofession. Die privaten Nachweise stehen in `qa/magier-abgleich.md`
+und für Alpha.61 in `qa/rkp-abgleich.md`.
 
-Der zuvor konsolidierte Fernhändler-/Novadi-Stand (alpha.13) ergänzt bei der
-Konsolidierung keine neue Regelmechanik. Für diesen Stand sind beide `pnpm check` am
-2026-11-16 bestanden, einschließlich 66 Oberflächenprüfungen, 303 privaten
-Node-Prüfungen und normalem Windows-Build. Auch die 325 privaten Rust-Tests und
-alle 13 Windows-Szenarien bestehen. Das gesonderte RKP-Vollständigkeitsgate
-meldet weiterhin 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.
-Die 539 technischen Professionspfade belegen Erreichbarkeit und Auswertung;
-vollständig gewählte Helden je eigenständig wählbarem Profil bleiben Teil der
-offenen Abnahme. Diese gepushte Git-Basis ist im privaten Repository über `qa/upstream-code.json`
-an den zugehörigen Code-Commit gebunden.
+Im damaligen Stand Alpha.62 blieben von 837 direkten Fundstellen im Magierzweig 170 offen. Die 34
+Fundstellen im Grundprofil sind zugeordnet. Alpha.63 behandelt die 13
+verknüpften Merkmale, deren Wirkungen oder Preise in Alpha.62 noch offen
+waren. Zwölf werden als freie Wahl angeboten, sofern kein Paket sie bereits
+vergibt. Eine weitere Vergabe ist paketgebunden. Die Einzelnachweise und
+der Geltungsbereich stehen im privaten `qa/magiermerkmale.md`.
+
+Alpha.64 ergänzt 44 Lehrsprachen im Magierzweig, zwei daran gebundene
+Sprachboni sowie sechs Lehrsprachen in Alchimie und Druidentum. Bei fünf
+Alchimieausbildungen wurde die Zuordnung zur Grundausbildung berichtigt.
+Acht Kulturen und acht Varianten liefern weitere Sprachrollen. In Alpha.64 enthielten
+die 725 Bestandsprofile noch 5.596 direkte offene Stellen. Die zwölf
+Ergänzungen enthalten weitere 52. Die Einzelfälle und die Auslegung für
+bereits bekannte Sprachen stehen im privaten `qa/lehrsprachen.md`.
+Die 110 Auswertungen und 49 Grenzfälle prüfen Teile der Magierausbildung.
+Der damals offene Nachweis der Grundprofession liegt seit Alpha.75 vor.
+
+Alpha.65 schließt die 88 Klauseln zu Merkmalskenntnissen und berichtigt
+die Merkmale von vier Zaubern. Die 55 Ausbildungswege enthalten 64 Kenntnisse
+und 40 Rabattangebote. Die Abrechnung berücksichtigt die wirksame Klugheit,
+die Paketvergaben und die Akademische Ausbildung. Der Fachnachweis steht
+unter `qa/merkmalskenntnisse.md` im privaten Repository. Die 725
+Bestandsprofile hatten in Alpha.65 noch 5.508 direkte offene Stellen.
+
+Alpha.66 schließt 19 weitere Angaben, darunter drei Spezialisierungen der
+Magiekunde und zwei falsch zugeordnete Rabatte für eine zweite Repräsentation.
+Der Assistent prüft die Zauberwerte, Vorstufen, Lernbelege und Preise der
+magischen Angebote. Von den 725 Bestandsprofilen sind 138 ohne direkte
+Lücke. Die übrigen enthalten zusammen 5.489 direkt offene Angaben.
+Siehe [ADR 0052](docs/adr/0052-magische-ausbildung.md)
+und `qa/magier-sf.md` im privaten Repository.
+
+Alpha.67 schließt 22 Startzauberangaben in 13 Magierausbildungen.
+47 der 55 Wege haben vollständige Startzauberlisten einschließlich
+der Komplexität aller Optionen. Die 725 Bestandsprofile enthalten
+5.467 direkte offene Angaben. 142 haben keine direkte Lücke.
+Der historische Abschluss in Ysilia war in diesem Stand noch gesperrt.
+In Drakonia, Rashdul und Tuzak fehlten damals Elementarformeln
+oder Tiergestalten. Der Fachnachweis steht in `qa/fremdzauber.md` im
+privaten Repository. Siehe [ADR 0053](docs/adr/0053-fremde-startzauber.md).
+
+Alpha.68 ergänzt die Suche nach Ausbildungsprofilen und die
+[historische Ausbildung](docs/adr/0054-historische-ausbildung.md).
+Für Ysilia sind drei vollständige Wege einschließlich Kulturwahlen,
+GP und AP, Dateirundlauf und Ausgabe geprüft. Zusatzformeln, Zeitgrenze
+und spätere Spielzeit werden getrennt ausgewertet. Im Erstellungsbogen
+erscheinen Hauszauber und weitere aktive Formeln. Die vollständigen
+Magie- und Ritualabschnitte von DOC-006 bleiben im Backlog.
+Im Bestand sind 5.447 Regelangaben offen. 144 von 725 Profilen haben
+keine direkte Lücke. Die 63 Magierprofile enthalten noch 164 offene
+Angaben. Die Einzelfreigabe der Grundprofession bleibt ausstehend.
+Fachnachweis im
+privaten Repository unter `qa/ysilia.md`.
+
+Alpha.69 ergänzt die [Schule in Tuzak](docs/plans/historische-magierschulen.md)
+nach [ADR 0055](docs/adr/0055-wandelschule.md). Beide üblichen Kulturen,
+zwei Schulnachteile, Zugang, 20 Startzauber und das besondere Lehrangebot
+sind abgebildet. Drei Adlerschwinge-Gestalten haben eigene Werte, Lernkosten
+und Namen auf dem Bogen. 48 von 55 Zauberlisten sind vollständig belegt.
+Im Magierzweig bleiben 156 offene Angaben. Von 725 RKP-Profilen sind 145
+ohne direkte Lücke. 5.433 Angaben sind offen. Die zwölf zusätzlichen
+Profile enthalten weitere 52. Der damals fehlende Grundnachweis liegt seit Alpha.75 vor.
+Der private Nachweis steht in
+`qa/tuzak.md`.
+
+Alpha.70 ergänzt [Elburum](docs/plans/historische-magierschulen.md)
+nach [ADR 0056](docs/adr/0056-schmerzschule.md). Drei Beispiele aus
+Mittelländischen Städten und Aranien decken beide Abschlusswege, beide
+Spruchalternativen, persönliche Voraussetzungen, Zusatzunterricht,
+Dateirundlauf und Ausdruck ab. 151 Angaben im Magierzweig bleiben
+offen. Von 725 Bestandsprofilen haben 146 keine direkte Lücke.
+5.423 Angaben sind offen, weitere 52 in den zwölf Zusatzprofilen.
+Die Grundprofession war in Alpha.70 noch offen. Nachweise im
+privaten Repository unter `qa/elburum.md` und `qa/elburum-kultur.md`.
+
+Alpha.71 ergänzt den [dämonischen Zweig in Rashdul](docs/plans/historische-magierschulen.md)
+nach [ADR 0057](docs/adr/0057-gemeinsame-lehre.md). Der Abschluss muss
+vor dem Umsturz 1021 BF liegen. Zwei Kulturen, zwölf Domänen und beide
+Wahlzauber sind belegt. Die sechs Elementarwände sind für die Erstellung
+nutzbar. Damit sind 50 von 55 Zauberlisten vollständig belegt. Im
+Magierzweig bleiben 146 Angaben offen. Von 725 Bestandsprofilen haben
+148 keine direkte Lücke. 5.410 Angaben sind offen, weitere 52 in den
+zwölf Zusatzprofilen. Der private Nachweis steht in `qa/rashdul.md`.
+
+Alpha.72 ergänzt den [elementaren Zweig von Rashdul](docs/plans/historische-magierschulen.md#elementarer-zweig-nach-dem-umsturz)
+nach [ADR 0058](docs/adr/0058-elementarschule.md). Der Lehrplan ab dem
+Umsturz 1021 BF enthält 20 Startzauber. Sechs Elemente, sechs Wände
+und drei Aura-Rabatte ergeben 108 Kombinationen. Der Assistent berechnet
+Aktivierung und Steigerungen mit Start-AP einschließlich Selbststudium.
+Die Prüfzahlen des Profilbestands bleiben unverändert. Die Nachweise stehen
+in `qa/rashdul-elementar.md`. Für die Zeit vor Hasrabal fehlt ein Beleg
+für die frühere Hauszauberliste.
+
+Alpha.73 ergänzt [Drakonia](docs/plans/drakonia.md) mit allen sechs
+Zweigen und beiden üblichen Kulturvarianten. Die sieben fehlenden
+Startkomplexitäten sind geklärt. Der Quellennachweis zu elf ergänzten
+Formeln und der freiwilligen Hexalogieregel steht in `qa/drakonia-quellen.md`.
+Alle 55 Magierpfade haben berechenbare Startzauber. In 63 Magierprofilen
+bleiben 143 Angaben offen. Von 725 Bestandsprofilen haben 149 keine direkte
+Lücke. In Alpha.73 waren 5.407 Angaben und 52 in zwölf Zusatzprofilen offen.
+
+Alpha.74 ergänzt die neun freiwilligen Konzilsmerkmale und die
+Zustimmung der Spielleitung bei acht Ausnahmen. Hinzu kommen der Kauf
+von Flammenschwert im Feuerzweig, Ritualkenntnis mit Start-AP und
+Sumpfstrudel in allen sechs Zweigen. Die [Entscheidung](docs/adr/0060-ritualunterricht.md)
+trennt Kauf und Einsatz. Den Nachweis enthält `qa/konzilslehre.md`.
+
+Alpha.75 prüft die [gemeinsame Basis der Standardmagier](docs/plans/standardmagier.md)
+über 55 Endpfade. [ADR 0061](docs/adr/0061-akademielehre.md) erläutert
+die Lernkosten, die privaten Ausnahmen und die Bindung der Zustimmung
+an die konkrete Ausbildung. Der Einzelbeleg steht in `qa/standardmagier.md`.
+Die Grundprofession zählt als sechste Einzelfreigabe im Bestand von 725.
+
+Alpha.76 setzt [Stubenhocker](docs/plans/stubenhocker.md) bei der
+Erschaffung um. Der offene Merkmalshinweis in 29 der 62 Unterprofile
+entfällt.
+Bei drei weiteren Berufen ist die Zuordnung als ungeeignet jetzt eindeutig.
+Es bleiben 5.404 direkte Angaben im Bestand und 52 in den zwölf Ergänzungen
+offen. Der Eintrag beim Medizinmann verweist außerdem auf Linkshänder,
+dessen eigene Wirkung noch geprüft werden muss.
+[ADR 0062](docs/adr/0062-erschaffungsgrenzen.md) erläutert die Berechnung.
+Die spätere Entwicklung mit wochenweisem Abbau bleibt ein eigener Schritt.
+
+Alpha.77 schließt die Einzelfreigabe der [Bannakademie Ysilia](docs/plans/historische-magierschulen.md)
+für die belegte Ausbildung ab 1004 BF bis zum Fall 1020 BF ab.
+[ADR 0063](docs/adr/0063-schulordnung.md) beschreibt Bindungen,
+Reisekleidung und den verbilligten Ritualkauf. Die Belege stehen in
+`qa/ysilia-freigabe.md`.
+
+Alpha.78 schließt die Einzelfreigabe der [Schule des Wandelbaren in Tuzak](docs/plans/historische-magierschulen.md#tuzak-im-assistenten)
+für den Lehrplan ab 987 BF bis zur Besetzung 1020 BF ab.
+[ADR 0064](docs/adr/0064-wandelschulordnung.md) beschreibt die verbotenen
+Tierarten, den Unterrichtszeitraum, die Bindung und die Reiseausstattung.
+Der private Nachweis in `qa/tuzak-freigabe.md` umfasst beide Kulturen,
+beide Schulnachteile und die Steigerung der Gestalten.
+
+Alpha.79 schließt die Einzelfreigabe der [Schule der Schmerzen zu Elburum](docs/plans/historische-magierschulen.md#elburum-im-assistenten)
+für den Abschluss nach privater Vorbildung und die Fertigstellung nach
+der Flucht ab. [ADR 0065](docs/adr/0065-schmerzschulordnung.md) beschreibt
+die Prüfung der Lehrperson und der Angaben zum Stigma. Der private Nachweis
+in `qa/elburum-freigabe.md` umfasst fünf vollständige Figuren. Mit Alpha.79
+waren neun von 725 Bestandsprofilen freigegeben, darunter vier von 63 Magierprofilen.
+
+Alpha.80 gibt die gemeinsame Akademiebasis von [Rashdul](docs/plans/historische-magierschulen.md#rashdul-im-assistenten)
+und den historischen dämonischen Pflichtzweig frei. Vier Figuren belegen
+den Abschluss vor dem Umsturz, beide Wahlzauber und den optionalen
+[Kreiskauf](docs/adr/0066-kreisunterricht.md). Die privaten Prüfergebnisse stehen
+in `qa/rashdul-freigabe.md`. Damit waren elf von 725 Bestandsprofilen und
+innerhalb dieses Bestands sechs von 63 Magierprofilen freigegeben.
+
+Alpha.81 gibt den [elementaren Zweig nach dem Umsturz](docs/plans/historische-magierschulen.md#elementarer-zweig-nach-dem-umsturz)
+frei. Acht vollständige Figuren und 108 Kombinationen belegen die Vergaben,
+die Zeitgrenze und den Unterricht. Der Astrale Block ist freiwillig und
+[verdoppelt die Lernkosten](docs/adr/0067-doppelte-lernkosten.md) der drei
+Regenerationsfertigkeiten. Nachweis in `qa/rashdul-elementar-freigabe.md`.
+Für den älteren elementaren Lehrplan fehlt eine Quelle.
+
+Alpha.82 gibt die gemeinsame Ausbildung am [Konzil der Elemente zu Drakonia](docs/plans/drakonia.md)
+und alle sechs Pflichtzweige einzeln frei. Die 126 Startzauberzeilen,
+beide üblichen Kulturvarianten, beide Erzabschlüsse und der zusätzliche
+Feuerfall sind in `qa/drakonia-freigabe.md` belegt. Der Erzzweig erfüllt
+mit Gesteinskunde +5 die Voraussetzung für Steinmetz. Er vergibt kein
+zusätzliches Werkzeug. Die [Talentprüfung](docs/adr/0068-talentvoraussetzungen.md)
+unterscheidet Paketwerte, Aktivierungen und Steigerungen.
+
+Alpha.83 gibt die gemeinsame Ausbildung in [Punin](docs/plans/punin.md)
+mit den Zweigen I und II frei. Beide lassen sich mit allen vier üblichen
+Kulturen abschließen. Die Prüfung umfasst die 52 Startzaubereinträge,
+die Kenntniswahl, den Ruf für seltene Formeln, beide Ritualkäufe und die
+Werte von Tulamidya als Muttersprache. [Schema 51](docs/adr/0069-regulaere-lehre.md)
+ordnet die Regeln für den Unterricht dem jeweiligen Zweig zu.
+
+Alpha.84 gibt die [Schule der Austreibung zu Perricum](docs/plans/perricum.md)
+für das gildenmagische Erststudium frei. Zwei Abschlüsse aus Mittelländischen
+Städten belegen beide Zauberwahlen, die optionale Verpflichtung gegenüber
+den Noioniten, das Reisegewand und den Rabatt auf das Bannschwert.
+[Schema 52](docs/adr/0070-aufnahmeordnung.md) ergänzt die Aufnahmeordnung.
+
+Alpha.85 gibt die [Drachenei-Akademie zu Khunchom](docs/plans/khunchom.md)
+für das gildenmagische Erststudium frei. Geprüft sind 56 Kombinationen
+je Kultur in den Tulamidischen Stadtstaaten, in Mhanadistan und in Aranien.
+[Schema 53](docs/adr/0071-lernerschwernis.md) berücksichtigt den erschwerten
+Unterricht und die Ausnahme für Antimagie. Fehlende Talentgrundlagen lassen
+sich mit Start-AP erwerben.
+
+Alpha.86 gibt den [Magier der Sulman Al-Nassori](docs/plans/sulman.md) ab
+dem Abschlussjahr 1029 BF für das gildenmagische Erststudium frei. Sechs
+Abschlüsse belegen die drei Kulturen. Getrennt geprüft sind 90 Kombinationen
+aus Wahlformel und Vergünstigung sowie 152 Sprachwahlen. [Schema 54](docs/adr/0072-bordunterricht.md)
+trennt die fünf zusätzlichen Bordformeln vom Lehrangebot an Land.
+
+Alpha.87 gibt die [Halle der Antimagie zu Kuslik](docs/plans/kuslik-antimagie.md)
+für das gildenmagische Erststudium frei. Geprüft sind beide Wahlzauber in
+Horasreich, Almada und Mittelländischen Städten, die strenge Aufnahme und
+die Ausnahme für antimagische Zauber. [Schema 55](docs/adr/0073-aufnahme-und-ausruestungsbudget.md)
+unterstützt das Bekenntnis ohne Ordenspflicht und trennt das zusätzliche
+Ausrüstungsbudget vom Handgeld.
+
+Alpha.88 gibt die [Halle der Metamorphosen zu Kuslik](docs/plans/kuslik-metamorphosen.md)
+für Horasreich, Almada und Mittelländische Städte frei. [Schema 56](docs/adr/0074-lehrliste-und-tiergestalt.md)
+trennt die Bibliothek vom Unterricht und verknüpft den Schulkodex mit
+der Prinzipientreue. Die Wahl der Tierart für Adlerschwinge gilt auch
+für spätere Start-AP-Käufe. Bei SO 6 ist die vollständige Ablösung der
+Ausbildungsschulden für zehn GP geprüft.
+
+Alpha.89 gibt die [Halle der Macht zu Lowangen](docs/plans/lowangen-macht.md)
+für Svellttal und Nordlande, Andergast und Nostria sowie Mittelländische
+Städte frei. Geprüft sind die drei Sprachschwerpunkte, die Aufnahme
+ohne Ängste und Jähzorn, die Verpflichtungen und die abgestufte
+[Lehrfreigabe in Schema 57](docs/adr/0075-lehrfreigabe.md).
+Tierfreund ist bei der Empfehlung durch Andergast und Nostria wählbar.
+Bei freiwillig erlerntem Adlerschwinge wird die Tierart an die Formel gebunden.
+
+Alpha.90 gibt die [Akademie der Verformungen zu Lowangen](docs/plans/lowangen-verformungen.md)
+für dieselben drei Kulturen frei. Sechs Abschlüsse decken Form und Eigenschaften
+in beiden Vergaben ab. Für Adlerschwinge wird die Tierart festgelegt.
+[Schema 58](docs/adr/0076-fremdunterricht.md) unterscheidet elfischen Unterricht,
+Selbststudium und Gastunterricht mit Einzelentscheidung.
+
+Alpha.91 gibt die [Akademie des Magischen Wissens zu Methumis](docs/plans/methumis.md)
+frei. Vier horasische Abschlüsse decken beide Zauberpaare ab. Zwei weitere
+Figuren durchlaufen die Gesinnungsprüfung als Ausnahme. Die Abnahme erfasst
+alle 286 Kombinationen der drei zusätzlichen Wissenstalente, die Schriftgrenze,
+die Ersatzverbilligung und das [erweiterte Lehrangebot](docs/adr/0077-lehrplan.md)
+ab 1033 BF.
+
+Alpha.92 gibt die [Zauberschule des Kalifen zu Mherwed](docs/plans/mherwed.md)
+frei. Geprüft sind die drei üblichen Kulturen, das Bekenntnis zu Rastullah,
+beide Zauberwahlen und alle sechs Elemente. Die sechs Beispielhelden decken
+auch die freiwilligen Nachteile und den Kauf des Großen Elementariums ab.
+
+Alpha.93 gibt die [Schule der variablen Form zu Mirham](docs/plans/mirham.md)
+frei. Geprüft sind die Kultur Südaventurien, alle vier Kombinationen der
+beiden Zauberwahlen und die Lernkosten einschließlich des schelmischen
+Zagibu. Der Ortsbonus kommt nur zur Geltung, wenn die Figur aus Mirham stammt.
+
+Alpha.94 gibt die [Schule der Beherrschung zu Neersand](docs/plans/neersand.md)
+frei. Geprüft sind beide üblichen Kulturen, beide Handwerke, die weitere
+Fremdsprache und der frühere und heutige Unterricht. Die Probe auf
+Viehzucht und ihre Obergrenze verwenden KL, IN und KK.
+
+Alpha.95 gibt die [Halle des Lebens zu Norburg](docs/plans/norburg.md) frei.
+Geprüft sind die beiden üblichen Kulturen, Totenangst, gruppenbezogene
+Vorurteile, der Kodex, die Sprachwahl, die 23 Startzauber und die Lehrliste.
+
+Alpha.96 gibt die [Akademie von Licht und Dunkelheit zu Nostria](docs/plans/nostria.md)
+frei. Geprüft sind beide üblichen Kulturen, die drei Verpflichtungen, die
+Schuldentilgung, beide Berufswahlen, die Fremdsprache, der Wahlzauber,
+Meisterhandwerk und der Zusatzunterricht.
+
+Alpha.97 gibt die [Halle des Windes zu Olport](docs/plans/olport.md)
+frei. Geprüft sind Thorwal mit und ohne Binnenland, der Ausnahmefall
+Norbardensippe, die drei Schulwahlen, Runenkunde, Ottagaldr und die
+Lehrangebote einschließlich der Gastlehrer aus Thorwal.
+
+Alpha.98 gibt das [Stoerrebrandt-Kolleg zu Riva](docs/plans/riva.md)
+mit beiden Abschlüssen frei. Geprüft sind die drei üblichen Kulturen,
+die Sprach- und Schriftwahl, die Aufteilung der beiden Hellsichtzauber,
+das gemeinsame Lehrangebot und die zusätzlichen 10 Dukaten.
+
+Alpha.99 gibt das [Informations-Institut zu Rommilys](docs/plans/rommilys.md)
+für beide üblichen Kulturen frei. Acht Figuren belegen die vier
+Zauberkombinationen je Kultur. Bekenntnis, Verpflichtungen und
+Ausschlüsse werden gemeinsam geprüft.
+
+Alpha.100 gibt die [Schule der Vierfachen Verwandlung zu Sinoda](docs/plans/sinoda.md)
+für die Insel und das Exil frei. Geprüft sind die Wahl zwischen Form und
+Eigenschaften, die Tiergestalt und die sechs einzeln zu bestätigenden
+Zusatzzauber.
+
+Alpha.101 gibt die [Schule der Hellsicht zu Thorwal](docs/plans/thorwal.md)
+frei. Geprüft sind die drei üblichen Kulturen, das Binnenland und drei
+seltene Hafenherkünfte. Beide Fremdsprachen, die Zusatzformeln und
+der Kauf der Bindung der Kugel sind an vollständigen Figuren belegt.
+
+Alpha.102 gibt die [Anatomische Akademie zu Vinsalt](docs/plans/vinsalt.md)
+frei. Neun Figuren decken das Horasreich und seine acht Varianten ab.
+Geprüft sind auch die Aufnahmeausschlüsse und der besondere Unterricht
+für Transmutare.
+
+Alpha.103 gibt die [Schule des Seienden Scheins zu Zorgan](docs/plans/zorgan.md)
+frei. Geprüft sind die drei üblichen Kulturen, beide Sprachfolgen in
+Aranien, die Talentwahl, die beiden Zauberränge, 60 zusätzliche Formeln
+und der Besondere Besitz. Acht Beispielhelden belegen den Abschluss.
+
+Alpha.104 gibt den [Kreis der Einfühlung](docs/plans/einfuehlung.md)
+frei. Geprüft sind sechs Figuren aus Svellttal und Nordlanden, beide
+Lehrsprachen, drei Ausprägungen von Weltfremd, die Handwerkswahl,
+288 Startkombinationen und 72 mögliche zusätzliche Formeln. Die
+Kulturzuordnung folgt den Ortsangaben zur Ausbildung.
+
+Alpha.105 gibt die [Schülerin der Magistra Kiranya von Kutaki](docs/plans/kiranya.md)
+frei. Die sechs Beispiele decken die Zyklopeninseln mit und ohne
+Landadel, beide Sprachfolgen, die freiwillige Verpflichtung, die
+Kugelbindung und alle 17 zusätzlichen Formeln ab.
+
+Alpha.106 gibt den [Schüler der Sevastana Gevendar](docs/plans/sevastana.md)
+frei. Geprüft sind alle sechs Kombinationen aus Waffentalent und Zauber,
+der Nachweis für Meereskundig, die Schulden bei SO 5 bis 8, Apport
+und der zusätzliche Unterricht.
+
+Alpha.107 gibt den [Schüler des Rafim Bey](docs/plans/rafim.md) frei.
+Acht Figuren belegen beide Kulturen und alle vier Kombinationen der
+Zauberwahl. Geprüft sind auch die Aufnahmebedingung, die gemeinsame
+Verpflichtung, die beiden Dämonenkreise und das verbilligte Bannschwert.
+
+Alpha.108 gibt die Universität von [Al’Anfa](docs/plans/alanfa.md)
+mit beiden Pflichtzweigen frei. Geprüft sind die ersten regulären
+Abschlüsse ab 1022 BF, zwölf Kombinationen für Leibmagier und vier für
+Seekriegsmagier, der Austausch mit Mirham, die Bindung der Kugel und
+der Besondere Besitz je Zweig.
+
+Alpha.109 gibt das [Kampfseminar Andergast](docs/plans/andergast.md)
+für die reguläre Ausbildung frei. Sechs Figuren belegen die drei
+üblichen Kulturen, beide Ersatzrabatte bei doppeltem Waldkundig,
+die Meisterparade und die neuen Punktvorteile. Alle 65 zusätzlichen
+Formeln wurden aktiviert und gesteigert.
+
+Alpha.110 gibt die [Akademie der Geistreisen zu Belhanka](docs/plans/belhanka.md)
+frei. Acht Figuren decken beide Kulturen, die Sprachrollen und den
+Tausch der Merkmalskenntnis ab. Der Assistent schließt auch frei
+benannte Vorurteile aus und bietet Wohlklang an. Geprüft sind
+die 21 Startzauber und 57 weitere Formeln für beide Kenntnisse.
+
+Alpha.111 gibt die [Halle des vollendeten Kampfes zu Bethana](docs/plans/bethana.md)
+frei. Acht Figuren decken beide Kulturen, beide Startzauber, vier Waffen,
+die zwei Kampfstile und den Wechsel von Weiß über die gildenlose Zeit
+zu Grau ab. Die Prüfung umfasst 21 Startzauber und je 58 weitere Formeln.
+
+Alpha.112 gibt die [Dunkle Halle der Geister zu Brabak](docs/plans/brabak.md)
+frei. Acht Figuren decken die acht Spruchkombinationen ab. Die Prüfung
+umfasst beide Bannkreise, die Grundkenntnisse der Wahren Namen,
+Invocatio Integra, die Konstruktionsthesen und den Besonderen Besitz.
+
+55 von 725 Bestandsprofilen sind freigegeben, darunter 50 von 63 Magierprofilen.
+670 Bestandsprofile und zwölf Ergänzungen bleiben offen.
+
+**Als Nächstes** beide Ausbildungszweige in Donnerbach ab WdH3 S. 177 fachlich
+prüfen und den Abschluss an vollständigen Figuren belegen.
+
+Offen bleiben weitere Sprach- und
+Schriftbindungen, die wohnortabhängige Zweitsprache, freiwillige Merkmale,
+Kulturkunde und vollständige Referenzhelden. Zum Bestand von 725 Profilen
+kommen zwölf Ergänzungen. Die fünf Einzelfreigaben aus Alpha.61 bleiben erhalten.
+`CORE-005` ist weiterhin in Bearbeitung.
 
 `DATA-005D`, M6 sowie `DOC-001` bis `DOC-003` und `DATA-006` sind abgenommen.
 Die anschließende Reihenfolge für das Heldendokument bleibt `DOC-005`/`DOC-006`,
@@ -1392,3 +1737,887 @@ sind in der gezielten Wiederholung bestanden.
 
 CORE-005 bleibt `in-progress`. Die übrigen RKP-Pfade und ihre
 Vollständigkeitsprüfung stehen im [RKP-Plan](docs/plans/freie-rkp-auswahl.md).
+
+### Hirten-Geländekunde mit Wasserbüffelhirte (2026-11-22)
+
+Alpha.35 ergänzt für den tatsächlichen **Sumpfeinsatz mit Wasserbüffeln**
+ein ausdrückliches Angebot für **Sumpfkundig**. Zoo-Botanica Aventurica
+S. 157 belegt sumpfige Büffelweiden. Wege des Entdeckers S. 28 ordnet
+dieses Gelände zu. Der Profilwechsel ersetzt genau den geerbten
+Hirtenrabatt durch das Angebot für den Sumpfeinsatz. Wahl, Lernbeleg und
+Erwerb bleiben getrennt.
+
+Der Quellenabgleich bestätigt die bisherigen Angebote für Wald,
+Gebirge und Steppe. Die Karenweide in der Tundra gehört zur vorhandenen
+Steppenoption. Reisbau oder Herkunft allein lassen die Geländeart
+offen. Quellen und Abnahmefälle stehen in
+`regelwerk/qa/hirtenkontexte.md`.
+
+Das Regelwerk besteht `pnpm check` mit 344 Node-Fällen. Die 19 Rust-Fälle
+zur Hirten-Geländekunde und die 71 Web-Tests sind grün. Die native
+Windows-Abnahme bestätigt beide Hirtenpfade bis zur wieder geöffneten
+Heldendatei und beim Wasserbüffelhirten den Rückwechsel zum Grundprofil.
+
+CORE-005 bleibt `in-progress`. Ortskenntnis und Ausrüstung des Hirten
+sowie die vollständigen Novadi-Kulturprofile blieben nach Alpha.35 offen.
+
+### Ortskenntnis für Hirten (2026-11-22)
+
+Alpha.36 setzt die Berufsregel aus WdH3 S. 128 um. Der Grundberuf und alle
+sechs Varianten gewähren genau eine enthaltene Ortskenntnis für einen
+passenden, frei benannten Weidegrund. Die Geländekunde ist ein eigener
+Paketplatz. Beim Kleintierzüchter entfällt nur deren Rabatt.
+
+Im Wizard wird der Weidegrund ausdrücklich benannt. Für den Einsatz erfasst
+der Regelkern mindestens sechs Monate am gewählten Ort oder einen anerkannten,
+begründeten Reisebeleg. Der Ortsname und sein Beleg bleiben beim Wechsel
+zwischen Hirtenvarianten erhalten. Eine neue Benennung verlangt einen neuen
+Beleg. Für eine zweite Ortskenntnis muss eine andere Örtlichkeit gewählt
+werden. Die Quellen und konkreten Abnahmefälle stehen in
+`regelwerk/qa/hirten-ortskenntnis.md`.
+
+Beide `pnpm check` sind grün, einschließlich 72 Web-Tests, 347 privaten
+Node-Fällen und regulärem Windows-Build. Der private Konformitätslauf
+besteht mit 528 Rust-Fällen, darunter alle 25 Hirten-Fälle.
+Die drei nativen Hirten-Fälle sind grün. Der neue Test sichert Ortsname und
+Reisebeleg über Profilwechsel, Speichern und Wiederöffnen hinweg.
+
+CORE-005 bleibt `in-progress`. Die Hirten-Ausrüstung und die vollständigen
+Novadi-Kulturprofile blieben nach Alpha.36 offen.
+
+### Hirten-Ausrüstung einschließlich aller Varianten (2026-11-22)
+
+Alpha.37 setzt die Grundausrüstung aus WdH3 S. 128 um. Alle sieben Profile
+erhalten einen Satz Kleidung, Dolch, Messer, Strick sowie Feuerstein und
+Zunder. Nivesenstämme und nivesische Karenhirten erhalten die Nivesentracht.
+Der Wizard verlangt eine Wahl aus Hirtenstab, Speer und Keule. Die
+Fellweste kann zusätzlich gewählt werden.
+
+Für Besonderen Besitz bietet der Grundberuf wie der Schäfer entweder ein
+Schäferkarren-Gespann oder einen abgerichteten Hütehund an. Rinderhirten
+haben das erfahrene Pferd mit Sattel und Zaumzeug, Viehdiebe Pferd oder
+Hütehund und Karenhirten den Hütehund zur Wahl. Bei Kleintier- und
+Wasserbüffelhirten bleibt ein individueller Besitzvorschlag der
+Spielleitung vorbehalten. Quellen, Abgrenzungen und Abnahmefälle stehen in
+`regelwerk/qa/hirten-ausruestung.md`.
+
+Beide `pnpm check` sind grün, einschließlich 350 Node-Fällen im Regelwerk,
+72 Web-Tests und regulärem Windows-Build im Heldenprogramm. Der private
+Konformitätslauf besteht mit 537 Rust-Fällen, darunter neun neue
+Ausrüstungsfälle. Alle fünf nativen Hirten-Fälle sind bestanden. Die
+Heldendatei behält die Besitzwahl des Rinderhirten nach dem Wiederöffnen.
+
+Nach Alpha.37 standen die Novadi-Kulturprofile zur Prüfung an.
+
+### Novadi-Kulturprofile einschließlich Wüstenoasen (2026-11-22)
+
+Alpha.38 setzt die Werteprofile aus WdH3 S. 54–55 und den Sonderfall
+Achmad’Sunni aus S. 120 um. Die Zuordnung erfolgt im Kulturschritt.
+Der Wizard zeigt die kulturspezifischen Talente, Tulamidya als Muttersprache,
+die Wahl zwischen Arroganz und Rachsucht, die Merkmalshinweise und die
+Berufszugänge für das gewählte Profil. Die Kulturgabe Kulturkunde (Novadi)
+und das Angebot Unauer Schule sind erfasst. Der Wüstenkunde-Lernbeleg
+bleibt beim Oasenwechsel erhalten. Quellen und Abnahmefälle stehen in
+`regelwerk/qa/novadi-kulturprofile.md`.
+
+Beide `pnpm check` und die zwei nativen Windows-Fälle bestehen. Der
+Oasenentwurf behält den Wüstenkunde-Beleg beim Wiederöffnen. Beim
+Achmad’Sunni-Entwurf bleiben Profil, Oase und Rachsucht gespeichert.
+Der private Konformitätslauf und die gezielten Wiederholungen der Hirten-
+und Peraine-Suiten belegen 545 bestandene Rust-Fälle, darunter acht neue
+Novadi-Fälle.
+
+Nach Alpha.38 standen die Professionsreferenz der Beni Dervez und die
+Zuordnung der zusätzlichen Sharisad-Ausbildung an.
+
+### Stammeskrieger der Beni Dervez (2026-11-22)
+
+Alpha.39 ergänzt die eigenständige Profession aus WdH3 S. 233. Das Paket
+kostet 20 GP, ist zeitaufwendig und setzt SO 6–10 als Berufsrahmen.
+Die Auswahl prüft die belegten Mindestwerte, das männliche Geschlecht,
+eine der drei zugelassenen Kulturen und das im Kulturschritt ausdrücklich
+gewählte Rastullah-Bekenntnis. Der Wizard führt den Beruf unter seinem
+eigenen Namen. Quellen und Abnahmefälle stehen in `regelwerk/qa/beni-dervez.md`.
+
+Beide `pnpm check` sind grün. Die native Windows-Abnahme prüft den gesperrten Zugang ohne Bekenntnis,
+die Wissens- und Geländewahl und das Wiederöffnen des Beni-Dervez-Entwurfs.
+Beide nativen Novadi-Rücktests sind ebenfalls bestanden.
+Der private Konformitätslauf und die gezielte Wiederholung der
+Priester-Suite belegen 553 bestandene Rust-Fälle, darunter acht neue
+Beni-Dervez-Fälle.
+
+Nach Alpha.39 stand die zusätzliche Sharisad-Ausbildung an. Für den
+Abschluss eines Entwurfs mit der Rasse Tulamiden fehlt die Altersgrundgruppe
+nach WdH3 S. 19–20.
+
+### Zusätzliche Ausbildung der Novadischen Sharisad (2026-11-22)
+
+Alpha.40 bindet die Zaubertänzerin an das novadische Pflichtprofil
+aus WdH3 S. 205. Die Ausbildung kostet zusätzlich 4 GP und verlangt
+IN 13, CH 14 und KO 13. Sie verleiht Halbzauberer, +6 AsP und +1 MR,
+erhöht den Mindest-SO von 6 auf 7 und enthält Ritualkenntnis
+(Zaubertänze) +4. Der Wizard zeigt die fünf enthaltenen Tänze aus
+dem gewählten Berufsprofil. Quellen, Auslegung des SO-Rahmens und
+Abnahmefälle stehen in `regelwerk/qa/novadische-sharisad-zaubertaenzerin.md`.
+Grundausrüstung und Besonderer Besitz des Tänzer-Pakets sind als offene
+Basisklauseln dokumentiert.
+
+Beide `pnpm check` sind grün. Der native Windows-Fall prüft die
+Ausbildungswahl und die fünf Starttänze bis zum Wiederöffnen des
+Entwurfs. Die drei nativen Rücktests für Novadi und Beni Dervez
+bestehen ebenfalls.
+Der private Konformitätslauf besteht mit 560 Rust-Fällen, darunter
+sieben neue Sharisad-Fälle.
+
+Nach Alpha.40 stand die automatische Nachteilswahl des Novadischen
+Wüstenkriegers an.
+
+### Automatische Nachteilswahl des Novadischen Wüstenkriegers (2026-11-22)
+
+Alpha.41 setzt die Berufswahl aus WdH3 S. 120 um. Der Wüstenkrieger
+und Achmad’Sunni erhalten je nach Wahl Arroganz 5 oder Rachsucht 5.
+Die eigene Kulturwahl gilt daneben. Bei gleicher Wahl ergeben beide
+Paketanteile zusammen zehn Punkte. Bei verschiedenen Wahlen stehen
+jeweils fünf Punkte. Beide enthaltenen Vergaben kosten keine
+zusätzlichen GP. Der Wizard speichert die Kultur- und Berufswahl
+mit eigener Herkunft. Quellen und Fälle stehen in
+`regelwerk/qa/wuestenkrieger-nachteilswahl.md`.
+
+Beide `pnpm check` sind grün. Der native Windows-Test bestätigt die
+Addition gleicher Wahlen, den Wechsel der Berufswahl und die Zuordnung
+beider Wahlen zu Kultur bzw. Beruf nach dem Wiederöffnen der Heldendatei.
+Der private Konformitätslauf besteht mit 568 Rust-Tests, darunter acht
+neue Fälle zur Nachteilswahl.
+
+Die fakultative Ersatzwahl einer anderen gleichwertigen schlechten
+Eigenschaft nach WdH3 S. 12 bleibt ein eigener RKP-Regelpunkt. Die
+Übernahme der automatischen Merkmale einer zweiten Profession bei
+Breitgefächerter Bildung bleibt profilübergreifend offen.
+CORE-005 bleibt `in-progress`. Als Nächstes steht der Sonderfertigkeitsblock
+des Wüstenkriegers einschließlich Unauer Schule an.
+
+### Sonderfertigkeiten des Novadischen Wüstenkriegers (2026-11-22)
+
+Alpha.42 vergibt Reiterkampf und Unauer Schule im Berufspaket und in
+der Variante Achmad’Sunni. Die Vergaben sind im Berufspreis enthalten.
+Berittener Schütze, Kampfreflexe und Kriegsreiterei stehen verbilligt
+zur Verfügung. Der Wizard zeigt Vergaben und Angebote im jeweiligen
+Paket. Die Unauer Schule wird in der WdH3-Generierung ab Ringen 7
+einsetzbar. Der abweichende WdS2-Wert und die Fälle stehen in
+`regelwerk/qa/wuestenkrieger-sonderfertigkeiten.md`.
+
+Bei Novadi-Männerwerten einschließlich früher Achmad’Sunni-Ausbildung
+bleibt die Kulturverbilligung neben dem automatischen Erwerb der
+Unauer Schule als offene Ersatzverbilligung nach WdH3 S. 15 erhalten.
+Die Auswahl einer passenden gleichwertigen Ersatz-Sonderfertigkeit
+braucht einen eigenen Eingabepfad. Die gesonderten Streitwagenformen
+von Reiterkampf und Kriegsreiterei bleiben offen.
+
+Beide `pnpm check` sind grün. Sieben neue Rust-Fachfälle, der native
+Windows-Rundlauf und vier native Rücktests sind bestanden. Die Abnahme
+prüft die Preise, die Anwendungsschwellen und die Herkunft nach dem
+Speichern und Wiederöffnen.
+Die private Konformitätsabnahme umfasst 575 Rust-Tests. Die
+Fachfallgruppe und die erste Sonderfertigkeitsgruppe wurden nach
+Korrektur der Kauftests und Absicherung bezahlter Kenntnisse erneut
+erfolgreich ausgeführt.
+
+CORE-005 bleibt `in-progress`. Als Nächstes steht die Grundausrüstung
+des Wüstenkriegers einschließlich der Waffenwahl und leichten Rüstung an.
+
+### Grundausrüstung des Novadischen Wüstenkriegers (2026-11-23)
+
+Alpha.43 vergibt die sechs festen Positionen aus WdH3 S. 120 an
+Wüstenkrieger und Achmad’Sunni. Dazu gehört eine leichte Rüstung
+mit RS höchstens 3. Die Quelle legt kein konkretes Rüstungsmodell
+fest. Der Wizard verlangt im Berufsschritt genau eine Wahl zwischen
+Khunchomer und Säbel. Die Wahl von Bogen oder Wurfspeere +3 bleibt
+eine eigenständige Talententscheidung. Das Paket belastet das
+Startkapital nicht. Quellen und Fälle stehen in
+`regelwerk/qa/wuestenkrieger-grundausruestung.md`.
+
+Beide `pnpm check`, sieben neue Rust-Fachfälle und der native
+Windows-Rundlauf sind grün. Der Wizard zeigt nach dem Waffenwechsel
+und Wiederöffnen die sechs festen Positionen und genau die gewählte
+Waffe. Der private Konformitätslauf besteht mit 582 Rust-Tests.
+
+CORE-005 bleibt `in-progress`. Als Nächstes steht der Besondere
+Besitz des Wüstenkriegers einschließlich Shadif-Pferd, Sattel und
+Zaumzeug an.
+
+### Besonderer Besitz des Novadischen Wüstenkriegers (2026-11-23)
+
+Alpha.44 bindet das erfahrene Shadif-Pferd mit Sattel und Zaumzeug
+nach WdH3 S. 120 als eine Besitzposition an Wüstenkrieger und
+Achmad’Sunni. Der Vorteil wird bei Vor-/Nachteilen gewählt und das
+Pferd im Schritt Ausrüstung ausdrücklich ausgewählt. Ab Stufe 2 ist
+die Spielleiterfreigabe für Gegenstand und Stufe erforderlich. Das
+Pferd samt Zubehör erscheint als Besonderer Besitz. Individuelle
+Tierwerte gehören zur Ausgestaltung des Reittiers. Quellen und
+Fälle stehen in `regelwerk/qa/wuestenkrieger-besonderer-besitz.md`.
+
+Beide `pnpm check` und sechs neue Rust-Fachfälle sind grün. Der native
+Windows-Test prüft Achmad’Sunni mit Stufe 2 bis zur freigegebenen
+Besitzwahl und zum Wiederöffnen der Heldendatei. Der native Rücktest
+für Fernhändler und Kauffahrer besteht ebenfalls. Der private
+Konformitätslauf besteht mit 588 Rust-Tests.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgen die empfohlenen und
+ungeeigneten Merkmale des Wüstenkriegers einschließlich der benannten
+Vorurteile.
+
+### Merkmalshinweise des Novadischen Wüstenkriegers (2026-11-23)
+
+Alpha.45 zeigt im Wizard 16 Empfehlungen und fünf ungeeignete
+Merkmale des Wüstenkriegers einschließlich Achmad’Sunni. Die
+Vorurteile gegen Frauen und gegen Andersgläubige bleiben zwei
+benannte Empfehlungen ohne vorgegebene Punkte. Sechs Hinweise
+verweisen auf vorhandene Merkmalsdefinitionen. Bei den übrigen 15
+zeigt der Wizard die ausstehenden Regeldaten. Übereinstimmende
+Kultur- und Berufshinweise werden einmal angezeigt. Eine aufgelöste
+Definition hat dabei Vorrang. Quellen und Fälle stehen in
+`regelwerk/qa/wuestenkrieger-merkmalshinweise.md`.
+
+Beide `pnpm check`, sechs neue Rust-Fachfälle und der native
+Windows-Test sind grün. Der Wizard zeigt die beiden Vorurteile
+auch nach dem Wiederöffnen der Heldendatei als getrennte
+Empfehlungen. Der private Konformitätslauf besteht mit 594 Rust-Tests.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgt der belegte
+Berufsbonus +1 auf Fesseln/Entfesseln einschließlich Achmad’Sunni.
+
+### Fesseln/Entfesseln des Novadischen Wüstenkriegers (2026-11-23)
+
+Alpha.46 überträgt den Berufsbonus +1 auf das Naturtalent
+Fesseln/Entfesseln aus WdH3 S. 120. Achmad’Sunni erbt den Beitrag
+einmal. Die Novadi-Kulturprofile einschließlich ihrer Oasen liefern
+für dieses Talent keinen eigenen Startpunkt. Rust verrechnet den
+Berufsbeitrag mit dem übrigen Paketstartwert. Der Wizard zeigt die
+tatsächliche Änderung im Professionsschritt unter Paketwirkungen.
+Quellen und Fälle stehen in `regelwerk/qa/wuestenkrieger-fesseln-entfesseln.md`.
+
+Ein positiver Paketbeitrag aktiviert auch einen vorhandenen
+inaktiven Spezialtalenteintrag. Beim Berufswechsel entfällt der Bonus.
+Ein gespeicherter Eintrag kann mit TaW 0 aktiv bleiben. Die
+allgemeine Bereinigung dieser Einträge bleibt offen.
+
+Beide `pnpm check`, sieben neue Rust-Fachfälle und der native
+Windows-Test sind grün. Der Test prüft Achmad’Sunni bis zur Anzeige
+des geerbten Bonus nach dem Wiederöffnen der Heldendatei. Der private
+Konformitätslauf besteht mit 601 Rust-Tests.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgt die durchgängige
+Abnahme der Wüstenkrieger- und Achmad’Sunni-Pfade einschließlich
+Oasenprofilen und verbleibenden Regellücken.
+
+### Windows-Abnahme von Wüstenkrieger und Achmad’Sunni (2026-11-23)
+
+Der Windows-Wizard hat auf Alpha.46 alle sechs Kombinationen geprüft.
+Wüstenkrieger und frühe Achmad’Sunni verwenden die Novadi-Männerwerte
+mit und ohne Männeroase. Die beiden übrigen Achmad’Sunni-Fälle
+verwenden die Frauenwerte mit und ohne Frauenoase. Alle sechs Fälle
+erreichen den Abschlussschritt mit ausgeglichenem GP-Konto und bleiben
+nach „Speichern unter“ und erneutem Öffnen als Entwurf vollständig
+erhalten. Die 49 gezielten Rust-Fachprüfungen und der Regelwerk-Gesamtcheck
+sind erfolgreich.
+
+Bei allen sechs Tulamiden-Figuren fehlt im Schritt für Start-AP und
+Alter die Altersgruppe. In den vier Fällen mit Männerwerten fehlt
+zusätzlich die Auswahl einer passenden Ersatzverbilligung für die
+bereits im Beruf enthaltene Unauer Schule. Die Quellen, übrigen
+Regellücken und Datei-Ergebnisse stehen in
+`regelwerk/qa/wuestenkrieger-gesamtabnahme.md`.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgt die Tulamiden-Altersgruppe
+mit der belegten Zufallsformel 15 + W3 und frei wählbarem Startalter nach
+WdH3 S. 19–20. Danach folgt die Ersatzverbilligung der Unauer Schule
+nach WdH3 S. 15.
+
+### Tulamiden-Startalter (2026-11-23)
+
+Alpha.47 ergänzt die Altersgrundgruppe der Tulamiden nach WdH3 S. 19–20.
+Der Wizard würfelt 15 + W3 oder übernimmt ein frei gewähltes Grundalter
+ab 16. Die freie Wahl hat keine feste Obergrenze. Der bestehende
+Aufschlag von drei Jahren für zeitaufwendige Berufe wird danach addiert.
+Die Quellen- und Fallmatrix steht in `regelwerk/qa/tulamiden-startalter.md`.
+
+Der Windows-Wizard hat die sechs Wüstenkrieger- und Achmad’Sunni-Pfade
+mit gewürfeltem oder frei gewähltem Alter gespeichert und erneut geöffnet.
+Beide Achmad’Sunni-Pfade mit Frauenwerten schließen jetzt regelkonform ab.
+Die vier Pfade mit Männerwerten bleiben wegen der offenen Ersatzverbilligung
+prüfbar. Die Gesamtchecks in beiden Repositories sind erfolgreich.
+Alle 610 privaten Rust-Fälle einschließlich der neun neuen Fachfälle
+bestanden. Der historische Schema-12-Fall wurde nach der
+Fixture-Korrektur gezielt wiederholt.
+
+CORE-005 bleibt `in-progress`. Als Nächstes folgt die Auswahl einer
+passenden gleichwertigen Ersatzverbilligung für die bereits enthaltene
+Unauer Schule bei Novadi-Männerwerten nach WdH3 S. 15.
+
+### Ersatzverbilligung der Unauer Schule (2026-11-24)
+
+Alpha.48 bindet die Novadi-Kulturverbilligung bei gleichzeitig enthaltener
+Unauer Schule an eine ausdrückliche Ersatzwahl nach WdH3 S. 15.
+Hammerfaust ist als gleichpreisige waffenlose Kampftechnik belegt.
+Die Wahl ergibt ein Erwerbsangebot für 75 AP oder 2 GP. Schlangenmensch
+kann den Preis zusätzlich auf 38 AP oder 1 GP senken. Ein eigener Kauf
+wird erst beim Erwerb gebucht. Die Quellen, Restgrenzen und Fallmatrix
+stehen in `regelwerk/qa/wuestenkrieger-ersatzverbilligung.md`.
+
+Die vier Pfade mit Männerwerten schließen im Windows-Wizard nach der
+Ersatzwahl regelkonform ab. Beide Frauenwerte-Pfade erreichen denselben
+Abschluss ohne Ersatzwahl. In allen sechs Fällen lässt sich die
+Heldendatei unverändert wieder öffnen. Beide Gesamtchecks und
+618 private Rust-Konformitätsfälle sind grün.
+
+CORE-005 bleibt `in-progress`. Die weitere gleichpreisige Kampftechnik
+Gladiatorenstil erfordert eine eigene Wahl zwischen Raufen und Ringen.
+Die offenen Merkmalsdefinitionen und weiteren Regellücken stehen in den
+privaten Abnahmematrizen.
+
+### Konsolidierung von Alpha.48 (2026-11-29)
+
+Die vorhandenen Teilaufträge Alpha.35 bis Alpha.48 werden in beiden
+Repositories gemeinsam versioniert: Hirten- und Novadi-Profile, Beni Dervez,
+Sharisad-Zusatzausbildung und Wüstenkrieger/Achmad’Sunni einschließlich
+Tulamiden-Startalter und Ersatzverbilligung. Dazu gehören die Schema-Snapshots
+v24 bis v26, generierten Verträge sowie Fach- und Windows-Prüfungen.
+Die Konsolidierung ergänzt keine Fachregel; das Alpha.48-Regelpaket bleibt
+bytegleich zum Nachweis vom 2026-11-24.
+
+README, Roadmap, Modulübersicht und RKP-Plan nennen jetzt Schema 26 / Alpha.48
+als aktuellen Arbeitsstand. Historische Prüfstände bleiben datiert erhalten.
+`RKP-Alpha48 starten.bat` öffnet diesen Stand ausdrücklich; der normale
+Starter behält ohne vorgegebenen Paketpfad Alpha.4.
+
+Der Code-Gesamtcheck `pnpm check` wurde am 2026-11-29 vollständig bestanden,
+einschließlich 74 Oberflächentests, Rust-Tests, Clippy, PDF-Prüfungen und
+Produktionsbuild. Die erneute private Fach- und Windows-Abnahme, Paketprüfsumme
+und Codebindung werden im Regelwerk unter `qa/alpha48-konsolidierung.md`
+festgehalten. Der dortige neutrale Auditübergang für die korrigierte
+Dokumentations-Linkzahl erhält die bisherigen Fachpins unverändert.
+
+Der Windows-Gesamtlauf zeigte außerdem eine widersprüchliche Zeitgrenze:
+Der Peraine-Referenzheld erreichte den Abschlussschritt, wurde aber vom
+globalen Fünf-Minuten-Limit abgebrochen. Der WDIO-Standard entspricht jetzt
+den dokumentierten zehn Minuten für vollständige Referenzhelden und
+Dateirundläufe. WDIO übernimmt das Limit vor Testbeginn; ein späteres
+`this.timeout(...)` kann seinen gestarteten Timer nicht verlängern.
+Vorab registrierte kürzere Grenzen, Prüfaussagen und Wiederholungen bleiben
+unverändert. Der private Konsolidierungsnachweis hält den erneuten Lauf fest.
+
+`CORE-005` bleibt `in-progress`: 724 Quellpakete sind vorhanden, aber noch
+nicht vollständig freigegeben. Als nächster begrenzter Fachauftrag folgt
+Gladiatorenstil mit ausdrücklicher Wahl Raufen/Ringen.
+
+### Gladiatorenstil mit Talentfestlegung (2026-11-29)
+
+Schema 27 / `0.2.0-alpha.49` ergänzt Gladiatorenstil als weiteres geprüftes
+Ersatzverbilligungsziel. Der Wizard verlangt zuerst die Ersatzfertigkeit und
+dann ausdrücklich Raufen oder Ringen. Fehlende Talentwahl bleibt offen und
+erzeugt keine Vergünstigung. Beim Wechsel der Ersatzfertigkeit entfällt die
+vorherige Ausprägung; gespeicherte gültige Entscheidungen werden wieder angezeigt.
+
+Das optionale Datenmerkmal `exklusive_variantenwahl` bindet die beiden
+Ausprägungen an eine einzelne Kenntnis. Ein zweiter Erwerb über die andere
+Ausprägung ist nicht zulässig. Ein eigener Kauf ersetzt keine fehlende
+Ersatzentscheidung. Quelle, Ziel und Variante bestimmen gemeinsam den Rabatt;
+Rücknahme und Quellenwechsel erhalten eigene Käufe und berechnen deren
+geltenden Preis neu. Wiederholte Auswertung und Dateirundlauf erzeugen keine
+zusätzlichen Rabattinstanzen. Frühere Schema-26-Entscheidungen bleiben lesbar.
+
+Die belegten Einsatzvoraussetzungen und Preise stehen in der privaten
+Quellen- und Fallmatrix. Die Talentfestlegung und die beschreibende Stilregel
+werden gespeichert. Die tatsächliche Berechnung der Stilboni auf AT/PA bleibt
+ein gesonderter Fachauftrag.
+
+[ADR 0044](docs/adr/0044-exklusive-sf-varianten-und-ersatzwahl.md) beschreibt
+die generischen Verträge. Quellen, Fallmatrix und Prüfergebnisse stehen in
+`regelwerk/qa/gladiatorenstil.md`. `RKP-Alpha49 starten.bat` öffnet das neue
+Arbeitsregelpaket; Alpha.48 und frühere Starter bleiben historische Stände.
+Die Abnahme umfasst 25 private Sonderfertigkeitsfälle, drei zusätzliche
+Kompatibilitätsfälle gegen die unveränderte Alpha.48-Datei und acht
+Windows-Szenarien: beide Talentfestlegungen sowie alle sechs bisherigen
+Wüstenkrieger-/Achmad’Sunni-Abschlüsse einschließlich Dateirundlauf.
+Beide Gesamtchecks sind bestanden, einschließlich 79 Oberflächentests und
+normalem Windows-Produktionsbuild. Die private Abnahme dokumentiert den
+genauen Prüfumfang und die Paketprüfsummen.
+CORE-005 bleibt `in-progress`.
+
+### Gladiatorenstil: berechnete AT-/PA-Stilboni (2026-11-30)
+
+Schema 28 / `0.2.0-alpha.50` ergänzt typisierte Wirkungen der gewählten
+SF-Variante. Der Gladiatorenstil erhöht die AT-/PA-Endwerte ausschließlich
+seiner erworbenen und aktuell einsetzbaren Ausprägung. Fehlende Talentwahl,
+ein ungekauftes Rabattangebot und nicht erfüllte Einsatzvoraussetzungen
+liefern keine Wirkung. Eine Änderung nur der Ersatzwahl verschiebt den
+Bonus einer vorhandenen eigenen Kenntnis nicht.
+Entfällt mit der passenden Paketberechtigung die Generierungsverfügbarkeit,
+bleibt der Kauf erhalten, ist jedoch nicht einsetzbar und gewährt keinen Bonus.
+
+Talentwert, Basiswerte und Verteilungsanteile bleiben erhalten. Unvollständige
+oder ungültige AT-/PA-Aufteilungen bleiben beanstandet. Die gemeinsame
+Rust-Berechnung versorgt sowohl den Wizard als auch die erneute Auswertung
+für Speicherung und Druck. Die Kampftabelle erläutert den bereits enthaltenen
+Stilbonus. Wiederholte Auswertung addiert ihn nicht erneut.
+
+[ADR 0045](docs/adr/0045-waffenlose-stilboni-und-variantenwirkungen.md)
+beschreibt Variantenwirkungen, getrennte Talentziele und den gemeinsamen
+Deckel für waffenlose Stilboni. Die belegten Werte und die Abnahme stehen in
+`regelwerk/qa/gladiatorenstil.md`. Die alten Schema-27-Pakete erhalten keine
+neuen Wirkungen; Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben bestehen.
+
+`RKP-Alpha50 starten.bat` öffnet den neuen Arbeitsstand. Die Wirkungen anderer
+waffenloser Stile und ihre weiteren Kampfoptionen bleiben eigene Fachaufträge.
+Beide Gesamtchecks sind bestanden, einschließlich 80 Oberflächen- und
+363 Rust-Tests sowie normalem Windows-Produktionsbuild. Die private Abnahme
+umfasst sieben neue Stilbonusfälle, 25 bestehende Sonderfertigkeitsfälle und
+einen Kompatibilitätsfall gegen die unveränderte Alpha.49-Datei. Beide
+Windows-Fälle prüfen Anzeige, Dateirundlauf und echten PDF-Export; Oberfläche
+und exportierte Seiten wurden zusätzlich visuell geprüft.
+CORE-005 bleibt `in-progress`.
+
+### Unauer Schule und Hammerfaust: berechnete Stilboni (2026-11-30)
+
+`0.2.0-alpha.51` ergänzt im unveränderten Schema 28 die festen Stilboni beider
+Kenntnisse. Unauer Schule erhöht Ringen-AT und -PA um jeweils 1, Hammerfaust
+entsprechend Raufen-AT und -PA. Automatische Vergabe und eigener Erwerb verwenden
+dieselbe vorhandene Prüfung auf erworbene und einsetzbare Sonderfertigkeiten.
+
+Die Voraussetzungen bleiben an das bestehende WdH3-Regelprofil gebunden:
+Ringen 7 für Unauer Schule und Raufen 7 für Hammerfaust. Die abweichende
+Unauer-Schwelle 10 in WdS2 wird ausdrücklich dokumentiert. Die neue Datenbindung
+ändert weder Erwerbspreise noch Voraussetzungen und führt keine zweite
+Berechnung in Oberfläche oder Druck ein.
+
+Gladiatorenstil und die festen Stile addieren sich je Talent bis zum vorhandenen
+Maximum von +2 AT und +2 PA. Talentwerte, Verteilungsanteile und Basiswerte
+bleiben erhalten; historische Alpha.50-Pakete bekommen keine neuen Wirkungen.
+Der generische Fachkern aus Alpha.50 und die Verträge bleiben unverändert.
+`RKP-Alpha51 starten.bat` öffnet den neuen Arbeitsstand.
+
+Quellen, Fallmatrix und Prüfergebnisse stehen in
+`regelwerk/qa/gladiatorenstil.md`. Der Regelwerk-Gesamtcheck mit 395 Node-Tests,
+37 aktuelle und zwei historische private Fachfälle sowie vier Windows-Abläufe
+mit Speicherung und echtem PDF-Export sind bestanden. Die vier PDFs und
+Kampftabellen wurden zusätzlich visuell geprüft. Auf Code-Seite sind nur Doku
+und Starter geändert; Formatprüfung, normaler Windows-Build und Prüfung der
+Produktionsgrenze sind bestanden. Andere Stile, Entwinden-Erleichterungen und
+zusätzliche Kampfoptionen bleiben gesonderte Fachaufträge.
+CORE-005 bleibt `in-progress`.
+
+### Übrige waffenlose Stile: Bornländisch, Hruruzat und Mercenario (2026-11-30)
+
+`0.2.0-alpha.52` ergänzt drei eigene Regeldateneinträge im unveränderten
+Schema 28. Damit sind die AT-/PA-Boni aller sechs waffenlosen Kampfstile des
+WdH3-Profils erfasst:
+
+| Stil         | Talentbonus         | Voraussetzungen        |
+| ------------ | ------------------- | ---------------------- |
+| Bornländisch | Ringen AT +1, PA +1 | Raufen 5 und Ringen 5  |
+| Hruruzat     | Raufen AT +1, PA +1 | Raufen 10 und Ringen 7 |
+| Mercenario   | Raufen AT +1, PA +1 | Raufen 10 und Ringen 7 |
+
+Erwerb und aktuelle Einsetzbarkeit bleiben Voraussetzung für jede Wirkung;
+der vorhandene Deckel begrenzt die Summe je Talent auf +2 AT und +2 PA.
+Fachkern, Oberfläche, Druckberechnung und Verträge bleiben unverändert.
+Die Quellen und die private Abnahme stehen in `regelwerk/qa/gladiatorenstil.md`.
+
+Hruruzat hat Verbreitung 3 und benötigt bei der Generierung einen passenden
+Paketbezug. Die Kultur Dschungelstämme gewährt dafür nun die belegte
+Verbilligung. Der bisher fälschlich als automatische Vergabe geführte offene
+Platzhalter wird ersetzt; das Angebot verleiht den Stil nicht von selbst.
+Weitere automatische und verbilligte Stilvergaben in RKP-Paketen sowie
+zusätzliche Kampfoptionen bleiben gesonderte Fachaufträge. Die Kultur ist
+damit noch nicht vollständig freigegeben.
+
+Die historische Alpha.52-Hruruzat-Prüffigur berechnete die Kampfwerte in
+Engine und Wizard. Im damaligen Druck blieben die Werte wegen der offenen
+Kulturregeln ausdrücklich unbekannt; auch diese Ausgabegrenze wurde geprüft.
+Die 45 damaligen privaten Fachfälle
+und drei direkten Kompatibilitätsprüfungen gegen Alpha.49/50/51 sind bestanden.
+Der vollständige Regelwerk-Check besteht mit 400 Node-Tests, 2.520
+YAML-Dokumenten und zwei bytegleichen Paketbauten.
+Alle acht Windows-Fälle bestehen einschließlich Speicherung/Wiederöffnung
+und echtem PDF-Export. Alle acht Kampf-UIs und 16 PDF-Seiten sind zusätzlich
+visuell geprüft; die früheren Paketdateien und PDF-Nachweise sind unverändert.
+Auf Code-Seite sind nur Doku und Starter geändert. Formatprüfung, normaler
+Windows-Produktionsbuild und E2E-Grenzprüfung sind bestanden; der vollständige
+Code-Gesamtcheck aus Alpha.50 wurde für diese Datenfortsetzung nicht wiederholt.
+
+`RKP-Alpha52 starten.bat` öffnet diesen historischen Stand; die früheren Paketdateien
+und Starter bleiben erhalten. CORE-005 bleibt `in-progress`.
+
+### Dschungelstämme und merkmalgebundene Gaben (2026-12-01)
+
+`0.2.0-alpha.53` vervollständigt die Pflichtgrundlagen der Dschungelstämme
+im bestehenden Schema 28. Automatische Merkmale und feste Nachteilsstufen,
+Gefahreninstinkt als echte Gabe, Kulturkunde, die zehn belegten
+Professionszugänge sowie die drei Varianten sind strukturiert. Eingeschränkte
+Professionswege bleiben an ihre passenden Profile gebunden. Empfehlungen
+und ungeeignete Merkmale bleiben beratende Referenzen; andere offene
+Professionspakete werden nicht als vollständig freigegeben.
+
+Die Varianten übernehmen die nicht geänderten Grundkulturwerte. Entfallene
+Merkmale werden nur in ihrem Kulturbeitrag entfernt; die rasseneigene
+Hitzeresistenz der Utulus bleibt beispielsweise bei Tschopukikuha erhalten.
+Pflichtwahlen und SF-Lernbelege bleiben ausdrückliche Eingaben. Mit
+vollständigen RKP-Grundlagen liefert der Hruruzat-Referenzheld auch bestimmte
+Druckwerte. Fehlende Entscheidungen und unvollständige andere Pakete müssen
+weiterhin zu unbekannten Druckwerten führen.
+
+Der Fachkern ergänzt einen generischen Lebenszyklus für Gaben, deren
+Startwert aus einer Merkmalswirkung stammt:
+
+- Die aktuelle Merkmalsbindung bestimmt Kenntnis und Startwert bei jeder
+  Neuberechnung. Derselbe Gabenstart wird durch mehrere Quellen nicht addiert.
+- Entfällt der Vorteil, bleiben eigene Steigerungen als inaktive Eingaben
+  erhalten. Sie erzeugen weder einen wirksamen Wert noch eine AP-Buchung.
+  Kehrt die Bindung zurück, werden diese Eingaben erneut ausgewertet.
+- Eine freie Aktivierungsbuchung ist unzulässig. Das Gabenmaximum beträgt
+  höchste beteiligte Probeeigenschaft plus 3; ein festes Standardmaximum
+  ersetzt diese Regel bei vollständigen Eigenschaften nicht.
+- Historische Gaben ohne solche Merkmalsbindung behalten ihren bisherigen
+  Lebenszyklus. Aktive Gaben werden im Dokument mit Probe und Spalte angezeigt.
+  Der Wizard hat weiterhin keinen eigenen Editor für Gabensteigerungen.
+
+Regeldatenschema 28, Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben
+unverändert. `RKP-Alpha53 starten.bat` startet das neue Arbeitsregelpaket;
+der normale Starter bleibt bei alpha.4. Der neue historische Übergang erhält
+die Alpha.52-Quellenbytes und die ältere Kette. Die unveränderte echte
+Alpha.52-Paketdatei muss weiterhin ihre offenen Kulturgrundlagen und die
+bisherige Hruruzat-Drucksperre zeigen.
+
+Der Alpha.53-Fachnachweis ist bestätigt:
+
+- Alle 49 aktuellen privaten Fälle bestehen: vier Dschungelstämme-, sieben
+  Gladiatoren-, fünf Unauer-/Hammerfaust-, acht weitere Stil- und 25
+  Wüstenkrieger-SF-Fälle.
+- Vier gesonderte Gegentests gegen die unveränderten Originalpakete
+  Alpha.49/50/51/52 bestehen. Der echte Alpha.52-Held behält seine unbekannten
+  Druckwerte.
+- `pnpm check` im Code-Repository ist vollständig mit Exitcode 0 bestanden,
+  einschließlich 370 Rust- und 80 Oberflächentests, 550 Schemas mit 1.076
+  gültigen und 1.653 ungültigen Prüfdokumenten sowie normalem Windows-
+  Produktionsbuild. Die sieben neutralen Gabenfälle sind darin enthalten.
+- `pnpm check` im Regelwerk ist vollständig mit Exitcode 0 bestanden:
+  407 Node-Tests, 39 Dokumente und 629 Links, 2.525 YAML-Einträge und 172
+  ursprüngliche Spezifikationsfälle. Zwei Paketbuilds sind bytegleich.
+- Die drei gezielten Windows-Fälle `hruruzat`, `hruruzat-unvollstaendig` und
+  `ringen-dreifach` bestehen einschließlich Speicherung/Wiederöffnung und
+  PDF-Export. Die drei Kampfansichten und alle sechs Seiten der drei PDFs
+  sind visuell geprüft; positive Werte, Unvollständigkeitskontrolle und
+  Stilbonusdeckel stimmen. Dies ist keine erneute vollständige Windows-Matrix.
+
+Der normale Produktionsbuild ist nach dem E2E-Lauf wiederhergestellt;
+`pnpm e2e:boundary:check` bestätigt die EXE ohne WDIO-Instrumentierung.
+Die zugehörige Codebindung steht im privaten Regelwerk in `qa/upstream-code.json`.
+Quellenbefund, Fallumfang und Ergebnisse
+stehen im privaten Nachweis `regelwerk/qa/gladiatorenstil.md`.
+CORE-005 bleibt `in-progress`.
+
+### Hammerfaust für Thorwal und Binnenland (2026-12-06)
+
+`0.2.0-alpha.54` bindet die vorhandene Hammerfaust-Definition als verbilligtes
+Angebot an Thorwal. Binnenland erbt dasselbe Angebot genau einmal; seine
+Geländekunde-Ersetzung beeinflusst diesen Rabatt nicht. Die vorhandene
+Preislogik berechnet 75 AP beziehungsweise 2 GP. Ein eigener Erwerb bleibt
+nötig; der AT-/PA-Bonus auf Raufen wirkt erst ab TaW 7. Mit Schlangenmensch
+kumuliert die Vergünstigung auf gerundet 38 AP beziehungsweise 1 GP.
+
+Ein Wechsel nach Binnenland erhält den Rabatt. Beim Wechsel in eine andere
+Kultur bleibt der eigene Kauf bestehen und wird mit dem dort gültigen Preis
+neu berechnet. Wiederholte Auswertung und Dateirundlauf dürfen weder Rabatt,
+Kenntnis noch Bonus vervielfachen. Historische Alpha.53-Dateien behalten mit
+ihrem Originalpaket den bisherigen Preis; erst ein ausdrücklicher Paketwechsel
+bindet die neuen Daten.
+
+Die Umsetzung benötigt keine Änderung an Fachkern oder Oberfläche. Schema 28,
+Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben unverändert.
+`RKP-Alpha54 starten.bat` startet das neue Paket mit der bestehenden Anwendung.
+Thorwals automatische Merkmale, Kulturkunde, bedingte Professionszugänge und
+die Binnenland-Handwerkswahl sind weitere Aufgaben. Die Druckprojektion weist
+wegen dieser offenen Grundlagen weiterhin unbekannte Endwerte aus.
+
+Der Alpha.54-Teilnachweis ist bestätigt:
+
+- 33 gezielte private Rust-Fälle bestehen: sechs neue aktuelle Thorwal-Fälle,
+  ein Gegentest mit dem Originalpaket Alpha.53, 21 bestehende Geländekunde-
+  Ersetzungsfälle und fünf bestehende Unauer-/Hammerfaust-Stilfälle.
+- `pnpm check` im Regelwerk besteht vollständig mit Exitcode 0: 412 Node-Tests,
+  39 Dokumente und 631 Links, 2.525 YAML-Dokumente, 172 ursprüngliche
+  Spezifikationsfälle und zwei bytegleiche Paketbuilds.
+- Im Code-Repository sind nur Dokumentation und Starter geändert.
+  Formatprüfung und `pnpm e2e:boundary:check` bestehen; die Zielpfade des
+  Starters sind vorhanden. Ein erneuter Desktop-Build oder Windows-/PDF-
+  Sichtnachweis gehört nicht zu diesem begrenzten Datenauftrag.
+- Die Originalpakete Alpha.49 bis Alpha.53 und die Binnenland-Variantendatei
+  sind bytegleich erhalten. Das strenge RKP-Vollständigkeitsgate meldet
+  weiterhin 0 fehlende und 724 nicht vollständig freigegebene Quellpakete.
+
+Der private Nachweis mit Quellen, Prüffällen, Paketprüfsummen und Protokollen
+steht in `regelwerk/qa/thorwal-hammerfaust.md`; die gemeinsame Codebindung
+in `regelwerk/qa/upstream-code.json`. CORE-005 bleibt `in-progress`.
+
+### Thorwal-Pflichtgrundlagen und Binnenland-Druck (2026-12-06)
+
+`0.2.0-alpha.55` ergänzt Aberglaube 5, kostenlose Kulturkunde (Thorwal),
+die sechs belegten Professionskategorien mit Ork-Bedingungen, Seltenheit und
+Ausschlüssen sowie Binnenlands ausdrückliche Wahl von zwei verschiedenen
+Handwerken aus neun Optionen mit jeweils +1. Die Rasse Thorwaler erhält den
+enthaltenen Jähzorn 6. Die Punktmerkmale erzeugen keine zusätzliche GP-Gutschrift.
+Bestehende Variantenwerte, Geländekunde-Ersetzung und der einmalige
+Hammerfaust-Rabatt bleiben erhalten. Erwerb und Einsetzbarkeit bleiben getrennt.
+
+Schema 29 ergänzt Talentwahlgruppen an Kulturvarianten mit eigenem Ursprung.
+Nur gültige aktive Varianten liefern Angebote und vollständige gültige Wahlen
+ihre Boni. Variantenverlust entfernt die Folgeentscheidung; eigener Erwerb
+bleibt erhalten. Wizard und Druck verwenden dieselben Endwerte. Fehlende,
+doppelte, überzählige oder fremde Handwerkswahlen liefern keine Teilboni und
+bleiben auch im Druck sichtbar. [ADR 0046](docs/adr/0046-kulturvarianten-talentwahlen.md)
+beschreibt den Vertrag. Reader lesen Schema 7–29; Heldendatei 6, Paketformat 2
+und Druckvertrag 1 bleiben unverändert.
+
+Die Quellen WdH3 S.26, 39, 58–59 und 276 sind vollständig gesichtet.
+Der private Nachweis `regelwerk/qa/thorwal-grundlagen.md` bindet die Daten,
+Prüffälle und Artefakte. Originalpakete bleiben unverändert; eine Alpha.54-Datei
+erhält erst nach ausdrücklichem Paketwechsel die neuen Regeln. Binnenland
+benötigt dann die neue Handwerkswahl. `RKP-Alpha55 starten.bat` öffnet den
+aktuellen Arbeitsstand.
+
+Weitere freiwillige Merkmalsdefinitionen und vollständige Thorwal-Referenzhelden
+über alle zwölf Schritte bleiben offen. Die begrenzten Fach- und Druckfälle
+sind keine vollständige RKP-Abnahme. Als nächste Stilzuordnungen stehen
+Hruruzat bei Darna, Miniwatu, Tocamuyac und Verlorenen Stämmen an.
+
+Der Alpha.55-Teilnachweis bestätigt:
+
+- 45 gezielte private Rust-Fälle: acht Thorwal-Grundlagenfälle einschließlich
+  Original Alpha.54, sieben bisherige Thorwal-Rabattfälle einschließlich
+  Original Alpha.53 und 30 bestehende Dschungelstämme-, Geländekunde- und
+  Unauer-/Hammerfaust-Fälle. Vier neutrale Tests sichern den neuen Vertrag.
+- `pnpm check` im Regelwerk besteht vollständig: 417 Node-Tests, 39 Dokumente,
+  632 Links, 2.526 YAML-Dokumente, 172 ursprüngliche Spezifikationsfälle und
+  zwei bytegleiche Paketbuilds.
+- `pnpm check` im Code-Repository besteht vollständig einschließlich des
+  normalen Desktop-Builds: 374 Rust-Tests, 80 Web-Tests und 571 Schemas mit
+  1.132 gültigen und 1.739 ungültigen Fixtures. Die Produktions- und
+  Release-Grenzen sind geprüft; der Build enthält keine WDIO-Instrumentierung.
+- Drei Windows-Fälle bestehen mit tatsächlicher Binnenland-Handwerkswahl,
+  Speicherung, Wiederöffnung und PDF-Export. Drei Kampfansichten, die
+  Handwerksauswahl und alle sechs PDF-Seiten wurden visuell geprüft.
+  Raufen zeigt in beiden positiven Fällen AT 13 / PA 12, Ringen AT 10 / PA 9;
+  ohne Handwerkswahl bleiben die Druckwerte unbekannt.
+- Die Originalpakete Alpha.49–54 sind bytegleich erhalten. Das gesonderte
+  strenge RKP-Gate bleibt mit 0 fehlenden und 724 nicht vollständig
+  freigegebenen Quellpaketen offen. CORE-005 bleibt `in-progress`.
+
+### Hruruzat für vier weitere Kulturen (2026-12-06)
+
+`0.2.0-alpha.56` ergänzt Darna, Miniwatu, Tocamuyac und die Verlorenen Stämme
+mit jeweils einem verbilligten Hruruzat-Angebot. Chirakah und Shokubunga
+übernehmen das Angebot einmal aus der Basis. Ihre Dateien bleiben unverändert.
+Die drei falsch als automatisch importierten offenen Plätze werden berichtigt.
+Andere offene Referenzen und Pflichtregeln bleiben sichtbar.
+
+Die vorhandene Preislogik berechnet 100 AP / 2 GP, mit Schlangenmensch
+50 AP / 1 GP. Ein eigener Erwerb bleibt erforderlich; +1 AT und +1 PA auf
+Raufen wirken erst ab Raufen 10 und Ringen 7. Kulturwechsel erhalten den
+Kauf und berechnen den gültigen Preis neu. Historische Alpha.55-Dateien
+behalten ihren Stand bis zum ausdrücklichen Paketwechsel.
+
+Fachkern und Oberfläche bleiben unverändert, ebenso Schema 29, Heldendatei 6,
+Paketformat 2 und Druckvertrag 1. `RKP-Alpha56 starten.bat` öffnet das Paket.
+Der private Nachweis `regelwerk/qa/hruruzat-kulturen.md` dokumentiert Quellen,
+Fälle und Artefakte. Die noch offenen Pflichtregeln dieser Kulturen sperren
+weiterhin bestimmte Druckwerte; ihre vollständigen Referenzhelden sind offen.
+CORE-005 bleibt `in-progress`.
+
+Der Alpha.56-Teilnachweis bestätigt:
+
+- Sieben neue private Rust-Fälle bestehen für alle sechs Kulturpfade,
+  einschließlich 44 Kauf-/Voraussetzungskombinationen und des Gegentests mit
+  dem unveränderten Originalpaket Alpha.55. Wizard, Dateirundlauf, Kulturwechsel
+  und die weiterhin offenen Druckgrundlagen sind geprüft.
+- `pnpm check` im Regelwerk besteht vollständig: 422 Node-Tests, 39 Dokumente,
+  633 Links, 2.526 YAML-Dokumente, 172 ursprüngliche Spezifikationsfälle und
+  zwei bytegleiche Paketbuilds.
+- Im Code-Repository sind nur Dokumentation und Starter geändert.
+  Formatprüfung und Produktionsgrenze bestehen; beide Starterziele sind
+  vorhanden. Schema 29 und der bestehende Produktionsbuild bleiben erhalten.
+- Originalpakete Alpha.50–55, die Hruruzat-Definition und beide Stammesvarianten
+  sind bytegleich erhalten. Das strenge RKP-Vollständigkeitsgate bleibt mit
+  0 fehlenden und 724 nicht vollständig freigegebenen Quellpaketen offen.
+
+### Miniwatu-Pflichtgrundlagen und Hruruzat-Druck (2026-12-07)
+
+`0.2.0-alpha.57` ergänzt Entfernungssinn, Hitzeresistenz, Aberglaube 5,
+Eitelkeit 5, Neugier 5, Kulturkunde (Waldmenschen), elf belegte Professionszugänge
+und genau eine ausdrücklich gewählte Sprache: Garethi (südlicher Dialekt)
+oder Tulamidya +4. Die bisherige Waffenwahl und alle vorhandenen Talentwerte
+bleiben erhalten. Empfohlene und ungeeignete Merkmale sind quellengetreu getrennt.
+Freiwillige Definitionslücken bleiben offen.
+
+Hruruzat bleibt ein gesonderter verbilligter Kauf. Bei vollständigen
+Pflichtangaben erscheinen seine Kampfendwerte auch im Druck; eine fehlende
+Sprach- oder Waffenwahl bleibt dort unbekannt. Die Probenhilfe Entfernungssinn
+ist beschrieben; ihre automatische situative Auswertung ist ein eigener Auftrag.
+
+Schema 29, Reader 7–29, Heldendatei 6, Paketformat 2 und Druckvertrag 1 bleiben
+unverändert. `RKP-Alpha57 starten.bat` öffnet den neuen Stand. Der private
+Nachweis `regelwerk/qa/miniwatu-grundlagen.md` enthält Quellen, Prüfungen und
+Artefakte. CORE-005 bleibt `in-progress`; als nächster begrenzter Kulturpfad
+folgen die Tocamuyac-Pflichtgrundlagen.
+
+- Alle sechs neuen privaten Rust-Fälle einschließlich des Originalpakets
+  Alpha.56 bestehen. Geprüft sind Vergaben, Sprachen und Waffenalternativen,
+  ungültige Wahlen, Berufsunterpfade, Kulturwechsel, Wizard, Datei und Druck.
+- Mit den Hruruzat-, Dschungelstämme-, Stil- und historischen Vertragsprüfungen
+  bestehen insgesamt 27 private Rust-Fälle. Zwei zusätzliche historische
+  Stilfälle für Alpha.51/52 wurden in diesem Lauf nicht erneut ausgeführt.
+- Alle 426 Node-Tests bestehen mit begrenzter Parallelität. Nach der Korrektur
+  des historischen Rassentransfers bestehen 16 gezielte Nachprüfungen und alle
+  verbleibenden Schritte des privaten Gesamtchecks. Geprüft sind 2527 YAML-
+  Dokumente, 172 Spezifikationsfälle und zwei bytegleiche Paketbauten.
+- Drei Windows-Fälle bestehen mit tatsächlicher Sprachwahl, Speicherung,
+  Wiederöffnung und PDF-Export. Drei Kampfansichten, die Sprachwahl und alle
+  sechs PDF-Seiten wurden visuell geprüft. Die positiven Fälle zeigen Raufen
+  AT 14 / PA 14 und Ringen AT 12 / PA 11; ohne Sprache bleiben die Druckwerte
+  unbekannt und die fehlende Entscheidung wird benannt.
+- Die endgültige Prüffigur besitzt GP-Saldo 0 und AP-Saldo 259. Der normale
+  Desktop-Build und die Produktionsgrenze ohne WDIO-Instrumentierung bestehen.
+- Originalpakete Alpha.50–56 bleiben unverändert. Die vollständige RKP-Abnahme
+  und vollständige Referenzhelden aller Kulturen bleiben weiterhin offen.
+  Das strenge RKP-Gate meldet weiterhin 0 fehlende und 724 nicht vollständig
+  freigegebene Quellpakete.
+
+## CORE-005: Tocamuyac-Grundlagen und Fischer-Druckpfad (2026-12-07)
+
+`0.2.0-alpha.58` ergänzt die Kultur Tocamuyac, ihre Rassenvariante und die
+nötigen Fischergrundlagen. Begabung (Schwimmen) wirkt mit einem Startpunkt,
+einer günstigeren Lernspalte und dem erhöhten Eigenschaftsmaximum. Die
+Rassenvariante ersetzt ihre Kulturzugänge und vergibt Kleinwüchsig. Enthaltene
+Kulturmerkmale, Kulturkunde, Seefischerei und sechs Professionszugänge sind
+gebunden. Die ausdrückliche Sprachwahl Garethi oder Tulamidya +5 bleibt erhalten.
+
+Der Fischer verlangt zwei verschiedene Nahkampftalente (+2/+1), die vorhandene
+Fernkampfwahl, zwei Ausrüstungswahlen und einen benannten Fischgrund mit Lernbeleg.
+Kampf im Wasser und sieben feste Gegenstände sind enthalten; ein Boot gehört
+weiterhin zum eigenen Besonderen Besitz. Ein erworbener und einsetzbarer Hruruzat
+liefert beim Referenzhelden Raufen AT 14 / PA 14; Ringen bleibt AT 12 / PA 11.
+Ohne Sprachwahl bleiben die Druckwerte unbekannt. Schwimmen beträgt 13 mit
+Lernspalte C; GS beträgt 7. Die Prüffigur besitzt GP-Saldo 3 und AP-Saldo 114.
+
+Schema 30 / Reader 7–30 ergänzt Einzelbegabung, ersetzende Kulturzugänge und
+binäre automatische Merkmalsersetzungen an Rassenvarianten. Heldendatei 6,
+Paketformat 2 und Druckvertrag 1 bleiben erhalten. ADR 0047 beschreibt die
+Verträge; `regelwerk/qa/tocamuyac-grundlagen.md` enthält Quellen und Fachnachweise.
+`RKP-Alpha60 starten.bat` öffnet den Stand. Alte Pakete behalten ihre Bindungen.
+
+Alle sechs neuen privaten Rust-Fälle einschließlich Original Alpha.57 und alle
+431 Node-Tests bestehen. Der private Gesamtcheck bestätigt 2546 YAML-Dokumente,
+172 Spezifikationsfälle und zwei bytegleiche Paketbauten. Der Paketvergleich
+enthält genau drei geänderte Einträge und 19 neue Definitionen. Vollständige
+RKP-Freigabe, Vallusa-Nachweis, Fischer-Untervarianten und situative Kampfmechaniken
+bleiben offen. Nächster begrenzter Kulturpfad ist Darna.
+
+Drei Windows-Fälle bestehen mit tatsächlicher Sprachwahl, Speicherung,
+Wiederöffnung und PDF-Export. Alle sechs PDF-Seiten und sechs UI-Ansichten sind
+visuell geprüft. Die positiven Druckfälle zeigen Raufen AT 14 / PA 14 und Ringen
+AT 12 / PA 11; die offene Sprachwahl lässt die Druckwerte unbekannt und wird in
+den Hinweisen benannt. Der Referenzheld bleibt ein Entwurf, keine vollständige
+Abnahme aller zwölf Erstellungsschritte.
+
+Der Code-Gesamtprüfumfang aus `pnpm check` besteht nach Korrektur der neuen
+Schema- und Rassenvarianten-Fixtures über die protokollierten Fortsetzungen.
+Darunter bestehen 168 Fachkern-, 27 Wizard- und 80 Webtests sowie Formatierung,
+Clippy, Vertrags-/Schemaexport und Release-Grenzen. Der normale Desktop-Build
+ist wiederhergestellt; die Produktionsgrenze ohne WDIO-Instrumentierung besteht.
+Originalpakete Alpha.49–57 bleiben bytegleich erhalten.
+
+## CORE-005: Darna und Viertelzauberer-Grundlage (2026-12-07)
+
+`0.2.0-alpha.59` ergänzt die Darna-Pflichtgrundlagen mit Viertelzauberer,
+Aberglaube 5, Eitelkeit 5, Neugier 5, Kulturkunde und zehn Berufszuordnungen.
+Die bestehende Sprachwahl bleibt Garethi oder Tulamidya +3; zusätzlich ist
+Ackerbau oder Steinschneider/Juwelier +2 ausdrücklich zu wählen. Keine Wahl
+wird vorbelegt. Vollständige Pflichtangaben ermöglichen bestimmte Druckwerte.
+
+Die enthaltene Viertelzauberer-Grundlage berechnet AsP ohne weitere GP-Kosten.
+Höhere magische Professionen ersetzen sie; ein Kulturwechsel entfernt sie.
+45 mögliche Übernatürliche Begabungen bleiben Quelloptionen, ohne automatisch
+Zauber oder Zusatzvorteile zu vergeben. Reguläre Zauberkenntnisse sind mit
+dieser Grundlage unzulässig.
+
+Schema 31 / Reader 7–31 bindet die neuen Verträge. Heldendatei 6, Paketformat 2
+und Druckvertrag 1 bleiben unverändert. ADR 0048 beschreibt den Fachkern;
+`regelwerk/qa/darna-grundlagen.md` enthält die private Fachabnahme.
+`RKP-Alpha60 starten.bat` öffnet den Stand. Die Originalpakete Alpha.49–58
+bleiben bytegleich; erst ein ausdrücklicher Paketwechsel ergänzt die Grundlage.
+
+Der Darna-Hirte besitzt 13 AsP, GP-Saldo 5 und AP-Saldo 153. Mit erworbenem
+Hruruzat liefert Raufen TaW 10 (5/5) AT 14 / PA 14; Ringen TaW 7 (4/3)
+bleibt AT 12 / PA 11. Ohne Pflichtwahlen bleiben die Druckwerte unbekannt.
+Vier neutrale Kernfälle, alle sechs neuen privaten Rust-Fälle einschließlich
+Original Alpha.58 sowie alle 436 privaten Node-Tests bestehen.
+
+Die freie bekannte/unentdeckte Viertelzauberer-Wahl, magische Zusatzvorteile,
+vollständige Metallberufs-/Weiheprüfungen und schamanische Berufsgrundlagen
+bleiben offen. Die Abnahme dieses Kulturpfads ersetzt keine vollständige
+RKP-Freigabe. Als nächster begrenzter Kulturpfad folgen die Verlorenen Stämme
+mit Chirakah und Shokubunga.
+
+Alle drei Windows-Fälle bestehen: Garethi/Ackerbau, Tulamidya/Steinschneider
+und beide Wahlen offen. Speicherung, Wiederöffnung und PDF-Export erhalten den
+Zustand. Neun PDF-Seiten und acht UI-Ansichten sind visuell geprüft; vollständige
+Wahlen liefern 13 AsP und die genannten Kampfwerte, offene Wahlen unbekannte
+Druckwerte mit konkreten Hinweisen. Der Code-Gesamtprüfumfang besteht nach einer
+Clippy-Korrektur über die protokollierte Fortsetzung, einschließlich 172 Fachkern-
+und 27 Wizard-Tests. Der private Gesamtprüfumfang bestätigt 2547 YAML-Dokumente,
+172 Spezifikationsfälle und zwei bytegleiche Paketbauten. Nachweise liegen unter
+`../tmp/darna-grundlagen-20261207`.
+
+## 2026-12-07 – Verlorene Stämme einschließlich Chirakah und Shokubunga
+
+Alpha.60 ergänzt die Pflichtgrundlagen aller drei Kulturpfade. Gefahreninstinkt,
+enthaltene Nachteile, Kulturkunde, Gelände- und Berufszuordnungen sind formalisiert.
+Chirakah ersetzt die geerbte Waffenwahl, erhält eine ausdrückliche Handwerkswahl
+und die belegten additiven Talent-/MR-Änderungen. Shokubunga nimmt die automatische
+Kulturvergabe eines Vorteils aus; unabhängig erworbene Merkmale bleiben erhalten.
+
+Schema 32 / Reader 7–32 ergänzt allgemeine Kulturwahl-Ersetzungen (ADR 0049).
+Berechnung, Wizard und Auswahlabgleich verwenden dasselbe Angebot. Bestehende
+Wahl-IDs und Ursprünge bleiben erhalten. Heldendatei 6 und Paketformat 2 bleiben
+unverändert; Originalpakete und ältere Schema-Snapshots werden erhalten.
+
+Die privaten Referenzentwürfe liefern bei vollständigen Pflichtangaben bestimmte
+Hruruzat-Druckwerte. Fehlende oder ungültige Wahlen bleiben unbestimmt. Quellen,
+Gegenprüfungen, Speicher- und Windows-/PDF-Abnahme dokumentiert das Schwesterrepo
+in `qa/verlorene-staemme-grundlagen.md`. Die vollständige Freigabe sämtlicher
+RKP-Pakete, freiwillige Merkmale und freie Kulturkunde-Erwerbsregeln bleiben offen.
+
+Sieben private Fachfälle, 175 neutrale Fachkern- und 27 Wizard-Tests sowie alle
+vier Windows-Fälle bestehen. Zwölf PDF-Seiten und vier Kampfansichten sind visuell
+geprüft. Historische Verträge und die bisherigen Kulturpfade sind gegengeprüft;
+der normale Desktop-Build ist wiederhergestellt. Beide Gesamtprüfumfänge bestehen
+mit den im privaten Abnahmebericht dokumentierten Korrekturen und Fortsetzungen.
+
+## Korrekturen am Erstellungsablauf und an der Dateiverwaltung (2026-12-13)
+
+Eine Änderung des Alters erhält eigene Steigerungen und AP-Buchungen. Der
+Biografieschritt erhält Antworten auf die 20 Fragen. Für beide Speicherwege
+und das Lesen gilt dieselbe Obergrenze von 16 MiB. Das Öffnen prüft den
+Dokumenttyp nach einem Lesevorgang. Eine bestätigte Wiederherstellung ist
+ungebunden und ersetzt den bisherigen Modus erst bei Erfolg.
+
+Die Paketauswahl zeigt den Gesamtpreis eigenständiger Varianten und den
+Aufschlag bei Untervarianten. Der Zugang folgt der wirksamen Variante.
+Eine Projektion verwendet für alle Schritte dieselben Berechnungsgrundlagen.
+Ein abgeschlossener, freigegebener Entwurf kann auch in Schritt 12 gespeichert
+werden. Der HLD-Bericht zeigt Archiv- und Eintragsprüfsumme.
+
+Der Besitzbogen unterscheidet ein einzelnes Stück von einer unbekannten Menge.
+Die Stammdaten enthalten eine beschriftete Zeichenfläche. Der private
+Projektionsvergleich trennt feste Referenzfälle vom wachsenden Katalog.
+Die vollständige fachliche RKP-Abnahme, die native Druckdialogabnahme und der
+Papierprobedruck bleiben offen. Schema 32 und das Dateiformat bleiben unverändert.

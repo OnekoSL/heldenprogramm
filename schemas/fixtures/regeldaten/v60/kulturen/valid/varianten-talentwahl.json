@@ -1,0 +1,56 @@
+{
+  "schema_version": 29,
+  "katalogart": "kulturvariante",
+  "eintrag": {
+    "id": "neutrale-kulturvariante",
+    "anzeig_name": "Neutrale Kulturvariante",
+    "basis_id": "neutrale-kultur",
+    "gp_aufschlag": 0,
+    "voraussetzungen": [],
+    "konflikte": [],
+    "kombinationsstatus": "erlaubt",
+    "operationen": [],
+    "quelle": {
+      "quelle_id": "neutral",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ]
+    },
+    "wahlgruppen": [
+      {
+        "id": "neutrale-handwerkswahl",
+        "minimum": 2,
+        "maximum": 2,
+        "verschieden": true,
+        "optionen": [
+          {
+            "status": "aufgeloest",
+            "katalogart": "fertigkeit",
+            "id": "neutrales-talent"
+          },
+          {
+            "status": "aufgeloest",
+            "katalogart": "fertigkeit",
+            "id": "zweites-talent"
+          }
+        ],
+        "wert_je_wahl": {
+          "typ": "ganzzahl",
+          "wert": 1
+        },
+        "punktebudget": null,
+        "maximum_pro_option": null,
+        "ziel_muss_aktiv_sein": false
+      }
+    ]
+  }
+}

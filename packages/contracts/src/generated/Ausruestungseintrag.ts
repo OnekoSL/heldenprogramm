@@ -3,4 +3,8 @@ import type { Ausruestungsart } from "./Ausruestungsart";
 import type { KatalogId } from "./KatalogId";
 import type { Quellenreferenz } from "./Quellenreferenz";
 
-export type Ausruestungseintrag = { id: KatalogId, anzeig_name: string, art: Ausruestungsart, preis_silbertaler: number | null, als_besonderer_besitz_zulaessig: boolean, quelle: Quellenreferenz, };
+export type Ausruestungseintrag = { id: KatalogId, anzeig_name: string, art: Ausruestungsart, preis_silbertaler: number | null, als_besonderer_besitz_zulaessig: boolean,
+/**
+ * Fester Inhalt eines im Professionspaket enthaltenen Geldbeutels.
+ */
+paketgeld_silbertaler?: number, quelle: Quellenreferenz, };

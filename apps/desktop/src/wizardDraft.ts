@@ -3,6 +3,18 @@ import type {
   WizardFormularDto,
 } from "@heldenprogramm/contracts";
 
+export function istPaketauswahl(
+  entwurf: WizardAenderungDto | null,
+): entwurf is Extract<
+  WizardAenderungDto,
+  { schritt: "paketauswahl" | "professionszeit" }
+> {
+  return (
+    entwurf?.schritt === "paketauswahl" ||
+    entwurf?.schritt === "professionszeit"
+  );
+}
+
 export function erstelleFormularentwurf(
   formular: WizardFormularDto,
 ): WizardAenderungDto | null {
@@ -10,6 +22,13 @@ export function erstelleFormularentwurf(
     case "hinweis":
       return null;
     case "paketauswahl":
+      if (formular.formular.historische_ausbildung?.zeit) {
+        return {
+          schritt: "professionszeit",
+          auswahl: formular.formular.aktuelle_auswahl,
+          zeit: formular.formular.historische_ausbildung.zeit,
+        };
+      }
       return {
         schritt: "paketauswahl",
         auswahl: formular.formular.aktuelle_auswahl,
@@ -59,6 +78,11 @@ export function erstelleFormularentwurf(
         }),
         ...(formular.merkmalsangebot?.sprachbegabung && {
           sprachbegabung: formular.merkmalsangebot.sprachbegabung.gewaehlt,
+        }),
+        ...(formular.ersatzverbilligungen?.length && {
+          ersatzverbilligungen: formular.ersatzverbilligungen.map(
+            (gruppe) => gruppe.aktuelle_wahl,
+          ),
         }),
       };
     case "start-ap-fertigkeiten-zauber-und-alter":

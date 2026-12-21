@@ -1,0 +1,34 @@
+schema_version: 19
+katalogart: profession
+eintrag:
+  id: neutrales-profil
+  anzeig_name: Neutrales Profil
+  auswahlstatus: standard
+  gp_angabe: { art: fest, wert: 0 }
+  paketrolle: eigenstaendig
+  kostenart: gesamt
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  operationen: []
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz:
+    - typ: wahl
+      gruppe:
+        id: neutrales-profil-besonderer-besitz
+        minimum: 1
+        maximum: 1
+        verschieden: true
+        optionen:
+          - { status: aufgeloest, katalogart: ausruestung, id: musterobjekt }
+        wert_je_wahl: { typ: ganzzahl, wert: 0 }
+        punktebudget: null
+        maximum_pro_option: null
+        ziel_muss_aktiv_sein: false
+  quelle:
+    quelle_id: muster
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 1, bis: 1 }]

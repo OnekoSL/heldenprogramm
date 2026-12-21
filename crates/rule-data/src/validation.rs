@@ -1,11 +1,12 @@
+use crate::WertOderWahlgruppe;
 use std::collections::{BTreeMap, BTreeSet};
 
-use heldenprogramm_domain::{Katalogart, Pruefcode, Pruefpfad, Quellenreferenz};
+use heldenprogramm_domain::{KatalogId, Katalogart, Pruefcode, Pruefpfad, Quellenreferenz};
 
 use crate::{
     Fertigkeitseintrag, Kostenart, Paketoperation, RegelEigenschaft, RegeldatenKatalogreferenz,
-    Regelpaket, Talentaktivierung, Talentgruppe, Talentmaximum, Talentprobe, Wertziel, Wertzielart,
-    Wuerfeltabelle,
+    Regelpaket, Sonderfertigkeitseintrag, Talentaktivierung, Talentgruppe, Talentmaximum,
+    Talentprobe, Wertziel, Wertzielart, Wuerfeltabelle,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,18 +17,86 @@ pub struct Regeldatenproblem {
     pub meldung: String,
 }
 
+pub(crate) fn referenzziel_vorhanden(
+    katalogart: Katalogart,
+    id: &KatalogId,
+    paket: &Regelpaket,
+) -> bool {
+    match katalogart {
+        Katalogart::Rasse => paket.kataloge.rasse.contains_key(id),
+        Katalogart::Rassenvariante => paket.kataloge.rassenvariante.contains_key(id),
+        Katalogart::Kultur => paket.kataloge.kultur.contains_key(id),
+        Katalogart::Kulturvariante => paket.kataloge.kulturvariante.contains_key(id),
+        Katalogart::Profession => paket.kataloge.profession.contains_key(id),
+        Katalogart::Professionsvariante => paket.kataloge.professionsvariante.contains_key(id),
+        Katalogart::Professionsgruppe => false,
+        Katalogart::Merkmal => paket.kataloge.merkmal.contains_key(id),
+        Katalogart::Sonderfertigkeit => paket.kataloge.sonderfertigkeit.contains_key(id),
+        Katalogart::Fertigkeit => paket.kataloge.fertigkeit.contains_key(id),
+        Katalogart::Zauber => paket.kataloge.zauber.contains_key(id),
+        Katalogart::Repraesentation => paket.kataloge.repraesentation.contains_key(id),
+        Katalogart::Liturgie => paket.kataloge.liturgie.contains_key(id),
+        Katalogart::Ritual => paket.kataloge.ritual.contains_key(id),
+        Katalogart::Tier => paket.kataloge.tier.contains_key(id),
+        Katalogart::Tierausbildung => paket.kataloge.tierausbildung.contains_key(id),
+        Katalogart::Tierfaehigkeit => paket.kataloge.tierfaehigkeit.contains_key(id),
+        Katalogart::Vertrautenprofil => paket.kataloge.vertrautenprofil.contains_key(id),
+        Katalogart::Tierregel => paket.kataloge.tierregel.contains_key(id),
+
+        Katalogart::Tradition => paket.kataloge.tradition.contains_key(id),
+        Katalogart::Weihe => paket.kataloge.weihe.contains_key(id),
+        Katalogart::Altersgrundgruppe => paket.kataloge.altersgrundgruppe.contains_key(id),
+        Katalogart::Ausruestung => paket.kataloge.ausruestung.contains_key(id),
+    }
+}
+
 /// Prüft fachliche Invarianten, die über JSON Schema hinausgehen.
 ///
 /// Die Reihenfolge ist stabil nach Pfad, Code und Meldung. Ein leeres Ergebnis
 /// bedeutet, dass keine der implementierten Strukturprüfungen verletzt ist.
 pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     let mut probleme = Vec::new();
+    for (id, variante) in &paket.kataloge.rassenvariante {
+        if let Some(z) = &variante.kulturzugaenge {
+            let mut ids = BTreeSet::new();
+            let gueltig = paket.manifest.schema_version.wert() >= 30
+                && paket
+                    .referenzindex
+                    .rassenvariante
+                    .get(id)
+                    .and_then(|i| i.ursprungs_schema_version)
+                    .is_some_and(|s| s.wert() >= 30)
+                && !z.ueblich.is_empty()
+                && z.ueblich
+                    .iter()
+                    .chain(&z.moeglich)
+                    .all(|r| match &r.referenz {
+                        RegeldatenKatalogreferenz::Aufgeloest {
+                            katalogart: Katalogart::Kultur,
+                            id,
+                        } => paket.kataloge.kultur.contains_key(id) && ids.insert(id),
+                        _ => false,
+                    });
+            if !gueltig {
+                problem(&mut probleme, "RASSEN_KULTURZUGANG_UNGUELTIG", &format!("/kataloge/rassenvariante/{}/kulturzugaenge",id.as_str()), &variante.quelle,
+                "Ersetzende Kulturzugänge benötigen Ursprungsschema 30, mindestens eine übliche Kultur und eindeutige Kulturziele.");
+            }
+        }
+    }
     crate::talentumverteilung::pruefe(paket, &mut probleme);
     crate::sprachschriftwahl::pruefe(paket, &mut probleme);
+    crate::lehrsprachen::pruefe(paket, &mut probleme);
+    crate::magische_ausbildung::pruefe(paket, &mut probleme);
+    crate::fremdzauber::pruefe(paket, &mut probleme);
+    crate::historische_ausbildung::pruefe(paket, &mut probleme);
+    crate::merkmalskenntnisse::pruefe(paket, &mut probleme);
+    crate::sprachprofile::pruefe(paket, &mut probleme);
     crate::regionale_sprachschriftwahl::pruefe(paket, &mut probleme);
     crate::grundausruestung::pruefe(paket, &mut probleme);
     crate::besonderer_besitz::pruefe(paket, &mut probleme);
     crate::sprachbegabung::pruefe(paket, &mut probleme);
+    crate::talentbegabung::pruefe(paket, &mut probleme);
+    crate::viertelzauberer::pruefe(paket, &mut probleme);
     crate::punktmerkmale::pruefe(paket, &mut probleme);
     crate::weihevergabe::pruefe(paket, &mut probleme);
     crate::animal_validation::pruefe_tierkataloge(paket, &mut probleme);
@@ -46,6 +115,13 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     }
 
     for (id, sf) in &paket.kataloge.sonderfertigkeit {
+        if sf.exklusive_variantenwahl && !exklusive_variantenwahl_gueltig(sf, paket) {
+            problem(&mut probleme, "SF_EXKLUSIVE_VARIANTENWAHL_UNGUELTIG",
+                &format!("/kataloge/sonderfertigkeit/{}/exklusive_variantenwahl", id.as_str()),
+                &sf.quelle, "Eine exklusive Variantenwahl benötigt eine SF ab Schema 27 mit festen Varianten ohne eigene Kosten oder freie Ausprägung.");
+        }
+        pruefe_ersatzverbilligungsziele(sf, paket, &mut probleme);
+        pruefe_sf_wirkungen(sf, paket, &mut probleme);
         if let crate::Regelverbreitung::Speziell { regel } = &sf.verbreitung {
             crate::ritual_validation::pruefe_belege(
                 regel,
@@ -71,6 +147,25 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
                 &format!("/kataloge/ausruestung/{}/preis_silbertaler", id.as_str()),
                 &gegenstand.quelle,
                 "Ein angegebener Kaufpreis muss endlich und nichtnegativ sein.",
+            );
+        }
+    }
+    for (id, gruppe) in &paket.kataloge.altersgrundgruppe {
+        if gruppe.freies_alter_ohne_obergrenze
+            && (paket.manifest.schema_version.wert() < 25
+                || paket
+                    .referenzindex
+                    .altersgrundgruppe
+                    .get(id)
+                    .and_then(|index| index.ursprungs_schema_version)
+                    .is_none_or(|version| version.wert() < 25))
+        {
+            problem(
+                &mut probleme,
+                "ALTERSGRUNDGRUPPE_SCHEMA_UNGUELTIG",
+                &format!("/kataloge/altersgrundgruppe/{}/freies_alter_ohne_obergrenze", id.as_str()),
+                &gruppe.quelle,
+                "Eine freie Alterswahl ohne Obergrenze benötigt eine Altersgrundgruppe ab Schema 25.",
             );
         }
     }
@@ -137,6 +232,15 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
         }
     }
     for (id, variante) in &paket.kataloge.kulturvariante {
+        if !kulturvarianten_wahlgruppen_gueltig(paket, id) {
+            problem(
+                &mut probleme,
+                "KULTURVARIANTE_WAHLGRUPPEN_UNGUELTIG",
+                &format!("/kataloge/kulturvariante/{}/wahlgruppen", id.as_str()),
+                &variante.quelle,
+                "Talentwahlen benötigen Schema 29; Ersetzungen Schema 32 und eine passende Grundkulturwahl. Gruppen und Talentoptionen müssen eindeutig und gültig sein.",
+            );
+        }
         pruefe_operationen(
             &variante.operationen,
             &format!("/kataloge/kulturvariante/{}/operationen", id.as_str()),
@@ -171,6 +275,219 @@ pub fn pruefe_regeldaten(paket: &Regelpaket) -> Vec<Regeldatenproblem> {
     });
     probleme.dedup();
     probleme
+}
+
+/// Historische leere Listen bleiben unverändert; neue Talentwahlen sind an
+/// Paket- und Ursprungsschema gebunden und dürfen keine fremden Kataloge wählen.
+pub fn kulturvarianten_wahlgruppen_gueltig(
+    paket: &Regelpaket,
+    id: &heldenprogramm_domain::KatalogId,
+) -> bool {
+    let Some(v) = paket.kataloge.kulturvariante.get(id) else {
+        return false;
+    };
+    if v.wahlgruppen.is_empty() && v.ersetzte_kulturwahlgruppen.is_empty() {
+        return true;
+    }
+    let mut ids = BTreeSet::new();
+    paket.manifest.schema_version.wert() >= 29
+        && paket
+            .referenzindex
+            .kulturvariante
+            .get(id)
+            .and_then(|i| i.ursprungs_schema_version)
+            .is_some_and(|s| s.wert() >= 29)
+        && (v.ersetzte_kulturwahlgruppen.is_empty() || (
+            paket.manifest.schema_version.wert() >= 32
+            && paket.referenzindex.kulturvariante.get(id).and_then(|i| i.ursprungs_schema_version).is_some_and(|s| s.wert() >= 32)
+            && v.ersetzte_kulturwahlgruppen.iter().all(|g| {
+                g.ausschluss_wahlgruppen.is_empty() && paket.kataloge.kultur.get(&v.basis_id).is_some_and(|k| {
+                    k.varianten.contains(id) && k.talentwerte.iter().any(|w| matches!(w, WertOderWahlgruppe::Wahl { gruppe } if gruppe.id == g.id && g.optionen.iter().all(|o| gruppe.optionen.contains(o))))
+                })
+            })
+        ))
+        && v.wahlgruppen.iter().chain(&v.ersetzte_kulturwahlgruppen).all(|g| {
+            let optionen: BTreeSet<_> = g
+                .optionen
+                .iter()
+                .filter_map(|r| match r {
+                    RegeldatenKatalogreferenz::Aufgeloest {
+                        katalogart: Katalogart::Fertigkeit,
+                        id,
+                    } if matches!(
+                        paket.kataloge.fertigkeit.get(id),
+                        Some(Fertigkeitseintrag::Talent { .. })
+                    ) =>
+                    {
+                        Some(id)
+                    }
+                    _ => None,
+                })
+                .collect();
+            ids.insert(&g.id)
+                && g.minimum <= g.maximum
+                && usize::from(g.maximum) <= optionen.len()
+                && optionen.len() == g.optionen.len()
+                && g.ausgeschlossene_optionen
+                    .iter()
+                    .all(|id| optionen.contains(id))
+                && g.ausschluss_wahlgruppen
+                    .iter()
+                    .all(|id| id != &g.id && v.wahlgruppen.iter().any(|andere| &andere.id == id))
+        })
+}
+
+fn pruefe_sf_wirkungen(
+    sf: &Sonderfertigkeitseintrag,
+    paket: &Regelpaket,
+    probleme: &mut Vec<Regeldatenproblem>,
+) {
+    let schema_gueltig = paket.manifest.schema_version.wert() >= 28
+        && paket
+            .referenzindex
+            .sonderfertigkeit
+            .get(&sf.id)
+            .and_then(|index| index.ursprungs_schema_version)
+            .is_some_and(|version| version.wert() >= 28);
+    let basis = format!("/kataloge/sonderfertigkeit/{}", sf.id.as_str());
+    for (ordinal, variante) in sf.varianten.iter().enumerate() {
+        if !variante.wirkungen.is_empty() && !schema_gueltig {
+            problem(
+                probleme,
+                "SF_VARIANTENWIRKUNGEN_SCHEMA_UNGUELTIG",
+                &format!("{basis}/varianten/{ordinal}/wirkungen"),
+                &variante.quelle,
+                "Variantenwirkungen benötigen eine Sonderfertigkeit und ein Paket ab Schema 28.",
+            );
+        }
+    }
+    for (pfad, wirkungen, quelle) in
+        std::iter::once((format!("{basis}/wirkungen"), &sf.wirkungen, &sf.quelle)).chain(
+            sf.varianten.iter().enumerate().map(|(ordinal, variante)| {
+                (
+                    format!("{basis}/varianten/{ordinal}/wirkungen"),
+                    &variante.wirkungen,
+                    &variante.quelle,
+                )
+            }),
+        )
+    {
+        for (ordinal, wirkung) in wirkungen.iter().enumerate() {
+            let crate::Sonderfertigkeitswirkung::WaffenloserStilbonus {
+                talent,
+                attacke,
+                parade,
+            } = wirkung
+            else {
+                continue;
+            };
+            let ziel_gueltig = match talent {
+                RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Fertigkeit,
+                    id,
+                } => matches!(
+                    paket.kataloge.fertigkeit.get(id),
+                    Some(Fertigkeitseintrag::Talent {
+                        gruppe: Talentgruppe::Kampf,
+                        probe: Talentprobe::Kampftechnik {
+                            kampfart: crate::Kampftalentart::WaffenloserKampf
+                        },
+                        ..
+                    })
+                ),
+                _ => false,
+            };
+            if !schema_gueltig
+                || !ziel_gueltig
+                || !(0..=2).contains(attacke)
+                || !(0..=2).contains(parade)
+                || (*attacke == 0 && *parade == 0)
+            {
+                problem(probleme, "SF_WAFFENLOSER_STILBONUS_UNGUELTIG",
+                    &format!("{pfad}/{ordinal}"), quelle,
+                    "Ein waffenloser Stilbonus benötigt Schema 28, ein aufgelöstes waffenloses Kampftalent und AT/PA-Boni von 0 bis 2 mit mindestens einem positiven Wert.");
+            }
+        }
+    }
+}
+
+fn exklusive_variantenwahl_gueltig(sf: &Sonderfertigkeitseintrag, paket: &Regelpaket) -> bool {
+    paket.manifest.schema_version.wert() >= 27
+        && paket
+            .referenzindex
+            .sonderfertigkeit
+            .get(&sf.id)
+            .and_then(|i| i.ursprungs_schema_version)
+            .is_some_and(|v| v.wert() >= 27)
+        && !sf.varianten.is_empty()
+        && sf.varianten.iter().all(|v| v.kosten.is_none())
+        && sf.freie_auspraegung.is_none()
+}
+
+fn pruefe_ersatzverbilligungsziele(
+    quelle: &Sonderfertigkeitseintrag,
+    paket: &Regelpaket,
+    probleme: &mut Vec<Regeldatenproblem>,
+) {
+    if quelle.ersatzverbilligungsziele.is_empty() {
+        return;
+    }
+    let mut gesehen = BTreeSet::new();
+    let gueltig = paket.manifest.schema_version.wert() >= 26
+        && paket
+            .referenzindex
+            .sonderfertigkeit
+            .get(&quelle.id)
+            .and_then(|index| index.ursprungs_schema_version)
+            .is_some_and(|version| version.wert() >= 26)
+        && quelle.ersatzverbilligung_uebertragbar
+        && (quelle.varianten.is_empty()
+            || (paket.manifest.schema_version.wert() >= 75
+                && paket
+                    .referenzindex
+                    .sonderfertigkeit
+                    .get(&quelle.id)
+                    .and_then(|i| i.ursprungs_schema_version)
+                    .is_some_and(|v| v.wert() >= 75)
+                && !quelle.exklusive_variantenwahl
+                && quelle.varianten.iter().all(|v| v.kosten.is_none())))
+        && quelle.freie_auspraegung.is_none()
+        && quelle.ersatzverbilligungsziele.iter().all(|ziel| {
+            let RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Sonderfertigkeit,
+                id,
+            } = ziel
+            else {
+                return false;
+            };
+            id != &quelle.id
+                && gesehen.insert(id)
+                && paket
+                    .kataloge
+                    .sonderfertigkeit
+                    .get(id)
+                    .is_some_and(|definition| {
+                        definition.freie_auspraegung.is_none()
+                            && (definition.varianten.is_empty()
+                                || (definition.exklusive_variantenwahl
+                                    && exklusive_variantenwahl_gueltig(definition, paket)
+                                    && paket
+                                        .referenzindex
+                                        .sonderfertigkeit
+                                        .get(&quelle.id)
+                                        .and_then(|i| i.ursprungs_schema_version)
+                                        .is_some_and(|v| v.wert() >= 27)))
+                    })
+        });
+    if !gueltig {
+        problem(
+            probleme,
+            "SF_ERSATZVERBILLIGUNGSZIELE_UNGUELTIG",
+            &format!("/kataloge/sonderfertigkeit/{}/ersatzverbilligungsziele", quelle.id.as_str()),
+            &quelle.quelle,
+            "Ersatzverbilligungsziele ab Schema 26 benötigen eine übertragbare Quelle und eindeutige andere Ziele. Ab Schema 75 sind feste Quellvarianten ohne Sonderpreis zulässig.",
+        );
+    }
 }
 
 pub(crate) fn pruefe_sf_vergaben<'a>(
@@ -261,6 +578,8 @@ pub(crate) fn pruefe_sf_vergaben<'a>(
             definition.is_some_and(|sf| sf.varianten.iter().any(|v| &v.id == id))
         };
         let gueltig = match bindung {
+            Sonderfertigkeitsparameterbindung::OhneParameter => definition
+                .is_some_and(|sf| sf.varianten.is_empty() && sf.freie_auspraegung.is_none()),
             Sonderfertigkeitsparameterbindung::Benannt => definition.is_some_and(|sf| {
                 sf.freie_auspraegung
                     .as_ref()
@@ -601,6 +920,53 @@ mod tests {
     }
 
     #[test]
+    fn ohne_parameter_erfordert_schema_77_und_eindeutige_sonderfertigkeit() {
+        use crate::{
+            Schemaversion, Sonderfertigkeitsparameterbindung, Sonderfertigkeitsvergabeart,
+        };
+        let mut p = paket();
+        let sf = p.kataloge.sonderfertigkeit.values().next().unwrap();
+        let op = Paketoperation::SonderfertigkeitVergeben {
+            id: heldenprogramm_domain::KatalogId::neu("neutrale-vergabe").unwrap(),
+            sonderfertigkeit: RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Sonderfertigkeit,
+                id: sf.id.clone(),
+            },
+            vergabe: Sonderfertigkeitsvergabeart::Verbilligt,
+            variante: Sonderfertigkeitsparameterbindung::OhneParameter,
+            quelle: sf.quelle.clone(),
+        };
+        p.kataloge
+            .kultur
+            .values_mut()
+            .next()
+            .unwrap()
+            .modifikationen = vec![op];
+        let ungueltig = |p: &Regelpaket, code: &str| {
+            pruefe_regeldaten(p).iter().any(|e| e.code.as_str() == code)
+        };
+        let schema = "SF_OHNE_PARAMETER_SCHEMA_UNGUELTIG";
+        assert!(ungueltig(&p, schema));
+        p.manifest.schema_version = Schemaversion::V77;
+        assert!(ungueltig(&p, schema));
+        p.referenzindex
+            .kultur
+            .values_mut()
+            .next()
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V77);
+        assert!(!ungueltig(&p, schema));
+        assert!(!ungueltig(&p, "SF_VERGABE_UNGUELTIG"));
+        p.kataloge
+            .sonderfertigkeit
+            .values_mut()
+            .next()
+            .unwrap()
+            .freie_auspraegung = Some("Neutrale Benennung".into());
+        assert!(ungueltig(&p, "SF_VERGABE_UNGUELTIG"));
+    }
+
+    #[test]
     fn paketvergaben_verlangen_bekannte_parameter_und_lokale_eindeutige_ids() {
         use crate::{
             Sonderfertigkeitsparameterbindung, Sonderfertigkeitsvariante,
@@ -617,6 +983,7 @@ mod tests {
             voraussetzungen: vec![],
             verbreitung: None,
             kosten: None,
+            wirkungen: Vec::new(),
             quelle: quelle.clone(),
         });
         let operation = Paketoperation::SonderfertigkeitVergeben {

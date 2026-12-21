@@ -51,10 +51,14 @@ Mit dem normalen Produktionsbuild und einem synthetischen Entwurf durchführen:
 Es werden keine automatischen Aufträge an physische Drucker gesendet.
 Die Papierabnahme verbleibt bei QA-004 und schließt später Begleiterbögen ein.
 
-## Kompatibilität und Folgeumfang
+## Historischer Kompatibilitätsstand und Folgeumfang
 
-Druckvertrag v1, Layout v1, Heldendatei v4, Regeldatenschema v6, Paketformat v2,
-Regelpaket `0.2.0-alpha.3` und App-Version bleiben erhalten. Die neue
-QA-Feldmatrix v2 erweitert ausschließlich die zulässigen Folgeaufgaben um DOC-008;
+Beim ursprünglichen DOC-004-Implementierungsstand blieben Druckvertrag v1,
+Layout v1, Heldendatei v4, Regeldatenschema v6, Paketformat v2,
+Regelpaket `0.2.0-alpha.3` und App-Version erhalten. Diese Angaben beschreiben
+den damaligen Prüfumfang; der aktuelle RKP-Arbeitsstand verwendet
+Heldendatei v6, Regeldatenschema v26 und Regelpaket `0.2.0-alpha.48`.
+Die native Dialogabnahme bleibt auch nach dieser Weiterentwicklung offen.
+Die damalige QA-Feldmatrix v2 erweitert ausschließlich die zulässigen Folgeaufgaben um DOC-008;
 das historische DOC-001-Prüfschema bleibt im Prototypverzeichnis unverändert.
 Der [Begleiterplan](../plans/tierbegleiter.md) beschreibt die folgenden Arbeitspakete.

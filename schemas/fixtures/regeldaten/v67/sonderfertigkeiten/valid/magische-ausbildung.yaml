@@ -1,0 +1,30 @@
+schema_version: 35
+katalogart: sonderfertigkeit
+eintrag:
+  id: neutrale-sonderfertigkeit
+  anzeig_name: Neutrale Sonderfertigkeit
+  kategorie: magisch
+  magische_ausbildung: { art: standard, hinweis: Zauberwert mindestens 7 }
+  marker: []
+  voraussetzungen:
+    - typ: vergleich
+      links:
+        {
+          typ: zauberwert,
+          zauber:
+            { status: aufgeloest, katalogart: zauber, id: neutraler-zauber },
+        }
+      operator: mindestens
+      rechts: { typ: ganzzahl, wert: 7 }
+  verbreitung: { art: fest, wert: 4 }
+  kosten:
+    ap_berechnung: { typ: ganzzahl, wert: 100 }
+    rabattregeln: []
+    gp_bei_generierung: { typ: ganzzahl, wert: 2 }
+  varianten: []
+  bei_generierung_waehlbar: true
+  ersatzverbilligung_uebertragbar: false
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

@@ -1,0 +1,217 @@
+{
+  "schema_version": 17,
+  "katalogart": "profession",
+  "eintrag": {
+    "anzeig_name": "Neutrale Profession",
+    "ausruestung": [],
+    "auswahlstatus": "standard",
+    "besonderer_besitz": [],
+    "gp_angabe": {
+      "art": "fest",
+      "wert": 0
+    },
+    "id": "neutrale-profession",
+    "kontextregeln": [],
+    "kostenart": "gesamt",
+    "operationen": [
+      {
+        "operation": "sprach-schriftwahl",
+        "definition": {
+          "id": "sprachblock",
+          "beschreibung": "Neutrale Sprachwahl",
+          "fremdsprachen": [
+            {
+              "id": "sprachblock-hoch",
+              "anzahl": 2,
+              "bonus": 6
+            },
+            {
+              "id": "sprachblock-niedrig",
+              "anzahl": 2,
+              "bonus": 2
+            }
+          ],
+          "mutterschrift": {
+            "id": "sprachblock-mutter",
+            "bonus": 6
+          },
+          "weitere_schrift": {
+            "id": "sprachblock-weitere",
+            "bonus": 4
+          },
+          "schriftbindungen": {
+            "sprache-a": {
+              "status": "belegt",
+              "schriften": ["schrift-x"],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            },
+            "sprache-b": {
+              "status": "belegt",
+              "schriften": ["schrift-y", "schrift-z"],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            },
+            "sprache-c": {
+              "status": "schriftlos",
+              "schriften": [],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            },
+            "sprache-d": {
+              "status": "ungeklaert",
+              "schriften": [],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            },
+            "sprache-e": {
+              "status": "belegt",
+              "schriften": ["schrift-y"],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            },
+            "sprache-f": {
+              "status": "belegt",
+              "schriften": ["schrift-x"],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            },
+            "sprache-g": {
+              "status": "belegt",
+              "schriften": ["schrift-z"],
+              "quelle": {
+                "buchseiten": [
+                  {
+                    "bis": 1,
+                    "von": 1
+                  }
+                ],
+                "pdf_seiten": [
+                  {
+                    "bis": 2,
+                    "von": 2
+                  }
+                ],
+                "quelle_id": "wdh3"
+              }
+            }
+          },
+          "quelle": {
+            "buchseiten": [
+              {
+                "bis": 1,
+                "von": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "bis": 2,
+                "von": 2
+              }
+            ],
+            "quelle_id": "wdh3"
+          }
+        }
+      }
+    ],
+    "paketrolle": "eigenstaendig",
+    "quelle": {
+      "buchseiten": [
+        {
+          "bis": 1,
+          "von": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "bis": 2,
+          "von": 2
+        }
+      ],
+      "quelle_id": "wdh3"
+    },
+    "variantenwahlgruppen": [],
+    "voraussetzungen": [],
+    "wahlgruppen": [],
+    "zeitaufwandsgrund": [],
+    "zeitaufwendig": false
+  }
+}

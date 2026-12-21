@@ -67,6 +67,16 @@ pub struct WizardWurfanforderungDto {
 pub struct WizardKampfangebotDto {
     pub talent: WizardKatalogoptionDto,
     pub werte: Kampfwert,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub stilbonus: Option<WizardStilbonusDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardStilbonusDto {
+    pub attacke: i32,
+    pub parade: i32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -95,9 +105,86 @@ pub struct WizardSprachbegabungDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub struct WizardFreiesMerkmalDto {
+    pub option: WizardKatalogoptionDto,
+    pub nachteil: bool,
+    pub eingabe: Merkmalsdefinitionauspraegung,
+    pub gewaehlt: Option<Merkmalsauspraegung>,
+    pub gp: Option<i32>,
+    pub regel: String,
+    pub eingabehilfe: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub talente: Vec<WizardKatalogoptionDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub spezialisierungen: Vec<String>,
+    pub zauber: Vec<WizardKatalogoptionDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WizardMerkmalswahlDto {
+    pub wahlen: BTreeMap<KatalogId, Option<Merkmalsauspraegung>>,
+    #[serde(default)]
+    pub freigaben: Vec<WizardFreigabewahlDto>,
+    /// Historischer Feldname. Die Änderungsmap enthält auch weitere magische Ausbildungsrabatte.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub merkmalskenntnisse: BTreeMap<KatalogId, Option<WizardKaufwaehrung>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub lernbelege: BTreeMap<KatalogId, Sonderfertigkeitslernbeleg>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum WizardKaufwaehrung {
+    Gp,
+    Ap,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardMerkmalskenntnisDto {
+    pub option: WizardKatalogoptionDto,
+    pub gp: Option<i32>,
+    pub ap: Option<i32>,
+    pub gewaehlt: Option<WizardKaufwaehrung>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WizardMagischeSonderfertigkeitDto {
+    pub option: WizardKatalogoptionDto,
+    pub gp: Option<i32>,
+    pub ap: Option<i32>,
+    pub gewaehlt: Option<WizardKaufwaehrung>,
+    pub hinweis: String,
+    pub voraussetzungen_erfuellt: bool,
+    pub lernmonate: Option<u16>,
+    pub lernbeleg: Option<Sonderfertigkeitslernbeleg>,
+    pub sperrgrund: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct WizardMerkmalsangebotDto {
+    #[serde(default)]
+    pub frei: Vec<WizardFreiesMerkmalDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub merkmalskenntnisse: Vec<WizardMerkmalskenntnisDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub magische_sonderfertigkeiten: Vec<WizardMagischeSonderfertigkeitDto>,
+    #[serde(default)]
+    pub freigaben: Vec<WizardFreigabeanlassDto>,
     pub empfohlen: Vec<WizardMerkmalshinweisDto>,
     pub ungeeignet: Vec<WizardMerkmalshinweisDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub ausgeschlossen: Vec<WizardMerkmalshinweisDto>,
     pub sprachbegabung: Option<WizardSprachbegabungDto>,
 }
 
@@ -229,13 +316,28 @@ pub enum WizardFormularDto {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         paketvergaben: Option<Box<WizardPaketvergabenDto>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<_>", optional)]
+        ersatzverbilligungen: Vec<WizardPaketwahlgruppeDto>,
     },
     StartApFertigkeitenZauberUndAlter {
         grundgruppe: WizardKatalogoptionDto,
         minimum: i32,
-        maximum: i32,
+        maximum: Option<i32>,
         wurf: WizardWurfanforderungDto,
         alterswahl: Option<Alterswahl>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<_>", optional)]
+        tiergestalten: Vec<WizardTiergestaltDto>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<_>", optional)]
+        spezialisierungen: Vec<WizardSpezialisierungDto>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        ritualkenntnis: Option<WizardRitualkenntnisDto>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        talentgrenzen: Option<WizardTalentgrenzenDto>,
     },
     AbgeleiteteWerte {
         berechnet: bool,
@@ -303,6 +405,10 @@ pub enum WizardAenderungDto {
     Paketauswahl {
         auswahl: WizardPaketaenderungDto,
     },
+    Professionszeit {
+        auswahl: WizardPaketaenderungDto,
+        zeit: Option<Ausbildungszeit>,
+    },
     Konzept {
         rolle: String,
         notizen: Option<String>,
@@ -334,9 +440,39 @@ pub enum WizardAenderungDto {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         sprachbegabung: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        freie_merkmale: Option<WizardMerkmalswahlDto>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        ersatzverbilligungen: Option<Vec<WizardPaketentscheidungDto>>,
     },
     StartApFertigkeitenZauberUndAlter {
         alterswahl: Alterswahl,
+    },
+    TiergestaltenSteigern {
+        alterswahl: Alterswahl,
+        ziele: BTreeMap<KatalogId, WizardGestaltzielDto>,
+    },
+    LehrzauberSteigern {
+        alterswahl: Alterswahl,
+        ziele: BTreeMap<KatalogId, WizardLehrzielDto>,
+    },
+    TalentwerteSteigern {
+        alterswahl: Alterswahl,
+        ziele: BTreeMap<KatalogId, WizardLehrzielDto>,
+    },
+    RitualkenntnisSteigern {
+        alterswahl: Alterswahl,
+        talent: KatalogId,
+        erwartet: i32,
+        ziel: i32,
+    },
+    SpezialisierungSteigern {
+        alterswahl: Alterswahl,
+        talent: KatalogId,
+        variante: KatalogId,
+        steigern: bool,
     },
     AbgeleiteteWerte,
     Kampfwerte,
@@ -360,6 +496,7 @@ impl WizardAenderungDto {
     pub fn erstellungsschritt(&self) -> Erstellungsschritt {
         match self {
             Self::Paketauswahl { auswahl } => auswahl.bereich.schritt(),
+            Self::Professionszeit { .. } => Erstellungsschritt::Profession,
             Self::Konzept { .. } => Erstellungsschritt::Konzept,
             Self::Rasse { .. } => Erstellungsschritt::Rasse,
             Self::Kultur { .. } => Erstellungsschritt::Kultur,
@@ -370,7 +507,12 @@ impl WizardAenderungDto {
             Self::VorNachteileUndSonderfertigkeiten { .. } => {
                 Erstellungsschritt::VorNachteileUndSonderfertigkeiten
             }
-            Self::StartApFertigkeitenZauberUndAlter { .. } => {
+            Self::StartApFertigkeitenZauberUndAlter { .. }
+            | Self::TiergestaltenSteigern { .. }
+            | Self::LehrzauberSteigern { .. }
+            | Self::TalentwerteSteigern { .. }
+            | Self::RitualkenntnisSteigern { .. }
+            | Self::SpezialisierungSteigern { .. } => {
                 Erstellungsschritt::StartApFertigkeitenZauberUndAlter
             }
             Self::AbgeleiteteWerte => Erstellungsschritt::AbgeleiteteWerte,

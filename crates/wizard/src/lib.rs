@@ -1,13 +1,23 @@
 use std::collections::{BTreeMap, BTreeSet};
+mod ausbildungszeit;
 mod besitz;
+mod ersatzverbilligung;
+mod freie_merkmale;
 mod katalog;
+mod lehrsteigerungen;
+mod magische_kaeufe;
 mod merkmalsangebot;
 mod paketvergaben;
+mod ritualkenntnis;
+mod spezialisierung;
+mod talentgrenzen;
+mod tiergestalten;
 
 use heldenprogramm_contracts::{
     WizardAenderungDto, WizardAenderungsfehlercode, WizardFormularDto, WizardGrundausruestungDto,
     WizardKampfangebotDto, WizardKatalogoptionDto, WizardPruefergebnisDto, WizardPunktnachteilDto,
-    WizardSchrittDto, WizardSchrittstatus, WizardSnapshotDto, WizardWurfanforderungDto,
+    WizardSchrittDto, WizardSchrittstatus, WizardSnapshotDto, WizardStilbonusDto,
+    WizardWurfanforderungDto,
 };
 use heldenprogramm_domain::{
     AbgeleiteteWerte, Alterswahl, Alterszustand, Ausruestung, Aussehenswurf, Aussehenszustand,
@@ -18,7 +28,8 @@ use heldenprogramm_domain::{
 };
 use heldenprogramm_rule_data::{Katalogindexeintrag, Merkmalseintrag, Regelpaket, Wuerfelausdruck};
 use heldenprogramm_rule_engine::{
-    gleiche_heldenentwurf_nach_aenderung_ab, kampfangebote, Erstellungsschritt, Regelenginefehler,
+    erstellungsvorgaben, gleiche_heldenentwurf_nach_aenderung_ab, kampfangebote,
+    waffenlose_stilboni, Erstellungsschritt, Erstellungsvorgaben, Regelenginefehler,
     VerworfeneFolgeentscheidung, EIGENSCHAFTSSUMME_MAXIMUM, EIGENSCHAFT_BASIS_MAXIMUM,
     EIGENSCHAFT_BASIS_MINIMUM,
 };
@@ -99,8 +110,44 @@ pub fn wende_wizardaenderung_an(
     let schritt = aenderung.erstellungsschritt();
     let mut bearbeitet = entwurf.clone();
     wende_rohe_aenderung_an(&mut bearbeitet, paket, aenderung)?;
-    let abgleich = gleiche_heldenentwurf_nach_aenderung_ab(&bearbeitet, paket, schritt)
+    if schritt == Erstellungsschritt::Profession {
+        ausbildungszeit::pruefe_tierwechsel(entwurf, &bearbeitet, paket)?;
+    }
+    let mut abgleich = gleiche_heldenentwurf_nach_aenderung_ab(&bearbeitet, paket, schritt)
         .map_err(enginefehler)?;
+    let mut entfallen =
+        magische_kaeufe::entferne_entfallene(&mut bearbeitet, &abgleich.heldenentwurf);
+    entfallen.extend(talentgrenzen::entferne_entfallene(
+        &mut bearbeitet,
+        &abgleich.heldenentwurf,
+        paket,
+    ));
+    entfallen.extend(ritualkenntnis::entferne_entfallene(
+        entwurf,
+        &mut bearbeitet,
+        &abgleich.heldenentwurf,
+        paket,
+    ));
+    entfallen.extend(spezialisierung::entferne_entfallene(
+        entwurf,
+        &mut bearbeitet,
+        &abgleich.heldenentwurf,
+        paket,
+    ));
+    entfallen.extend(lehrsteigerungen::entferne_entfallene(
+        entwurf,
+        &mut bearbeitet,
+        &abgleich.heldenentwurf,
+        paket,
+    ));
+    if !entfallen.is_empty() {
+        abgleich = gleiche_heldenentwurf_nach_aenderung_ab(&bearbeitet, paket, schritt)
+            .map_err(enginefehler)?;
+        abgleich.verworfene_folgeentscheidungen.extend(entfallen);
+    }
+    abgleich
+        .verworfene_folgeentscheidungen
+        .extend(ausbildungszeit::verluste(entwurf, &bearbeitet));
     let geaendert = abgleich.heldenentwurf != *entwurf;
     Ok(WizardAnwendungsergebnis {
         heldenentwurf: abgleich.heldenentwurf,
@@ -109,13 +156,66 @@ pub fn wende_wizardaenderung_an(
     })
 }
 
+fn stelle_ap_konto_bereit(held: &mut Heldenentwurf) {
+    held.ap_konto.get_or_insert_with(|| Punktekonto {
+        waehrung: Waehrung::Ap,
+        startwert: 0,
+        buchungen: Vec::new(),
+        saldo: 0,
+    });
+}
+
+fn setze_alter(
+    held: &mut Heldenentwurf,
+    paket: &Regelpaket,
+    alterswahl: Alterswahl,
+) -> Result<(), WizardAenderungsfehler> {
+    let gruppen_id = altersgruppen_id(held, paket).ok_or_else(|| {
+        eingabefehler(
+            "Für die gewählte Rasse fehlt die Altersgruppe.",
+            "/alter/grundgruppe",
+        )
+    })?;
+    let gruppe = &paket.kataloge.altersgrundgruppe[&gruppen_id];
+    if let Alterswahl::Gewuerfelt { ergebnisse } = &alterswahl {
+        pruefe_wuerfe(
+            ergebnisse,
+            gruppe.zufallsformel.anzahl as usize,
+            gruppe.zufallsformel.seiten,
+            "/alter/wahl/ergebnisse",
+        )?;
+    }
+    stelle_ap_konto_bereit(held);
+    held.talente.get_or_insert_with(BTreeMap::new);
+    held.alter = Some(Alterszustand {
+        grundgruppe: referenz(paket, Katalogart::Altersgrundgruppe, gruppen_id.as_str())?,
+        minimum: Fachzahl::neu(gruppe.minimum).expect("Schema garantiert endliche Zahl"),
+        maximum: Fachzahl::neu(gruppe.maximum).expect("Schema garantiert endliche Zahl"),
+        zufallsformel: formeltext(&gruppe.zufallsformel),
+        wahl: alterswahl,
+        modifikatoren: Vec::new(),
+        endalter: Fachzahl::neu(0.0).expect("endlich"),
+    });
+    Ok(())
+}
+
 fn wende_rohe_aenderung_an(
     held: &mut Heldenentwurf,
     paket: &Regelpaket,
     aenderung: WizardAenderungDto,
 ) -> Result<(), WizardAenderungsfehler> {
     match aenderung {
-        WizardAenderungDto::Paketauswahl { auswahl } => katalog::anwenden(held, paket, auswahl)?,
+        WizardAenderungDto::Paketauswahl { auswahl } => {
+            let wechsel =
+                auswahl.bereich == heldenprogramm_contracts::WizardPaketbereich::Profession;
+            katalog::anwenden(held, paket, auswahl)?;
+            if wechsel {
+                ausbildungszeit::entferne_fremde_zeit(held, paket);
+            }
+        }
+        WizardAenderungDto::Professionszeit { auswahl, zeit } => {
+            ausbildungszeit::anwenden(held, paket, auswahl, zeit)?;
+        }
         WizardAenderungDto::Konzept {
             rolle,
             notizen,
@@ -222,6 +322,7 @@ fn wende_rohe_aenderung_an(
             auswahlen
                 .paketwahlen
                 .push(heldenprogramm_domain::Paketwahl {
+                    sonderfertigkeitsvariante: None,
                     ursprung: referenz(paket, Katalogart::Kultur, KULTUR_ID)?,
                     wahlgruppen_id: katalog_id(KULTURWAHL_ID),
                     gewaehlt: vec![referenz(
@@ -238,6 +339,7 @@ fn wende_rohe_aenderung_an(
             auswahlen.profession = Some(referenz(paket, Katalogart::Profession, PROFESSION_ID)?);
             auswahlen.professionsvarianten.clear();
             auswahlen.weitere_professionen.clear();
+            ausbildungszeit::entferne_fremde_zeit(held, paket);
         }
         WizardAenderungDto::EigenschaftenUndSozialstatus {
             basiswerte,
@@ -285,7 +387,15 @@ fn wende_rohe_aenderung_an(
             punkte_nachteile,
             besonderer_besitz_stufe,
             sprachbegabung,
+            freie_merkmale,
+            ersatzverbilligungen,
         } => {
+            if paket.manifest.schema_version.wert() >= 44 && gebildet.is_some_and(|wert| wert > 5) {
+                return Err(eingabefehler(
+                    "Gebildet erlaubt höchstens 5 GP.",
+                    "/vorteile/gebildet",
+                ));
+            }
             if gebildet.is_some_and(|wert| wert <= 0) {
                 return Err(eingabefehler(
                     "Gebildet benötigt einen positiven GP-Wert.",
@@ -350,39 +460,45 @@ fn wende_rohe_aenderung_an(
                 }
             }
             held.nachteile.get_or_insert_with(Vec::new);
+            if let Some(eingabe) = freie_merkmale {
+                freie_merkmale::setzen(held, paket, eingabe)?;
+            }
+            if let Some(wahlen) = ersatzverbilligungen {
+                ersatzverbilligung::setze_wahlen(held, paket, wahlen)?;
+            }
         }
         WizardAenderungDto::StartApFertigkeitenZauberUndAlter { alterswahl } => {
-            let gruppen_id = altersgruppen_id(held, paket).ok_or_else(|| {
-                eingabefehler(
-                    "Für die gewählte Rasse fehlt die Altersgruppe.",
-                    "/alter/grundgruppe",
-                )
-            })?;
-            let gruppe = &paket.kataloge.altersgrundgruppe[&gruppen_id];
-            if let Alterswahl::Gewuerfelt { ergebnisse } = &alterswahl {
-                pruefe_wuerfe(
-                    ergebnisse,
-                    gruppe.zufallsformel.anzahl as usize,
-                    gruppe.zufallsformel.seiten,
-                    "/alter/wahl/ergebnisse",
-                )?;
-            }
-            held.ap_konto = Some(Punktekonto {
-                waehrung: Waehrung::Ap,
-                startwert: 0,
-                buchungen: Vec::new(),
-                saldo: 0,
-            });
-            held.talente = Some(BTreeMap::new());
-            held.alter = Some(Alterszustand {
-                grundgruppe: referenz(paket, Katalogart::Altersgrundgruppe, gruppen_id.as_str())?,
-                minimum: Fachzahl::neu(gruppe.minimum).expect("Schema garantiert endliche Zahl"),
-                maximum: Fachzahl::neu(gruppe.maximum).expect("Schema garantiert endliche Zahl"),
-                zufallsformel: formeltext(&gruppe.zufallsformel),
-                wahl: alterswahl,
-                modifikatoren: Vec::new(),
-                endalter: Fachzahl::neu(0.0).expect("endlich"),
-            });
+            setze_alter(held, paket, alterswahl)?
+        }
+        WizardAenderungDto::TiergestaltenSteigern { alterswahl, ziele } => {
+            tiergestalten::setzen(held, paket, ziele)?;
+            setze_alter(held, paket, alterswahl)?;
+        }
+        WizardAenderungDto::LehrzauberSteigern { alterswahl, ziele } => {
+            lehrsteigerungen::setzen(held, paket, ziele)?;
+            setze_alter(held, paket, alterswahl)?;
+        }
+        WizardAenderungDto::TalentwerteSteigern { alterswahl, ziele } => {
+            setze_alter(held, paket, alterswahl)?;
+            talentgrenzen::setzen(held, paket, ziele)?;
+        }
+        WizardAenderungDto::RitualkenntnisSteigern {
+            alterswahl,
+            talent,
+            erwartet,
+            ziel,
+        } => {
+            setze_alter(held, paket, alterswahl)?;
+            ritualkenntnis::setzen(held, paket, talent, erwartet, ziel)?;
+        }
+        WizardAenderungDto::SpezialisierungSteigern {
+            alterswahl,
+            talent,
+            variante,
+            steigern,
+        } => {
+            setze_alter(held, paket, alterswahl)?;
+            spezialisierung::setzen(held, paket, talent, variante, steigern)?;
         }
         WizardAenderungDto::AbgeleiteteWerte => {
             held.abgeleitete_werte = Some(leere_abgeleitete_werte());
@@ -457,7 +573,11 @@ fn wende_rohe_aenderung_an(
                 aussehen: normalisiere_optional(aussehen),
                 hintergrund: normalisiere_optional(hintergrund),
                 motivation: normalisiere_optional(motivation),
-                zwanzig_fragen: BTreeMap::new(),
+                zwanzig_fragen: held
+                    .biografie
+                    .take()
+                    .map(|b| b.zwanzig_fragen)
+                    .unwrap_or_default(),
             });
         }
     }
@@ -499,6 +619,7 @@ pub fn projiziere_wizard(
         .iter()
         .map(|(schritt, _)| *schritt)
         .find(|schritt| !ist_schritt_vollstaendig(entwurf, *schritt));
+    let vorgaben = erstellungsvorgaben(entwurf, paket);
     let schritte = SCHRITTE
         .iter()
         .enumerate()
@@ -541,7 +662,7 @@ pub fn projiziere_wizard(
                 blockierende_anzahl,
                 warnungen_anzahl,
                 hinweise_anzahl,
-                formular: formular(entwurf, paket, *schritt),
+                formular: schrittformular(entwurf, paket, *schritt, &vorgaben),
             }
         })
         .collect();
@@ -557,25 +678,29 @@ pub fn projiziere_wizard(
     }
 }
 
+#[cfg(test)]
 fn formular(
     held: &Heldenentwurf,
     paket: &Regelpaket,
     schritt: Erstellungsschritt,
 ) -> WizardFormularDto {
-    let bereich = match schritt {
-        Erstellungsschritt::Rasse => Some(heldenprogramm_contracts::WizardPaketbereich::Rasse),
-        Erstellungsschritt::Kultur => Some(heldenprogramm_contracts::WizardPaketbereich::Kultur),
-        Erstellungsschritt::Profession => {
-            Some(heldenprogramm_contracts::WizardPaketbereich::Profession)
-        }
-        _ => None,
+    schrittformular(held, paket, schritt, &erstellungsvorgaben(held, paket))
+}
+
+fn schrittformular(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    schritt: Erstellungsschritt,
+    vorgaben: &Erstellungsvorgaben,
+) -> WizardFormularDto {
+    use heldenprogramm_contracts::WizardPaketbereich;
+    let paketauswahl = |bereich| WizardFormularDto::Paketauswahl {
+        formular: Box::new(katalog::paketformular(held, paket, bereich, vorgaben)),
     };
-    if let Some(bereich) = bereich {
-        return WizardFormularDto::Paketauswahl {
-            formular: Box::new(katalog::formular(held, paket, bereich)),
-        };
-    }
     match schritt {
+        Erstellungsschritt::Rasse => paketauswahl(WizardPaketbereich::Rasse),
+        Erstellungsschritt::Kultur => paketauswahl(WizardPaketbereich::Kultur),
+        Erstellungsschritt::Profession => paketauswahl(WizardPaketbereich::Profession),
         Erstellungsschritt::Konzept => WizardFormularDto::Konzept {
             rolle: held
                 .konzept
@@ -585,89 +710,13 @@ fn formular(
             notizen: held.konzept.as_ref().and_then(|wert| wert.notizen.clone()),
             geschlecht: held.geschlecht,
         },
-        Erstellungsschritt::Rasse => {
-            let rasse = &paket.kataloge.rasse[&katalog_id(RASSE_ID)];
-            let wuerfe = rasse
-                .aussehen
-                .wuerfeltabellen
-                .iter()
-                .map(|tabelle| {
-                    wurfanforderung(
-                        &tabelle.id,
-                        wurftitel(tabelle.id.as_str()),
-                        &tabelle.wurf,
-                        tabelle.anzahl_wuerfe,
-                        aktuelle_wuerfe(held, tabelle.id.as_str()),
-                    )
-                })
-                .chain(std::iter::once(wurfanforderung(
-                    &katalog_id(GROESSE_ID),
-                    "Größe".to_owned(),
-                    &rasse.aussehen.groesse.wurf,
-                    1,
-                    aktuelle_wuerfe(held, GROESSE_ID),
-                )))
-                .collect();
-            WizardFormularDto::Rasse {
-                option: option(paket, Katalogart::Rasse, RASSE_ID),
-                ausgewaehlt: auswahl_id(held, Katalogart::Rasse) == Some(RASSE_ID),
-                wuerfe,
-            }
-        }
-        Erstellungsschritt::Kultur => {
-            let kultur = &paket.kataloge.kultur[&katalog_id(KULTUR_ID)];
-            let gruppe = kultur
-                .talentwerte
-                .iter()
-                .find_map(|wert| match wert {
-                    heldenprogramm_rule_data::WertOderWahlgruppe::Wahl { gruppe }
-                        if gruppe.id.as_str() == KULTURWAHL_ID =>
-                    {
-                        Some(gruppe)
-                    }
-                    _ => None,
-                })
-                .expect("Unterstützungsprofil wurde geprüft");
-            let fernkampf_optionen = gruppe
-                .optionen
-                .iter()
-                .filter_map(|referenz| match referenz {
-                    heldenprogramm_rule_data::RegeldatenKatalogreferenz::Aufgeloest {
-                        katalogart: Katalogart::Fertigkeit,
-                        id,
-                    } => Some(option(paket, Katalogart::Fertigkeit, id.as_str())),
-                    _ => None,
-                })
-                .collect();
-            let gewaehlte_fertigkeit = held
-                .auswahlen
-                .as_ref()
-                .and_then(|auswahlen| {
-                    auswahlen.paketwahlen.iter().find(|wahl| {
-                        referenz_id(&wahl.ursprung) == Some(KULTUR_ID)
-                            && wahl.wahlgruppen_id.as_str() == KULTURWAHL_ID
-                    })
-                })
-                .and_then(|wahl| wahl.gewaehlt.first())
-                .and_then(|referenz| referenz_id(referenz))
-                .map(katalog_id);
-            WizardFormularDto::Kultur {
-                option: option(paket, Katalogart::Kultur, KULTUR_ID),
-                ausgewaehlt: auswahl_id(held, Katalogart::Kultur) == Some(KULTUR_ID),
-                wahlgruppen_id: katalog_id(KULTURWAHL_ID),
-                fernkampf_optionen,
-                gewaehlte_fertigkeit,
-            }
-        }
-        Erstellungsschritt::Profession => WizardFormularDto::Profession {
-            option: option(paket, Katalogart::Profession, PROFESSION_ID),
-            ausgewaehlt: auswahl_id(held, Katalogart::Profession) == Some(PROFESSION_ID),
-        },
         Erstellungsschritt::EigenschaftenUndSozialstatus => {
-            let (minimum, maximum) =
-                heldenprogramm_rule_engine::sozialstatusrahmen(held, paket).unwrap_or((0, 0));
+            let (minimum, maximum) = vorgaben.sozialstatus.as_ref().copied().unwrap_or((0, 0));
             WizardFormularDto::EigenschaftenUndSozialstatus {
-                basiswerte: heldenprogramm_rule_engine::eigenschaftsstartwerte(held, paket)
+                basiswerte: vorgaben
+                    .eigenschaften
+                    .as_ref()
+                    .cloned()
                     .unwrap_or_else(|_| {
                         alle_eigenschaften()
                             .into_iter()
@@ -708,6 +757,12 @@ fn formular(
                     }
                 })
             });
+            let merkmalsangebot = merkmalsangebot::formular(
+                held,
+                paket,
+                vorgaben.ohne_freigaben.as_deref().unwrap_or_default(),
+            )
+            .map(Box::new);
             WizardFormularDto::VorNachteileUndSonderfertigkeiten {
                 veteran,
                 gebildet,
@@ -747,10 +802,17 @@ fn formular(
                             eigene_punkte_maximum: (i32::from(b.maximum) - automatisch).max(0),
                         }
                     })
+                    .filter(|m| {
+                        m.eigene_punkte > 0
+                            || !merkmalsangebot.as_ref().is_some_and(|angebot| {
+                                angebot.ausgeschlossen.iter().any(|a| a.id == m.option.id)
+                            })
+                    })
                     .collect(),
                 besitzvorteil: besitz::vorteilformular(held, paket).map(Box::new),
-                merkmalsangebot: merkmalsangebot::formular(held, paket).map(Box::new),
+                merkmalsangebot,
                 paketvergaben: paketvergaben::formular(held, paket).map(Box::new),
+                ersatzverbilligungen: ersatzverbilligung::formular(held, paket),
             }
         }
         Erstellungsschritt::StartApFertigkeitenZauberUndAlter => {
@@ -767,9 +829,14 @@ fn formular(
                 })
                 .unwrap_or_default();
             WizardFormularDto::StartApFertigkeitenZauberUndAlter {
+                tiergestalten: tiergestalten::formular(held, paket),
+                ritualkenntnis: ritualkenntnis::formular(held, paket),
+                talentgrenzen: talentgrenzen::formular(held, paket),
+                spezialisierungen: spezialisierung::formular(held, paket),
                 grundgruppe: option(paket, Katalogart::Altersgrundgruppe, gruppen_id.as_str()),
                 minimum: gruppe.minimum.round() as i32,
-                maximum: gruppe.maximum.round() as i32,
+                maximum: (!gruppe.freies_alter_ohne_obergrenze)
+                    .then(|| gruppe.maximum.round() as i32),
                 wurf: wurfanforderung(
                     &katalog_id("startalter"),
                     "Startalter".to_owned(),
@@ -783,19 +850,26 @@ fn formular(
         Erstellungsschritt::AbgeleiteteWerte => WizardFormularDto::AbgeleiteteWerte {
             berechnet: held.abgeleitete_werte.is_some(),
         },
-        Erstellungsschritt::Kampfwerte => WizardFormularDto::Kampfwerte {
-            bestaetigt: held.kampfwerte.is_some(),
-            angebote: kampfangebote(held, paket)
-                .into_iter()
-                .filter_map(|werte| {
-                    let id = referenz_id(&werte.talent)?;
-                    Some(WizardKampfangebotDto {
-                        talent: option(paket, Katalogart::Fertigkeit, id),
-                        werte,
+        Erstellungsschritt::Kampfwerte => {
+            let stilboni = waffenlose_stilboni(held, paket);
+            WizardFormularDto::Kampfwerte {
+                bestaetigt: held.kampfwerte.is_some(),
+                angebote: kampfangebote(held, paket)
+                    .into_iter()
+                    .filter_map(|werte| {
+                        let id = referenz_id(&werte.talent)?;
+                        Some(WizardKampfangebotDto {
+                            talent: option(paket, Katalogart::Fertigkeit, id),
+                            stilbonus: stilboni
+                                .get(&katalog_id(id))
+                                .filter(|bonus| **bonus != (0, 0))
+                                .map(|&(attacke, parade)| WizardStilbonusDto { attacke, parade }),
+                            werte,
+                        })
                     })
-                })
-                .collect(),
-        },
+                    .collect(),
+            }
+        }
         Erstellungsschritt::Ausruestung => WizardFormularDto::Ausruestung {
             bestaetigt: held.ausruestung.is_some(),
             grundausruestung: held
@@ -807,7 +881,11 @@ fn formular(
                     anzahl,
                 })
                 .collect(),
-            besitzwahl: besitz::wahlformular(held, paket),
+            besitzwahl: besitz::wahlformular(
+                held,
+                paket,
+                vorgaben.ohne_freigaben.as_deref().unwrap_or_default(),
+            ),
         },
         Erstellungsschritt::Persoenlichkeit => WizardFormularDto::Persoenlichkeit {
             name: held
@@ -971,19 +1049,6 @@ fn wurfanforderung(
     }
 }
 
-fn aktuelle_wuerfe(held: &Heldenentwurf, id: &str) -> Vec<u16> {
-    held.aussehen
-        .as_ref()
-        .and_then(|aussehen| {
-            aussehen
-                .wuerfe
-                .iter()
-                .find(|wurf| wurf.tabelle_id.as_str() == id)
-        })
-        .map(|wurf| wurf.ergebnisse.clone())
-        .unwrap_or_default()
-}
-
 fn pruefe_wuerfe(
     ergebnisse: &[u16],
     anzahl: usize,
@@ -1031,17 +1096,6 @@ fn referenz_id(referenz: &Katalogreferenz) -> Option<&str> {
         Katalogreferenz::Aufgeloest { id, .. } => Some(id.as_str()),
         Katalogreferenz::Ausstehend { .. } => None,
     }
-}
-
-fn auswahl_id(held: &Heldenentwurf, art: Katalogart) -> Option<&str> {
-    let auswahlen = held.auswahlen.as_ref()?;
-    let referenz = match art {
-        Katalogart::Rasse => auswahlen.rasse.as_ref(),
-        Katalogart::Kultur => auswahlen.kultur.as_ref(),
-        Katalogart::Profession => auswahlen.profession.as_ref(),
-        _ => None,
-    }?;
-    referenz_id(referenz)
 }
 
 fn hat_merkmal(held: &Heldenentwurf, id: &str) -> bool {
@@ -1172,14 +1226,6 @@ fn ordne_regel_id_zu(regel_id: &str) -> Erstellungsschritt {
     }
 }
 
-fn wurftitel(id: &str) -> String {
-    match id {
-        "haarfarbe" => "Haarfarbe".to_owned(),
-        "augenfarbe" => "Augenfarbe".to_owned(),
-        _ => id.replace('-', " "),
-    }
-}
-
 fn referenzpfad_fehler(
     meldung: impl Into<String>,
     pfad: impl Into<String>,
@@ -1299,6 +1345,103 @@ mod tests {
     }
 
     #[test]
+    fn namenswechsel_erhaelt_antworten_nach_dateirundlauf() {
+        use heldenprogramm_contracts::{lade_heldendatei, serialisiere_heldendatei, Heldendatei};
+        let (paket, mut held) = kampfformular_testfall();
+        let antworten = BTreeMap::from([("frage".to_owned(), "Antwort".to_owned())]);
+        held.biografie = Some(Biografie {
+            name: "Vorher".into(),
+            aussehen: None,
+            hintergrund: None,
+            motivation: None,
+            zwanzig_fragen: antworten.clone(),
+        });
+        let datei = Heldendatei::neu(held, &paket.manifest).unwrap();
+        let geladen = lade_heldendatei(&serialisiere_heldendatei(&datei).unwrap()).unwrap();
+        let neu = wende_wizardaenderung_an(
+            geladen.dokument.heldenentwurf().unwrap(),
+            &paket,
+            WizardAenderungDto::Persoenlichkeit {
+                name: "Nachher".into(),
+                aussehen: None,
+                hintergrund: None,
+                motivation: None,
+            },
+        )
+        .unwrap();
+        let bio = neu.heldenentwurf.biografie.unwrap();
+        assert_eq!(bio.name, "Nachher");
+        assert_eq!(bio.zwanzig_fragen, antworten);
+    }
+
+    #[test]
+    fn alterswechsel_erhaelt_steigerung_und_eigene_ap_buchung() {
+        use heldenprogramm_domain::{
+            Auswahlen, Buchung, BuchungsId, Steigerung, Steigerungsgrund, UrsprungId, Zahlungsart,
+        };
+        use heldenprogramm_rule_data::RegeldatenKatalogreferenz;
+        let (mut paket, mut held) = kampfformular_testfall();
+        paket
+            .kataloge
+            .rasse
+            .get_mut(&katalog_id("neutrale-rasse"))
+            .unwrap()
+            .altersgrundgruppe = Some(RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Altersgrundgruppe,
+            id: katalog_id("neutrale-altersgrundgruppe"),
+        });
+        held.auswahlen = Some(Auswahlen {
+            rasse: Some(referenz(&paket, Katalogart::Rasse, "neutrale-rasse").unwrap()),
+            ..Default::default()
+        });
+        let id = katalog_id("neutrales-talent");
+        let quelle = paket.referenzindex.fertigkeit[&id].quelle.clone();
+        held.talente
+            .as_mut()
+            .unwrap()
+            .get_mut(&id)
+            .unwrap()
+            .steigerungen
+            .push(Steigerung {
+                von: Some(0),
+                auf: 1,
+                ap_kosten: 0,
+                grund: Steigerungsgrund::Wertsteigerung,
+                quelle: quelle.clone(),
+            });
+        held.ap_konto = Some(Punktekonto {
+            waehrung: Waehrung::Ap,
+            startwert: 0,
+            saldo: 0,
+            buchungen: vec![Buchung {
+                id: BuchungsId::neu("eigene-buchung").unwrap(),
+                betrag: -1,
+                kategorie: "talent".into(),
+                ursprung_id: UrsprungId::neu("eingabe").unwrap(),
+                zahlungsart: Zahlungsart::Gewaehlt,
+                quelle,
+                zweckbindung: None,
+            }],
+        });
+        let vorher = heldenprogramm_rule_engine::werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert_eq!(vorher.talente.as_ref().unwrap()[&id].steigerungen.len(), 1);
+        let neu = wende_wizardaenderung_an(
+            &vorher,
+            &paket,
+            WizardAenderungDto::StartApFertigkeitenZauberUndAlter {
+                alterswahl: Alterswahl::Frei {
+                    alter: Fachzahl::neu(17.0).unwrap(),
+                },
+            },
+        )
+        .unwrap()
+        .heldenentwurf;
+        assert_eq!(neu.talente, vorher.talente);
+        assert_eq!(neu.ap_konto, vorher.ap_konto);
+        assert!(neu.alter.is_some());
+    }
+
+    #[test]
     fn kampfformular_erhaelt_anteile_ohne_stille_positive_vorauswahl() {
         let (paket, mut held) = kampfformular_testfall();
         let WizardFormularDto::Kampfwerte { angebote, .. } =
@@ -1307,6 +1450,11 @@ mod tests {
             panic!("Kampfwerte erwartet")
         };
         assert_eq!(angebote.len(), 1);
+        assert!(angebote[0].stilbonus.is_none());
+        assert!(serde_json::to_value(&angebote[0])
+            .unwrap()
+            .get("stilbonus")
+            .is_none());
         assert_eq!(
             (angebote[0].werte.at_anteil, angebote[0].werte.pa_anteil),
             (None, None)
@@ -1334,6 +1482,95 @@ mod tests {
             (angebote[0].werte.at_anteil, angebote[0].werte.pa_anteil),
             (Some(2), Some(1))
         );
+    }
+
+    #[test]
+    fn kampfformular_projeziert_stilboni_ohne_unbekannte_endwerte_zu_erfinden() {
+        use heldenprogramm_domain::{
+            Sonderfertigkeitsherkunft, Sonderfertigkeitszustand, Verbreitung, Zahlungswaehrung,
+        };
+        use heldenprogramm_rule_data::{
+            Fertigkeitseintrag, Kampftalentart, RegeldatenKatalogreferenz, Schemaversion,
+            Sonderfertigkeitswirkung, Talentprobe,
+        };
+        let (mut paket, mut held) = kampfformular_testfall();
+        paket.manifest.schema_version = Schemaversion::V28;
+        if let Fertigkeitseintrag::Talent { probe, .. } = paket
+            .kataloge
+            .fertigkeit
+            .get_mut(&katalog_id("neutrales-talent"))
+            .unwrap()
+        {
+            *probe = Talentprobe::Kampftechnik {
+                kampfart: Kampftalentart::WaffenloserKampf,
+            };
+        }
+        let sf = paket
+            .kataloge
+            .sonderfertigkeit
+            .get_mut(&katalog_id("neutrale-sonderfertigkeit"))
+            .unwrap();
+        sf.voraussetzungen.clear();
+        sf.wirkungen = vec![Sonderfertigkeitswirkung::WaffenloserStilbonus {
+            talent: RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Fertigkeit,
+                id: katalog_id("neutrales-talent"),
+            },
+            attacke: 1,
+            parade: 1,
+        }];
+        paket
+            .referenzindex
+            .sonderfertigkeit
+            .get_mut(&katalog_id("neutrale-sonderfertigkeit"))
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V28);
+        held.sonderfertigkeiten.push(Sonderfertigkeitszustand {
+            instanz_id: InstanzId::neu("neutraler-stil").unwrap(),
+            katalog: referenz(
+                &paket,
+                Katalogart::Sonderfertigkeit,
+                "neutrale-sonderfertigkeit",
+            )
+            .unwrap(),
+            variante: None,
+            freie_auspraegung: None,
+            lernbeleg: None,
+            herkunft: Sonderfertigkeitsherkunft::Gekauft,
+            zahlungswaehrung: Zahlungswaehrung::Ap,
+            listenpreis_ap: None,
+            rabattquellen: vec![],
+            effektive_ap_kosten: 0,
+            effektive_gp_kosten: None,
+            verbreitung: Verbreitung::Fest(4),
+            voraussetzungen_erfuellt: true,
+            erworben: true,
+            einsetzbar: true,
+        });
+        let WizardFormularDto::Kampfwerte { angebote, .. } =
+            formular(&held, &paket, Erstellungsschritt::Kampfwerte)
+        else {
+            panic!("Kampfwerte erwartet")
+        };
+        assert_eq!(
+            angebote[0].stilbonus,
+            Some(WizardStilbonusDto {
+                attacke: 1,
+                parade: 1
+            })
+        );
+        assert_eq!(angebote[0].werte.talentwert, 3);
+        assert_eq!(
+            (angebote[0].werte.attacke, angebote[0].werte.parade),
+            (None, None)
+        );
+        held.sonderfertigkeiten[0].einsetzbar = false;
+        let WizardFormularDto::Kampfwerte { angebote, .. } =
+            formular(&held, &paket, Erstellungsschritt::Kampfwerte)
+        else {
+            panic!("Kampfwerte erwartet")
+        };
+        assert!(angebote[0].stilbonus.is_none());
     }
 
     #[test]
@@ -1516,6 +1753,8 @@ mod tests {
             (Schemaversion::V10, Some(Schemaversion::V7), true),
             (Schemaversion::V10, Some(Schemaversion::V10), false),
             (Schemaversion::V8, Some(Schemaversion::V7), true),
+            (Schemaversion::V25, Some(Schemaversion::V7), true),
+            (Schemaversion::V25, None, false),
         ] {
             paket.manifest.schema_version = container;
             paket
@@ -1580,6 +1819,133 @@ mod tests {
             id: katalog_id("fehlende-altersgruppe"),
         });
         assert_eq!(altersgruppen_id(&held, &paket), None);
+    }
+
+    #[test]
+    fn moderne_alterswahl_trennt_ueblichen_wurfbereich_von_freiem_alter() {
+        use heldenprogramm_rule_data::{RegeldatenKatalogreferenz, Schemaversion};
+        use heldenprogramm_rule_engine::werte_heldenentwurf_aus;
+
+        let mut paket: Regelpaket = serde_json::from_slice(include_bytes!(
+            "../../rule-engine/tests/fixtures/neutral.rulepack.json"
+        ))
+        .unwrap();
+        let gruppe = katalog_id("neutrale-altersgrundgruppe");
+        let rasse = katalog_id("neutrale-rasse");
+        let profession = katalog_id("neutrale-profession");
+        let mut held = Heldenentwurf::neu(
+            paket.manifest.regelversion.clone(),
+            heldenprogramm_domain::Regelprofil {
+                id: heldenprogramm_domain::RegelprofilId::neu("standard").unwrap(),
+                standardregeln_aktiv: true,
+                optionale_regeln: BTreeSet::new(),
+                spielleiterentscheidungen: BTreeSet::new(),
+            },
+        );
+        held.auswahlen = Some(heldenprogramm_domain::Auswahlen {
+            rasse: Some(referenz(&paket, Katalogart::Rasse, rasse.as_str()).unwrap()),
+            profession: Some(
+                referenz(&paket, Katalogart::Profession, profession.as_str()).unwrap(),
+            ),
+            ..Default::default()
+        });
+        paket
+            .kataloge
+            .rasse
+            .get_mut(&rasse)
+            .unwrap()
+            .altersgrundgruppe = Some(RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Altersgrundgruppe,
+            id: gruppe.clone(),
+        });
+        let altersgruppe = paket.kataloge.altersgrundgruppe.get_mut(&gruppe).unwrap();
+        altersgruppe.freies_alter_ohne_obergrenze = true;
+        altersgruppe.allgemeiner_professionsaufschlag_enthalten = true;
+        paket
+            .kataloge
+            .profession
+            .get_mut(&profession)
+            .unwrap()
+            .zeitaufwendig = true;
+        assert!(heldenprogramm_rule_data::pruefe_regeldaten(&paket)
+            .iter()
+            .any(|m| m.code.as_str() == "ALTERSGRUNDGRUPPE_SCHEMA_UNGUELTIG"));
+
+        paket.manifest.schema_version = Schemaversion::V25;
+        let index = paket
+            .referenzindex
+            .altersgrundgruppe
+            .get_mut(&gruppe)
+            .unwrap();
+        index.ursprungs_schema_version = Some(Schemaversion::V25);
+        let schritt = Erstellungsschritt::StartApFertigkeitenZauberUndAlter;
+        let WizardFormularDto::StartApFertigkeitenZauberUndAlter {
+            minimum,
+            maximum,
+            wurf,
+            ..
+        } = formular(&held, &paket, schritt)
+        else {
+            panic!("Altersformular erwartet");
+        };
+        assert_eq!((minimum, maximum), (16, None));
+        assert_eq!((wurf.anzahl, wurf.seiten, wurf.bonus), (1, 3, 15));
+
+        let anwenden = |paket: &Regelpaket, alterswahl| {
+            wende_wizardaenderung_an(
+                &held,
+                paket,
+                WizardAenderungDto::StartApFertigkeitenZauberUndAlter { alterswahl },
+            )
+        };
+        let frei = |alter| Alterswahl::Frei {
+            alter: Fachzahl::neu(alter).unwrap(),
+        };
+        let meldung = |held: &Heldenentwurf, code| {
+            held.pruefergebnisse.iter().any(|e| e.code.as_str() == code)
+        };
+        let spaet = anwenden(&paket, frei(31.0)).unwrap().heldenentwurf;
+        assert_eq!(spaet.alter.as_ref().unwrap().endalter.wert(), 34.0);
+        assert_eq!(spaet.alter.as_ref().unwrap().maximum.wert(), 18.0);
+        assert!(!meldung(&spaet, "STARTALTER_UEBER_MAXIMUM"));
+        let zu_jung = anwenden(&paket, frei(15.0)).unwrap().heldenentwurf;
+        assert!(meldung(&zu_jung, "STARTALTER_UNTER_MINIMUM"));
+        let gewuerfelt = |ergebnisse| Alterswahl::Gewuerfelt { ergebnisse };
+        let max_wurf = anwenden(&paket, gewuerfelt(vec![3])).unwrap().heldenentwurf;
+        assert_eq!(max_wurf.alter.as_ref().unwrap().endalter.wert(), 21.0);
+        for ergebnisse in [vec![], vec![0], vec![4], vec![1, 1]] {
+            assert!(anwenden(&paket, gewuerfelt(ergebnisse.clone())).is_err());
+            let mut roh = max_wurf.clone();
+            roh.alter.as_mut().unwrap().wahl = gewuerfelt(ergebnisse);
+            let wert = werte_heldenentwurf_aus(&roh, &paket).unwrap();
+            assert!(meldung(&wert, "STARTALTER_WURF_UNGUELTIG"));
+        }
+
+        paket
+            .kataloge
+            .altersgrundgruppe
+            .get_mut(&gruppe)
+            .unwrap()
+            .freies_alter_ohne_obergrenze = false;
+        paket
+            .referenzindex
+            .altersgrundgruppe
+            .get_mut(&gruppe)
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V8);
+        assert!(matches!(
+            formular(&held, &paket, schritt),
+            WizardFormularDto::StartApFertigkeitenZauberUndAlter {
+                maximum: Some(18),
+                ..
+            }
+        ));
+        let spaet = anwenden(&paket, frei(31.0)).unwrap().heldenentwurf;
+        assert!(meldung(&spaet, "STARTALTER_UEBER_MAXIMUM"));
+        let mut roh = max_wurf;
+        roh.alter.as_mut().unwrap().wahl = gewuerfelt(vec![1, 1]);
+        let wert = werte_heldenentwurf_aus(&roh, &paket).unwrap();
+        assert!(!meldung(&wert, "STARTALTER_WURF_UNGUELTIG"));
     }
 
     #[test]

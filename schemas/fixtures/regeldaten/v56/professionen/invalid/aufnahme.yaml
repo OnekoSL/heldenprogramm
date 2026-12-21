@@ -1,0 +1,80 @@
+schema_version: 52
+katalogart: profession
+eintrag:
+  id: neutrale-profession
+  anzeig_name: Neutrale Profession
+  auswahlstatus: standard
+  gp_angabe: { art: fest, wert: 0 }
+  paketrolle: eigenstaendig
+  kostenart: gesamt
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  operationen:
+    - operation: referenz-hinzufuegen
+      ziel: nachteile
+      referenz: { status: aufgeloest, katalogart: merkmal, id: schulnachteil }
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz: []
+  magiepaket:
+    magiestatus: vollzauberer
+    asp_modifikation: null
+    repraesentation:
+      { status: aufgeloest, katalogart: repraesentation, id: gildenmagisch }
+    ritualkenntnis: null
+    merkmale: []
+    hauszauber: []
+    zauber:
+      - typ: wert
+        vergabe:
+          referenz:
+            { status: aufgeloest, katalogart: zauber, id: neutraler-zauber }
+          wert: { typ: ganzzahl, wert: 2 }
+    verbilligte_zauber: []
+    sonderfertigkeiten: []
+  historische_ausbildung:
+    regulaere_lehre:
+      aufnahme:
+        bekenntnis: ""
+        zusatzbindung: dem Orden
+        reisekleidung:
+          { status: aufgeloest, katalogart: ausruestung, id: kleidung }
+        reisegewand: { status: aufgeloest, katalogart: ausruestung, id: gewand }
+        bedingte_zauber:
+          - { status: aufgeloest, katalogart: zauber, id: besondere-formel }
+        lehrbedingung: Ruf und Verwendungszweck bestätigen.
+      verpflichtungen:
+        { status: aufgeloest, katalogart: merkmal, id: schulnachteil }
+      gegenueber: Neutrale Schule
+      weitere_zauber:
+        - { status: aufgeloest, katalogart: zauber, id: zweite-formel }
+      ausgeschlossen: []
+      bester_ruf:
+        - { status: aufgeloest, katalogart: zauber, id: seltene-formel }
+      ritualunterricht:
+        kenntnis: { status: aufgeloest, katalogart: fertigkeit, id: kenntnis }
+        leiteigenschaft: kl
+        ritual: { status: aufgeloest, katalogart: ritual, id: schulritual }
+        sonderfertigkeit:
+          { status: aufgeloest, katalogart: sonderfertigkeit, id: erwerb }
+    ab_bf: null
+    schliessung_bf: null
+    ereignis: Reguläre Lehre
+    hinweis: Neutrale Schule
+    uebliche_kulturen:
+      - { status: aufgeloest, katalogart: kulturvariante, id: neutrale-kultur }
+    lehrangebot:
+      repraesentation:
+        { status: aufgeloest, katalogart: repraesentation, id: gildenmagisch }
+      ab_verbreitung: 5
+      ausgeschlossen: []
+      gilde_ab_bf: null
+      gildenzauber: []
+      hinweis: Neutrales Angebot
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

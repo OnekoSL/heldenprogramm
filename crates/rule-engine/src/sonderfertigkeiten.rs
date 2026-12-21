@@ -2,6 +2,22 @@ use std::collections::BTreeSet;
 
 use super::*;
 
+pub(super) fn doppelte_lernkosten(h: &Heldenentwurf, p: &Regelpaket, sf: &KatalogId) -> bool {
+    p.manifest.schema_version.wert() >= 50
+        && h.nachteile
+            .iter()
+            .flatten()
+            .filter(|m| m.voraussetzungen_erfuellt)
+            .filter_map(|m| {
+                p.kataloge
+                    .merkmal
+                    .get(heldenreferenz_id(&m.katalog)?)?
+                    .doppelte_lernkosten()
+            })
+            .flatten()
+            .any(|r| regeldatenreferenz_id(r) == Some(sf))
+}
+
 /// Wirkungen für die Ausgabe und explizite Anwendungsabfragen. Kurzregeln
 /// bleiben beschreibend und werden nicht als ausgeführte Mechanik ausgegeben.
 #[derive(Debug, Clone, PartialEq)]
@@ -37,6 +53,12 @@ pub fn sonderfertigkeitswirkungen(
         .flat_map(|(id, variante, sf)| {
             sf.wirkungen
                 .iter()
+                .chain(
+                    sf.varianten
+                        .iter()
+                        .filter(move |v| Some(&v.id) == variante)
+                        .flat_map(|v| v.wirkungen.iter()),
+                )
                 .map(move |wirkung| AngewandteSonderfertigkeitswirkung {
                     sonderfertigkeit: id.clone(),
                     variante: variante.cloned(),
@@ -44,6 +66,32 @@ pub fn sonderfertigkeitswirkungen(
                 })
         })
         .collect()
+}
+
+/// Direkte Boni der erworbenen, einsetzbaren waffenlosen Stile. Der gemeinsame
+/// Höchstbonus gilt je Talent und getrennt für Attacke und Parade.
+pub fn waffenlose_stilboni(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+) -> BTreeMap<KatalogId, (i32, i32)> {
+    let mut boni = BTreeMap::new();
+    for wirkung in sonderfertigkeitswirkungen(held, paket) {
+        if let Sonderfertigkeitswirkung::WaffenloserStilbonus {
+            talent:
+                RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Fertigkeit,
+                    id,
+                },
+            attacke,
+            parade,
+        } = wirkung.wirkung
+        {
+            let bonus = boni.entry(id).or_insert((0, 0));
+            bonus.0 = (bonus.0 + i32::from(attacke)).min(2);
+            bonus.1 = (bonus.1 + i32::from(parade)).min(2);
+        }
+    }
+    boni
 }
 
 pub fn ausweichbonus(held: &Heldenentwurf, paket: &Regelpaket) -> i32 {
@@ -183,6 +231,7 @@ pub(super) fn auspraegung_genuegt(
         return definition.varianten.iter().any(|v| &v.id == id);
     }
     definition.freie_auspraegung.is_none()
+        && !definition.exklusive_variantenwahl
         && (definition.varianten.is_empty()
             || (definition.aufenthalt_monate.is_none()
                 && definition.kosten.erwerbsstaffel.is_none()))
@@ -246,12 +295,31 @@ pub(super) fn ist_einsetzbar(
     let gueltig = (|| {
         let id = heldenreferenz_id(&sf.katalog)?;
         let definition = paket.kataloge.sonderfertigkeit.get(id)?;
+        if definition.merkmalskenntnis.is_some()
+            && merkmalskenntnisse::hindernis(index, held, paket).is_some()
+        {
+            return Some(false);
+        }
+        if definition.magische_ausbildung.is_some()
+            && magische_ausbildung::hindernis(index, held, paket).is_some()
+        {
+            return Some(false);
+        }
         if !variantenreferenz_genuegt(sf, paket) {
             return Some(false);
         }
         let variante = sf.variante.as_ref().and_then(heldenreferenz_id);
         let profil = variante.and_then(|id| definition.varianten.iter().find(|v| &v.id == id));
         if !auspraegung_genuegt(sf, definition) {
+            return Some(false);
+        }
+        if definition.exklusive_variantenwahl
+            && held.sonderfertigkeiten.iter().any(|andere| {
+                andere.erworben
+                    && heldenreferenz_id(&andere.katalog) == Some(id)
+                    && andere.variante.as_ref().and_then(heldenreferenz_id) != variante
+            })
+        {
             return Some(false);
         }
         if !lernbeleg_genuegt(sf, definition) {

@@ -46,6 +46,8 @@ pub struct Block {
     pub widths: Vec<u8>,
     pub rows: Vec<Vec<String>>,
     pub writing: u8,
+    #[serde(default)]
+    pub drawing: bool,
 }
 fn table(title: &str, headers: &[&str], widths: &[u8], rows: Vec<Vec<String>>) -> Block {
     Block {
@@ -55,6 +57,7 @@ fn table(title: &str, headers: &[&str], widths: &[u8], rows: Vec<Vec<String>>) -
         widths: widths.to_vec(),
         rows,
         writing: 0,
+        drawing: false,
     }
 }
 fn writing(title: &str, paragraph: &str, lines: u8) -> Block {
@@ -65,6 +68,7 @@ fn writing(title: &str, paragraph: &str, lines: u8) -> Block {
         widths: vec![],
         rows: vec![],
         writing: lines,
+        drawing: false,
     }
 }
 fn section(title: &str) -> Abschnitt {
@@ -466,6 +470,20 @@ pub(crate) fn aufbauen_auswahl(
                 })
                 .collect(),
         ));
+        if d.schreibbereiche.iter().any(|id| id == "identitaet.bild") {
+            let title = "Bild / Zeichen / Wappen";
+            s.blocks.push(Block {
+                drawing: true,
+                ..writing(title, "", 0)
+            });
+            b.felder.push(Feldnachweis {
+                id: "identitaet.bild".into(),
+                zeile: "identitaet.bild".into(),
+                abschnitt: s.title.clone(),
+                status: "luecke".into(),
+                text: title.into(),
+            });
+        }
         sections.push(s);
     }
     if auswahl.contains(&Ausgabeabschnitt::Talente) {
@@ -516,6 +534,31 @@ pub(crate) fn aufbauen_auswahl(
             ));
             start = end;
         }
+        if let Some(zauber) = &d.zauber {
+            for (haus, titel) in [(true, "Hauszauber"), (false, "Weitere Zauber")] {
+                let rows = zauber
+                    .iter()
+                    .filter(|z| z.hauszauber == haus)
+                    .map(|z| {
+                        vec![
+                            b.field(&z.id, &z.name),
+                            b.field(&z.id, &z.repraesentation),
+                            b.field(&z.id, &z.probe),
+                            b.field(&z.id, &z.spalte),
+                            b.field(&z.id, &z.wert),
+                        ]
+                    })
+                    .collect::<Vec<_>>();
+                if !rows.is_empty() {
+                    s.blocks.push(table(
+                        titel,
+                        &["Zauber", "Repräsentation", "Probe", "Spalte", "ZfW"],
+                        &[38, 23, 22, 12, 10],
+                        rows,
+                    ));
+                }
+            }
+        }
         s.blocks.push(table(
             "Erworbene Sonderfertigkeiten",
             &["Bezeichnung / Variante", "Kategorie", "Einsetzbar"],
@@ -526,7 +569,15 @@ pub(crate) fn aufbauen_auswahl(
                 .map(|sf| {
                     let mut name = b.field(&sf.id, &sf.name);
                     if let Some(v) = &sf.variante {
-                        name.push_str(&format!("\n{}", b.field(&sf.id, v)));
+                        // Manche Katalognamen enthalten die gewählte Variante
+                        // bereits. Abweichende Werte und Hinweise bleiben sichtbar.
+                        let variante = b.field(&sf.id, v);
+                        if !matches!(v.wert, DruckwertDto::Bekannt { .. })
+                            || !name.ends_with(&format!(" ({variante})"))
+                        {
+                            name.push('\n');
+                            name.push_str(&variante);
+                        }
                     }
                     vec![
                         name,
