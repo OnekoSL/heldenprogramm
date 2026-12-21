@@ -4,42 +4,42 @@ Lokale, offline nutzbare Desktop-Anwendung zur regelkonformen Erstellung von
 DSA-4.1-Helden. Das Projekt startet Windows-first, hält den Fachkern aber
 plattformunabhängig.
 
-## Öffentliche Testversion für Windows
+## Öffentliche Test-Beta für Windows x64
 
-[Testversion v0.1.1 herunterladen](https://github.com/OnekoSL/heldenprogramm/releases/tag/v0.1.1)
-– wahlweise als Installer oder portables ZIP, jeweils mit Prüfsummen.
+**[Heldenprogramm v0.2.0-beta.1 auf GitHub](https://github.com/OnekoSL/heldenprogramm/releases/tag/v0.2.0-beta.1)**
 
-Die Testversion `0.1.1` enthält die aktualisierten Abhängigkeiten und das
-Regelpaket `0.2.0-alpha.34` mit Schema 23. Sie bietet lokale Heldendateien,
-lesenden HLD-Import, PDF-Ausgabe und die lokale MCP-Anbindung. Die vollständige
-fachliche Freigabe aller Rassen, Kulturen und Professionen steht weiterhin aus;
-der verfügbare Katalog ist keine Zusicherung vollständig geprüfter Erstellungswege.
-Das historische Release `v0.1.0` bleibt unverändert erhalten.
+- [Windows-Installer](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.1/Heldenprogramm_0.2.0-beta.1_x64-setup.exe) für die Offline-Installation ohne Administratorrechte
+- [Portables ZIP](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.1/Heldenprogramm-v0.2.0-beta.1-windows-x64-portable.zip) vollständig entpacken und `Heldenprogramm starten.bat` öffnen
+- [SHA-256-Prüfsummen](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.1/SHA256SUMS.txt) vor dem Start vergleichen. Beide Ausgaben sind unsigniert.
 
-Das Regelpaket ist enthalten; ein Zugriff auf das private Regelwerk-Repository
-ist nicht erforderlich. Installer und ZIP sind nicht digital signiert. Vor dem
-Start die SHA-256-Prüfsumme mit `SHA256SUMS.txt` auf der Release-Seite vergleichen.
-Das portable ZIP vollständig entpacken und `Heldenprogramm starten.bat` öffnen.
-Bitte mit Testhelden oder Kopien arbeiten.
+Beide Ausgaben enthalten das Regelpaket `0.2.0-alpha.112` mit Schema 78.
+Ein Zugriff auf das private Regelwerk-Repository ist nicht erforderlich.
+Die Beta unterstützt lokale Heldendateien, lesenden HLD-Import, PDF-Ausgabe
+und die lokale MCP-Anbindung.
+
+**Bitte mit Testhelden oder Kopien arbeiten.** Bestehende Heldendateien
+bleiben an ihre Paketversion und Prüfsumme gebunden. Bei Bedarf die passende
+ältere Ausgabe aufbewahren. [v0.1.1 mit Alpha.34](https://github.com/OnekoSL/heldenprogramm/releases/tag/v0.1.1)
+bleibt verfügbar.
 
 [Fehler melden](https://github.com/OnekoSL/heldenprogramm/issues/new/choose).
 Sicherheitsprobleme bitte über den vertraulichen Meldeweg in [SECURITY.md](SECURITY.md)
 melden. Keine privaten Heldendateien oder persönlichen Daten öffentlich anhängen.
-Die begrenzte Veröffentlichung ist in [ADR 0049](docs/adr/0049-testversion-0-1-1.md)
-dokumentiert; Quellen und interne Arbeitsdaten bleiben privat.
+[ADR 0049](docs/adr/0049-testversion-0-1-1.md) dokumentiert die Veröffentlichung
+von v0.1.1. Regelquellen und interne Arbeitsdaten bleiben privat.
 
 ## Projektstatus
 
-Die nächste Testausgabe `v0.2.0-beta.1` ist in Vorbereitung. Für den
-Windows-Build ist `0.2.0-alpha.112` mit Schema 78 vorgesehen. Die
-[Release-Hinweise](docs/release-0.2.0-beta.1.md) beschreiben den Testumfang
-und den Umgang mit vorhandenen Helden.
+In der öffentlichen Test-Beta `v0.2.0-beta.1` sind 55 von 725 Bestandsprofilen
+fachlich freigegeben, darunter 50 von 63 Magierprofilen. Weitere Profile sind
+auswählbar und können Lücken enthalten. Die
+[Release-Hinweise](docs/release-0.2.0-beta.1.md) beschreiben die Neuerungen
+und enthalten konkrete Testvorschläge.
 
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
 Regeldaten-Pipeline**, **M2 – Domänenkern**, **M3 – Heldenerstellung** und
 **M4 – Lokale Daten und Altimport** sowie **M5 – Private v0.1** sind
-abgeschlossen. Die Windows-Ausgabe `v0.1.1` wird nach ausdrücklicher
-Freigabe als öffentliche Testversion bereitgestellt. Die stabile Zielreihenfolge steht
+abgeschlossen. Die stabile Zielreihenfolge steht
 in [ROADMAP.md](ROADMAP.md), die operative Arbeitsliste in [TODO.md](TODO.md).
 
 Aktive Priorität ist `CORE-005`: die vollständige freie Auswahl von Rasse,
@@ -162,7 +162,6 @@ Der historische CORE-005-Referenzprüfstand verwendet den ausdrücklich gewählt
 Schreiner/Tischler und das separate Arbeitsregelpaket `0.2.0-alpha.9`.
 `Handwerker-Referenz starten.bat` startet diesen Prüfstand; der normale
 Entwicklungsstart und historische Paketbindungen bleiben davon getrennt.
-Die Testausgabe `0.1.1` bündelt das damalige Regelpaket `0.2.0-alpha.34`.
 Haupt-/Hilfstalente, Waffenwahl, Ortskenntnis und Aufenthaltsbelege sind
 explizite Eingaben. Die noch offene allgemeine RKP-Abnahme wird dadurch
 nicht ersetzt. Einzelheiten stehen in [ADR 0033](docs/adr/0033-handwerker-referenzpfad-und-schema-v11.md).
