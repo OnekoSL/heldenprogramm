@@ -7,9 +7,9 @@ import { checkResources } from "./pdf-resources.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mode = process.argv[2];
-const expectedVersion = "0.1.0";
+const expectedVersion = "0.1.1";
 const privateResource =
-  "apps/desktop/src-tauri/private-resources/dsa-4.1-wdh3-0.2.0-alpha.4.rulepack.json";
+  "apps/desktop/src-tauri/private-resources/dsa-4.1-wdh3-0.2.0-alpha.34.rulepack.json";
 const errors = [];
 
 if (!new Set(["versions", "boundary"]).has(mode)) {
@@ -131,8 +131,8 @@ if (mode === "versions") {
   }
   if (
     releaseConfig.bundle?.resources?.[
-      "private-resources/dsa-4.1-wdh3-0.2.0-alpha.4.rulepack.json"
-    ] !== "regeldaten/dsa-4.1-wdh3-0.2.0-alpha.4.rulepack.json"
+      "private-resources/dsa-4.1-wdh3-0.2.0-alpha.34.rulepack.json"
+    ] !== "regeldaten/dsa-4.1-wdh3-0.2.0-alpha.34.rulepack.json"
   ) {
     errors.push("Die private Regelpaket-Ressource ist nicht exakt festgelegt.");
   }

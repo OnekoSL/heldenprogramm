@@ -14,8 +14,15 @@ Die Ubuntu-Jobs für Dokumentation und Fachkonformität bleiben bei GitHub.
 | `regelwerk`      | `Conformance / ubuntu`   | `ubuntu-latest`                | 150 Minuten |
 
 Beide Windows-Runner tragen `self-hosted`, `Windows`, `X64` und
-`helden-windows`. Sie sind getrennt beim jeweiligen privaten Repository
-registriert. Fork-Pull-Requests führen keine lokalen Jobs aus.
+`helden-windows`. Sie sind getrennt beim jeweiligen Repository registriert;
+`heldenprogramm` ist öffentlich und `regelwerk` privat.
+Auf ausdrücklichen Wunsch bleiben beide Windows-Runner lokal.
+Im öffentlichen Repository müssen Workflow-Läufe aller externen Beitragenden
+serverseitig freigegeben werden. Vor einer Freigabe den gesamten Beitrag,
+einschließlich Workflow-Dateien, Installationsskripten und Abhängigkeiten prüfen.
+Der zusätzliche Fork-Filter im Workflow ist durch einen Pull Request veränderbar
+und stellt allein keine Sicherheitsgrenze dar. Ohne diese Prüfung keine externen
+Workflow-Läufe auf dem lokalen Rechner freigeben.
 Jeder Windows-Job begrenzt Cargo auf vier parallele Build-Aufgaben, damit
 gleichzeitige Builds den virtuellen Speicher des Rechners weniger belasten.
 Die Fachkonformität prüft weiterhin alle Fälle; die Windows-Abnahme führt
@@ -79,7 +86,7 @@ verknüpft. Die privaten Abnahme-Caches liegen weiterhin auf `J:`.
 
 Die private Abnahme besitzt eigene Caches für Code und Fachtests. Sie verwendet
 weiterhin genau den Code-SHA aus `regelwerk/qa/upstream-code.json` und den
-bestehenden GitHub-Leseschlüssel. Private Pakete und Heldendateien bleiben lokal;
+öffentlichen Code-Checkout ohne zusätzlichen Leseschlüssel. Private Pakete und Heldendateien bleiben lokal;
 der Workflow lädt keine Prüfartefakte hoch.
 
 ## Betrieb

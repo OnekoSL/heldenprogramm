@@ -423,6 +423,63 @@ fn hld_fehlermatrix_archivstruktur() {
 }
 
 #[test]
+fn hld_streaming_zip_mit_datendeskriptor_bleibt_importierbar() {
+    for kompression in [CompressionMethod::Stored, CompressionMethod::Deflated] {
+        let mut writer = ZipWriter::new_stream(Vec::new());
+        writer
+            .start_file(
+                "held.xml",
+                SimpleFileOptions::default().compression_method(kompression),
+            )
+            .unwrap();
+        writer
+            .write_all(b"<held key=\"neutral-streaming\"/>")
+            .unwrap();
+        let archiv = writer.finish().unwrap().into_inner();
+
+        // Streaming-Schreiber (etwa Java ZipOutputStream) setzen Bit 3 und
+        // liefern CRC und Größen erst hinter den Nutzdaten statt im lokalen Header.
+        assert_ne!(u16::from_le_bytes([archiv[6], archiv[7]]) & 0x0008, 0);
+        assert_eq!(&archiv[14..26], &[0; 12]);
+        let zentral = archiv
+            .windows(4)
+            .position(|bytes| bytes == 0x02014b50_u32.to_le_bytes())
+            .unwrap();
+        assert_eq!(
+            &archiv[zentral - 16..zentral - 12],
+            &0x08074b50_u32.to_le_bytes()
+        );
+        assert_eq!(
+            &archiv[zentral - 12..zentral],
+            &archiv[zentral + 16..zentral + 28]
+        );
+
+        let altbestand = importiere(&archiv, "held.xml");
+        assert_eq!(altbestand.herkunft.legacy_key, "neutral-streaming");
+    }
+}
+
+#[test]
+fn hld_widerspruechliche_zip_metadaten_werden_abgelehnt() {
+    let unveraendert = einzelarchiv(b"<held/>".to_vec());
+    analysiere_hld_archiv(&unveraendert).unwrap();
+
+    let mut anderer_name = unveraendert.clone();
+    anderer_name[30..38].copy_from_slice(b"pfad.xml");
+    let mut andere_kompression = unveraendert.clone();
+    setze_zip_u16(&mut andere_kompression, 0x04034b50, 8, 8);
+    let mut andere_pruefsumme = unveraendert;
+    andere_pruefsumme[14] ^= 1;
+
+    for archiv in [anderer_name, andere_kompression, andere_pruefsumme] {
+        assert_eq!(
+            analysiere_hld_archiv(&archiv).unwrap_err().code(),
+            "archiv-ungueltig"
+        );
+    }
+}
+
+#[test]
 fn hld_fehlermatrix_groessen_und_kompression() {
     let eintrag_zu_gross = einzelarchiv(vec![b'x'; MAX_XML_BYTES as usize + 1]);
     assert_eq!(

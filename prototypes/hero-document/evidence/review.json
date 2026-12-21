@@ -62,7 +62,7 @@
     },
     {
       "path": "apps/desktop/src-tauri/build.rs",
-      "sha256": "33f685898f609638b3ebc1da6007bbff61a05cbb66321fe86b019ddfc1864c17"
+      "sha256": "4c2b70f753d2057b39a94da29da7bdb3d504c6dafdaf9cb2ab9bf89627ac8acf"
     }
   ],
   "typst": {
@@ -72,5 +72,50 @@
   "webview": {
     "pdf_sha256": "cc50551127162d316df696796ced66ca1926635c40f5bd8a673c086546dcc83e",
     "reviewed_pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-  }
+  },
+  "build_revalidations": [
+    {
+      "date": "2026-12-06",
+      "source_commit": "d1f37fc2438b19eae626db08ef5f317ab94e011d",
+      "scope": "Windows manifest integration after the tauri-build 2.8 update; the original visual review and its date remain unchanged.",
+      "changed_source": {
+        "path": "apps/desktop/src-tauri/build.rs",
+        "previous_sha256": "33f685898f609638b3ebc1da6007bbff61a05cbb66321fe86b019ddfc1864c17",
+        "sha256": "4c2b70f753d2057b39a94da29da7bdb3d504c6dafdaf9cb2ab9bf89627ac8acf"
+      },
+      "examples": {
+        "built": ["document_pdf_probe", "document_renderer_probe"],
+        "embedded_manifest_resource_id": 1,
+        "common_controls_version": "6.0.0.0",
+        "common_controls_dependencies_per_example": 1
+      },
+      "typst": {
+        "pages": 12,
+        "passed": true,
+        "repeated_page_content": true,
+        "byte_equal_to_reviewed_pdf": true,
+        "pdf_sha256": "424077b16b4b5bb441608f03ba6073da9f9c2ef831808ea33c48a8b195fcf49d"
+      },
+      "tauri": {
+        "exit_code": 0,
+        "same_pdf": true,
+        "pdf_sha256": "424077b16b4b5bb441608f03ba6073da9f9c2ef831808ea33c48a8b195fcf49d"
+      },
+      "tauri_webview": {
+        "pages": 15,
+        "passed": true,
+        "repeated_page_content": true,
+        "byte_equal": false,
+        "reviewed_pdf_sha256": "cc50551127162d316df696796ced66ca1926635c40f5bd8a673c086546dcc83e",
+        "current_pdf_sha256": "e3395920567a437736bbebf7df458da38f5e2e02d3b05ceacc15e65505543434"
+      },
+      "doc003": {
+        "neutral_pdf_fixtures_passed": 9,
+        "tauri_same_pdf": true,
+        "reference_pdf_sha256": "dc9986ff40b4e261d2728e96ffd7aaec996358b13f7f24428cb5cda10846f4d8"
+      },
+      "method": "Validated the pinned inputs, fonts, Typst binary and WebView SDK files. Rendered DOC-001 twice directly, then ran the already-built document_renderer_probe executable without a Cargo or frontend build. check-pdfs.py confirmed identical text and pixel contents against the reviewed WebView output; Typst and the Tauri Typst output are byte-identical to the reviewed PDF. Both example executables contain exactly one Common Controls 6 manifest dependency. The separate DOC-003 PDF check also passed.",
+      "limits": "No new visual review or physical paper print is claimed. WebView PDF bytes differ while page text and pixels remain identical."
+    }
+  ]
 }

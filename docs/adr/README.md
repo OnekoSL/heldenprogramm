@@ -45,8 +45,11 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0045](0045-waffenlose-stilboni-und-variantenwirkungen.md) | akzeptiert | Variantenabhängige waffenlose Stilboni und gemeinsame AT-/PA-Berechnung      |
 | [0046](0046-kulturvarianten-talentwahlen.md)               | akzeptiert | Quellgebundene Talentwahlen aktiver Kulturvarianten mit Schema 29            |
 | [0047](0047-einzelbegabung-und-rassenvarianten.md)         | akzeptiert | Einzelbegabung und ersetzende Rassenvarianten mit Schema 30                  |
+| [0047](0047-oeffentliche-testverteilung.md)                | akzeptiert | Begrenzter öffentlicher Testerdownload und private Quellen                   |
+| [0048](0048-sichere-abhaengigkeiten.md)                    | akzeptiert | Sicherheitsupdates und geprüfte Abhängigkeiten für Anwendung und Tests       |
 | [0048](0048-viertelzauberer-grundlage.md)                  | akzeptiert | Viertelzauberer-Grundlage und Begabungsoptionen mit Schema 31                |
 | [0049](0049-kulturwahl-ersetzungen.md)                     | akzeptiert | Ersetzung von Kultur-Talentwahlen durch Varianten mit Schema 32              |
+| [0049](0049-testversion-0-1-1.md)                          | akzeptiert | Neue Testausgabe mit aktuellen Abhängigkeiten und unveränderten Regelquellen |
 | [0050](0050-sprachprofile-und-lehrsprachen.md)             | akzeptiert | Kultursprachprofile und Lehrsprachen der Ausbildung mit Schema 33            |
 | [0051](0051-merkmalskenntnisse.md)                         | akzeptiert | Merkmalskenntnisse und gekoppelte Ausbildungswahlen mit Schema 34            |
 | [0052](0052-magische-ausbildung.md)                        | akzeptiert | Magische Ausbildung und Erwerbsbelege mit Schema 35                          |

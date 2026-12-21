@@ -490,6 +490,9 @@ fn lese_archiv(
     if archiv.len() > MAX_EINTRAEGE {
         return Err(HldImportfehler::ZuVieleEintraege);
     }
+    archiv
+        .validate_header_consistency()
+        .map_err(|e| HldImportfehler::ArchivUngueltig(e.to_string()))?;
     let mut namen = BTreeSet::new();
     let mut gesamt = 0u64;
     let mut ergebnis = Vec::new();
@@ -497,7 +500,10 @@ fn lese_archiv(
         let datei = archiv
             .by_index_raw(index)
             .map_err(|e| HldImportfehler::ArchivUngueltig(e.to_string()))?;
-        let name = datei.name().to_owned();
+        let name = datei
+            .name()
+            .map_err(|e| HldImportfehler::ArchivUngueltig(e.to_string()))?
+            .into_owned();
         if datei.is_dir() {
             return Err(HldImportfehler::VerzeichnisNichtErlaubt(name));
         }
