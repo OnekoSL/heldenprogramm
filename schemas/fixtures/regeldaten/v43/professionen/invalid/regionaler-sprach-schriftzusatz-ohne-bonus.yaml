@@ -1,0 +1,30 @@
+schema_version: 23
+katalogart: professionsvariante
+eintrag:
+  id: neutrales-pflichtprofil
+  anzeig_name: Neutrales Pflichtprofil
+  auswahlstatus: standard
+  gp_angabe: { art: fest, wert: 0 }
+  paketrolle: pflichtprofil
+  basisreferenz:
+    { status: aufgeloest, katalogart: profession, id: neutrale-profession }
+  kostenart: gesamt
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]
+  operationen:
+    - operation: regionaler-sprach-schriftzusatz
+      definition:
+        basiswahl: neutrale-sprachwahl
+        fremdsprache: { id: neutrale-zweitsprache, bonus: 3 }
+        mutterschrift_bonus: 0
+        quelle: *quelle
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz: []

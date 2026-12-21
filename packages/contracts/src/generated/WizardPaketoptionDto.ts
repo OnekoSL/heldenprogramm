@@ -4,5 +4,14 @@ import type { Quellenreferenz } from "./Quellenreferenz";
 import type { WizardAuswahlstatus } from "./WizardAuswahlstatus";
 import type { WizardKatalogschluesselDto } from "./WizardKatalogschluesselDto";
 import type { WizardSonderfertigkeitsvarianteDto } from "./WizardSonderfertigkeitsvarianteDto";
+import type { Zauberzustand } from "./Zauberzustand";
 
-export type WizardPaketoptionDto = { sonderfertigkeitsvarianten?: Array<WizardSonderfertigkeitsvarianteDto>, schluessel: WizardKatalogschluesselDto, anzeig_name: string, kategorie: string, suchbegriffe: Array<string>, basis_id: KatalogId | null, kosten_gp: number | null, status: WizardAuswahlstatus, gruende: Array<string>, quelle: Quellenreferenz, };
+export type WizardPaketoptionDto = {
+/**
+ * Für einen untergeordneten Suchtreffer die Basis und alle Varianten bis zum Ziel.
+ */
+profilpfad?: Array<WizardKatalogschluesselDto>,
+/**
+ * Fachlich berechnete Vergabe dieser Wahl, ohne eigene Steigerungen.
+ */
+startzauber_vorschau?: Zauberzustand, sonderfertigkeitsvarianten?: Array<WizardSonderfertigkeitsvarianteDto>, schluessel: WizardKatalogschluesselDto, anzeig_name: string, kategorie: string, suchbegriffe: Array<string>, basis_id: KatalogId | null, kosten_gp: number | null, status: WizardAuswahlstatus, gruende: Array<string>, quelle: Quellenreferenz, };

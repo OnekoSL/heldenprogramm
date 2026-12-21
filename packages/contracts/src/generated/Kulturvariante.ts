@@ -2,12 +2,13 @@
 import type { Bedingung } from "./Bedingung";
 import type { KatalogId } from "./KatalogId";
 import type { Kombinationsstatus } from "./Kombinationsstatus";
+import type { Kultursprachprofil } from "./Kultursprachprofil";
 import type { Paketoperation } from "./Paketoperation";
 import type { Quellenreferenz } from "./Quellenreferenz";
 import type { RkpAuswahlmetadaten } from "./RkpAuswahlmetadaten";
 import type { Wahlgruppe } from "./Wahlgruppe";
 
-export type Kulturvariante = {
+export type Kulturvariante = { sprachprofil?: Kultursprachprofil,
 /**
  * Ersetzt Talentwahlen der Grundkultur anhand ihrer Gruppen-ID; der Ursprung bleibt erhalten.
  */

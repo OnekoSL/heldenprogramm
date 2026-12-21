@@ -140,6 +140,16 @@ pub fn lade_sicherung_von_pfad(
     lade_datei(&sicherungspfad(ursprungspfad))
 }
 
+fn pruefe_groesse(groesse: u64) -> Result<(), Heldenspeicherfehler> {
+    if groesse > MAX_HELDENDATEI_BYTES {
+        return Err(Heldenspeicherfehler::DateiZuGross {
+            groesse,
+            maximum: MAX_HELDENDATEI_BYTES,
+        });
+    }
+    Ok(())
+}
+
 fn lade_datei(pfad: &Path) -> Result<GeleseneHeldendatei, Heldenspeicherfehler> {
     let metadata = fs::metadata(pfad).map_err(|error| {
         if error.kind() == io::ErrorKind::NotFound {
@@ -151,12 +161,7 @@ fn lade_datei(pfad: &Path) -> Result<GeleseneHeldendatei, Heldenspeicherfehler> 
     if !metadata.is_file() {
         return Err(Heldenspeicherfehler::KeineRegulaereDatei);
     }
-    if metadata.len() > MAX_HELDENDATEI_BYTES {
-        return Err(Heldenspeicherfehler::DateiZuGross {
-            groesse: metadata.len(),
-            maximum: MAX_HELDENDATEI_BYTES,
-        });
-    }
+    pruefe_groesse(metadata.len())?;
 
     let datei = File::open(pfad).map_err(Heldenspeicherfehler::Lesen)?;
     let mut bytes = Vec::with_capacity(metadata.len() as usize);
@@ -164,12 +169,7 @@ fn lade_datei(pfad: &Path) -> Result<GeleseneHeldendatei, Heldenspeicherfehler> 
         .take(MAX_HELDENDATEI_BYTES + 1)
         .read_to_end(&mut bytes)
         .map_err(Heldenspeicherfehler::Lesen)?;
-    if bytes.len() as u64 > MAX_HELDENDATEI_BYTES {
-        return Err(Heldenspeicherfehler::DateiZuGross {
-            groesse: bytes.len() as u64,
-            maximum: MAX_HELDENDATEI_BYTES,
-        });
-    }
+    pruefe_groesse(bytes.len() as u64)?;
 
     let geladen = lade_heldendatei(&bytes).map_err(Heldenspeicherfehler::Heldendatei)?;
     Ok(GeleseneHeldendatei {
@@ -197,19 +197,7 @@ pub fn speichere_neue_heldendatei_atomar(
         .parent()
         .filter(|p| p.is_dir())
         .ok_or(Heldenspeicherfehler::ElternverzeichnisFehlt)?;
-    let bytes = serialisiere_heldendatei(dokument).map_err(Heldenspeicherfehler::Serialisierung)?;
-    let mut temporaer = Builder::new()
-        .prefix(".heldenprogramm-")
-        .suffix(".held.json.tmp")
-        .tempfile_in(parent)
-        .map_err(Heldenspeicherfehler::Temporaerdatei)?;
-    temporaer
-        .write_all(&bytes)
-        .map_err(Heldenspeicherfehler::Schreiben)?;
-    temporaer
-        .as_file()
-        .sync_all()
-        .map_err(Heldenspeicherfehler::Synchronisieren)?;
+    let (temporaer, fingerabdruck) = schreibe_temporaer(parent, dokument, |_| Ok(()))?;
     temporaer.persist_noclobber(pfad).map_err(|error| {
         if error.error.kind() == io::ErrorKind::AlreadyExists {
             Heldenspeicherfehler::ZielExistiert
@@ -218,7 +206,7 @@ pub fn speichere_neue_heldendatei_atomar(
         }
     })?;
     Ok(GespeicherteHeldendatei {
-        fingerabdruck: Dateifingerabdruck::aus_bytes(&bytes),
+        fingerabdruck,
         sicherung_angelegt: false,
     })
 }
@@ -229,6 +217,32 @@ enum Speicherphase {
     Geschrieben,
     Synchronisiert,
     VorAustausch,
+}
+
+fn schreibe_temporaer(
+    parent: &Path,
+    dokument: &Heldendatei,
+    mut hook: impl FnMut(Speicherphase) -> io::Result<()>,
+) -> Result<(tempfile::NamedTempFile, Dateifingerabdruck), Heldenspeicherfehler> {
+    let bytes = serialisiere_heldendatei(dokument).map_err(Heldenspeicherfehler::Serialisierung)?;
+    pruefe_groesse(bytes.len() as u64)?;
+    let fingerabdruck = Dateifingerabdruck::aus_bytes(&bytes);
+    let mut temporaer = Builder::new()
+        .prefix(".heldenprogramm-")
+        .suffix(".held.json.tmp")
+        .tempfile_in(parent)
+        .map_err(Heldenspeicherfehler::Temporaerdatei)?;
+    hook(Speicherphase::TemporaerdateiAngelegt).map_err(Heldenspeicherfehler::Schreiben)?;
+    temporaer
+        .write_all(&bytes)
+        .map_err(Heldenspeicherfehler::Schreiben)?;
+    hook(Speicherphase::Geschrieben).map_err(Heldenspeicherfehler::Schreiben)?;
+    temporaer
+        .as_file()
+        .sync_all()
+        .map_err(Heldenspeicherfehler::Synchronisieren)?;
+    hook(Speicherphase::Synchronisiert).map_err(Heldenspeicherfehler::Synchronisieren)?;
+    Ok((temporaer, fingerabdruck))
 }
 
 fn speichere_mit_hook<F>(
@@ -260,23 +274,7 @@ where
         return Err(Heldenspeicherfehler::ExternGeaendert);
     }
 
-    let bytes = serialisiere_heldendatei(dokument).map_err(Heldenspeicherfehler::Serialisierung)?;
-    let fingerabdruck = Dateifingerabdruck::aus_bytes(&bytes);
-    let mut temporaer = Builder::new()
-        .prefix(".heldenprogramm-")
-        .suffix(".held.json.tmp")
-        .tempfile_in(parent)
-        .map_err(Heldenspeicherfehler::Temporaerdatei)?;
-    hook(Speicherphase::TemporaerdateiAngelegt).map_err(Heldenspeicherfehler::Schreiben)?;
-    temporaer
-        .write_all(&bytes)
-        .map_err(Heldenspeicherfehler::Schreiben)?;
-    hook(Speicherphase::Geschrieben).map_err(Heldenspeicherfehler::Schreiben)?;
-    temporaer
-        .as_file()
-        .sync_all()
-        .map_err(Heldenspeicherfehler::Synchronisieren)?;
-    hook(Speicherphase::Synchronisiert).map_err(Heldenspeicherfehler::Synchronisieren)?;
+    let (temporaer, fingerabdruck) = schreibe_temporaer(parent, dokument, &mut hook)?;
     let mut temporaer = temporaer.into_temp_path();
     hook(Speicherphase::VorAustausch).map_err(Heldenspeicherfehler::AtomarerAustausch)?;
 
@@ -375,6 +373,53 @@ mod tests {
 
     fn dokument() -> Heldendatei {
         lade_heldendatei(V3).expect("gültiges Fixture").dokument
+    }
+
+    #[test]
+    fn beide_speicherwege_beachten_die_lesegrenze_vor_dem_schreiben() {
+        let temp = tempfile::tempdir().unwrap();
+        let pfad = temp.path().join("grenze.held.json");
+        let neu = temp.path().join("neu.held.json");
+        let json = std::str::from_utf8(V3).unwrap().replace(
+            r#""biografie": null"#,
+            r#""biografie": {"name":"","aussehen":null,"hintergrund":null,"motivation":null,"zwanzig_fragen":{}}"#,
+        );
+        let mut d = lade_heldendatei(json.as_bytes()).unwrap().dokument;
+        let rest = MAX_HELDENDATEI_BYTES as usize - serialisiere_heldendatei(&d).unwrap().len();
+        d.heldenentwurf_mut()
+            .unwrap()
+            .biografie
+            .as_mut()
+            .unwrap()
+            .name = "a".repeat(rest);
+        fs::write(&pfad, V3).unwrap();
+        let grenze = speichere_heldendatei_atomar(&pfad, &d, None).unwrap();
+        assert_eq!(fs::metadata(&pfad).unwrap().len(), MAX_HELDENDATEI_BYTES);
+        assert_eq!(
+            lade_heldendatei_von_pfad(&pfad).unwrap().fingerabdruck,
+            grenze.fingerabdruck
+        );
+        d.heldenentwurf_mut()
+            .unwrap()
+            .biografie
+            .as_mut()
+            .unwrap()
+            .name
+            .push('b');
+        for ergebnis in [
+            speichere_heldendatei_atomar(&pfad, &d, Some(&grenze.fingerabdruck)),
+            speichere_neue_heldendatei_atomar(&neu, &d),
+        ] {
+            assert!(
+                matches!(ergebnis, Err(Heldenspeicherfehler::DateiZuGross {groesse, ..}) if groesse == MAX_HELDENDATEI_BYTES+1)
+            );
+        }
+        assert!(!neu.exists());
+        assert_eq!(fs::read(sicherungspfad(&pfad)).unwrap(), V3);
+        assert_eq!(
+            lade_heldendatei_von_pfad(&pfad).unwrap().fingerabdruck,
+            grenze.fingerabdruck
+        );
     }
 
     #[test]

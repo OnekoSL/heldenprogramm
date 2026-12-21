@@ -1,0 +1,27 @@
+schema_version: 24
+katalogart: professionsvariante
+eintrag:
+  id: neutrales-profil
+  anzeig_name: Neutrales Profil
+  auswahlstatus: standard
+  gp_angabe: { art: fest, wert: 0 }
+  paketrolle: variante
+  basisreferenz:
+    { status: aufgeloest, katalogart: profession, id: neutrale-profession }
+  kostenart: aufschlag
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  quelle: &quelle
+    quelle_id: testquelle
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]
+  operationen:
+    - operation: besonderer-besitz-ersetzen
+      optionen: []
+      quelle: *quelle
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz: []

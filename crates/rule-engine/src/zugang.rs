@@ -31,15 +31,13 @@ pub fn rkp_zugangshinweise(
     rkp_zugangshinweise_fuer_pfad(held, paket, art, id, varianten)
 }
 
-fn rkp_zugangshinweise_fuer_pfad(
-    held: &Heldenentwurf,
-    paket: &Regelpaket,
+/// Grundstatus und Suchmetadaten für dasselbe Paket in Regelprüfung und Wizard.
+pub fn rkp_auswahlprofil<'a>(
+    paket: &'a Regelpaket,
     art: Katalogart,
     id: &KatalogId,
-    berufsvarianten: &[Katalogreferenz],
-) -> Vec<RkpZugangshinweis> {
-    let mut hinweise = Vec::new();
-    let (status, metadaten) = match art {
+) -> (Katalogauswahlstatus, Option<&'a RkpAuswahlmetadaten>) {
+    match art {
         Katalogart::Rasse => paket
             .kataloge
             .rasse
@@ -72,7 +70,21 @@ fn rkp_zugangshinweise_fuer_pfad(
             .map(|p| (Katalogauswahlstatus::Standard, &p.auswahlmetadaten)),
         _ => None,
     }
-    .unwrap_or((Katalogauswahlstatus::Ausstehend, &None));
+    .map_or(
+        (Katalogauswahlstatus::Ausstehend, None),
+        |(status, daten)| (status, daten.as_ref()),
+    )
+}
+
+fn rkp_zugangshinweise_fuer_pfad(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    art: Katalogart,
+    id: &KatalogId,
+    berufsvarianten: &[Katalogreferenz],
+) -> Vec<RkpZugangshinweis> {
+    let mut hinweise = Vec::new();
+    let (status, metadaten) = rkp_auswahlprofil(paket, art, id);
     match status {
         Katalogauswahlstatus::Standard => {}
         Katalogauswahlstatus::Spielleiterentscheid | Katalogauswahlstatus::Spielleiterfreigabe => {
@@ -83,7 +95,12 @@ fn rkp_zugangshinweise_fuer_pfad(
                 } else {
                     "RKP_SPIELLEITERFREIGABE"
                 },
-                "Dieses Paket benötigt eine Spielleiterfreigabe.",
+                // Der Wortlaut gehört zum gespeicherten Freigabekontext.
+                if art == Katalogart::Rasse && status == Katalogauswahlstatus::Spielleiterfreigabe {
+                    "Diese Rassenwahl benötigt eine Spielleiterfreigabe."
+                } else {
+                    "Dieses Paket benötigt eine Spielleiterfreigabe."
+                },
             ))
         }
         Katalogauswahlstatus::Optional | Katalogauswahlstatus::Ausstehend => hinweise
@@ -93,7 +110,7 @@ fn rkp_zugangshinweise_fuer_pfad(
             "Für dieses Paket fehlen verbindliche Regeln oder eine zugeordnete optionale Regel.",
         )),
     }
-    if let Some(m) = metadaten.as_ref().filter(|m| !m.vollstaendig) {
+    if let Some(m) = metadaten.filter(|m| !m.vollstaendig) {
         let teilpfad_gewaehlt = berufsvarianten
             .iter()
             .filter_map(heldenreferenz_id)
@@ -115,31 +132,31 @@ fn rkp_zugangshinweise_fuer_pfad(
                 .and_then(heldenreferenz_id)
                 .and_then(|r| paket.kataloge.rasse.get(r));
             if let Some(rasse) = rasse {
-                let ersatz: Vec<_> = auswahlen
+                let mut ersatz = auswahlen
                     .into_iter()
                     .flat_map(|a| &a.rassenvarianten)
                     .filter_map(heldenreferenz_id)
                     .filter_map(|id| paket.kataloge.rassenvariante.get(id))
-                    .filter_map(|v| v.kulturzugaenge.as_ref())
-                    .collect();
-                if ersatz.len() > 1 {
+                    .filter(|v| v.basis_id == rasse.id)
+                    .filter_map(|v| v.kulturzugaenge.as_ref());
+                let erste = ersatz.next();
+                if ersatz.next().is_some() {
                     return vec![hinweis(
                         RkpZugangsstatus::Gesperrt,
                         "RASSEN_KULTURZUGANG_MEHRDEUTIG",
                         "Mehrere gewählte Rassenvarianten ersetzen die Kulturzugänge.",
                     )];
                 }
-                let (ueblich, moeglich) = ersatz
-                    .first()
+                let (ueblich, moeglich) = erste
                     .map_or((&rasse.uebliche_kulturen, &rasse.moegliche_kulturen), |z| {
                         (&z.ueblich, &z.moeglich)
                     });
-                let zuordnungen = ueblich.iter().chain(moeglich).collect::<Vec<_>>();
-                let passend = zuordnungen
+                let passend = ueblich
                     .iter()
+                    .chain(moeglich)
                     .filter(|z| regeldatenreferenz_id(&z.referenz) == Some(id))
                     .collect::<Vec<_>>();
-                if !zuordnungen.is_empty() && passend.is_empty() {
+                if (!ueblich.is_empty() || !moeglich.is_empty()) && passend.is_empty() {
                     hinweise.push(hinweis(
                         RkpZugangsstatus::Gesperrt,
                         "KULTUR_NICHT_MIT_RASSE_KOMPATIBEL",
@@ -156,13 +173,31 @@ fn rkp_zugangshinweise_fuer_pfad(
                         .iter()
                         .filter_map(|z| z.bedingung.as_ref())
                         .collect::<Vec<_>>();
-                    bedingungshinweise(
-                        &bedingungen,
-                        &kontext,
-                        paket,
-                        "KULTUR_ZUGANGSBEDINGUNG",
-                        &mut hinweise,
-                    );
+                    // Die Unterauswahl erscheint erst nach Wahl ihrer Grundkultur.
+                    // Eine solche noch offene Bedingung verhindert weiterhin den Abschluss.
+                    if let Some(bedingung) = bedingungen.iter().find(|bedingung| {
+                        matches!(bedingung, Bedingung::Katalogauswahl {
+                            gewaehlt: true,
+                            referenz: RegeldatenKatalogreferenz::Aufgeloest {
+                                katalogart: Katalogart::Kulturvariante, id: variante,
+                            },
+                        } if paket.kataloge.kulturvariante.get(variante).is_some_and(|v| &v.basis_id == id)
+                            && paket.kataloge.kultur.get(id).is_some_and(|k| k.varianten.contains(variante)))
+                    }) {
+                        hinweise.push(hinweis(
+                            RkpZugangsstatus::Offen,
+                            "KULTUR_ZUGANGSBEDINGUNG",
+                            &beschreibe_bedingung(bedingung, &kontext, paket),
+                        ));
+                    } else {
+                        bedingungshinweise(
+                            &bedingungen,
+                            &kontext,
+                            paket,
+                            "KULTUR_ZUGANGSBEDINGUNG",
+                            &mut hinweise,
+                        );
+                    }
                 }
             } else {
                 hinweise.push(hinweis(
@@ -538,6 +573,7 @@ fn veraenderlicher_wert(wert: &Wertausdruck) -> bool {
         | Wertausdruck::Sozialstatus
         | Wertausdruck::Magiestatus
         | Wertausdruck::Merkmalswert { .. }
+        | Wertausdruck::Zauberwert { .. }
         | Wertausdruck::Fertigkeitswert { .. } => true,
         Wertausdruck::Summe { werte }
         | Wertausdruck::Produkt { werte }

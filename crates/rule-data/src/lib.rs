@@ -12,9 +12,18 @@ use ts_rs::TS;
 mod animal_validation;
 mod animals;
 mod besonderer_besitz;
+mod fremdzauber;
 mod grundausruestung;
+mod historische_ausbildung;
+mod lehrsprachen;
 mod liturgies;
 mod liturgy_validation;
+pub use fremdzauber::fremdaufschlag;
+mod magische_ausbildung;
+pub use magische_ausbildung::gegenelement;
+mod merkmalskenntnisse;
+#[cfg(test)]
+mod merkmalskenntnisse_tests;
 mod package_verification;
 mod paket_sonderfertigkeiten;
 mod punktmerkmale;
@@ -28,6 +37,9 @@ mod sf_wirkungen_tests;
 mod spell_validation;
 mod spells;
 mod sprachbegabung;
+mod sprachprofile;
+#[cfg(test)]
+mod sprachprofile_tests;
 mod sprachschriftwahl;
 mod talentbegabung;
 mod talentumverteilung;
@@ -37,8 +49,8 @@ mod weihevergabe;
 
 pub use animals::*;
 pub use besonderer_besitz::{
-    besitzgegenstand, besitzvorteil, besitzwahl_id, besitzwahl_ursprung, BESITZSTUFE_MAXIMUM,
-    BESITZVORTEIL_ID,
+    besitzbasis_id, besitzgegenstand, besitzvorteil, besitzwahl_id, besitzwahl_ursprung,
+    BESITZSTUFE_MAXIMUM, BESITZVORTEIL_ID,
 };
 pub use liturgies::*;
 pub use package_verification::*;
@@ -81,7 +93,7 @@ macro_rules! aufzaehlung {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS, JsonSchema)]
 #[serde(transparent)]
-pub struct Schemaversion(#[schemars(range(min = 7, max = 32))] u16);
+pub struct Schemaversion(#[schemars(range(min = 7, max = 78))] u16);
 
 impl Schemaversion {
     pub const V7: Self = Self(7);
@@ -110,6 +122,52 @@ impl Schemaversion {
     pub const V30: Self = Self(30);
     pub const V31: Self = Self(31);
     pub const V32: Self = Self(32);
+    pub const V33: Self = Self(33);
+    pub const V34: Self = Self(34);
+    pub const V35: Self = Self(35);
+    pub const V36: Self = Self(36);
+    pub const V37: Self = Self(37);
+    pub const V38: Self = Self(38);
+    pub const V39: Self = Self(39);
+    pub const V40: Self = Self(40);
+    pub const V41: Self = Self(41);
+    pub const V42: Self = Self(42);
+    pub const V43: Self = Self(43);
+    pub const V44: Self = Self(44);
+    pub const V45: Self = Self(45);
+    pub const V46: Self = Self(46);
+    pub const V47: Self = Self(47);
+    pub const V48: Self = Self(48);
+    pub const V49: Self = Self(49);
+    pub const V50: Self = Self(50);
+    pub const V51: Self = Self(51);
+    pub const V52: Self = Self(52);
+    pub const V53: Self = Self(53);
+    pub const V54: Self = Self(54);
+    pub const V55: Self = Self(55);
+    pub const V56: Self = Self(56);
+    pub const V57: Self = Self(57);
+    pub const V58: Self = Self(58);
+    pub const V59: Self = Self(59);
+    pub const V60: Self = Self(60);
+    pub const V61: Self = Self(61);
+    pub const V62: Self = Self(62);
+    pub const V63: Self = Self(63);
+    pub const V64: Self = Self(64);
+    pub const V65: Self = Self(65);
+    pub const V66: Self = Self(66);
+    pub const V67: Self = Self(67);
+    pub const V68: Self = Self(68);
+    pub const V69: Self = Self(69);
+    pub const V70: Self = Self(70);
+    pub const V71: Self = Self(71);
+    pub const V72: Self = Self(72);
+    pub const V73: Self = Self(73);
+    pub const V74: Self = Self(74);
+    pub const V75: Self = Self(75);
+    pub const V76: Self = Self(76);
+    pub const V77: Self = Self(77);
+    pub const V78: Self = Self(78);
 
     pub const fn wert(self) -> u16 {
         self.0
@@ -122,33 +180,8 @@ impl<'de> Deserialize<'de> for Schemaversion {
         D: Deserializer<'de>,
     {
         match u16::deserialize(deserializer)? {
-            7 => Ok(Self::V7),
-            8 => Ok(Self::V8),
-            9 => Ok(Self::V9),
-            10 => Ok(Self::V10),
-            11 => Ok(Self::V11),
-            12 => Ok(Self::V12),
-            13 => Ok(Self::V13),
-            14 => Ok(Self::V14),
-            15 => Ok(Self::V15),
-            16 => Ok(Self::V16),
-            17 => Ok(Self::V17),
-            18 => Ok(Self::V18),
-            19 => Ok(Self::V19),
-            20 => Ok(Self::V20),
-            21 => Ok(Self::V21),
-            22 => Ok(Self::V22),
-            23 => Ok(Self::V23),
-            24 => Ok(Self::V24),
-            25 => Ok(Self::V25),
-            26 => Ok(Self::V26),
-            27 => Ok(Self::V27),
-            28 => Ok(Self::V28),
-            29 => Ok(Self::V29),
-            30 => Ok(Self::V30),
-            31 => Ok(Self::V31),
-            32 => Ok(Self::V32),
-            _ => Err(D::Error::custom("schema_version muss 7 bis 32 sein")),
+            wert @ 7..=78 => Ok(Self(wert)),
+            _ => Err(D::Error::custom("schema_version muss 7 bis 78 sein")),
         }
     }
 }
@@ -238,6 +271,7 @@ pub enum Wertausdruck {
     },
     Sozialstatus,
     IniBasis,
+    PaBasis,
     Wenn {
         bedingung: Box<Bedingung>,
         dann: Box<Wertausdruck>,
@@ -247,6 +281,9 @@ pub enum Wertausdruck {
     Magiestatus,
     Merkmalswert {
         merkmal: RegeldatenKatalogreferenz,
+    },
+    Zauberwert {
+        zauber: RegeldatenKatalogreferenz,
     },
     Fertigkeitswert {
         fertigkeit: RegeldatenKatalogreferenz,
@@ -579,6 +616,8 @@ pub struct Paketsonderfertigkeitsziel {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(tag = "art", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Sonderfertigkeitsparameterbindung {
+    /// Die gewählte Sonderfertigkeit ist bereits eindeutig bestimmt.
+    OhneParameter,
     Benannt,
     Kontextauswahl {
         #[schemars(length(min = 1))]
@@ -797,6 +836,21 @@ datenstruktur! { pub struct Sprachwert {
     pub rolle: Sprachrolle,
     pub wert: Wertausdruck,
 } }
+datenstruktur! { pub struct Kultursprachprofil {
+    pub muttersprache: ReferenzOderWahlgruppe,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub zweitsprache: Option<ReferenzOderWahlgruppe>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub weitere: Vec<Wahlgruppe>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub entfallende_talentwahlen: BTreeSet<KatalogId>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub entfallende_talentwerte: BTreeSet<KatalogId>,
+} }
 datenstruktur! { pub struct Wertvergabe {
     pub referenz: RegeldatenKatalogreferenz,
     pub wert: Wertausdruck,
@@ -828,6 +882,20 @@ pub enum ReferenzOderWahlgruppe {
     Referenz { referenz: RegeldatenKatalogreferenz },
     Wahl { gruppe: Wahlgruppe },
 }
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(tag = "typ", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Lehrsprache {
+    Referenz {
+        referenz: RegeldatenKatalogreferenz,
+    },
+    Wahl {
+        gruppe: Wahlgruppe,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        #[schemars(range(min = 1))]
+        bonus_andere: Option<u16>,
+    },
+}
 datenstruktur! { pub struct Magiepaket {
     /// Zulässige freiwillige Begabungen; keine Vergabe oder Aktivierung von Zaubern.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -856,6 +924,9 @@ datenstruktur! { pub struct Kultureintrag {
     pub professionzugaenge: Vec<Professionzugang>,
     pub talentwerte: Vec<WertOderWahlgruppe>,
     pub sprachwerte: Vec<Sprachwert>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub sprachprofil: Option<Kultursprachprofil>,
     pub sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
     pub verbilligte_sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
     pub magiepaket: Option<Magiepaket>,
@@ -868,6 +939,9 @@ datenstruktur! { pub struct Kultureintrag {
 } }
 aufzaehlung! { pub enum Kombinationsstatus { Erlaubt, Verboten, Spielleiterentscheid } }
 datenstruktur! { pub struct Kulturvariante {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub sprachprofil: Option<Kultursprachprofil>,
     /// Ersetzt Talentwahlen der Grundkultur anhand ihrer Gruppen-ID; der Ursprung bleibt erhalten.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<_>", optional)]
@@ -917,7 +991,28 @@ datenstruktur! { pub struct Professionsvoraussetzung {
     pub sollwert: Wertausdruck,
     pub pruefzeitpunkt: Pruefzeitpunkt,
 } }
+datenstruktur! { pub struct Fremdzauber {
+    pub zauber: RegeldatenKatalogreferenz,
+    pub repraesentation: RegeldatenKatalogreferenz,
+} }
+// Eine gemeinsame Ausbildung mit abweichenden persönlichen Lehrplänen.
+datenstruktur! { pub struct Akademielehre {
+    pub vorteil: RegeldatenKatalogreferenz,
+    pub privatunterricht: Vec<RegeldatenKatalogreferenz>,
+    pub ritual_leiteigenschaft: RegelEigenschaft,
+    pub lerngruppen: Vec<Talentgruppe>,
+    pub bis_taw: u8,
+    pub mit_veteran_bis_taw: u8,
+    pub asp_bei_zukauf: i16,
+} }
+
 datenstruktur! { pub struct ProfessionsMagiepaket {
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub akademielehre: Option<Akademielehre>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub fremdzauber: Vec<Fremdzauber>,
     pub magiestatus: Option<Magiestatus>,
     pub asp_modifikation: Option<i16>,
     pub repraesentation: Option<RegeldatenKatalogreferenz>,
@@ -959,7 +1054,540 @@ pub enum GpAngabe {
     Fest { wert: i16 },
     Profilabhaengig,
 }
+// Tausch der enthaltenen Kenntnis gegen eine erlaubnispflichtige Alternative.
+// Der Aufpreis stammt aus dem Lehrplan und wird einmal mit Start-AP bezahlt.
+datenstruktur! { pub struct Merkmalskenntnisalternative {
+    pub sonderfertigkeit: RegeldatenKatalogreferenz,
+    #[schemars(range(min=1))]
+    pub start_ap: u16,
+    #[schemars(length(min=1))]
+    pub bedingung: String,
+    pub quelle: Quellenreferenz,
+} }
+datenstruktur! { pub struct Merkmalskenntniswahl {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub alternative: Option<Merkmalskenntnisalternative>,
+    pub gruppe: Wahlgruppe,
+    pub vergabe: Sonderfertigkeitsvergabeart,
+} }
+datenstruktur! { pub struct Lehrangebot {
+    pub repraesentation: RegeldatenKatalogreferenz,
+    #[schemars(range(min = 1, max = 7))]
+    pub ab_verbreitung: u8,
+    pub gilde_ab_bf: Option<u16>,
+    pub gildenzauber: Vec<RegeldatenKatalogreferenz>,
+    pub ausgeschlossen: Vec<RegeldatenKatalogreferenz>,
+    #[schemars(length(min = 1))]
+    pub hinweis: String,
+} }
+
+datenstruktur! { pub struct Schulnachteil {
+    pub merkmal: RegeldatenKatalogreferenz,
+    #[schemars(range(min=1,max=12))]
+    pub wert: u8,
+    pub bezug: String,
+} }
+
+// Feste Bindung neben dem gewählten Schulnachteil. Die zeitliche
+// Untergrenze betrifft nur den persönlichen Unterricht.
+datenstruktur! { pub struct Wandelschulordnung {
+    pub verpflichtungen: RegeldatenKatalogreferenz,
+    #[schemars(length(min=1))]
+    pub gegenueber: String,
+    pub reisekleidung: RegeldatenKatalogreferenz,
+    pub kulturkleidung: RegeldatenKatalogreferenz,
+    #[schemars(length(min=1))]
+    pub verbotene_tierarten: Vec<String>,
+    #[schemars(range(min=1))]
+    pub unterricht_fruehestens_bf: u16,
+    #[schemars(length(min=1))]
+    pub unterricht_hinweis: String,
+} }
+
+datenstruktur! { pub struct Wandelschule {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub ordnung: Option<Wandelschulordnung>,
+    pub grundzauber: RegeldatenKatalogreferenz,
+    pub formen: [RegeldatenKatalogreferenz;3],
+    pub tierarten: Vec<String>,
+    pub nachteile: [Schulnachteil;2],
+    pub verbotene_merkmale: Vec<Zaubermerkmalart>,
+    pub erschwerte_merkmale: Vec<Zaubermerkmalart>,
+    pub ausnahmen: Vec<RegeldatenKatalogreferenz>,
+    pub ausgeschlossen: Vec<RegeldatenKatalogreferenz>,
+    pub besondere_lehre: Vec<RegeldatenKatalogreferenz>,
+    pub mu_minimum:u8,
+    pub in_minimum:u8,
+    pub leiterzauber: Vec<RegeldatenKatalogreferenz>,
+    pub leiterrepraesentation: RegeldatenKatalogreferenz,
+} }
+
+datenstruktur! { pub struct Schmerzschulordnung {
+    pub reisekleidung: RegeldatenKatalogreferenz,
+    pub kulturkleidung: RegeldatenKatalogreferenz,
+    #[schemars(length(min=1))]
+    pub ausgeschlossene_lehrmeister: Vec<String>,
+    #[schemars(length(min=1))]
+    pub fluchthinweis: String,
+} }
+
+datenstruktur! { pub struct Schmerzschule {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub ordnung: Option<Schmerzschulordnung>,
+    pub gesuchter_nachteil: RegeldatenKatalogreferenz,
+    pub gebiet: String,
+    pub eroeffnung: String,
+    pub weitere_zauber: Vec<RegeldatenKatalogreferenz>,
+    pub kanon: RegeldatenKatalogreferenz,
+    pub gildenpflicht: Vec<RegeldatenKatalogreferenz>,
+} }
+
+// Der bereits enthaltene Kreis bestimmt den Listenpreis des weiterführenden
+// Kreises. Ein Kauf verbraucht dessen Ritualangebot.
+datenstruktur! { pub struct Kreisunterricht {
+    pub grundkreis: RegeldatenKatalogreferenz,
+    pub ritual: RegeldatenKatalogreferenz,
+    pub sonderfertigkeit: RegeldatenKatalogreferenz,
+} }
+
+// Die Formeln der gemeinsamen Lehre sind am historischen Zweig belegt.
+// Die spätere Lehre ist in diesem Zeitraum auch mit Freigabe ausgeschlossen.
+datenstruktur! { pub struct GemeinsameLehre {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub kreisunterricht: Option<Kreisunterricht>,
+    pub verpflichtungen: RegeldatenKatalogreferenz,
+    #[schemars(length(min = 1))]
+    pub gegenueber: String,
+    #[schemars(length(min = 1))]
+    pub weitere_zauber: Vec<RegeldatenKatalogreferenz>,
+    #[schemars(length(min = 1))]
+    pub spaetere_zauber: Vec<RegeldatenKatalogreferenz>,
+} }
+
+// Nach dem Wegfall eines Zweigs gilt ein eigener Lehrplan für die
+// fortbestehende Schule. Bestimmte Merkmale erfordern Selbststudium.
+datenstruktur! { pub struct Elementarschule {
+    pub verpflichtungen: RegeldatenKatalogreferenz,
+    #[schemars(length(min = 1))]
+    pub gegenueber: String,
+    #[schemars(length(min = 1))]
+    pub weitere_zauber: Vec<RegeldatenKatalogreferenz>,
+    #[schemars(length(min = 1))]
+    pub selbststudium: Vec<Zaubermerkmalart>,
+} }
+
+// Die Lernkosten der Kenntnis und der Kauf des Objektrituals sind getrennt.
+datenstruktur! { pub struct Ritualunterricht {
+    /// Bereits in der Grundprofession erlernte Bindung des Artefakts.
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub bindungsritual: Option<RegeldatenKatalogreferenz>,
+    pub kenntnis: RegeldatenKatalogreferenz,
+    pub leiteigenschaft: RegelEigenschaft,
+    pub ritual: RegeldatenKatalogreferenz,
+    pub sonderfertigkeit: RegeldatenKatalogreferenz,
+} }
+
+// Das Konzil hat eine verlängerte Lehrzeit und Unterricht in zwei
+// Repräsentationen. Für diesen Lehrplan gibt es kein Schließungsdatum.
+datenstruktur! { pub struct Konzilslehre {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub ritualunterricht: Option<Ritualunterricht>,
+    #[schemars(range(min=1))]
+    pub mindestjahre: u16,
+    #[schemars(range(min=1))]
+    pub uebliche_jahre: u16,
+    pub prinzipientreue: RegeldatenKatalogreferenz,
+    #[schemars(length(min=1))]
+    pub prinzipien: String,
+    pub druidisch: RegeldatenKatalogreferenz,
+    #[schemars(length(min=1))]
+    pub druidische_zauber: Vec<RegeldatenKatalogreferenz>,
+    /// Je Gruppe die belegten Mitglieder in stabiler Reihenfolge.
+    #[serde(default, skip_serializing_if="Vec::is_empty")]
+    pub hexalogien: Vec<Vec<RegeldatenKatalogreferenz>>,
+    #[schemars(length(min=1))]
+    pub weitere_zauber: Vec<RegeldatenKatalogreferenz>,
+    pub ausgeschlossen: Vec<RegeldatenKatalogreferenz>,
+    pub verbotene_merkmale: Vec<Zaubermerkmalart>,
+    pub abgeratene_merkmale: Vec<Zaubermerkmalart>,
+} }
+
+// Feste Bindungen und die vom Gildenwechsel abhängige Reisekleidung.
+datenstruktur! { pub struct Schulordnung {
+    pub prinzipientreue: RegeldatenKatalogreferenz,
+    #[schemars(length(min=1))]
+    pub prinzipien: String,
+    pub verpflichtungen: RegeldatenKatalogreferenz,
+    #[schemars(length(min=1))]
+    pub gegenueber: String,
+    pub ritualunterricht: Ritualunterricht,
+    pub reisekleidung: RegeldatenKatalogreferenz,
+    pub vor_wechsel: RegeldatenKatalogreferenz,
+    pub ab_wechsel: RegeldatenKatalogreferenz,
+} }
+
+// Aufnahme mit Bekenntnis oder einer persönlichen Aufnahmebedingung.
+datenstruktur! { pub struct Tiergestalt {
+    pub zauber: RegeldatenKatalogreferenz,
+    #[schemars(length(min = 1))]
+    pub tierarten: Vec<String>,
+} }
+
+datenstruktur! { pub struct Aufnahmeordnung {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub tiergestalt: Option<Tiergestalt>,
+    // Genau eine der beiden Fragen ist zulässig. Die Antwort bleibt
+    // im profilgebundenen Ja/Nein-Feld der Aufnahmewahl.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub bekenntnis: Option<String>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub aufnahmefrage: Option<String>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub zusatzbindung: Option<String>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub reisekleidung: Option<RegeldatenKatalogreferenz>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub reisegewand: Option<RegeldatenKatalogreferenz>,
+    pub bedingte_zauber: Vec<RegeldatenKatalogreferenz>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub lehrbedingung: Option<String>,
+} }
+
+datenstruktur! { pub struct Schulkodex {
+    pub prinzipientreue: RegeldatenKatalogreferenz,
+    #[schemars(length(min = 1))]
+    pub prinzipien: String,
+} }
+
+// Die Erschwernis gilt je Formel einmal, auch bei mehreren Treffern.
+datenstruktur! { pub struct Lernerschwernis {
+    #[schemars(length(min = 1))]
+    pub merkmale: Vec<Zaubermerkmalart>,
+    pub ausnahmen: Vec<Zaubermerkmalart>,
+} }
+
+// Einzelne Sprachen können einen gesonderten Nachweis erfordern.
+datenstruktur! { pub struct Fremdsprachenwahl {
+    pub gruppe: KatalogId,
+    pub sprachbedingungen: BTreeMap<KatalogId, String>,
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub passende_schrift: Option<PassendeSchriftwahl>,
+    // Zwei verschiedene Sprachen aus derselben Liste, jeweils ohne
+    // Mutter- und Zweitsprache. Die Zuschläge stehen an den Wahlgruppen.
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub zweite_fremdsprache: Option<KatalogId>,
+} }
+
+// Eine zu der gewählten Einzelsprache belegte Schrift mit eigenem Bonus.
+datenstruktur! { pub struct PassendeSchriftwahl {
+    pub gruppe: KatalogId,
+    pub schriftbindungen: BTreeMap<KatalogId, Sprachschriftbindung>,
+} }
+
+// Das Schulschiff führt einen eigenen Lehrplan ab dem ersten Abschlussjahr.
+datenstruktur! { pub struct Bordunterricht {
+    pub fremdsprachenwahl: KatalogId,
+    pub sprachbedingungen: BTreeMap<KatalogId, String>,
+    #[schemars(length(min = 1))]
+    pub bordzauber: Vec<RegeldatenKatalogreferenz>,
+} }
+
+// Unterhalb der regulären Verbreitung entscheidet die Spielleitung.
+// Benannte seltene Formeln können auch unterhalb dieser Schwelle liegen.
+datenstruktur! { pub struct Lehrfreigabe {
+    #[schemars(range(min = 1, max = 6))]
+    pub ab_verbreitung: u8,
+    pub seltene_zauber: Vec<RegeldatenKatalogreferenz>,
+    // Nur bei der Aktivierung der betreffenden Zusatzformel zu wählen.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub tiergestalt: Option<Tiergestalt>,
+    #[schemars(length(min = 1))]
+    pub bedingung: String,
+} }
+
+// Unterricht in einer anderen Repräsentation. Eine Bedingung erfordert
+// eine Einzelentscheidung der Spielleitung pro Formel.
+datenstruktur! { pub struct Fremdunterricht {
+    pub repraesentation: RegeldatenKatalogreferenz,
+    #[schemars(length(min = 1))]
+    pub zauber: Vec<RegeldatenKatalogreferenz>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub bedingung: Option<String>,
+} }
+
+// Das zusätzliche Angebot gilt nur bei nachgewiesenem Abschluss ab dem Stichtag.
+datenstruktur! { pub struct Lehrplanerweiterung {
+    #[schemars(range(min = 1))]
+    pub ab_bf: u16,
+    #[schemars(length(min = 1))]
+    pub zauber: Vec<RegeldatenKatalogreferenz>,
+} }
+
+// Dieses Zeitfenster ersetzt bei gleichnamigen Formeln die heutige
+// Lehrform. Auch feste Startwerte werden nur einmal vergeben.
+datenstruktur! { pub struct FruehererUnterricht {
+    #[schemars(range(min = 1))]
+    pub ab_bf: u16,
+    #[schemars(range(min = 1))]
+    pub bis_bf: u16,
+    pub repraesentation: RegeldatenKatalogreferenz,
+    #[schemars(length(min = 1))]
+    pub zauber: Vec<RegeldatenKatalogreferenz>,
+} }
+
+// Nur die bezeichneten Gruppen schränken den allgemeinen Merkmalshinweis ein.
+datenstruktur! { pub struct Vorurteilsgruppe {
+    #[schemars(length(min = 1))]
+    pub name: String,
+    pub weitere_bezeichnungen: Vec<String>,
+} }
+
+// Unterricht von Gästen in der eigenen Repräsentation mit Einzelfreigabe.
+datenstruktur! { pub struct Gastunterricht {
+    #[schemars(length(min = 1))]
+    pub zauber: Vec<RegeldatenKatalogreferenz>,
+    #[schemars(length(min = 1))]
+    pub bedingung: String,
+} }
+
+// Feste Kleidung aus dem Schulpaket ersetzt eine Position der Grundausrüstung.
+datenstruktur! { pub struct Schulkleidung {
+    pub reisekleidung: RegeldatenKatalogreferenz,
+    pub reisegewand: RegeldatenKatalogreferenz,
+} }
+
+// Bei einer Einfachwahl kann jedes Talent einen eigenen festen Bonus haben.
+datenstruktur! { pub struct TalentwahlMitBoni {
+    pub gruppe: KatalogId,
+    pub boni: BTreeMap<KatalogId, i16>,
+} }
+
+// Reguläres Erststudium, gegebenenfalls mit einem ersten Abschlussjahr.
+// Zugehörigkeit der Schule zum Abschlusszeitpunkt.
+datenstruktur! { pub struct Gildenwechsel {
+    pub bisher: String,
+    pub danach: String,
+    pub austritt_bf: u16,
+    pub beitritt_bf: u16,
+    pub austritt: String,
+    pub beitritt: String,
+    pub neues_geloebnis: String,
+    pub quelle: Quellenreferenz,
+} }
+
+aufzaehlung! { pub enum Daemonenrang { Nieder, Gehoernt, Beide } }
+
+datenstruktur! { pub struct Namensregel {
+    pub rang: Daemonenrang,
+    #[schemars(range(min=1,max=7))]
+    pub verbreitung: u8,
+    #[schemars(range(min=1,max=7))]
+    pub maximum: u8,
+} }
+
+// Die beiden Zauber liefern getrennte Anteile am selben Punktevorrat.
+// Zusätzlich gekaufte Kenntnisse gehören nicht in diesen Vorrat.
+datenstruktur! { pub struct Namenslehre {
+    pub minor: KatalogId,
+    pub maior: KatalogId,
+    pub integra: KatalogId,
+    pub namen: BTreeMap<String, Namensregel>,
+    pub besitz: KatalogId,
+    pub niedere: u8,
+    pub gehoernte: u8,
+    pub gesamtqualitaet: u8,
+    pub konstruktion: Vec<KatalogId>,
+    pub vorlagen: Vec<heldenprogramm_domain::Konstruktionsthese>,
+    pub quelle: Quellenreferenz,
+    pub thesenquelle: Quellenreferenz,
+} }
+
+datenstruktur! { pub struct Kreiswahl {
+    pub unterricht: Kreisunterricht,
+    #[schemars(range(min=1))]
+    pub einzelpreis_ap: i32,
+} }
+
+datenstruktur! { pub struct RegulaereLehre {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub kreiswahl: Option<Kreiswahl>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub namenslehre: Option<Namenslehre>,
+    // Nur für zusätzlichen regulären Unterricht. Die festen Startwerte,
+    // Sonderangebote und das Selbststudium bleiben davon unabhängig.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min=1))]
+    pub lehrlistenbedingung: Option<String>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub gildenwechsel: Option<Gildenwechsel>,
+    // Zuschlag für einzelne zusätzliche Formeln, unabhängig von Repräsentation und Merkmal.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub erschwerte_zauber: Option<Vec<RegeldatenKatalogreferenz>>,
+    // Höchstens eine zusätzliche Formel aus dieser Liste, auch über mehrere Repräsentationen hinweg.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 2))]
+    pub fremdzauber_einzelwahl: Option<Vec<RegeldatenKatalogreferenz>>,
+    // Bei einem wählbaren Startzauber gilt die Tierart nur für die gewählte Formel.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub tiergestalt_wahlgruppe: Option<KatalogId>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub talentwahl: Option<TalentwahlMitBoni>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub schulkleidung: Option<Schulkleidung>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub gastunterricht: Option<Gastunterricht>,
+    // Erläuterung zur Vergabe oder Empfehlung, ohne zusätzliche GP-Buchung.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub merkmalszusatz: Option<BTreeMap<KatalogId, String>>,
+    // Gesonderte Aufnahmebedingung außerhalb der üblichen Kulturen.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub ausnahmepruefung: Option<String>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub lehrplanerweiterung: Option<Lehrplanerweiterung>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub frueherer_unterricht: Option<FruehererUnterricht>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub fremdsprachenwahl: Option<Fremdsprachenwahl>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub vorurteilsgruppen: Option<Vec<Vorurteilsgruppe>>,
+    // Ein fester Nachteil mit genau einem bei der Aufnahme bestimmten Empfänger.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 2))]
+    pub verpflichtungswahl: Option<Vec<String>>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub weltfremd_bereiche: Option<Vec<String>>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub meisterhandwerk: Option<Vec<RegeldatenKatalogreferenz>>,
+    // Fester Startzauber ohne gesonderte Aufnahmeordnung.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub tiergestalt: Option<Tiergestalt>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub selbststudium: Option<Vec<RegeldatenKatalogreferenz>>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub fremdunterricht: Option<Vec<Fremdunterricht>>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub lehrfreigabe: Option<Lehrfreigabe>,
+    // Wo die Schule eine abschließende Liste vorgibt, reicht eine
+    // Verbreitungsangabe oder eine zugängliche Thesis allein nicht aus.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub lehrliste: Option<Vec<RegeldatenKatalogreferenz>>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub kodex: Option<Schulkodex>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub bordunterricht: Option<Bordunterricht>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub aufnahme: Option<Aufnahmeordnung>,
+    pub weitere_zauber: Vec<RegeldatenKatalogreferenz>,
+    pub ausgeschlossen: Vec<RegeldatenKatalogreferenz>,
+    pub bester_ruf: Vec<RegeldatenKatalogreferenz>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub lernerschwernis: Option<Lernerschwernis>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub verpflichtungen: Option<RegeldatenKatalogreferenz>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(length(min = 1))]
+    pub gegenueber: Option<String>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub ritualunterricht: Option<Ritualunterricht>,
+} }
+
+datenstruktur! { pub struct HistorischeAusbildung {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub regulaere_lehre: Option<RegulaereLehre>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub schulordnung: Option<Schulordnung>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub konzil: Option<Konzilslehre>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub elementarschule: Option<Elementarschule>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub gemeinsame_lehre: Option<GemeinsameLehre>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub schmerzschule: Option<Schmerzschule>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    pub wandelschule: Option<Wandelschule>,
+    pub ab_bf: Option<u16>,
+    pub schliessung_bf: Option<u16>,
+    #[schemars(length(min = 1))]
+    pub ereignis: String,
+    #[schemars(length(min = 1))]
+    pub hinweis: String,
+    pub uebliche_kulturen: Vec<RegeldatenKatalogreferenz>,
+    pub lehrangebot: Option<Lehrangebot>,
+} }
+
 datenstruktur! { pub struct Professionseintrag {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub historische_ausbildung: Option<HistorischeAusbildung>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auswahlmetadaten: Option<RkpAuswahlmetadaten>,
     pub id: KatalogId,
@@ -984,6 +1612,13 @@ datenstruktur! { pub struct Professionseintrag {
     pub unvereinbar_mit: BTreeSet<KatalogId>,
     pub ausruestung: Vec<ReferenzOderWahlgruppe>,
     pub besonderer_besitz: Vec<ReferenzOderWahlgruppe>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    #[schemars(length(max = 2))]
+    pub lehrsprachen: Vec<Lehrsprache>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub merkmalskenntniswahlen: Vec<Merkmalskenntniswahl>,
     pub magiepaket: Option<ProfessionsMagiepaket>,
     pub liturgiepaket: Option<Liturgiepaket>,
     pub ritualpaket: Option<Ritualpaket>,
@@ -1072,6 +1707,34 @@ pub enum Merkmalswirkung {
         talent: RegeldatenKatalogreferenz,
     },
     Sprachschriftbegabung,
+    Spruchmerkmal {
+        merkmal: Zaubermerkmalart,
+    },
+    Talentgruppenunfaehigkeit {
+        gruppe: Talentgruppe,
+    },
+    /// Verdoppelt den Erwerbspreis der genannten Sonderfertigkeiten vor der Rundung.
+    DoppelteLernkosten {
+        #[schemars(length(min = 1))]
+        sonderfertigkeiten: Vec<RegeldatenKatalogreferenz>,
+    },
+    /// Ein individueller Nachteil mit Beschreibung und vereinbarter GP-Gutschrift.
+    VereinbarterGpWert {
+        #[schemars(range(min = 1))]
+        minimum: u8,
+    },
+    Erschaffungsgrenzen {
+        #[schemars(length(min = 1))]
+        eigenschaften: Vec<RegelEigenschaft>,
+        #[schemars(range(min = 1))]
+        eigenschaftsmaximum: u8,
+        #[schemars(length(min = 1))]
+        talentgruppen: Vec<Talentgruppe>,
+        #[schemars(range(min = 1))]
+        anzahl_talente: u8,
+        #[schemars(range(min = 1))]
+        zuwachs_je_talent: u8,
+    },
     MerkmalErsetzen {
         merkmal: KatalogId,
     },
@@ -1107,6 +1770,10 @@ pub enum Merkmalswirkung {
     FertigkeitsmaximumBonus {
         bonus: i16,
     },
+    Ausruestungsbudget {
+        #[schemars(range(min = 1))]
+        silbertaler_pro_gp_und_so: u16,
+    },
     StartkapitalFaktor {
         faktor: f64,
     },
@@ -1115,6 +1782,24 @@ pub enum Merkmalswirkung {
     },
     AltersmodifikatorProGp {
         jahre: f64,
+    },
+    LebensenergieProPunkt {
+        #[schemars(range(min = 1))]
+        wert: u8,
+    },
+    AusdauerProPunkt {
+        #[schemars(range(min = 1))]
+        wert: u8,
+        /// Ab dieser Stufe steigt die Erschöpfungsschwelle je Stufe um eins.
+        #[schemars(range(min = 1))]
+        erschoepfung_ab: u8,
+    },
+    Wundschwellenmodifikator {
+        wert: i16,
+    },
+    Eigenschaftsmodifikator {
+        eigenschaft: RegelEigenschaft,
+        wert: i16,
     },
     Geschwindigkeitsmodifikator {
         wert: i16,
@@ -1206,7 +1891,40 @@ datenstruktur! { pub struct Sonderfertigkeitsvariante {
     pub wirkungen: Vec<Sonderfertigkeitswirkung>,
     pub quelle: Quellenreferenz,
 } }
+aufzaehlung! { pub enum MagischeAusbildungsart {
+    Standard, Lernnachweis, Runenkunde, GefaessDerSterne, Matrixverstaendnis, ZweiteRepraesentation, ElementarharmonisierteAura,
+} }
+
+impl MagischeAusbildungsart {
+    pub fn lernmonate(self) -> Option<u16> {
+        match self {
+            Self::Lernnachweis => Some(0),
+            Self::ZweiteRepraesentation => Some(12),
+            Self::ElementarharmonisierteAura => Some(6),
+            _ => None,
+        }
+    }
+}
+
+datenstruktur! { pub struct MagischeAusbildung {
+    pub art: MagischeAusbildungsart,
+    #[schemars(length(min = 1))]
+    pub hinweis: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub repraesentation: Option<RegeldatenKatalogreferenz>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<_>", optional)]
+    pub elemente: Vec<Zaubermerkmal>,
+} }
+
 datenstruktur! { pub struct Sonderfertigkeitseintrag {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub magische_ausbildung: Option<MagischeAusbildung>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub merkmalskenntnis: Option<Zaubermerkmal>,
     /// Genau eine ausdrückliche Variante; die SF ist variantenübergreifend einmalig.
     #[serde(default, skip_serializing_if="std::ops::Not::not")]
     #[ts(as="Option<_>", optional)]
@@ -1647,6 +2365,11 @@ datenstruktur! { pub struct Ausruestungseintrag {
     #[schemars(with = "crate::spells::PflichtoptionSchema<f64>")]
     pub preis_silbertaler: Option<f64>,
     pub als_besonderer_besitz_zulaessig: bool,
+    /// Fester Inhalt eines im Professionspaket enthaltenen Geldbeutels.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[ts(optional)]
+    #[schemars(range(min = 1))]
+    pub paketgeld_silbertaler: Option<u16>,
     pub quelle: Quellenreferenz,
 } }
 
@@ -1709,115 +2432,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn schema_version_akzeptiert_v7_bis_v32() {
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("7").unwrap(),
-            Schemaversion::V7
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("8").unwrap(),
-            Schemaversion::V8
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("9").unwrap(),
-            Schemaversion::V9
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("10").unwrap(),
-            Schemaversion::V10
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("11").unwrap(),
-            Schemaversion::V11
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("12").unwrap(),
-            Schemaversion::V12
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("13").unwrap(),
-            Schemaversion::V13
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("14").unwrap(),
-            Schemaversion::V14
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("15").unwrap(),
-            Schemaversion::V15
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("16").unwrap(),
-            Schemaversion::V16
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("17").unwrap(),
-            Schemaversion::V17
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("18").unwrap(),
-            Schemaversion::V18
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("19").unwrap(),
-            Schemaversion::V19
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("20").unwrap(),
-            Schemaversion::V20
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("21").unwrap(),
-            Schemaversion::V21
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("22").unwrap(),
-            Schemaversion::V22
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("23").unwrap(),
-            Schemaversion::V23
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("24").unwrap(),
-            Schemaversion::V24
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("25").unwrap(),
-            Schemaversion::V25
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("26").unwrap(),
-            Schemaversion::V26
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("27").unwrap(),
-            Schemaversion::V27
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("28").unwrap(),
-            Schemaversion::V28
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("29").unwrap(),
-            Schemaversion::V29
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("30").unwrap(),
-            Schemaversion::V30
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("31").unwrap(),
-            Schemaversion::V31
-        );
-        assert_eq!(
-            serde_json::from_str::<Schemaversion>("32").unwrap(),
-            Schemaversion::V32
-        );
-        assert!(serde_json::from_str::<Schemaversion>("33").is_err());
-        assert!(serde_json::from_str::<Schemaversion>("2").is_err());
-        assert!(serde_json::from_str::<Schemaversion>("4").is_err());
-        assert!(serde_json::from_str::<Schemaversion>("5").is_err());
+    fn schema_version_akzeptiert_v7_bis_v78() {
+        for wert in 0..=79 {
+            let version = serde_json::from_str::<Schemaversion>(&wert.to_string());
+            if (Schemaversion::V7.wert()..=Schemaversion::V78.wert()).contains(&wert) {
+                assert_eq!(version.unwrap().wert(), wert);
+            } else {
+                assert!(version.is_err());
+            }
+        }
     }
 
     #[test]

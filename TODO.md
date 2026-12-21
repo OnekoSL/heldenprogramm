@@ -189,9 +189,9 @@ nicht. Zusätzlich lieferte das native Dialog-Plugin bei eigenen Beschriftungen
 
 ## Nächster Eintrag
 
-Stand: 2026-12-07. `CORE-005` bleibt die einzige Aufgabe mit Status
+Stand: 2026-12-20. `CORE-005` bleibt die einzige Aufgabe mit Status
 `in-progress` und Priorität P0. Der aktuelle Arbeitsstand ist
-**Schema 32 / 0.2.0-alpha.60**. Die historische Abnahme vom 2026-11-24 bestätigt alle
+**Schema 78 / 0.2.0-alpha.112**. Die historische Abnahme vom 2026-11-24 bestätigt alle
 sechs Wüstenkrieger-/Achmad’Sunni-Pfade einschließlich Speichern und
 Wiederöffnen als regelkonform. Bei den vier Pfaden mit Männerwerten wird
 die doppelte Vergabe der Unauer Schule durch die ausdrückliche
@@ -237,25 +237,365 @@ die optionale Sharisad-Ausbildung sowie das Tulamiden-Startalter. Die
 Konsolidierung von Alpha.48 ergänzte keine weitere Fachregel; die neue
 Talentfestlegung ist separat als Alpha.49 nachgewiesen.
 
-`RKP-Alpha60 starten.bat` öffnet gezielt diesen Arbeitsstand nach dem Programm-
-und Regelpaketbau. Der normale Starter verwendet weiterhin alpha.4, sofern
-`HELDENPROGRAMM_RULEPACK` nicht ausdrücklich gesetzt ist. Historische
-Teilpaketstarter und bestehende Heldendateibindungen bleiben erhalten.
+Der [RKP-Plan](docs/plans/freie-rkp-auswahl.md) führt seit dem 20. Dezember
+2026 Alpha.112 als Prüfstand. `RKP-Alpha112 starten.bat` öffnet ihn nach dem
+Programmbau und `node scripts/build-rkp-abgleich.mjs` im privaten Regelwerk.
+Die bisherigen Starter für Alpha.60 bis Alpha.111 bleiben verfügbar. Der
+normale Start verwendet weiterhin alpha.4, sofern kein anderes Paket über
+`HELDENPROGRAMM_RULEPACK` festgelegt ist.
 
-**Nächster Schritt:** Die noch offenen freiwilligen Merkmalsdefinitionen und
-Kulturkunde-Erwerbsregeln priorisieren. Die Hruruzat-Pflichtpfade einschließlich
-Darna und der Verlorenen Stämme sind ergänzt; vollständige Referenzhelden aller
-Kulturen und Professionen bleiben offen.
-Zusätzliche Kampfoptionen und weitere offene Merkmalsdefinitionen sind
-gesondert nachzuweisen. Maßgeblich sind der
-[aktuelle RKP-Plan](docs/plans/freie-rkp-auswahl.md) und die privaten
-Abnahmematrizen.
+Für den Standardmagier, 44 direkte Ausbildungen und 18 weitere Zweige werden
+die Startzauber einschließlich Hauszaubermarkierung, Pflichtwahlen und
+Ausschlüssen ausgewertet. Das spätere Lehrangebot ist getrennt. Empfehlungen
+eines konkreten Zweigs haben Vorrang vor gegenteiligen Hinweisen seiner
+Grundprofession. Die privaten Nachweise stehen in `qa/magier-abgleich.md`
+und für Alpha.61 in `qa/rkp-abgleich.md`.
 
-Das strenge RKP-Vollständigkeitsgate meldet weiterhin **0 fehlende und 724
-nicht vollständig freigegebene Quellpakete**. Der Arbeitskatalog enthält
-zusätzlich den Stammeskrieger der Beni Dervez und damit 725 Einträge. Die
-begrenzten Referenzabnahmen ersetzen keine vollständige Freigabe aller
-Pakete und Auswahlpfade. `CORE-005` bleibt deshalb offen.
+Im damaligen Stand Alpha.62 blieben von 837 direkten Fundstellen im Magierzweig 170 offen. Die 34
+Fundstellen im Grundprofil sind zugeordnet. Alpha.63 behandelt die 13
+verknüpften Merkmale, deren Wirkungen oder Preise in Alpha.62 noch offen
+waren. Zwölf werden als freie Wahl angeboten, sofern kein Paket sie bereits
+vergibt. Eine weitere Vergabe ist paketgebunden. Die Einzelnachweise und
+der Geltungsbereich stehen im privaten `qa/magiermerkmale.md`.
+
+Alpha.64 ergänzt 44 Lehrsprachen im Magierzweig, zwei daran gebundene
+Sprachboni sowie sechs Lehrsprachen in Alchimie und Druidentum. Bei fünf
+Alchimieausbildungen wurde die Zuordnung zur Grundausbildung berichtigt.
+Acht Kulturen und acht Varianten liefern weitere Sprachrollen. In Alpha.64 enthielten
+die 725 Bestandsprofile noch 5.596 direkte offene Stellen. Die zwölf
+Ergänzungen enthalten weitere 52. Die Einzelfälle und die Auslegung für
+bereits bekannte Sprachen stehen im privaten `qa/lehrsprachen.md`.
+Die 110 Auswertungen und 49 Grenzfälle prüfen Teile der Magierausbildung.
+Der damals offene Nachweis der Grundprofession liegt seit Alpha.75 vor.
+
+Alpha.65 schließt die 88 Klauseln zu Merkmalskenntnissen und berichtigt
+die Merkmale von vier Zaubern. Die 55 Ausbildungswege enthalten 64 Kenntnisse
+und 40 Rabattangebote. Die Abrechnung berücksichtigt die wirksame Klugheit,
+die Paketvergaben und die Akademische Ausbildung. Der Fachnachweis steht
+unter `qa/merkmalskenntnisse.md` im privaten Repository. Die 725
+Bestandsprofile hatten in Alpha.65 noch 5.508 direkte offene Stellen.
+
+Alpha.66 schließt 19 weitere Angaben, darunter drei Spezialisierungen der
+Magiekunde und zwei falsch zugeordnete Rabatte für eine zweite Repräsentation.
+Der Assistent prüft die Zauberwerte, Vorstufen, Lernbelege und Preise der
+magischen Angebote. Von den 725 Bestandsprofilen sind 138 ohne direkte
+Lücke. Die übrigen enthalten zusammen 5.489 direkt offene Angaben.
+Siehe [ADR 0052](docs/adr/0052-magische-ausbildung.md)
+und `qa/magier-sf.md` im privaten Repository.
+
+Alpha.67 schließt 22 Startzauberangaben in 13 Magierausbildungen.
+47 der 55 Wege haben vollständige Startzauberlisten einschließlich
+der Komplexität aller Optionen. Die 725 Bestandsprofile enthalten
+5.467 direkte offene Angaben. 142 haben keine direkte Lücke.
+Der historische Abschluss in Ysilia war in diesem Stand noch gesperrt.
+In Drakonia, Rashdul und Tuzak fehlten damals Elementarformeln
+oder Tiergestalten. Der Fachnachweis steht in `qa/fremdzauber.md` im
+privaten Repository. Siehe [ADR 0053](docs/adr/0053-fremde-startzauber.md).
+
+Alpha.68 ergänzt die Suche nach Ausbildungsprofilen und die
+[historische Ausbildung](docs/adr/0054-historische-ausbildung.md).
+Für Ysilia sind drei vollständige Wege einschließlich Kulturwahlen,
+GP und AP, Dateirundlauf und Ausgabe geprüft. Zusatzformeln, Zeitgrenze
+und spätere Spielzeit werden getrennt ausgewertet. Im Erstellungsbogen
+erscheinen Hauszauber und weitere aktive Formeln. Die vollständigen
+Magie- und Ritualabschnitte von DOC-006 bleiben im Backlog.
+Im Bestand sind 5.447 Regelangaben offen. 144 von 725 Profilen haben
+keine direkte Lücke. Die 63 Magierprofile enthalten noch 164 offene
+Angaben. Die Einzelfreigabe der Grundprofession bleibt ausstehend.
+Fachnachweis im
+privaten Repository unter `qa/ysilia.md`.
+
+Alpha.69 ergänzt die [Schule in Tuzak](docs/plans/historische-magierschulen.md)
+nach [ADR 0055](docs/adr/0055-wandelschule.md). Beide üblichen Kulturen,
+zwei Schulnachteile, Zugang, 20 Startzauber und das besondere Lehrangebot
+sind abgebildet. Drei Adlerschwinge-Gestalten haben eigene Werte, Lernkosten
+und Namen auf dem Bogen. 48 von 55 Zauberlisten sind vollständig belegt.
+Im Magierzweig bleiben 156 offene Angaben. Von 725 RKP-Profilen sind 145
+ohne direkte Lücke. 5.433 Angaben sind offen. Die zwölf zusätzlichen
+Profile enthalten weitere 52. Der damals fehlende Grundnachweis liegt seit Alpha.75 vor.
+Der private Nachweis steht in
+`qa/tuzak.md`.
+
+Alpha.70 ergänzt [Elburum](docs/plans/historische-magierschulen.md)
+nach [ADR 0056](docs/adr/0056-schmerzschule.md). Drei Beispiele aus
+Mittelländischen Städten und Aranien decken beide Abschlusswege, beide
+Spruchalternativen, persönliche Voraussetzungen, Zusatzunterricht,
+Dateirundlauf und Ausdruck ab. 151 Angaben im Magierzweig bleiben
+offen. Von 725 Bestandsprofilen haben 146 keine direkte Lücke.
+5.423 Angaben sind offen, weitere 52 in den zwölf Zusatzprofilen.
+Die Grundprofession war in Alpha.70 noch offen. Nachweise im
+privaten Repository unter `qa/elburum.md` und `qa/elburum-kultur.md`.
+
+Alpha.71 ergänzt den [dämonischen Zweig in Rashdul](docs/plans/historische-magierschulen.md)
+nach [ADR 0057](docs/adr/0057-gemeinsame-lehre.md). Der Abschluss muss
+vor dem Umsturz 1021 BF liegen. Zwei Kulturen, zwölf Domänen und beide
+Wahlzauber sind belegt. Die sechs Elementarwände sind für die Erstellung
+nutzbar. Damit sind 50 von 55 Zauberlisten vollständig belegt. Im
+Magierzweig bleiben 146 Angaben offen. Von 725 Bestandsprofilen haben
+148 keine direkte Lücke. 5.410 Angaben sind offen, weitere 52 in den
+zwölf Zusatzprofilen. Der private Nachweis steht in `qa/rashdul.md`.
+
+Alpha.72 ergänzt den [elementaren Zweig von Rashdul](docs/plans/historische-magierschulen.md#elementarer-zweig-nach-dem-umsturz)
+nach [ADR 0058](docs/adr/0058-elementarschule.md). Der Lehrplan ab dem
+Umsturz 1021 BF enthält 20 Startzauber. Sechs Elemente, sechs Wände
+und drei Aura-Rabatte ergeben 108 Kombinationen. Der Assistent berechnet
+Aktivierung und Steigerungen mit Start-AP einschließlich Selbststudium.
+Die Prüfzahlen des Profilbestands bleiben unverändert. Die Nachweise stehen
+in `qa/rashdul-elementar.md`. Für die Zeit vor Hasrabal fehlt ein Beleg
+für die frühere Hauszauberliste.
+
+Alpha.73 ergänzt [Drakonia](docs/plans/drakonia.md) mit allen sechs
+Zweigen und beiden üblichen Kulturvarianten. Die sieben fehlenden
+Startkomplexitäten sind geklärt. Der Quellennachweis zu elf ergänzten
+Formeln und der freiwilligen Hexalogieregel steht in `qa/drakonia-quellen.md`.
+Alle 55 Magierpfade haben berechenbare Startzauber. In 63 Magierprofilen
+bleiben 143 Angaben offen. Von 725 Bestandsprofilen haben 149 keine direkte
+Lücke. In Alpha.73 waren 5.407 Angaben und 52 in zwölf Zusatzprofilen offen.
+
+Alpha.74 ergänzt die neun freiwilligen Konzilsmerkmale und die
+Zustimmung der Spielleitung bei acht Ausnahmen. Hinzu kommen der Kauf
+von Flammenschwert im Feuerzweig, Ritualkenntnis mit Start-AP und
+Sumpfstrudel in allen sechs Zweigen. Die [Entscheidung](docs/adr/0060-ritualunterricht.md)
+trennt Kauf und Einsatz. Den Nachweis enthält `qa/konzilslehre.md`.
+
+Alpha.75 prüft die [gemeinsame Basis der Standardmagier](docs/plans/standardmagier.md)
+über 55 Endpfade. [ADR 0061](docs/adr/0061-akademielehre.md) erläutert
+die Lernkosten, die privaten Ausnahmen und die Bindung der Zustimmung
+an die konkrete Ausbildung. Der Einzelbeleg steht in `qa/standardmagier.md`.
+Die Grundprofession zählt als sechste Einzelfreigabe im Bestand von 725.
+
+Alpha.76 setzt [Stubenhocker](docs/plans/stubenhocker.md) bei der
+Erschaffung um. Der offene Merkmalshinweis in 29 der 62 Unterprofile
+entfällt.
+Bei drei weiteren Berufen ist die Zuordnung als ungeeignet jetzt eindeutig.
+Es bleiben 5.404 direkte Angaben im Bestand und 52 in den zwölf Ergänzungen
+offen. Der Eintrag beim Medizinmann verweist außerdem auf Linkshänder,
+dessen eigene Wirkung noch geprüft werden muss.
+[ADR 0062](docs/adr/0062-erschaffungsgrenzen.md) erläutert die Berechnung.
+Die spätere Entwicklung mit wochenweisem Abbau bleibt ein eigener Schritt.
+
+Alpha.77 schließt die Einzelfreigabe der [Bannakademie Ysilia](docs/plans/historische-magierschulen.md)
+für die belegte Ausbildung ab 1004 BF bis zum Fall 1020 BF ab.
+[ADR 0063](docs/adr/0063-schulordnung.md) beschreibt Bindungen,
+Reisekleidung und den verbilligten Ritualkauf. Die Belege stehen in
+`qa/ysilia-freigabe.md`.
+
+Alpha.78 schließt die Einzelfreigabe der [Schule des Wandelbaren in Tuzak](docs/plans/historische-magierschulen.md#tuzak-im-assistenten)
+für den Lehrplan ab 987 BF bis zur Besetzung 1020 BF ab.
+[ADR 0064](docs/adr/0064-wandelschulordnung.md) beschreibt die verbotenen
+Tierarten, den Unterrichtszeitraum, die Bindung und die Reiseausstattung.
+Der private Nachweis in `qa/tuzak-freigabe.md` umfasst beide Kulturen,
+beide Schulnachteile und die Steigerung der Gestalten.
+
+Alpha.79 schließt die Einzelfreigabe der [Schule der Schmerzen zu Elburum](docs/plans/historische-magierschulen.md#elburum-im-assistenten)
+für den Abschluss nach privater Vorbildung und die Fertigstellung nach
+der Flucht ab. [ADR 0065](docs/adr/0065-schmerzschulordnung.md) beschreibt
+die Prüfung der Lehrperson und der Angaben zum Stigma. Der private Nachweis
+in `qa/elburum-freigabe.md` umfasst fünf vollständige Figuren. Mit Alpha.79
+waren neun von 725 Bestandsprofilen freigegeben, darunter vier von 63 Magierprofilen.
+
+Alpha.80 gibt die gemeinsame Akademiebasis von [Rashdul](docs/plans/historische-magierschulen.md#rashdul-im-assistenten)
+und den historischen dämonischen Pflichtzweig frei. Vier Figuren belegen
+den Abschluss vor dem Umsturz, beide Wahlzauber und den optionalen
+[Kreiskauf](docs/adr/0066-kreisunterricht.md). Die privaten Prüfergebnisse stehen
+in `qa/rashdul-freigabe.md`. Damit waren elf von 725 Bestandsprofilen und
+innerhalb dieses Bestands sechs von 63 Magierprofilen freigegeben.
+
+Alpha.81 gibt den [elementaren Zweig nach dem Umsturz](docs/plans/historische-magierschulen.md#elementarer-zweig-nach-dem-umsturz)
+frei. Acht vollständige Figuren und 108 Kombinationen belegen die Vergaben,
+die Zeitgrenze und den Unterricht. Der Astrale Block ist freiwillig und
+[verdoppelt die Lernkosten](docs/adr/0067-doppelte-lernkosten.md) der drei
+Regenerationsfertigkeiten. Nachweis in `qa/rashdul-elementar-freigabe.md`.
+Für den älteren elementaren Lehrplan fehlt eine Quelle.
+
+Alpha.82 gibt die gemeinsame Ausbildung am [Konzil der Elemente zu Drakonia](docs/plans/drakonia.md)
+und alle sechs Pflichtzweige einzeln frei. Die 126 Startzauberzeilen,
+beide üblichen Kulturvarianten, beide Erzabschlüsse und der zusätzliche
+Feuerfall sind in `qa/drakonia-freigabe.md` belegt. Der Erzzweig erfüllt
+mit Gesteinskunde +5 die Voraussetzung für Steinmetz. Er vergibt kein
+zusätzliches Werkzeug. Die [Talentprüfung](docs/adr/0068-talentvoraussetzungen.md)
+unterscheidet Paketwerte, Aktivierungen und Steigerungen.
+
+Alpha.83 gibt die gemeinsame Ausbildung in [Punin](docs/plans/punin.md)
+mit den Zweigen I und II frei. Beide lassen sich mit allen vier üblichen
+Kulturen abschließen. Die Prüfung umfasst die 52 Startzaubereinträge,
+die Kenntniswahl, den Ruf für seltene Formeln, beide Ritualkäufe und die
+Werte von Tulamidya als Muttersprache. [Schema 51](docs/adr/0069-regulaere-lehre.md)
+ordnet die Regeln für den Unterricht dem jeweiligen Zweig zu.
+
+Alpha.84 gibt die [Schule der Austreibung zu Perricum](docs/plans/perricum.md)
+für das gildenmagische Erststudium frei. Zwei Abschlüsse aus Mittelländischen
+Städten belegen beide Zauberwahlen, die optionale Verpflichtung gegenüber
+den Noioniten, das Reisegewand und den Rabatt auf das Bannschwert.
+[Schema 52](docs/adr/0070-aufnahmeordnung.md) ergänzt die Aufnahmeordnung.
+
+Alpha.85 gibt die [Drachenei-Akademie zu Khunchom](docs/plans/khunchom.md)
+für das gildenmagische Erststudium frei. Geprüft sind 56 Kombinationen
+je Kultur in den Tulamidischen Stadtstaaten, in Mhanadistan und in Aranien.
+[Schema 53](docs/adr/0071-lernerschwernis.md) berücksichtigt den erschwerten
+Unterricht und die Ausnahme für Antimagie. Fehlende Talentgrundlagen lassen
+sich mit Start-AP erwerben.
+
+Alpha.86 gibt den [Magier der Sulman Al-Nassori](docs/plans/sulman.md) ab
+dem Abschlussjahr 1029 BF für das gildenmagische Erststudium frei. Sechs
+Abschlüsse belegen die drei Kulturen. Getrennt geprüft sind 90 Kombinationen
+aus Wahlformel und Vergünstigung sowie 152 Sprachwahlen. [Schema 54](docs/adr/0072-bordunterricht.md)
+trennt die fünf zusätzlichen Bordformeln vom Lehrangebot an Land.
+
+Alpha.87 gibt die [Halle der Antimagie zu Kuslik](docs/plans/kuslik-antimagie.md)
+für das gildenmagische Erststudium frei. Geprüft sind beide Wahlzauber in
+Horasreich, Almada und Mittelländischen Städten, die strenge Aufnahme und
+die Ausnahme für antimagische Zauber. [Schema 55](docs/adr/0073-aufnahme-und-ausruestungsbudget.md)
+unterstützt das Bekenntnis ohne Ordenspflicht und trennt das zusätzliche
+Ausrüstungsbudget vom Handgeld.
+
+Alpha.88 gibt die [Halle der Metamorphosen zu Kuslik](docs/plans/kuslik-metamorphosen.md)
+für Horasreich, Almada und Mittelländische Städte frei. [Schema 56](docs/adr/0074-lehrliste-und-tiergestalt.md)
+trennt die Bibliothek vom Unterricht und verknüpft den Schulkodex mit
+der Prinzipientreue. Die Wahl der Tierart für Adlerschwinge gilt auch
+für spätere Start-AP-Käufe. Bei SO 6 ist die vollständige Ablösung der
+Ausbildungsschulden für zehn GP geprüft.
+
+Alpha.89 gibt die [Halle der Macht zu Lowangen](docs/plans/lowangen-macht.md)
+für Svellttal und Nordlande, Andergast und Nostria sowie Mittelländische
+Städte frei. Geprüft sind die drei Sprachschwerpunkte, die Aufnahme
+ohne Ängste und Jähzorn, die Verpflichtungen und die abgestufte
+[Lehrfreigabe in Schema 57](docs/adr/0075-lehrfreigabe.md).
+Tierfreund ist bei der Empfehlung durch Andergast und Nostria wählbar.
+Bei freiwillig erlerntem Adlerschwinge wird die Tierart an die Formel gebunden.
+
+Alpha.90 gibt die [Akademie der Verformungen zu Lowangen](docs/plans/lowangen-verformungen.md)
+für dieselben drei Kulturen frei. Sechs Abschlüsse decken Form und Eigenschaften
+in beiden Vergaben ab. Für Adlerschwinge wird die Tierart festgelegt.
+[Schema 58](docs/adr/0076-fremdunterricht.md) unterscheidet elfischen Unterricht,
+Selbststudium und Gastunterricht mit Einzelentscheidung.
+
+Alpha.91 gibt die [Akademie des Magischen Wissens zu Methumis](docs/plans/methumis.md)
+frei. Vier horasische Abschlüsse decken beide Zauberpaare ab. Zwei weitere
+Figuren durchlaufen die Gesinnungsprüfung als Ausnahme. Die Abnahme erfasst
+alle 286 Kombinationen der drei zusätzlichen Wissenstalente, die Schriftgrenze,
+die Ersatzverbilligung und das [erweiterte Lehrangebot](docs/adr/0077-lehrplan.md)
+ab 1033 BF.
+
+Alpha.92 gibt die [Zauberschule des Kalifen zu Mherwed](docs/plans/mherwed.md)
+frei. Geprüft sind die drei üblichen Kulturen, das Bekenntnis zu Rastullah,
+beide Zauberwahlen und alle sechs Elemente. Die sechs Beispielhelden decken
+auch die freiwilligen Nachteile und den Kauf des Großen Elementariums ab.
+
+Alpha.93 gibt die [Schule der variablen Form zu Mirham](docs/plans/mirham.md)
+frei. Geprüft sind die Kultur Südaventurien, alle vier Kombinationen der
+beiden Zauberwahlen und die Lernkosten einschließlich des schelmischen
+Zagibu. Der Ortsbonus kommt nur zur Geltung, wenn die Figur aus Mirham stammt.
+
+Alpha.94 gibt die [Schule der Beherrschung zu Neersand](docs/plans/neersand.md)
+frei. Geprüft sind beide üblichen Kulturen, beide Handwerke, die weitere
+Fremdsprache und der frühere und heutige Unterricht. Die Probe auf
+Viehzucht und ihre Obergrenze verwenden KL, IN und KK.
+
+Alpha.95 gibt die [Halle des Lebens zu Norburg](docs/plans/norburg.md) frei.
+Geprüft sind die beiden üblichen Kulturen, Totenangst, gruppenbezogene
+Vorurteile, der Kodex, die Sprachwahl, die 23 Startzauber und die Lehrliste.
+
+Alpha.96 gibt die [Akademie von Licht und Dunkelheit zu Nostria](docs/plans/nostria.md)
+frei. Geprüft sind beide üblichen Kulturen, die drei Verpflichtungen, die
+Schuldentilgung, beide Berufswahlen, die Fremdsprache, der Wahlzauber,
+Meisterhandwerk und der Zusatzunterricht.
+
+Alpha.97 gibt die [Halle des Windes zu Olport](docs/plans/olport.md)
+frei. Geprüft sind Thorwal mit und ohne Binnenland, der Ausnahmefall
+Norbardensippe, die drei Schulwahlen, Runenkunde, Ottagaldr und die
+Lehrangebote einschließlich der Gastlehrer aus Thorwal.
+
+Alpha.98 gibt das [Stoerrebrandt-Kolleg zu Riva](docs/plans/riva.md)
+mit beiden Abschlüssen frei. Geprüft sind die drei üblichen Kulturen,
+die Sprach- und Schriftwahl, die Aufteilung der beiden Hellsichtzauber,
+das gemeinsame Lehrangebot und die zusätzlichen 10 Dukaten.
+
+Alpha.99 gibt das [Informations-Institut zu Rommilys](docs/plans/rommilys.md)
+für beide üblichen Kulturen frei. Acht Figuren belegen die vier
+Zauberkombinationen je Kultur. Bekenntnis, Verpflichtungen und
+Ausschlüsse werden gemeinsam geprüft.
+
+Alpha.100 gibt die [Schule der Vierfachen Verwandlung zu Sinoda](docs/plans/sinoda.md)
+für die Insel und das Exil frei. Geprüft sind die Wahl zwischen Form und
+Eigenschaften, die Tiergestalt und die sechs einzeln zu bestätigenden
+Zusatzzauber.
+
+Alpha.101 gibt die [Schule der Hellsicht zu Thorwal](docs/plans/thorwal.md)
+frei. Geprüft sind die drei üblichen Kulturen, das Binnenland und drei
+seltene Hafenherkünfte. Beide Fremdsprachen, die Zusatzformeln und
+der Kauf der Bindung der Kugel sind an vollständigen Figuren belegt.
+
+Alpha.102 gibt die [Anatomische Akademie zu Vinsalt](docs/plans/vinsalt.md)
+frei. Neun Figuren decken das Horasreich und seine acht Varianten ab.
+Geprüft sind auch die Aufnahmeausschlüsse und der besondere Unterricht
+für Transmutare.
+
+Alpha.103 gibt die [Schule des Seienden Scheins zu Zorgan](docs/plans/zorgan.md)
+frei. Geprüft sind die drei üblichen Kulturen, beide Sprachfolgen in
+Aranien, die Talentwahl, die beiden Zauberränge, 60 zusätzliche Formeln
+und der Besondere Besitz. Acht Beispielhelden belegen den Abschluss.
+
+Alpha.104 gibt den [Kreis der Einfühlung](docs/plans/einfuehlung.md)
+frei. Geprüft sind sechs Figuren aus Svellttal und Nordlanden, beide
+Lehrsprachen, drei Ausprägungen von Weltfremd, die Handwerkswahl,
+288 Startkombinationen und 72 mögliche zusätzliche Formeln. Die
+Kulturzuordnung folgt den Ortsangaben zur Ausbildung.
+
+Alpha.105 gibt die [Schülerin der Magistra Kiranya von Kutaki](docs/plans/kiranya.md)
+frei. Die sechs Beispiele decken die Zyklopeninseln mit und ohne
+Landadel, beide Sprachfolgen, die freiwillige Verpflichtung, die
+Kugelbindung und alle 17 zusätzlichen Formeln ab.
+
+Alpha.106 gibt den [Schüler der Sevastana Gevendar](docs/plans/sevastana.md)
+frei. Geprüft sind alle sechs Kombinationen aus Waffentalent und Zauber,
+der Nachweis für Meereskundig, die Schulden bei SO 5 bis 8, Apport
+und der zusätzliche Unterricht.
+
+Alpha.107 gibt den [Schüler des Rafim Bey](docs/plans/rafim.md) frei.
+Acht Figuren belegen beide Kulturen und alle vier Kombinationen der
+Zauberwahl. Geprüft sind auch die Aufnahmebedingung, die gemeinsame
+Verpflichtung, die beiden Dämonenkreise und das verbilligte Bannschwert.
+
+Alpha.108 gibt die Universität von [Al’Anfa](docs/plans/alanfa.md)
+mit beiden Pflichtzweigen frei. Geprüft sind die ersten regulären
+Abschlüsse ab 1022 BF, zwölf Kombinationen für Leibmagier und vier für
+Seekriegsmagier, der Austausch mit Mirham, die Bindung der Kugel und
+der Besondere Besitz je Zweig.
+
+Alpha.109 gibt das [Kampfseminar Andergast](docs/plans/andergast.md)
+für die reguläre Ausbildung frei. Sechs Figuren belegen die drei
+üblichen Kulturen, beide Ersatzrabatte bei doppeltem Waldkundig,
+die Meisterparade und die neuen Punktvorteile. Alle 65 zusätzlichen
+Formeln wurden aktiviert und gesteigert.
+
+Alpha.110 gibt die [Akademie der Geistreisen zu Belhanka](docs/plans/belhanka.md)
+frei. Acht Figuren decken beide Kulturen, die Sprachrollen und den
+Tausch der Merkmalskenntnis ab. Der Assistent schließt auch frei
+benannte Vorurteile aus und bietet Wohlklang an. Geprüft sind
+die 21 Startzauber und 57 weitere Formeln für beide Kenntnisse.
+
+Alpha.111 gibt die [Halle des vollendeten Kampfes zu Bethana](docs/plans/bethana.md)
+frei. Acht Figuren decken beide Kulturen, beide Startzauber, vier Waffen,
+die zwei Kampfstile und den Wechsel von Weiß über die gildenlose Zeit
+zu Grau ab. Die Prüfung umfasst 21 Startzauber und je 58 weitere Formeln.
+
+Alpha.112 gibt die [Dunkle Halle der Geister zu Brabak](docs/plans/brabak.md)
+frei. Acht Figuren decken die acht Spruchkombinationen ab. Die Prüfung
+umfasst beide Bannkreise, die Grundkenntnisse der Wahren Namen,
+Invocatio Integra, die Konstruktionsthesen und den Besonderen Besitz.
+
+55 von 725 Bestandsprofilen sind freigegeben, darunter 50 von 63 Magierprofilen.
+670 Bestandsprofile und zwölf Ergänzungen bleiben offen.
+
+**Als Nächstes** beide Ausbildungszweige in Donnerbach ab WdH3 S. 177 fachlich
+prüfen und den Abschluss an vollständigen Figuren belegen.
+
+Offen bleiben weitere Sprach- und
+Schriftbindungen, die wohnortabhängige Zweitsprache, freiwillige Merkmale,
+Kulturkunde und vollständige Referenzhelden. Zum Bestand von 725 Profilen
+kommen zwölf Ergänzungen. Die fünf Einzelfreigaben aus Alpha.61 bleiben erhalten.
+`CORE-005` ist weiterhin in Bearbeitung.
 
 `DATA-005D`, M6 sowie `DOC-001` bis `DOC-003` und `DATA-006` sind abgenommen.
 Die anschließende Reihenfolge für das Heldendokument bleibt `DOC-005`/`DOC-006`,
@@ -2233,3 +2573,23 @@ vier Windows-Fälle bestehen. Zwölf PDF-Seiten und vier Kampfansichten sind vis
 geprüft. Historische Verträge und die bisherigen Kulturpfade sind gegengeprüft;
 der normale Desktop-Build ist wiederhergestellt. Beide Gesamtprüfumfänge bestehen
 mit den im privaten Abnahmebericht dokumentierten Korrekturen und Fortsetzungen.
+
+## Korrekturen am Erstellungsablauf und an der Dateiverwaltung (2026-12-13)
+
+Eine Änderung des Alters erhält eigene Steigerungen und AP-Buchungen. Der
+Biografieschritt erhält Antworten auf die 20 Fragen. Für beide Speicherwege
+und das Lesen gilt dieselbe Obergrenze von 16 MiB. Das Öffnen prüft den
+Dokumenttyp nach einem Lesevorgang. Eine bestätigte Wiederherstellung ist
+ungebunden und ersetzt den bisherigen Modus erst bei Erfolg.
+
+Die Paketauswahl zeigt den Gesamtpreis eigenständiger Varianten und den
+Aufschlag bei Untervarianten. Der Zugang folgt der wirksamen Variante.
+Eine Projektion verwendet für alle Schritte dieselben Berechnungsgrundlagen.
+Ein abgeschlossener, freigegebener Entwurf kann auch in Schritt 12 gespeichert
+werden. Der HLD-Bericht zeigt Archiv- und Eintragsprüfsumme.
+
+Der Besitzbogen unterscheidet ein einzelnes Stück von einer unbekannten Menge.
+Die Stammdaten enthalten eine beschriftete Zeichenfläche. Der private
+Projektionsvergleich trennt feste Referenzfälle vom wachsenden Katalog.
+Die vollständige fachliche RKP-Abnahme, die native Druckdialogabnahme und der
+Papierprobedruck bleiben offen. Schema 32 und das Dateiformat bleiben unverändert.

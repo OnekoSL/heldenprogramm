@@ -46,3 +46,32 @@ neues ADR, das die vorherige Entscheidung ersetzt.
 | [0046](0046-kulturvarianten-talentwahlen.md)               | akzeptiert | Quellgebundene Talentwahlen aktiver Kulturvarianten mit Schema 29            |
 | [0047](0047-einzelbegabung-und-rassenvarianten.md)         | akzeptiert | Einzelbegabung und ersetzende Rassenvarianten mit Schema 30                  |
 | [0048](0048-viertelzauberer-grundlage.md)                  | akzeptiert | Viertelzauberer-Grundlage und Begabungsoptionen mit Schema 31                |
+| [0049](0049-kulturwahl-ersetzungen.md)                     | akzeptiert | Ersetzung von Kultur-Talentwahlen durch Varianten mit Schema 32              |
+| [0050](0050-sprachprofile-und-lehrsprachen.md)             | akzeptiert | Kultursprachprofile und Lehrsprachen der Ausbildung mit Schema 33            |
+| [0051](0051-merkmalskenntnisse.md)                         | akzeptiert | Merkmalskenntnisse und gekoppelte Ausbildungswahlen mit Schema 34            |
+| [0052](0052-magische-ausbildung.md)                        | akzeptiert | Magische Ausbildung und Erwerbsbelege mit Schema 35                          |
+| [0053](0053-fremde-startzauber.md)                         | akzeptiert | Repräsentation einzelner Startzauber mit Schema 36                           |
+| [0054](0054-historische-ausbildung.md)                     | akzeptiert | Historische Ausbildung und Lehrangebot mit Schema 37                         |
+| [0055](0055-wandelschule.md)                               | akzeptiert | Wandelschule und getrennte Tiergestalten                                     |
+| [0056](0056-schmerzschule.md)                              | akzeptiert | Abschluss nach der Flucht und Unterricht einer gildenlosen Schule            |
+| [0057](0057-gemeinsame-lehre.md)                           | akzeptiert | Gemeinsamer Unterricht und zeitliche Grenzen eines Schulzweigs               |
+| [0058](0058-elementarschule.md)                            | akzeptiert | Unterricht nach dem Umsturz und Selbststudium in Rashdul                     |
+| [0059](0059-konzilslehre.md)                               | akzeptiert | Konzilslehre und optionale Lernkosten für Hexalogien                         |
+| [0060](0060-ritualunterricht.md)                           | akzeptiert | Ritualunterricht und freiwillige Merkmale am Konzil                          |
+| [0061](0061-akademielehre.md)                              | akzeptiert | Gemeinsame Lehrregeln mit schulabhängigen Ausnahmen                          |
+| [0062](0062-erschaffungsgrenzen.md)                        | akzeptiert | Eigenschaftsgrenzen und gemeinsames Kontingent für Talentsteigerungen        |
+| [0063](0063-schulordnung.md)                               | akzeptiert | Schulordnung und Abschlussjahr                                               |
+| [0064](0064-wandelschulordnung.md)                         | akzeptiert | Tierwahl und persönlicher Unterricht der Wandelschule                        |
+| [0065](0065-schmerzschulordnung.md)                        | akzeptiert | Abschluss nach der Flucht und Vereinbarung über den GP-Wert                  |
+| [0066](0066-kreisunterricht.md)                            | akzeptiert | Kauf eines verbilligten Kreises bei bereits bekannter Grundform              |
+| [0067](0067-doppelte-lernkosten.md)                        | akzeptiert | Doppelte Lernkosten durch einen magischen Nachteil                           |
+| [0068](0068-talentvoraussetzungen.md)                      | akzeptiert | Talentvoraussetzungen bei Paketvergabe und eigenem Erwerb                    |
+| [0069](0069-regulaere-lehre.md)                            | akzeptiert | Reguläre Akademielehre ohne Zeitgrenzen                                      |
+| [0070](0070-aufnahmeordnung.md)                            | akzeptiert | Aufnahme und Verpflichtungen einer regulären Schule                          |
+| [0071](0071-lernerschwernis.md)                            | akzeptiert | Lernerschwernis nach Zaubermerkmal                                           |
+| [0072](0072-bordunterricht.md)                             | akzeptiert | Bordunterricht und erster Abschlussjahrgang                                  |
+| [0073](0073-aufnahme-und-ausruestungsbudget.md)            | akzeptiert | Aufnahme und zweckgebundenes Ausrüstungsbudget                               |
+| [0074](0074-lehrliste-und-tiergestalt.md)                  | akzeptiert | Verbindliche Lehrliste, Schulkodex und einzelne Tiergestalt                  |
+| [0075](0075-lehrfreigabe.md)                               | akzeptiert | Einzelentscheidung zum Unterricht nach Verbreitung und Lehrformel            |
+| [0076](0076-fremdunterricht.md)                            | akzeptiert | Unterricht in fremder Repräsentation und Selbststudium je Formel             |
+| [0077](0077-lehrplan.md)                                   | akzeptiert | Aufnahmeprüfung und Lehrplan ab einem Abschlussjahr                          |

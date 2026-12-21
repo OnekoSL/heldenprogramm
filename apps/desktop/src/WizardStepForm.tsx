@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
+import { FreieMerkmale } from "./FreieMerkmale";
 import { PaketwahlForm, Spielleiterfreigaben } from "./PaketwahlForm";
+import { Startzauber } from "./Startzauber";
+import { AusbildungszeitFelder } from "./AusbildungszeitFelder";
+import { TiergestaltenSteigerung } from "./TiergestaltenSteigerung";
+import { Talentsteigerung } from "./Talentsteigerung";
+import { LehrzauberSteigerung } from "./LehrzauberSteigerung";
+import { istPaketauswahl } from "./wizardDraft";
 import type {
   Aussehenszustand,
   Eigenschaft,
@@ -7,8 +14,8 @@ import type {
   Katalogreferenz,
   Quellenreferenz,
   WizardAenderungDto,
+  WizardAusbildungszeitDto,
   WizardFormularDto,
-  WizardKatalogoptionDto,
   WizardMerkmalshinweisDto,
   WizardPaketentscheidungDto,
   WizardPaketvergabeDto,
@@ -27,24 +34,6 @@ const EIGENSCHAFTEN: Eigenschaft[] = [
   "KO",
   "KK",
 ];
-
-function CatalogChoice({
-  option,
-  renderSource,
-}: {
-  option: WizardKatalogoptionDto;
-  renderSource: (source: Quellenreferenz) => ReactNode;
-}) {
-  return (
-    <article className="catalog-choice">
-      <span>
-        <strong>{option.anzeig_name}</strong>
-        <small>{option.id}</small>
-      </span>
-      {renderSource(option.quelle)}
-    </article>
-  );
-}
 
 function Merkmalshinweise({
   titel,
@@ -397,6 +386,9 @@ export function WizardStepForm({
   onChange,
   renderSource,
   vorherigeSfInstanzen = [],
+  vorherigePaketwahlen,
+  historischeAusbildung,
+  vorschauAktuell = false,
 }: {
   formular: WizardFormularDto;
   entwurf: Heldenentwurf;
@@ -405,39 +397,157 @@ export function WizardStepForm({
   onChange: (draft: WizardAenderungDto) => void;
   renderSource: (source: Quellenreferenz) => ReactNode;
   vorherigeSfInstanzen?: readonly string[];
+  vorherigePaketwahlen?: readonly WizardPaketentscheidungDto[];
+  historischeAusbildung?: WizardAusbildungszeitDto;
+  vorschauAktuell?: boolean;
 }) {
   if (formular.typ === "hinweis") return <p>{formular.meldung}</p>;
-  if (formular.typ === "paketauswahl" && draft?.schritt === "paketauswahl") {
+
+  const aussehenswuerfe = (
+    anforderungen: WizardWurfanforderungDto[],
+    eingaben: Record<string, number[]>,
+    aktualisieren: (wuerfe: Record<string, number[]>) => void,
+  ) =>
+    anforderungen.map((wurf) => {
+      const werte = eingaben[wurf.id] ?? [];
+      return (
+        <WuerfelFelder
+          key={wurf.id}
+          anforderung={wurf}
+          werte={werte}
+          ergebnis={aussehensErgebnis(wurf, werte, aussehen)}
+          onChange={(neu) => aktualisieren({ ...eingaben, [wurf.id]: neu })}
+        />
+      );
+    });
+
+  if (formular.typ === "paketauswahl" && istPaketauswahl(draft)) {
+    const ausbildung = formular.formular.historische_ausbildung;
+    const bisher =
+      draft.schritt === "professionszeit" ? draft.zeit : ausbildung?.zeit;
+    const lehre = ausbildung?.regel.regulaere_lehre;
+    const tierform = lehre?.tiergestalt?.zauber;
+    const tierformGewaehlt = (wahl: typeof draft.auswahl) =>
+      !lehre?.tiergestalt_wahlgruppe ||
+      (tierform?.status === "aufgeloest" &&
+        wahl.paketwahlen.some(
+          (w) =>
+            w.ursprung.id === ausbildung?.profil &&
+            w.wahlgruppen_id === lehre.tiergestalt_wahlgruppe &&
+            w.gewaehlt.some(
+              (z) => z.katalogart === "zauber" && z.id === tierform.id,
+            ),
+        ));
+    const gewaehlt = (wahl: typeof draft.auswahl) =>
+      ausbildung &&
+      (wahl.eintrag?.id === ausbildung.profil ||
+        wahl.varianten.some((v) => v.id === ausbildung.profil));
     return (
       <div>
         <PaketwahlForm
+          key={formular.formular.bereich}
           formular={formular.formular}
           auswahl={draft.auswahl}
-          onChange={(auswahl) => onChange({ schritt: "paketauswahl", auswahl })}
+          zauber={entwurf.zauber}
+          onChange={(auswahl) => {
+            if (
+              gewaehlt(auswahl) &&
+              bisher?.aufnahme?.tierart != null &&
+              !tierformGewaehlt(auswahl)
+            ) {
+              const zeit = { ...bisher };
+              delete zeit.aufnahme;
+              onChange({
+                schritt: "professionszeit",
+                auswahl: {
+                  ...auswahl,
+                  freigaben: auswahl.freigaben.filter(
+                    (f) =>
+                      f.kontext.pfad !==
+                      "/auswahlen/profession/aufnahme/tierart",
+                  ),
+                },
+                zeit,
+              });
+              return;
+            }
+            onChange(
+              draft.schritt === "professionszeit" && gewaehlt(auswahl)
+                ? { ...draft, auswahl }
+                : { schritt: "paketauswahl", auswahl },
+            );
+          }}
           renderSource={renderSource}
           vorherigeSfInstanzen={vorherigeSfInstanzen}
-        />
-        {formular.formular.wuerfe.map((wurf) => (
-          <WuerfelFelder
-            key={wurf.id}
-            anforderung={wurf}
-            werte={draft.auswahl.wuerfe[wurf.id] ?? []}
-            ergebnis={aussehensErgebnis(
-              wurf,
-              draft.auswahl.wuerfe[wurf.id] ?? [],
-              aussehen,
-            )}
-            onChange={(werte) =>
-              onChange({
-                schritt: "paketauswahl",
-                auswahl: {
-                  ...draft.auswahl,
-                  wuerfe: { ...draft.auswahl.wuerfe, [wurf.id]: werte },
-                },
-              })
-            }
-          />
-        ))}
+          vorherigePaketwahlen={vorherigePaketwahlen}
+        >
+          {ausbildung && gewaehlt(draft.auswahl) && (
+            <AusbildungszeitFelder
+              ausbildung={ausbildung}
+              tierformGewaehlt={tierformGewaehlt(draft.auswahl)}
+              vorschauAktuell={vorschauAktuell}
+              zeit={bisher ?? null}
+              zauber={entwurf.zauber}
+              onChange={(zeit) =>
+                onChange({
+                  schritt: "professionszeit",
+                  auswahl: {
+                    ...draft.auswahl,
+                    freigaben: draft.auswahl.freigaben.filter(({ kontext }) => {
+                      const formen =
+                        "/auswahlen/profession/wandelschule/tierarten/";
+                      const pfad = "/auswahlen/profession/lehrangebot/";
+                      const gleicheAusbildung =
+                        zeit &&
+                        zeit.abschluss_bf === bisher?.abschluss_bf &&
+                        zeit.spielbeginn_bf === bisher?.spielbeginn_bf &&
+                        zeit.vor_schliessung === bisher?.vor_schliessung &&
+                        zeit.zusaetzliche_lehrjahre ===
+                          bisher?.zusaetzliche_lehrjahre &&
+                        zeit.hexalogien_anwenden ===
+                          bisher?.hexalogien_anwenden;
+                      if (
+                        kontext.pfad ===
+                        "/auswahlen/profession/aufnahme/tierart"
+                      ) {
+                        return (
+                          gleicheAusbildung &&
+                          zeit.aufnahme?.tierart === bisher?.aufnahme?.tierart
+                        );
+                      }
+                      if (kontext.pfad.startsWith(formen)) {
+                        return (
+                          gleicheAusbildung &&
+                          zeit.wandelschule?.tierarten.every(
+                            (art, i) =>
+                              art === bisher?.wandelschule?.tierarten[i],
+                          )
+                        );
+                      }
+                      if (!kontext.pfad.startsWith(pfad)) return true;
+                      return (
+                        gleicheAusbildung &&
+                        zeit.zusatzzauber.includes(
+                          kontext.pfad.slice(pfad.length),
+                        )
+                      );
+                    }),
+                  },
+                  zeit,
+                })
+              }
+            />
+          )}
+        </PaketwahlForm>
+        {aussehenswuerfe(
+          formular.formular.wuerfe,
+          draft.auswahl.wuerfe,
+          (wuerfe) =>
+            onChange({
+              schritt: "paketauswahl",
+              auswahl: { ...draft.auswahl, wuerfe },
+            }),
+        )}
       </div>
     );
   }
@@ -492,60 +602,41 @@ export function WizardStepForm({
         </label>
       </div>
     );
-  if (formular.typ === "rasse" && draft.schritt === "rasse")
+
+  // Der aktuelle Wizard liefert Paketauswahl. Ältere Clients kennen
+  // die drei Einzelformulare weiterhin als Teil des Vertrags.
+  if ("option" in formular && formular.typ === draft.schritt)
     return (
       <div className="wizard-form">
-        <CatalogChoice option={formular.option} renderSource={renderSource} />
-        {formular.wuerfe.map((wurf) => (
-          <WuerfelFelder
-            key={wurf.id}
-            anforderung={wurf}
-            werte={draft.wuerfe[wurf.id] ?? []}
-            ergebnis={aussehensErgebnis(
-              wurf,
-              draft.wuerfe[wurf.id] ?? [],
-              aussehen,
-            )}
-            onChange={(werte) =>
-              onChange({
-                ...draft,
-                wuerfe: { ...draft.wuerfe, [wurf.id]: werte },
-              })
-            }
-          />
-        ))}
-      </div>
-    );
-  if (formular.typ === "kultur" && draft.schritt === "kultur")
-    return (
-      <div className="wizard-form">
-        <CatalogChoice option={formular.option} renderSource={renderSource} />
-        <label>
-          Pflichtwahl „Fernkampf“
-          <select
-            value={draft.fertigkeit}
-            onChange={(e) => onChange({ ...draft, fertigkeit: e.target.value })}
-          >
-            {formular.fernkampf_optionen.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.anzeig_name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className="form-help">
-          Für den Referenzhelden wird ein Punkt auf Armbrust übernommen.
-        </p>
-      </div>
-    );
-  if (formular.typ === "profession" && draft.schritt === "profession")
-    return (
-      <div className="wizard-form">
-        <CatalogChoice option={formular.option} renderSource={renderSource} />
-        <p className="form-help">
-          Weitere Professionen und Varianten folgen in einem späteren
-          Arbeitspaket.
-        </p>
+        <article className="catalog-choice">
+          <span>
+            <strong>{formular.option.anzeig_name}</strong>
+            <small>{formular.option.id}</small>
+          </span>
+          {renderSource(formular.option.quelle)}
+        </article>
+        {formular.typ === "rasse" &&
+          draft.schritt === "rasse" &&
+          aussehenswuerfe(formular.wuerfe, draft.wuerfe, (wuerfe) =>
+            onChange({ ...draft, wuerfe }),
+          )}
+        {formular.typ === "kultur" && draft.schritt === "kultur" && (
+          <label>
+            Pflichtwahl „Fernkampf“
+            <select
+              value={draft.fertigkeit}
+              onChange={(e) =>
+                onChange({ ...draft, fertigkeit: e.target.value })
+              }
+            >
+              {formular.fernkampf_optionen.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.anzeig_name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
     );
   if (
@@ -680,8 +771,21 @@ export function WizardStepForm({
               renderSource={renderSource}
             />
             <Merkmalshinweise
+              titel="Für die Ausbildung ausgeschlossen"
+              hinweise={formular.merkmalsangebot.ausgeschlossen ?? []}
+              renderSource={renderSource}
+            />
+            <Merkmalshinweise
               titel="Ungeeignete Merkmale"
               hinweise={formular.merkmalsangebot.ungeeignet}
+              renderSource={renderSource}
+            />
+            <FreieMerkmale
+              angebot={formular.merkmalsangebot}
+              entwurf={draft.freie_merkmale}
+              onChange={(freie_merkmale) =>
+                onChange({ ...draft, freie_merkmale })
+              }
               renderSource={renderSource}
             />
             {formular.merkmalsangebot.sprachbegabung && (
@@ -776,9 +880,17 @@ export function WizardStepForm({
     );
   if (
     formular.typ === "start-ap-fertigkeiten-zauber-und-alter" &&
-    draft.schritt === "start-ap-fertigkeiten-zauber-und-alter"
+    (draft.schritt === "start-ap-fertigkeiten-zauber-und-alter" ||
+      draft.schritt === "tiergestalten-steigern" ||
+      draft.schritt === "talentwerte-steigern" ||
+      draft.schritt === "lehrzauber-steigern" ||
+      draft.schritt === "ritualkenntnis-steigern" ||
+      draft.schritt === "spezialisierung-steigern")
   ) {
     const frei = draft.alterswahl.art === "frei";
+    const lehrjahre = entwurf.alter?.modifikatoren.find(
+      (beitrag) => beitrag.ursprung_id === "zusaetzliche-lehrjahre",
+    )?.wert;
     const ergebnisse =
       draft.alterswahl.art === "gewuerfelt" ? draft.alterswahl.ergebnisse : [];
     return (
@@ -854,9 +966,162 @@ export function WizardStepForm({
             Startalter: <strong>{entwurf.alter.endalter}</strong>
           </p>
         )}
+        {historischeAusbildung?.regel.konzil && (
+          <p className="wide-field">
+            {lehrjahre != null &&
+              `Das Startalter enthält ${lehrjahre} zusätzliche Lehrjahre am Konzil. `}
+            Die zusätzliche Lehrzeit lässt sich im Schritt Profession ändern.
+          </p>
+        )}
+        {entwurf.ausbildungszeit?.abschluss_bf != null &&
+          entwurf.ausbildungszeit.spielbeginn_bf != null && (
+            <p className="wide-field">
+              Das Grundalter bezieht sich auf den Ausbildungsabschluss{" "}
+              {entwurf.ausbildungszeit.abschluss_bf} BF. Die Jahre bis zum
+              Abenteuerbeginn {entwurf.ausbildungszeit.spielbeginn_bf} BF zählen
+              zum Startalter.
+            </p>
+          )}
         <div className="wide-field">
           {renderSource(formular.grundgruppe.quelle)}
         </div>
+        {formular.talentgrenzen && (
+          <Talentsteigerung
+            angebot={formular.talentgrenzen}
+            draft={draft}
+            onChange={onChange}
+          />
+        )}
+        {formular.ritualkenntnis && (
+          <fieldset
+            className="wide-field"
+            disabled={draft.schritt === "talentwerte-steigern"}
+          >
+            <legend>Ritualkenntnis</legend>
+            <label>
+              {formular.ritualkenntnis.name}
+              <select
+                disabled={!!formular.ritualkenntnis.sperrgrund}
+                value={
+                  draft.schritt === "ritualkenntnis-steigern"
+                    ? draft.ziel
+                    : formular.ritualkenntnis.wert
+                }
+                onChange={(event) => {
+                  const kenntnis = formular.ritualkenntnis;
+                  if (kenntnis)
+                    onChange({
+                      schritt: "ritualkenntnis-steigern",
+                      alterswahl: draft.alterswahl,
+                      talent: kenntnis.talent,
+                      erwartet: kenntnis.wert,
+                      ziel: Number(event.target.value),
+                    });
+                }}
+              >
+                {Array.from(
+                  {
+                    length:
+                      formular.ritualkenntnis.maximum -
+                      formular.ritualkenntnis.start +
+                      1,
+                  },
+                  (_, i) => i + formular.ritualkenntnis!.start,
+                ).map((wert) => (
+                  <option key={wert} value={wert}>
+                    {wert}
+                    {wert === formular.ritualkenntnis?.start
+                      ? " (Paketwert)"
+                      : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              {formular.ritualkenntnis.sperrgrund ?? (
+                <>
+                  Bisher {formular.ritualkenntnis.ap} AP. Für die Rücknahme den
+                  Paketwert wählen. Die Steigerung vermittelt kein zusätzliches
+                  Ritual.
+                </>
+              )}
+            </p>
+          </fieldset>
+        )}
+        {!!formular.spezialisierungen?.length && (
+          <fieldset className="wide-field">
+            <legend>Enthaltene Talentspezialisierungen</legend>
+            {formular.spezialisierungen.map((s) => {
+              const aktiv =
+                draft.schritt === "spezialisierung-steigern" &&
+                draft.talent === s.talent &&
+                draft.variante === s.variante;
+              return (
+                <div key={s.talent + ":" + s.variante}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={aktiv ? draft.steigern : s.gesteigert}
+                      disabled={
+                        draft.schritt !==
+                          "start-ap-fertigkeiten-zauber-und-alter" && !aktiv
+                      }
+                      onChange={(e) =>
+                        onChange(
+                          aktiv
+                            ? {
+                                schritt:
+                                  "start-ap-fertigkeiten-zauber-und-alter",
+                                alterswahl: draft.alterswahl,
+                              }
+                            : {
+                                schritt: "spezialisierung-steigern",
+                                alterswahl: draft.alterswahl,
+                                talent: s.talent,
+                                variante: s.variante,
+                                steigern: e.target.checked,
+                              },
+                        )
+                      }
+                    />
+                    {s.name} von {s.start} auf {s.ziel} steigern ({s.ap}{" "}
+                    Start-AP)
+                  </label>
+                  <p className="form-help">
+                    {s.gebiet}{" "}
+                    {s.gesteigert
+                      ? "ist einsetzbar."
+                      : `ruht bis Talentwert ${s.ziel}.`}{" "}
+                    Die Spezialisierung ist bereits enthalten. Abwählen nimmt
+                    die Steigerung zurück.
+                  </p>
+                </div>
+              );
+            })}
+          </fieldset>
+        )}
+        {!!historischeAusbildung?.lehrsteigerungen?.length && (
+          <LehrzauberSteigerung
+            angebote={historischeAusbildung.lehrsteigerungen}
+            draft={draft}
+            onChange={onChange}
+          />
+        )}
+        {draft.schritt !== "ritualkenntnis-steigern" &&
+          draft.schritt !== "spezialisierung-steigern" &&
+          draft.schritt !== "lehrzauber-steigern" &&
+          draft.schritt !== "talentwerte-steigern" &&
+          !!formular.tiergestalten?.length && (
+            <TiergestaltenSteigerung
+              formen={formular.tiergestalten}
+              draft={draft}
+              onChange={onChange}
+            />
+          )}
+        <Startzauber
+          zauber={entwurf.zauber}
+          ausbildung={historischeAusbildung}
+        />
       </div>
     );
   }
@@ -1023,6 +1288,14 @@ export function WizardStepForm({
       <p className={formular.typ === "ausruestung" ? "wide-field" : undefined}>
         {texte[formular.typ]}
       </p>
+      {formular.typ === "ausruestung" &&
+        (entwurf.ausruestung?.zusatzbudget_silbertaler ?? 0) > 0 && (
+          <p className="wide-field">
+            Nur für Ausrüstung stehen zusätzlich{" "}
+            {entwurf.ausruestung?.zusatzbudget_silbertaler} Silbertaler zur
+            Verfügung. Nicht verbrauchte Beträge verfallen.
+          </p>
+        )}
       {formular.typ === "ausruestung" &&
         !!formular.grundausruestung?.length && (
           <ul className="wide-field" aria-label="Grundausrüstung">

@@ -203,8 +203,8 @@ impl Auswertung {
         let ist_kulturrabatt = |sf: &Sonderfertigkeitszustand| {
             sf.herkunft == Sonderfertigkeitsherkunft::Kultur
                 && !sf.erworben
-                && sf.variante.is_none()
                 && sf.freie_auspraegung.is_none()
+                && sf.lernbeleg.is_none()
                 && sf
                     .rabattquellen
                     .iter()
@@ -227,6 +227,29 @@ impl Auswertung {
             else {
                 continue;
             };
+            // Nur eine feste, vollständig abgeleitete Kulturvergabe umlegen.
+            // Die Wahl einer anderen Variante und Lernbelege bleiben Eingaben.
+            let (schluessel, name) = if quelle.varianten.is_empty() && sf.variante.is_none() {
+                (id.as_str().to_owned(), quelle.anzeig_name.clone())
+            } else {
+                let Some(bindung) = self.paket_sf_bindungen.get(sf.instanz_id.as_str()) else {
+                    continue;
+                };
+                let Sonderfertigkeitsparameterbindung::Fest { id: fest } = &bindung.parameter
+                else {
+                    continue;
+                };
+                let Some(v) = quelle.varianten.iter().find(|v| &v.id == fest) else {
+                    continue;
+                };
+                if sf.variante.as_ref().and_then(heldenreferenz_id) != Some(fest) {
+                    continue;
+                }
+                (
+                    format!("{}-{}", id.as_str(), fest.as_str()),
+                    v.anzeig_name.clone(),
+                )
+            };
             if !sonderfertigkeiten.iter().any(|enthalten| {
                 enthalten.erworben
                     && enthalten.zahlungswaehrung == Zahlungswaehrung::Enthalten
@@ -236,13 +259,15 @@ impl Auswertung {
                             | Sonderfertigkeitsherkunft::Kultur
                             | Sonderfertigkeitsherkunft::Profession
                     )
-                    && enthalten.variante.is_none()
+                    && enthalten.variante == sf.variante
                     && enthalten.freie_auspraegung.is_none()
                     && heldenreferenz_id(&enthalten.katalog) == Some(id)
             }) || sonderfertigkeiten
                 .iter()
                 .filter(|weiterer| {
-                    ist_kulturrabatt(weiterer) && heldenreferenz_id(&weiterer.katalog) == Some(id)
+                    ist_kulturrabatt(weiterer)
+                        && weiterer.variante == sf.variante
+                        && heldenreferenz_id(&weiterer.katalog) == Some(id)
                 })
                 .count()
                 != 1
@@ -279,9 +304,9 @@ impl Auswertung {
             }
             let angebot = Paketwahlangebot {
                 ursprung: ursprung.clone(),
-                titel: Some(format!("Ersatzverbilligung: {}", quelle.anzeig_name)),
+                titel: Some(format!("Ersatzverbilligung: {name}")),
                 gruppe: Wahlgruppe {
-                    id: KatalogId::neu(format!("{WAHLGRUPPENPRAEFIX}{}", id.as_str()))
+                    id: KatalogId::neu(format!("{WAHLGRUPPENPRAEFIX}{schluessel}"))
                         .expect("stabile Ersatzverbilligungsgruppe"),
                     minimum: 1,
                     maximum: 1,
@@ -318,10 +343,16 @@ impl Auswertung {
                     let beleg = Rabattbeleg::neu(format!(
                         "ersatzverbilligung:{}:{}",
                         kultur.as_str(),
-                        id.as_str()
+                        schluessel
                     ))
                     .expect("stabiler Rabattbeleg");
-                    uebertragungen.push((ordinal, ziel, variante, beleg));
+                    let instanz = if sf.variante.is_some() {
+                        InstanzId::neu(format!("paket-rabatt:{schluessel}"))
+                            .expect("Ersatz aus fester Variante")
+                    } else {
+                        sf.instanz_id.clone()
+                    };
+                    uebertragungen.push((ordinal, ziel, variante, beleg, instanz));
                 } else if !einzeln
                     || !wahl.gewaehlt.is_empty()
                     || wahl.punkteverteilung.is_some()
@@ -337,16 +368,16 @@ impl Auswertung {
             }
             self.ersatzverbilligungsangebote.push(angebot);
         }
-        for (ordinal, ziel, variante, beleg) in uebertragungen {
-            let sf = &mut self.held.sonderfertigkeiten[ordinal];
-            sf.katalog = ziel.clone();
-            sf.variante = variante.clone();
-            sf.rabattquellen.push(beleg.clone());
-            kontext_held.sonderfertigkeiten[ordinal].katalog = ziel;
-            kontext_held.sonderfertigkeiten[ordinal].variante = variante;
-            kontext_held.sonderfertigkeiten[ordinal]
-                .rabattquellen
-                .push(beleg);
+        for (ordinal, ziel, variante, beleg, instanz) in uebertragungen {
+            for sf in [
+                &mut self.held.sonderfertigkeiten[ordinal],
+                &mut kontext_held.sonderfertigkeiten[ordinal],
+            ] {
+                sf.instanz_id = instanz.clone();
+                sf.katalog = ziel.clone();
+                sf.variante = variante.clone();
+                sf.rabattquellen.push(beleg.clone());
+            }
         }
     }
 }

@@ -12,7 +12,7 @@ pub struct Paketsonderfertigkeitswahl {
 
 pub(super) struct PaketSfBindung {
     pub vergabe: Sonderfertigkeitsvergabeart,
-    parameter: Sonderfertigkeitsparameterbindung,
+    pub(super) parameter: Sonderfertigkeitsparameterbindung,
     benennungshinweis: Option<String>,
 }
 
@@ -181,7 +181,8 @@ impl Auswertung {
             return;
         };
         let variante = match bindung {
-            Sonderfertigkeitsparameterbindung::Benannt => None,
+            Sonderfertigkeitsparameterbindung::OhneParameter
+            | Sonderfertigkeitsparameterbindung::Benannt => None,
             Sonderfertigkeitsparameterbindung::Fest { id } => variantenreferenz(paket, parent, id),
             Sonderfertigkeitsparameterbindung::Auswahl { .. }
             | Sonderfertigkeitsparameterbindung::Kontextauswahl { .. } => None,
@@ -352,6 +353,12 @@ impl Auswertung {
                 definition.is_some_and(|sf| sf.varianten.iter().any(|v| &v.id == id))
             };
             let gueltig = match &bindung.parameter {
+                Sonderfertigkeitsparameterbindung::OhneParameter => definition.is_some_and(|d| {
+                    sf.variante.is_none()
+                        && sf.freie_auspraegung.is_none()
+                        && d.varianten.is_empty()
+                        && d.freie_auspraegung.is_none()
+                }),
                 Sonderfertigkeitsparameterbindung::Benannt => definition.is_some_and(|d| {
                     sf.variante.is_none()
                         && sf.freie_auspraegung.is_some()

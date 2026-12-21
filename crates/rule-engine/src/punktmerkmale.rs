@@ -206,37 +206,49 @@ impl Auswertung {
                 self.fehler(MERKMAL_REGEL, "MERKMALSWAHL_UNGUELTIG", pruefpfad, "Genau eine zulässige schlechte Eigenschaft muss gewählt werden; die Paketpunkte sind fest vorgegeben.");
                 continue;
             };
-            let m = &paket.kataloge.merkmal[&id];
-            let i = &paket.referenzindex.merkmal[&id];
-            self.held
-                .nachteile
-                .get_or_insert_with(Vec::new)
-                .push(Merkmalswahl {
-                    katalog: Katalogreferenz::Aufgeloest {
-                        katalogart: Katalogart::Merkmal,
-                        id: id.clone(),
-                        anzeig_name: i.anzeig_name.clone(),
-                        katalogversion: i.katalogversion.clone(),
-                        quelle: i.quelle.clone(),
-                    },
-                    instanz_id: InstanzId::neu(instanz).expect("Paketinstanz"),
-                    herkunft: match art {
-                        Katalogart::Rasse | Katalogart::Rassenvariante => Merkmalsherkunft::Rasse,
-                        Katalogart::Kultur | Katalogart::Kulturvariante => Merkmalsherkunft::Kultur,
-                        _ => Merkmalsherkunft::Profession,
-                    },
-                    auspraegung: Merkmalsauspraegung::Integer(i32::from(d.wert)),
-                    gp_formel: Formeltext::neu(format!("katalog:{}", id.as_str())).expect("Formel"),
-                    gp_wert_effektiv: 0,
-                    auswahlstatus: Auswahlstatus::Paketgebunden,
-                    marker: merkmalsmarker(&m.marker),
-                    voraussetzungen_erfuellt: true,
-                    zaehlt_zum_nachteil_limit: false,
-                    zaehlt_zum_schlechte_eigenschaft_limit: false,
-                    automatisch: true,
-                    quelle: d.quelle.clone(),
-                });
+            self.buche_punktmerkmal(paket, *art, id, instanz, i32::from(d.wert), &d.quelle);
         }
+    }
+
+    pub(super) fn buche_punktmerkmal(
+        &mut self,
+        paket: &Regelpaket,
+        art: Katalogart,
+        id: KatalogId,
+        instanz: String,
+        wert: i32,
+        quelle: &Quellenreferenz,
+    ) {
+        let m = &paket.kataloge.merkmal[&id];
+        let i = &paket.referenzindex.merkmal[&id];
+        self.held
+            .nachteile
+            .get_or_insert_with(Vec::new)
+            .push(Merkmalswahl {
+                katalog: Katalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Merkmal,
+                    id: id.clone(),
+                    anzeig_name: i.anzeig_name.clone(),
+                    katalogversion: i.katalogversion.clone(),
+                    quelle: i.quelle.clone(),
+                },
+                instanz_id: InstanzId::neu(instanz).expect("Paketinstanz"),
+                herkunft: match art {
+                    Katalogart::Rasse | Katalogart::Rassenvariante => Merkmalsherkunft::Rasse,
+                    Katalogart::Kultur | Katalogart::Kulturvariante => Merkmalsherkunft::Kultur,
+                    _ => Merkmalsherkunft::Profession,
+                },
+                auspraegung: Merkmalsauspraegung::Integer(wert),
+                gp_formel: Formeltext::neu(format!("katalog:{}", id.as_str())).expect("Formel"),
+                gp_wert_effektiv: 0,
+                auswahlstatus: Auswahlstatus::Paketgebunden,
+                marker: merkmalsmarker(&m.marker),
+                voraussetzungen_erfuellt: true,
+                zaehlt_zum_nachteil_limit: false,
+                zaehlt_zum_schlechte_eigenschaft_limit: false,
+                automatisch: true,
+                quelle: quelle.clone(),
+            });
     }
 }
 

@@ -98,6 +98,8 @@ fn vorhandene_asp_und_hoehere_professionsmagie_ersetzen_die_grundlage() {
         .get_mut(&id("neutrale-profession"))
         .unwrap()
         .magiepaket = Some(ProfessionsMagiepaket {
+        akademielehre: None,
+        fremdzauber: vec![],
         magiestatus: Some(Magiestatus::Halbzauberer),
         asp_modifikation: Some(9),
         repraesentation: None,

@@ -203,6 +203,38 @@ pub(crate) fn pruefe_ersetzungen(
         );
         let mut ziele = BTreeSet::new();
         for operation in &ursprung.operationen {
+            if ursprung.schema_version.is_none_or(|v| v.wert() < 77)
+                || paket.manifest.schema_version.wert() < 77
+            {
+                let quelle = match operation {
+                    Paketoperation::SonderfertigkeitAlternative {
+                        optionen, quelle, ..
+                    } if optionen.iter().any(|o| {
+                        matches!(o.variante, Sonderfertigkeitsparameterbindung::OhneParameter)
+                    }) =>
+                    {
+                        Some(quelle)
+                    }
+                    Paketoperation::SonderfertigkeitVergeben {
+                        variante: Sonderfertigkeitsparameterbindung::OhneParameter,
+                        quelle,
+                        ..
+                    }
+                    | Paketoperation::SonderfertigkeitErsetzen {
+                        variante: Sonderfertigkeitsparameterbindung::OhneParameter,
+                        quelle,
+                        ..
+                    } => Some(quelle),
+                    _ => None,
+                };
+                if let Some(quelle) = quelle {
+                    probleme.push(crate::validation::Regeldatenproblem {
+                        code: heldenprogramm_domain::Pruefcode::neu("SF_OHNE_PARAMETER_SCHEMA_UNGUELTIG").unwrap(),
+                        pfad: heldenprogramm_domain::Pruefpfad::neu(pfad.clone()).unwrap(),
+                        quelle: quelle.clone(), meldung: "Eine Bindung ohne Parameter benötigt Schema 77 im Quelldokument und Paket.".into(),
+                    });
+                }
+            }
             if let Paketoperation::SonderfertigkeitAlternative { quelle, .. }
             | Paketoperation::SonderfertigkeitVergeben {
                 variante: Sonderfertigkeitsparameterbindung::Benannt,

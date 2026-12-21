@@ -32,6 +32,9 @@ pub(super) fn muttersprache<'a>(
     held: &Heldenentwurf,
     paket: &'a Regelpaket,
 ) -> Result<&'a KatalogId, &'static str> {
+    if let Some(profil) = sprachrollen::profil(held, paket)? {
+        return profil.muttersprache(held);
+    }
     let kultur = held
         .auswahlen
         .as_ref()
@@ -149,6 +152,78 @@ pub(super) fn gruppe(
         maximum_pro_option: None,
         ziel_muss_aktiv_sein: false,
     }
+}
+
+/// Das Angebot, die Bereinigung bei Kulturwechsel und die tatsächliche
+/// Vergabe müssen dieselben Kultursprachen ausschließen.
+pub(super) fn professionswahl<'a>(
+    h: &Heldenentwurf,
+    paket: &Regelpaket,
+    e: &Professionseintrag,
+    gruppe: &'a Wahlgruppe,
+) -> std::borrow::Cow<'a, Wahlgruppe> {
+    use std::borrow::Cow;
+    let Some(lehre) = e
+        .historische_ausbildung
+        .as_ref()
+        .and_then(|r| r.regulaere_lehre.as_ref())
+    else {
+        return Cow::Borrowed(gruppe);
+    };
+    let Some((sprache, _)) = lehre.sprachwahl() else {
+        return Cow::Borrowed(gruppe);
+    };
+    if let Some(zweite) = lehre
+        .fremdsprachenwahl
+        .as_ref()
+        .and_then(|w| w.zweite_fremdsprache.as_ref())
+    {
+        if sprache != &gruppe.id && zweite != &gruppe.id {
+            return Cow::Borrowed(gruppe);
+        }
+        let mut w = gruppe.clone();
+        w.optionen.retain(|r| {
+            regeldatenreferenz_id(r).is_some_and(|id| {
+                matches!(kultursprachrolle(h, paket, id), Some(Sprachrolle::Weitere))
+            })
+        });
+        return Cow::Owned(w);
+    }
+    if sprache != &gruppe.id {
+        let Some(schrift) = lehre
+            .fremdsprachenwahl
+            .as_ref()
+            .and_then(|w| w.passende_schrift.as_ref())
+            .filter(|s| s.gruppe == gruppe.id)
+        else {
+            return Cow::Borrowed(gruppe);
+        };
+        // Nur eine gültige Sprache aus demselben Zweig schaltet Schriften frei.
+        let zugelassen = || {
+            let ursprung = heldenreferenz_aus_index(paket, Katalogart::Professionsvariante, &e.id)?;
+            let sprachen = e.wahlgruppen.iter().find(|g| &g.id == sprache)?;
+            let ids = auswahl(h, &ursprung, sprachen).ok()?;
+            let [id] = ids.as_slice() else {
+                return None;
+            };
+            if id == muttersprache(h, paket).ok()? {
+                return None;
+            }
+            schrift.schriftbindungen.get(id)
+        };
+        let bindung = zugelassen();
+        let mut w = gruppe.clone();
+        w.optionen.retain(|r| {
+            regeldatenreferenz_id(r)
+                .is_some_and(|id| bindung.is_some_and(|b| b.schriften.contains(id)))
+        });
+        return Cow::Owned(w);
+    }
+    let mutter = muttersprache(h, paket).ok();
+    let mut w = gruppe.clone();
+    w.optionen
+        .retain(|r| mutter.is_some() && regeldatenreferenz_id(r) != mutter);
+    Cow::Owned(w)
 }
 
 fn fremdgruppen(

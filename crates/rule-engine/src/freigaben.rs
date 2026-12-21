@@ -1,5 +1,8 @@
 use super::*;
 
+pub(super) const TALENTGRUPPE: &str =
+    "Eine freiwillige Unfähigkeit für eine Talentgruppe benötigt die Zustimmung der Spielleitung.";
+
 /// Bindet ausschließlich freigabepflichtige Hinweise an ihre konkrete Auswahl.
 /// Regelverletzungen können durch diese Schnittstelle nicht freigegeben werden.
 pub fn freigabekontext(
@@ -34,6 +37,55 @@ pub fn freigabekontext(
                     .chain(&a.professionsvarianten)
                     .cloned(),
             );
+        } else if ergebnis.code.as_str() == "UNFAEHIGKEIT_FREIGABE"
+            && ergebnis.regel_id.as_str() == MERKMAL_REGEL
+            && ergebnis.meldung == TALENTGRUPPE
+        {
+            let index = pfad.strip_prefix("/nachteile/")?.parse::<usize>().ok()?;
+            let wahl = held.nachteile.as_ref()?.get(index)?;
+            if wahl.automatisch
+                || !wahl.voraussetzungen_erfuellt
+                || !matches!(wahl.auspraegung, Merkmalsauspraegung::Boolean(true))
+            {
+                return None;
+            }
+            auswahl.push(wahl.katalog.clone());
+            auswahl.extend(a.profession.iter().chain(&a.professionsvarianten).cloned());
+        } else if ergebnis.code.as_str() == "MERKMAL_FREIGABE_ERFORDERLICH"
+            && ergebnis.regel_id.as_str() == MERKMAL_REGEL
+        {
+            let (liste, index) = pfad.strip_prefix('/')?.split_once('/')?;
+            let merkmale = match liste {
+                "vorteile" => held.vorteile.as_ref()?,
+                "nachteile" => held.nachteile.as_ref()?,
+                _ => return None,
+            };
+            let merkmal = merkmale.get(index.parse::<usize>().ok()?)?;
+            if merkmal.automatisch
+                || ![
+                    merkmalsdetails::freigabe(held, merkmal),
+                    merkmalsdetails::vereinbarung(merkmal, merkmal.gp_wert_effektiv),
+                    konzil::freigabetext(merkmal, true),
+                    konzil::freigabetext(merkmal, false),
+                ]
+                .into_iter()
+                .flatten()
+                .any(|text| text == ergebnis.meldung)
+            {
+                return None;
+            }
+            auswahl.push(merkmal.katalog.clone());
+            if heldenreferenz_id(&merkmal.katalog).is_some_and(|id| id.as_str() == "stubenhocker") {
+                auswahl.extend(
+                    a.rasse
+                        .iter()
+                        .chain(&a.rassenvarianten)
+                        .chain(&a.kultur)
+                        .chain(&a.kulturvarianten)
+                        .cloned(),
+                );
+            }
+            auswahl.extend(a.profession.iter().chain(&a.professionsvarianten).cloned());
         } else if ergebnis.code.as_str() == besonderer_besitz::STUFE_FREIGABE
             && pfad == besonderer_besitz::PFAD
         {

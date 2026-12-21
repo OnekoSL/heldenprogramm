@@ -19,11 +19,47 @@ pub struct Professionsanforderung {
     pub spaeter_erfuellbar: bool,
 }
 
+/// Alle Ergebnisse gelten nur für denselben Entwurf und dieselbe Projektion.
+/// Ein fachlicher Fehler in einem Bereich lässt die übrigen Auskünfte verfügbar.
+pub struct Erstellungsvorgaben {
+    pub vor_profession: Result<Heldenentwurf, Regelenginefehler>,
+    pub ohne_freigaben: Result<Vec<Pruefergebnis>, Regelenginefehler>,
+    pub sozialstatus: Result<(i32, i32), Regelenginefehler>,
+    pub eigenschaften: Result<BTreeMap<Eigenschaft, i32>, Regelenginefehler>,
+}
+
+pub fn erstellungsvorgaben(held: &Heldenentwurf, paket: &Regelpaket) -> Erstellungsvorgaben {
+    let geprueft = pruefe_auswertungseingabe(held, paket);
+    Erstellungsvorgaben {
+        vor_profession: geprueft
+            .clone()
+            .and_then(|()| zustand_vor_profession_geprueft(held, paket)),
+        ohne_freigaben: geprueft.clone().and_then(|()| {
+            let mut probe = held.clone();
+            probe.regelprofil.spielleiterentscheidungen.clear();
+            Ok(werte_geprueftes_paket_aus(&probe, paket, false)?
+                .held
+                .pruefergebnisse)
+        }),
+        sozialstatus: geprueft
+            .clone()
+            .and_then(|()| sozialstatusrahmen_geprueft(held, paket)),
+        eigenschaften: geprueft.and_then(|()| eigenschaftsstartwerte_geprueft(held, paket)),
+    }
+}
+
 pub fn eigenschaftsstartwerte(
     held: &Heldenentwurf,
     paket: &Regelpaket,
 ) -> Result<BTreeMap<Eigenschaft, i32>, Regelenginefehler> {
     pruefe_auswertungseingabe(held, paket)?;
+    eigenschaftsstartwerte_geprueft(held, paket)
+}
+
+fn eigenschaftsstartwerte_geprueft(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+) -> Result<BTreeMap<Eigenschaft, i32>, Regelenginefehler> {
     let mut werte = alle_eigenschaften()
         .into_iter()
         .map(|e| (e, EIGENSCHAFT_BASIS_MINIMUM))
@@ -100,6 +136,14 @@ pub fn sozialstatusrahmen(
     held: &Heldenentwurf,
     paket: &Regelpaket,
 ) -> Result<(i32, i32), Regelenginefehler> {
+    pruefe_auswertungseingabe(held, paket)?;
+    sozialstatusrahmen_geprueft(held, paket)
+}
+
+fn sozialstatusrahmen_geprueft(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+) -> Result<(i32, i32), Regelenginefehler> {
     let mut probe = held.clone();
     probe.sozialstatus.get_or_insert(Sozialstatus {
         profession_minimum: 0,
@@ -109,7 +153,7 @@ pub fn sozialstatusrahmen(
         gewaehlt: 0,
         gp_kosten: 0,
     });
-    let ausgewertet = werte_heldenentwurf_aus(&probe, paket)?;
+    let ausgewertet = werte_geprueftes_paket_aus(&probe, paket, false)?.held;
     let so = ausgewertet.sozialstatus.expect("SO gesetzt");
     Ok((so.profession_minimum, so.effektives_maximum))
 }
@@ -341,7 +385,14 @@ fn pruefe(
                     "Katalogreferenz ist nicht aufgelöst",
                 ));
             };
-            let enthalten = kontext.gewaehlt.contains(&(*katalogart, id.clone()));
+            let enthalten =
+                if v.art == VoraussetzungArt::Ausschluss && *katalogart == Katalogart::Merkmal {
+                    kontext.gewaehlt.iter().any(|(art, wahl)| {
+                        *art == *katalogart && aufnahmeausschluss_gilt(paket, id, wahl)
+                    })
+                } else {
+                    kontext.gewaehlt.contains(&(*katalogart, id.clone()))
+                };
             if matches!(
                 v.operator,
                 VoraussetzungOperator::Enthalten | VoraussetzungOperator::NichtEnthalten

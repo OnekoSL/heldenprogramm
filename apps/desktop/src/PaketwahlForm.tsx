@@ -1,11 +1,15 @@
 import { useState, type ReactNode } from "react";
+import { Startzauber, Zauberdetails } from "./Startzauber";
 import type {
+  Heldenentwurf,
   Quellenreferenz,
   WizardFreigabeanlassDto,
   WizardFreigabewahlDto,
   WizardKatalogschluesselDto,
   WizardPaketaenderungDto,
+  WizardPaketentscheidungDto,
   WizardPaketformularDto,
+  WizardPaketoptionDto,
 } from "@heldenprogramm/contracts";
 
 const key = (s: WizardKatalogschluesselDto) => `${s.katalogart}:${s.id}`;
@@ -21,6 +25,25 @@ const STATUS = {
   "freigabe-erforderlich": "Freigabe erforderlich",
   gesperrt: "Gesperrt",
 };
+
+function filtereSonderfertigkeiten(
+  auswahl: WizardPaketaenderungDto,
+  behalten: (id: string) => boolean,
+) {
+  function filtere<T>(werte: Record<string, T> = {}) {
+    return Object.fromEntries(
+      Object.entries(werte).filter(([id]) => behalten(id)),
+    );
+  }
+  return {
+    sonderfertigkeitsalternativen: filtere(
+      auswahl.sonderfertigkeitsalternativen,
+    ),
+    sonderfertigkeitsbenennungen: filtere(auswahl.sonderfertigkeitsbenennungen),
+    sonderfertigkeitswahlen: filtere(auswahl.sonderfertigkeitswahlen),
+    sonderfertigkeitsbelege: filtere(auswahl.sonderfertigkeitsbelege),
+  };
+}
 
 export function Spielleiterfreigaben({
   anlaesse,
@@ -97,29 +120,97 @@ export function Spielleiterfreigaben({
 export function PaketwahlForm({
   formular,
   auswahl,
+  zauber = null,
+  children,
   onChange,
   renderSource,
   vorherigeSfInstanzen = [],
+  vorherigePaketwahlen = [],
 }: {
   formular: WizardPaketformularDto;
   auswahl: WizardPaketaenderungDto;
+  zauber?: Heldenentwurf["zauber"];
+  children?: ReactNode;
   onChange: (auswahl: WizardPaketaenderungDto) => void;
   renderSource: (quelle: Quellenreferenz) => ReactNode;
   vorherigeSfInstanzen?: readonly string[];
+  vorherigePaketwahlen?: readonly WizardPaketentscheidungDto[];
 }) {
   const [suche, setSuche] = useState("");
   const [alle, setAlle] = useState(false);
   const aktuell = auswahl.eintrag ? key(auswahl.eintrag) : "";
   const gewaehlt = formular.optionen.find((o) => key(o.schluessel) === aktuell);
+  const passtZumPfad = (
+    o: WizardPaketoptionDto,
+    wahl: WizardPaketaenderungDto,
+  ) =>
+    wahl.eintrag &&
+    o.profilpfad?.length === 1 + wahl.varianten.length &&
+    key(o.profilpfad[0]) === key(wahl.eintrag) &&
+    o.profilpfad
+      .slice(1)
+      .every((v) => wahl.varianten.some((a) => key(a) === key(v)));
+  const profil = formular.profilsuche?.find((o) => passtZumPfad(o, auswahl));
+
+  const suchtext = normalisiere(suche.trim());
+  const gefunden = (o: WizardPaketoptionDto) =>
+    normalisiere([o.anzeig_name, ...o.suchbegriffe].join(" ")).includes(
+      suchtext,
+    );
+  const profile = suchtext ? (formular.profilsuche ?? []).filter(gefunden) : [];
   const treffer = formular.optionen.filter(
     (o) =>
       key(o.schluessel) === aktuell ||
-      ((alle || o.status !== "gesperrt") &&
-        normalisiere([o.anzeig_name, ...o.suchbegriffe].join(" ")).includes(
-          normalisiere(suche),
-        )),
+      ((alle || o.status !== "gesperrt") && gefunden(o)),
   );
-  const kategorien = [...new Set(treffer.map((o) => o.kategorie))];
+  // Eingaben eines verlassenen Profils entfallen. Bereits gespeicherte
+  // Entscheidungen erhält Rust unverändert zum Abgleich und zur Bestätigung.
+  const hatProfilwahlen =
+    auswahl.bereich === "profession" || auswahl.bereich === "kultur";
+  const beiProfilwechsel = (
+    bleibt: (s: WizardKatalogschluesselDto) => boolean,
+  ) => [
+    ...auswahl.paketwahlen.filter((w) => bleibt(w.ursprung)),
+    ...vorherigePaketwahlen.filter((w) => !bleibt(w.ursprung)),
+  ];
+  const waehleEintrag = (o: WizardPaketoptionDto) => {
+    const [eintrag, ...varianten] = o.profilpfad ?? [];
+    const pfad = o.profilpfad ?? [o.schluessel];
+    onChange({
+      ...auswahl,
+      eintrag: eintrag ?? o.schluessel,
+      ...(hatProfilwahlen && {
+        varianten,
+        paketwahlen: beiProfilwechsel((s) =>
+          pfad.some((v) => key(v) === key(s)),
+        ),
+      }),
+      ...filtereSonderfertigkeiten(auswahl, (id) =>
+        vorherigeSfInstanzen.includes(id),
+      ),
+      freigaben: [],
+    });
+  };
+  const freigaben = (
+    <Spielleiterfreigaben
+      anlaesse={formular.freigaben}
+      freigaben={auswahl.freigaben}
+      onChange={(freigaben) => onChange({ ...auswahl, freigaben })}
+    />
+  );
+
+  // Die Reihenfolge aus Rust bleibt beim Gruppieren erhalten, auch wenn
+  // sich dieselbe Kategorie später mit offenen oder gesperrten Einträgen wiederholt.
+  const gruppen = new Map<string, typeof treffer>();
+  for (const o of treffer) {
+    const titel =
+      o.status === "gesperrt" || o.status === "offen"
+        ? `${o.kategorie} · ${STATUS[o.status]}`
+        : o.kategorie;
+    const gruppe = gruppen.get(titel);
+    if (gruppe) gruppe.push(o);
+    else gruppen.set(titel, [o]);
+  }
   return (
     <div className="paketauswahl">
       <section className="paket-liste" aria-label="Katalogauswahl">
@@ -143,72 +234,71 @@ export function PaketwahlForm({
           />
           Alle anzeigen
         </label>
-        <p>{treffer.length} Einträge</p>
+        <p>{treffer.length + profile.length} Einträge</p>
         <div className="paket-optionen">
-          {kategorien.map((kategorie) => (
+          {profile.length > 0 && (
+            <fieldset>
+              <legend>Ausbildungsprofile</legend>
+              {profile.map((o) => (
+                <button
+                  type="button"
+                  key={key(o.schluessel)}
+                  className={`paket-option profiltreffer ${o.status}`}
+                  disabled={o.status === "gesperrt"}
+                  aria-pressed={o.profilpfad?.every(
+                    (v) =>
+                      key(v) === aktuell ||
+                      auswahl.varianten.some((a) => key(a) === key(v)),
+                  )}
+                  onClick={() => waehleEintrag(o)}
+                >
+                  <strong>{o.anzeig_name}</strong>
+                  <small>
+                    {o.kosten_gp == null
+                      ? "Kosten nach Profil"
+                      : `${o.kosten_gp} GP`}{" "}
+                    · {STATUS[o.status]}
+                  </small>
+                  {o.gruende.length > 0 && (
+                    <small>{o.gruende.join(" · ")}</small>
+                  )}
+                </button>
+              ))}
+            </fieldset>
+          )}
+          {[...gruppen].map(([kategorie, optionen]) => (
             <fieldset key={kategorie}>
               <legend>{kategorie}</legend>
-              {treffer
-                .filter((o) => o.kategorie === kategorie)
-                .map((o) => (
-                  <label
-                    key={key(o.schluessel)}
-                    className={`paket-option ${o.status}`}
-                  >
-                    <input
-                      type="radio"
-                      name="paket-auswahl"
-                      checked={key(o.schluessel) === aktuell}
-                      onChange={() =>
-                        onChange({
-                          ...auswahl,
-                          eintrag: o.schluessel,
-                          sonderfertigkeitsalternativen: Object.fromEntries(
-                            Object.entries(
-                              auswahl.sonderfertigkeitsalternativen ?? {},
-                            ).filter(([id]) =>
-                              vorherigeSfInstanzen.includes(id),
-                            ),
-                          ),
-                          sonderfertigkeitsbenennungen: Object.fromEntries(
-                            Object.entries(
-                              auswahl.sonderfertigkeitsbenennungen ?? {},
-                            ).filter(([id]) =>
-                              vorherigeSfInstanzen.includes(id),
-                            ),
-                          ),
-                          sonderfertigkeitswahlen: Object.fromEntries(
-                            Object.entries(
-                              auswahl.sonderfertigkeitswahlen ?? {},
-                            ).filter(([id]) =>
-                              vorherigeSfInstanzen.includes(id),
-                            ),
-                          ),
-                          sonderfertigkeitsbelege: Object.fromEntries(
-                            Object.entries(
-                              auswahl.sonderfertigkeitsbelege ?? {},
-                            ).filter(([id]) =>
-                              vorherigeSfInstanzen.includes(id),
-                            ),
-                          ),
-                          freigaben: [],
-                        })
-                      }
-                    />
-                    <span>
-                      <strong>{o.anzeig_name}</strong>
-                      <small>
-                        {o.kosten_gp === null
-                          ? "Kosten nach Profil"
-                          : `${o.kosten_gp} GP`}{" "}
-                        · {STATUS[o.status]}
-                      </small>
-                    </span>
-                  </label>
-                ))}
+              {optionen.map((o) => (
+                <label
+                  key={key(o.schluessel)}
+                  className={`paket-option ${o.status}`}
+                >
+                  <input
+                    type="radio"
+                    name="paket-auswahl"
+                    checked={key(o.schluessel) === aktuell}
+                    onChange={() => waehleEintrag(o)}
+                  />
+                  <span>
+                    <strong>{o.anzeig_name}</strong>
+                    <small>
+                      {o.kosten_gp === null
+                        ? "Kosten nach Profil"
+                        : `${o.kosten_gp} GP`}{" "}
+                      · {STATUS[o.status]}
+                    </small>
+                    {o.status === "gesperrt" &&
+                      key(o.schluessel) !== aktuell &&
+                      o.gruende.length > 0 && (
+                        <small>{o.gruende.join(" ")}</small>
+                      )}
+                  </span>
+                </label>
+              ))}
             </fieldset>
           ))}
-          {treffer.length === 0 && (
+          {treffer.length === 0 && profile.length === 0 && (
             <p>
               Keine passenden Einträge. Suche ändern oder „Alle anzeigen“
               aktivieren.
@@ -229,11 +319,21 @@ export function PaketwahlForm({
         ) : (
           <>
             <h3>{gewaehlt.anzeig_name}</h3>
-            <p>
-              {gewaehlt.kosten_gp === null
-                ? "Die Kosten ergeben sich aus dem Pflichtprofil."
-                : `Grundkosten: ${gewaehlt.kosten_gp} GP`}
-            </p>
+            {profil?.kosten_gp != null ? (
+              <p>
+                Profilpreis <strong>{profil.kosten_gp} GP</strong>
+                {passtZumPfad(profil, formular.aktuelle_auswahl) &&
+                  formular.gp_kosten != null &&
+                  formular.gp_kosten !== profil.kosten_gp &&
+                  ` · bisher gebucht ${formular.gp_kosten} GP`}
+              </p>
+            ) : (
+              <p>
+                {gewaehlt.kosten_gp === null
+                  ? "Die Kosten ergeben sich aus dem Pflichtprofil."
+                  : `Kosten: ${gewaehlt.kosten_gp} GP`}
+              </p>
+            )}
             {gewaehlt.gruende.length > 0 && (
               <ul>
                 {gewaehlt.gruende.map((g) => (
@@ -242,99 +342,64 @@ export function PaketwahlForm({
               </ul>
             )}
             {renderSource(gewaehlt.quelle)}
+            {children}
+            {formular.historische_ausbildung && freigaben}
             {formular.varianten.length > 0 && (
               <fieldset>
                 <legend>Profile und Varianten</legend>
-                {formular.varianten.map((v) => (
-                  <label className="checkbox-label" key={key(v.schluessel)}>
-                    <input
-                      type="checkbox"
-                      disabled={
-                        formular.gebundene_varianten.some(
-                          (s) => key(s) === key(v.schluessel),
-                        ) ||
-                        (v.status === "gesperrt" &&
-                          !auswahl.varianten.some(
-                            (s) => key(s) === key(v.schluessel),
-                          ))
-                      }
-                      checked={
-                        formular.gebundene_varianten.some(
-                          (s) => key(s) === key(v.schluessel),
-                        ) ||
-                        auswahl.varianten.some(
-                          (s) => key(s) === key(v.schluessel),
-                        )
-                      }
-                      onChange={(e) =>
-                        onChange({
-                          ...auswahl,
-                          varianten: e.target.checked
-                            ? [...auswahl.varianten, v.schluessel]
-                            : auswahl.varianten.filter(
-                                (s) => key(s) !== key(v.schluessel),
-                              ),
-                          sonderfertigkeitswahlen: e.target.checked
-                            ? auswahl.sonderfertigkeitswahlen
-                            : Object.fromEntries(
-                                Object.entries(
-                                  auswahl.sonderfertigkeitswahlen ?? {},
-                                ).filter(
-                                  ([id]) =>
-                                    vorherigeSfInstanzen.includes(id) ||
-                                    !id.startsWith(
-                                      `paket-sf:${v.schluessel.katalogart}:${v.schluessel.id}:`,
-                                    ),
+                {formular.varianten.map((v) => {
+                  const gebunden = formular.gebundene_varianten.some(
+                    (s) => key(s) === key(v.schluessel),
+                  );
+                  const ausgewaehlt = auswahl.varianten.some(
+                    (s) => key(s) === key(v.schluessel),
+                  );
+                  return (
+                    <label className="checkbox-label" key={key(v.schluessel)}>
+                      <input
+                        type="checkbox"
+                        disabled={
+                          gebunden || (v.status === "gesperrt" && !ausgewaehlt)
+                        }
+                        checked={gebunden || ausgewaehlt}
+                        onChange={(e) =>
+                          onChange({
+                            ...auswahl,
+                            varianten: e.target.checked
+                              ? [...auswahl.varianten, v.schluessel]
+                              : auswahl.varianten.filter(
+                                  (s) => key(s) !== key(v.schluessel),
                                 ),
-                              ),
-                          sonderfertigkeitsalternativen: e.target.checked
-                            ? auswahl.sonderfertigkeitsalternativen
-                            : Object.fromEntries(
-                                Object.entries(
-                                  auswahl.sonderfertigkeitsalternativen ?? {},
-                                ).filter(
-                                  ([id]) =>
-                                    vorherigeSfInstanzen.includes(id) ||
-                                    !id.startsWith(
-                                      `paket-sf:${v.schluessel.katalogart}:${v.schluessel.id}:`,
-                                    ),
+                            ...(!e.target.checked &&
+                              hatProfilwahlen && {
+                                paketwahlen: beiProfilwechsel(
+                                  (s) => key(s) !== key(v.schluessel),
                                 ),
-                              ),
-                          sonderfertigkeitsbenennungen: e.target.checked
-                            ? auswahl.sonderfertigkeitsbenennungen
-                            : Object.fromEntries(
-                                Object.entries(
-                                  auswahl.sonderfertigkeitsbenennungen ?? {},
-                                ).filter(
-                                  ([id]) =>
-                                    vorherigeSfInstanzen.includes(id) ||
-                                    !id.startsWith(
-                                      `paket-sf:${v.schluessel.katalogart}:${v.schluessel.id}:`,
-                                    ),
-                                ),
-                              ),
-                          sonderfertigkeitsbelege: e.target.checked
-                            ? auswahl.sonderfertigkeitsbelege
-                            : Object.fromEntries(
-                                Object.entries(
-                                  auswahl.sonderfertigkeitsbelege ?? {},
-                                ).filter(
-                                  ([id]) =>
-                                    vorherigeSfInstanzen.includes(id) ||
-                                    !id.startsWith(
-                                      `paket-sf:${v.schluessel.katalogart}:${v.schluessel.id}:`,
-                                    ),
-                                ),
-                              ),
-                          freigaben: [],
-                        })
-                      }
-                    />
-                    {v.anzeig_name} · {v.kosten_gp ?? "profilabhängig"} GP ·{" "}
-                    {v.kategorie} · {STATUS[v.status]}
-                    {v.gruende.length > 0 && <span>{v.gruende.join(" ")}</span>}
-                  </label>
-                ))}
+                              }),
+                            ...(!e.target.checked &&
+                              filtereSonderfertigkeiten(
+                                auswahl,
+                                (id) =>
+                                  vorherigeSfInstanzen.includes(id) ||
+                                  !id.startsWith(
+                                    `paket-sf:${v.schluessel.katalogart}:${v.schluessel.id}:`,
+                                  ),
+                              )),
+                            freigaben: [],
+                          })
+                        }
+                      />
+                      {v.anzeig_name} ·{" "}
+                      {v.kosten_gp === null
+                        ? "Kosten nach Profil"
+                        : `${v.kosten_gp} GP`}
+                      {v.gruende.length > 0 && (
+                        <span> · {v.gruende.join(" · ")}</span>
+                      )}{" "}
+                      · {v.kategorie} · {STATUS[v.status]}
+                    </label>
+                  );
+                })}
               </fieldset>
             )}
             {formular.sonderfertigkeitsalternativen?.map((wahl) => {
@@ -688,26 +753,50 @@ export function PaketwahlForm({
               );
             })}
             {formular.wahlgruppen.map((gruppe) => {
-              const aktuell =
+              const sprachwahl =
+                formular.historische_ausbildung?.regel.regulaere_lehre
+                  ?.fremdsprachenwahl;
+              const schrift = sprachwahl?.passende_schrift;
+              const wahlZu = (id: string) =>
                 auswahl.paketwahlen.find(
                   (w) =>
                     key(w.ursprung) === key(gruppe.ursprung) &&
-                    w.wahlgruppen_id === gruppe.id,
-                ) ?? gruppe.aktuelle_wahl;
-              const aktualisieren = (wahl: typeof aktuell) =>
+                    w.wahlgruppen_id === id,
+                );
+              const aktuell = wahlZu(gruppe.id) ?? gruppe.aktuelle_wahl;
+              const andereGruppe =
+                sprachwahl?.gruppe === gruppe.id
+                  ? sprachwahl.zweite_fremdsprache
+                  : sprachwahl?.zweite_fremdsprache === gruppe.id
+                    ? sprachwahl.gruppe
+                    : undefined;
+              const andereSprache = andereGruppe
+                ? wahlZu(andereGruppe)?.gewaehlt[0]?.id
+                : undefined;
+              const schriften = (id?: string) =>
+                (id && schrift?.schriftbindungen[id]?.schriften) || [];
+              const passende =
+                schrift?.gruppe === gruppe.id && sprachwahl
+                  ? schriften(wahlZu(sprachwahl.gruppe)?.gewaehlt[0]?.id)
+                  : undefined;
+              const aktualisieren = (wahl: typeof aktuell) => {
+                const behalten = (w: typeof aktuell) => {
+                  if (key(w.ursprung) !== key(gruppe.ursprung)) return true;
+                  if (w.wahlgruppen_id === gruppe.id) return false;
+                  if (
+                    sprachwahl?.gruppe === gruppe.id &&
+                    schrift?.gruppe === w.wahlgruppen_id
+                  )
+                    return w.gewaehlt.every((g) =>
+                      schriften(wahl.gewaehlt[0]?.id).includes(g.id),
+                    );
+                  return true;
+                };
                 onChange({
                   ...auswahl,
-                  paketwahlen: [
-                    ...auswahl.paketwahlen.filter(
-                      (w) =>
-                        !(
-                          key(w.ursprung) === key(gruppe.ursprung) &&
-                          w.wahlgruppen_id === gruppe.id
-                        ),
-                    ),
-                    wahl,
-                  ],
+                  paketwahlen: [...auswahl.paketwahlen.filter(behalten), wahl],
                 });
+              };
               return (
                 <fieldset
                   key={`${key(gruppe.ursprung)}:${gruppe.id}`}
@@ -720,97 +809,112 @@ export function PaketwahlForm({
                       ? ` · ${gruppe.punktebudget} Punkte zu verteilen`
                       : ""}
                   </p>
-                  {gruppe.optionen.map((o) => (
-                    <div className="paket-wahloption" key={key(o.schluessel)}>
-                      <label className="checkbox-label">
-                        <input
-                          type="checkbox"
-                          checked={aktuell.gewaehlt.some(
-                            (g) => key(g) === key(o.schluessel),
-                          )}
-                          disabled={
-                            o.status === "gesperrt" &&
-                            !aktuell.gewaehlt.some(
+                  {passende?.length === 0 && (
+                    <p>Wähle zuerst die Fremdsprache.</p>
+                  )}
+                  {gruppe.optionen
+                    .filter(
+                      (o) => !passende || passende.includes(o.schluessel.id),
+                    )
+                    .map((o) => (
+                      <div className="paket-wahloption" key={key(o.schluessel)}>
+                        <label className="checkbox-label">
+                          <input
+                            type="checkbox"
+                            checked={aktuell.gewaehlt.some(
                               (g) => key(g) === key(o.schluessel),
-                            )
-                          }
-                          aria-describedby={
-                            o.gruende.length > 0
-                              ? `wahl-${key(gruppe.ursprung)}-${gruppe.id}-${key(o.schluessel)}`
-                              : undefined
-                          }
-                          onChange={(e) => {
-                            const gewaehlt = e.target.checked
-                              ? gruppe.maximum === 1
-                                ? [o.schluessel]
-                                : [...aktuell.gewaehlt, o.schluessel]
-                              : aktuell.gewaehlt.filter(
-                                  (g) => key(g) !== key(o.schluessel),
-                                );
-                            const punkteverteilung =
-                              aktuell.punkteverteilung === null
-                                ? null
-                                : Object.fromEntries(
-                                    Object.entries(
-                                      aktuell.punkteverteilung,
-                                    ).filter(([id]) =>
-                                      gewaehlt.some((g) => g.id === id),
-                                    ),
+                            )}
+                            disabled={
+                              (o.status === "gesperrt" ||
+                                andereSprache === o.schluessel.id) &&
+                              !aktuell.gewaehlt.some(
+                                (g) => key(g) === key(o.schluessel),
+                              )
+                            }
+                            aria-describedby={
+                              o.gruende.length > 0 || o.startzauber_vorschau
+                                ? `wahl-${key(gruppe.ursprung)}-${gruppe.id}-${key(o.schluessel)}`
+                                : undefined
+                            }
+                            onChange={(e) => {
+                              const gewaehlt = e.target.checked
+                                ? gruppe.maximum === 1
+                                  ? [o.schluessel]
+                                  : [...aktuell.gewaehlt, o.schluessel]
+                                : aktuell.gewaehlt.filter(
+                                    (g) => key(g) !== key(o.schluessel),
                                   );
-                            aktualisieren({
-                              ...aktuell,
-                              gewaehlt,
-                              punkteverteilung,
-                            });
-                          }}
-                        />
-                        {o.anzeig_name}
-                      </label>
-                      {o.gruende.length > 0 && (
-                        <span
-                          id={`wahl-${key(gruppe.ursprung)}-${gruppe.id}-${key(o.schluessel)}`}
-                        >
-                          {o.gruende.join(" ")}
-                        </span>
-                      )}
-                      {gruppe.punktebudget !== null &&
-                        aktuell.gewaehlt.some(
-                          (g) => key(g) === key(o.schluessel),
-                        ) && (
-                          <label>
-                            Punkte für {o.anzeig_name}
-                            <input
-                              type="number"
-                              min={0}
-                              max={
-                                gruppe.maximum_pro_option ?? gruppe.punktebudget
-                              }
-                              step={1}
-                              value={
-                                aktuell.punkteverteilung?.[o.schluessel.id] ?? 0
-                              }
-                              onChange={(e) =>
-                                aktualisieren({
-                                  ...aktuell,
-                                  punkteverteilung: {
-                                    ...aktuell.punkteverteilung,
-                                    [o.schluessel.id]: Number(e.target.value),
-                                  },
-                                })
-                              }
-                            />
-                          </label>
+                              const punkteverteilung =
+                                aktuell.punkteverteilung === null
+                                  ? null
+                                  : Object.fromEntries(
+                                      Object.entries(
+                                        aktuell.punkteverteilung,
+                                      ).filter(([id]) =>
+                                        gewaehlt.some((g) => g.id === id),
+                                      ),
+                                    );
+                              aktualisieren({
+                                ...aktuell,
+                                gewaehlt,
+                                punkteverteilung,
+                              });
+                            }}
+                          />
+                          {o.anzeig_name}
+                        </label>
+                        {(o.gruende.length > 0 || o.startzauber_vorschau) && (
+                          <div
+                            id={`wahl-${key(gruppe.ursprung)}-${gruppe.id}-${key(o.schluessel)}`}
+                          >
+                            {o.startzauber_vorschau && (
+                              <Zauberdetails zauber={o.startzauber_vorschau} />
+                            )}
+                            {o.gruende.join(" ")}
+                          </div>
                         )}
-                    </div>
-                  ))}
+                        {gruppe.punktebudget !== null &&
+                          aktuell.gewaehlt.some(
+                            (g) => key(g) === key(o.schluessel),
+                          ) && (
+                            <label>
+                              Punkte für {o.anzeig_name}
+                              <input
+                                type="number"
+                                min={0}
+                                max={
+                                  gruppe.maximum_pro_option ??
+                                  gruppe.punktebudget
+                                }
+                                step={1}
+                                value={
+                                  aktuell.punkteverteilung?.[o.schluessel.id] ??
+                                  0
+                                }
+                                onChange={(e) =>
+                                  aktualisieren({
+                                    ...aktuell,
+                                    punkteverteilung: {
+                                      ...aktuell.punkteverteilung,
+                                      [o.schluessel.id]: Number(e.target.value),
+                                    },
+                                  })
+                                }
+                              />
+                            </label>
+                          )}
+                      </div>
+                    ))}
                 </fieldset>
               );
             })}
-            <Spielleiterfreigaben
-              anlaesse={formular.freigaben}
-              freigaben={auswahl.freigaben}
-              onChange={(freigaben) => onChange({ ...auswahl, freigaben })}
-            />
+            {formular.bereich === "profession" && (
+              <Startzauber
+                zauber={zauber}
+                ausbildung={formular.historische_ausbildung}
+              />
+            )}
+            {!formular.historische_ausbildung && freigaben}
             {formular.voraussetzungen.length > 0 && (
               <div>
                 <h4>Voraussetzungen</h4>

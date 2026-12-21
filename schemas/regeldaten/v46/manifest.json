@@ -1,0 +1,27 @@
+{
+  "dateien": {
+    "altersgrundgruppen.schema.json": "a6cced29d167748eb5d5103febfefff8899fbe8f6b2ed5de9b326261eb88d012",
+    "ausruestung.schema.json": "ccbd4a94a58e1224055d4bf97c9b021d657b096581454215939e9b65bfe13d13",
+    "fertigkeiten.schema.json": "c3585827b1e0abb8e5e87744275727268a642c00957b29624637941c05c79877",
+    "kulturen.schema.json": "680534d540201d1635d336c666b863f5280ff4993aef883283260d1049d20ce4",
+    "liturgien.schema.json": "a4cd6f856a22317d6550d77fe0b9c63c5dced10084e7b4573801cc825205a64d",
+    "merkmale.schema.json": "2ce618c6a26608c04dbe8a17d8c1eee59712a488e410adb4960e70af55629a48",
+    "professionen.schema.json": "9dafbdccade596a8e19f4a82f35f1416b1178589223e23008b53019a5485a3bd",
+    "rassen.schema.json": "c537b34751242e2ce32d3baa40939c7db51dbf733a30a317beeac0d8b2b7f5f1",
+    "referenzen.schema.json": "f5e20225038c3260f40a102312b37c1e7a9e01628f343885ca91c0c8b4660dd1",
+    "regelpaket.schema.json": "67d791ba7db2a95a5519519ca9d5a4c7d25cc228b272a15c2b0083a6c7f30f10",
+    "repraesentationen.schema.json": "7259bc74ce16dd4244cd3be957e9c612de82a7aa92c0195177fa852dbc1506ed",
+    "rituale.schema.json": "49d4978f22af2c3811fa48ec3cc0c831b25cb82ccc773aacf1a694e5c817e505",
+    "sonderfertigkeiten.schema.json": "4fea2530055bafd555961ee269c6b7500eeaefcc53c3f2d0f2beba9369c364a3",
+    "tierausbildungen.schema.json": "11935f5a543663d1f07b6ac51748fc6132742784e566b27472df0e6d29737c0e",
+    "tiere.schema.json": "55caf32a301a5e05a4aa02bfce5f7b19da47a8ce9a8590b9fe5c9c8c1537de8d",
+    "tierfaehigkeiten.schema.json": "a32c8560333e67c6bdd1f0ece5dc9d58c9f2e458e16b684c41dbaeb2670e52da",
+    "tierregeln.schema.json": "1ce38d669b8e9541b01802f6f00391c28dc266ea56589a0304c8dfaaaf30233e",
+    "traditionen.schema.json": "e0ccd554ba9b0189228c5a12f18a3be0ac425325a0975f87a2eaa6ed379481f4",
+    "vertrautenprofile.schema.json": "099d320b2d8472d1c79891a387e08488a618d72e5cb5c40257f57a325beb9b6f",
+    "weihen.schema.json": "6c7a76fc3f215fffe977bc89ec826fa088529c498182661dbf1254e57c4182c7",
+    "zauber.schema.json": "bb6d566e719ce76c0834888aa8f164d574d1a564cb47205774c083fc83981a22"
+  },
+  "generator_version": "0.1.0",
+  "schema_version": 46
+}

@@ -18,7 +18,21 @@
   [#heading(level: 1, section.title)#anchor]
   if data.draft { text(weight: "bold", size: 10pt, "ENTWURF - Angaben und Hinweise beachten."); parbreak() }
   for item in section.blocks {
-    if item.writing > 0 {
+    if item.drawing {
+      // Measure from the previous table so the frame cannot displace its own anchor.
+      let end = label("before-drawing-" + str(n))
+      [#block(height: 0pt, above: 0pt, below: 0pt)[]#end]
+      context {
+        let height = if section.landscape { 210mm } else { 297mm }
+        let room = height - 20mm - query(end).first().location().position().y - 3mm
+        let boxheight = if room < 11mm { 36mm } else { calc.min(room, 36mm) }
+        block(breakable: false, above: 2mm)[
+          #grid(columns: (46mm, 1fr), align: left + horizon,
+            text(size: 10pt, weight: "bold", item.title),
+            rect(width: 100%, height: boxheight, stroke: 0.35pt + luma(160)))
+        ]
+      }
+    } else if item.writing > 0 {
       block(breakable: false)[
         #heading(level: 2, item.title)
         #if item.paragraph != "" { text(item.paragraph); parbreak() }

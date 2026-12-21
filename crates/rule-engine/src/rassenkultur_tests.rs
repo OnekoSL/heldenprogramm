@@ -58,16 +58,53 @@ fn vorbereitet() -> (Regelpaket, Heldenentwurf) {
 #[test]
 fn rassenvariante_ersetzt_kulturzugaenge_und_basis_gilt_nach_entfernung() {
     let (p, mut h) = vorbereitet();
-    let gesperrt = |h: &Heldenentwurf, name: &str| {
-        rkp_zugangshinweise(h, &p, Katalogart::Kultur, &id(name))
-            .iter()
-            .any(|e| e.code == "KULTUR_NICHT_MIT_RASSE_KOMPATIBEL")
-    };
-    assert!(gesperrt(&h, "neutrale-kultur"));
-    assert!(!gesperrt(&h, "andere-kultur"));
-    h.auswahlen.as_mut().unwrap().rassenvarianten.clear();
-    assert!(!gesperrt(&h, "neutrale-kultur"));
+    let code = "KULTUR_NICHT_MIT_RASSE_KOMPATIBEL";
+    for mit_variante in [true, false] {
+        if !mit_variante {
+            h.auswahlen.as_mut().unwrap().rassenvarianten.clear();
+        }
+        for (name, gesperrt) in [
+            ("neutrale-kultur", mit_variante),
+            ("andere-kultur", !mit_variante),
+        ] {
+            h.auswahlen.as_mut().unwrap().kultur = Some(referenz(&p, Katalogart::Kultur, name));
+            let hinweise = rkp_zugangshinweise(&h, &p, Katalogart::Kultur, &id(name));
+            assert_eq!(hinweise.iter().any(|e| e.code == code), gesperrt);
+            let ausgewertet = werte_heldenentwurf_aus(&h, &p).unwrap();
+            assert_eq!(
+                ausgewertet
+                    .pruefergebnisse
+                    .iter()
+                    .filter(|e| e.code.as_str() == code)
+                    .count(),
+                usize::from(gesperrt),
+                "{name}, mit Variante: {mit_variante}"
+            );
+        }
+    }
 }
+
+#[test]
+fn fremde_rassenvariante_schaltet_keine_zusaetzliche_kultur_frei() {
+    let (mut p, mut h) = vorbereitet();
+    let mut andere_rasse = p.kataloge.rasse[&id("neutrale-rasse")].clone();
+    andere_rasse.id = id("andere-rasse");
+    let index = p.referenzindex.rasse[&id("neutrale-rasse")].clone();
+    p.referenzindex.rasse.insert(andere_rasse.id.clone(), index);
+    p.kataloge
+        .rasse
+        .insert(andere_rasse.id.clone(), andere_rasse);
+    p.manifest.eintragsanzahlen.rasse += 1;
+    let a = h.auswahlen.as_mut().unwrap();
+    a.rasse = Some(referenz(&p, Katalogart::Rasse, "andere-rasse"));
+    a.kultur = Some(referenz(&p, Katalogart::Kultur, "andere-kultur"));
+    let ausgewaehlt = werte_heldenentwurf_aus(&h, &p).unwrap();
+    assert!(ausgewaehlt
+        .pruefergebnisse
+        .iter()
+        .any(|e| e.code.as_str() == "KULTUR_NICHT_MIT_RASSE_KOMPATIBEL"));
+}
+
 #[test]
 fn rassenkulturzugang_verlangt_neuen_ursprung_eindeutige_ziele_und_kulturart() {
     let (p, _) = vorbereitet();
@@ -119,9 +156,8 @@ fn rassenkulturzugang_verlangt_neuen_ursprung_eindeutige_ziele_und_kulturart() {
     }
 }
 
-#[test]
-fn rassenvariante_ersetzt_automatische_merkmale_ab_schema_30_und_entfaellt_wieder() {
-    let (mut p, mut h) = vorbereitet();
+fn mit_zweitem_merkmal() -> (Regelpaket, Heldenentwurf) {
+    let (mut p, h) = vorbereitet();
     p.kataloge
         .rassenvariante
         .get_mut(&id("andere-abstammung"))
@@ -138,6 +174,12 @@ fn rassenvariante_ersetzt_automatische_merkmale_ab_schema_30_und_entfaellt_wiede
     ix.anzeig_name = "Anderes Merkmal".into();
     p.referenzindex.merkmal.insert(id("anderes-merkmal"), ix);
     p.manifest.eintragsanzahlen.merkmal = p.kataloge.merkmal.len() as u32;
+    (p, h)
+}
+
+#[test]
+fn rassenvariante_ersetzt_automatische_merkmale_ab_schema_30_und_entfaellt_wieder() {
+    let (mut p, mut h) = mit_zweitem_merkmal();
     p.kataloge
         .rassenvariante
         .get_mut(&id("andere-abstammung"))
@@ -204,4 +246,218 @@ fn rassenvariante_ersetzt_automatische_merkmale_ab_schema_30_und_entfaellt_wiede
         .pruefergebnisse
         .iter()
         .any(|e| e.code.as_str() == "AUTOMATISCHES_RASSENMERKMAL_UNGUELTIG"));
+}
+
+#[test]
+fn einzelnes_rassenmerkmal_wird_ab_schema_32_nur_einmal_ausgetauscht() {
+    let (mut paket, held) = mit_zweitem_merkmal();
+    let merkmal = |name| RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Merkmal,
+        id: id(name),
+    };
+    let hinzufuegen = Paketoperation::ReferenzHinzufuegen {
+        ziel: Sammlungsziel::Vorteile,
+        referenz: merkmal("anderes-merkmal"),
+    };
+    paket
+        .kataloge
+        .rassenvariante
+        .get_mut(&id("andere-abstammung"))
+        .unwrap()
+        .operationen = vec![
+        Paketoperation::ReferenzEntfernen {
+            ziel: Sammlungsziel::Vorteile,
+            referenz: merkmal("neutrales-merkmal"),
+        },
+        hinzufuegen.clone(),
+        hinzufuegen,
+    ];
+    paket
+        .kataloge
+        .merkmal
+        .get_mut(&id("anderes-merkmal"))
+        .unwrap()
+        .wirkungen
+        .push(Merkmalswirkung::MagiestatusSetzen {
+            status: Magiestatus::Vollzauberer,
+        });
+    let automatik = |auswertung: &Heldenentwurf| {
+        auswertung
+            .vorteile
+            .iter()
+            .flatten()
+            .filter(|m| m.automatisch && m.herkunft == Merkmalsherkunft::Rasse)
+            .map(|m| heldenreferenz_id(&m.katalog).unwrap().clone())
+            .collect::<Vec<_>>()
+    };
+    for (manifest, ursprung) in [
+        (Schemaversion::V31, Schemaversion::V32),
+        (Schemaversion::V32, Schemaversion::V31),
+        (Schemaversion::V32, Schemaversion::V32),
+    ] {
+        paket.manifest.schema_version = manifest;
+        paket
+            .referenzindex
+            .rassenvariante
+            .get_mut(&id("andere-abstammung"))
+            .unwrap()
+            .ursprungs_schema_version = Some(ursprung);
+        let aktiv = manifest == Schemaversion::V32 && ursprung == Schemaversion::V32;
+        let mut ausgewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        assert_eq!(
+            magiestatus(&paket, &held) == Some(Magiestatus::Vollzauberer),
+            aktiv
+        );
+        assert_eq!(
+            automatik(&ausgewertet),
+            vec![id(if aktiv {
+                "anderes-merkmal"
+            } else {
+                "neutrales-merkmal"
+            })]
+        );
+        assert_eq!(
+            werte_heldenentwurf_aus(&ausgewertet, &paket).unwrap(),
+            ausgewertet
+        );
+        ausgewertet
+            .auswahlen
+            .as_mut()
+            .unwrap()
+            .rassenvarianten
+            .clear();
+        let ohne = werte_heldenentwurf_aus(&ausgewertet, &paket).unwrap();
+        assert_eq!(automatik(&ohne), vec![id("neutrales-merkmal")]);
+    }
+}
+
+#[test]
+fn ausstehende_rassenmerkmale_bleiben_offen_ohne_falschen_typfehler() {
+    let (mut paket, held) = vorbereitet();
+    paket.manifest.schema_version = Schemaversion::V32;
+    paket
+        .referenzindex
+        .rassenvariante
+        .get_mut(&id("andere-abstammung"))
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V32);
+    let offen = RegeldatenKatalogreferenz::Ausstehend {
+        katalogart: Katalogart::Merkmal,
+        erwartete_id: Some(id("noch-offen")),
+        anzeig_name: "Noch offen".into(),
+        grund: AusstehenderReferenzgrund::KatalogeintragFehlt,
+        detail: Some("Ausstehendes Rassenmerkmal".into()),
+        quelle: None,
+    };
+    for (basis, operationen) in [
+        (vec![offen.clone()], vec![]),
+        (
+            vec![],
+            vec![Paketoperation::ReferenzHinzufuegen {
+                ziel: Sammlungsziel::Vorteile,
+                referenz: offen.clone(),
+            }],
+        ),
+        (
+            vec![offen.clone()],
+            vec![Paketoperation::SammlungErsetzen {
+                ziel: Sammlungsziel::Vorteile,
+                referenzen: vec![offen],
+            }],
+        ),
+    ] {
+        paket
+            .kataloge
+            .rasse
+            .get_mut(&id("neutrale-rasse"))
+            .unwrap()
+            .automatische_vorteile = basis;
+        paket
+            .kataloge
+            .rassenvariante
+            .get_mut(&id("andere-abstammung"))
+            .unwrap()
+            .operationen = operationen;
+        let ausgewertet = werte_heldenentwurf_aus(&held, &paket).unwrap();
+        let meldungen = &ausgewertet.pruefergebnisse;
+        assert_eq!(
+            meldungen
+                .iter()
+                .filter(|m| m.code.as_str() == "REFERENZ_AUSSTEHEND"
+                    && m.meldung == "Ausstehendes Rassenmerkmal")
+                .count(),
+            1,
+            "{meldungen:?}"
+        );
+        assert!(!meldungen
+            .iter()
+            .any(|m| m.code.as_str() == "AUTOMATISCHES_RASSENMERKMAL_UNGUELTIG"));
+    }
+}
+
+#[test]
+fn kulturvariante_ist_nur_bei_passender_basis_nachholbar_und_bleibt_pflicht() {
+    let (mut paket, mut held) = vorbereitet();
+    let kultur = id("neutrale-kultur");
+    let variante = id("neutrale-kulturvariante");
+    let eintrag = paket
+        .kataloge
+        .rassenvariante
+        .get_mut(&id("andere-abstammung"))
+        .unwrap();
+    let zugang = &mut eintrag.kulturzugaenge.as_mut().unwrap().ueblich[0];
+    zugang.referenz = RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Kultur,
+        id: kultur.clone(),
+    };
+    zugang.bedingung = Some(Bedingung::Katalogauswahl {
+        referenz: RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Kulturvariante,
+            id: variante.clone(),
+        },
+        gewaehlt: true,
+    });
+    let code = "KULTUR_ZUGANGSBEDINGUNG";
+    let status = |h: &Heldenentwurf, p: &Regelpaket| {
+        rkp_zugangshinweise(h, p, Katalogart::Kultur, &kultur)
+            .into_iter()
+            .find(|e| e.code == code)
+            .map(|e| e.status)
+    };
+    held.auswahlen.as_mut().unwrap().kulturvarianten.clear();
+    paket
+        .kataloge
+        .kultur
+        .get_mut(&kultur)
+        .unwrap()
+        .varianten
+        .clear();
+    assert_eq!(status(&held, &paket), Some(RkpZugangsstatus::Gesperrt));
+    paket
+        .kataloge
+        .kultur
+        .get_mut(&kultur)
+        .unwrap()
+        .varianten
+        .push(variante.clone());
+    assert_eq!(status(&held, &paket), Some(RkpZugangsstatus::Offen));
+    let fehler = |h: &Heldenentwurf| {
+        werte_heldenentwurf_aus(h, &paket)
+            .unwrap()
+            .pruefergebnisse
+            .iter()
+            .any(|e| e.code.as_str() == code)
+    };
+    assert!(fehler(&held));
+    held.auswahlen
+        .as_mut()
+        .unwrap()
+        .kulturvarianten
+        .push(referenz(
+            &paket,
+            Katalogart::Kulturvariante,
+            variante.as_str(),
+        ));
+    assert_eq!(status(&held, &paket), None);
+    assert!(!fehler(&held));
 }

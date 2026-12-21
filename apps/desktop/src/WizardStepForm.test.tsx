@@ -73,6 +73,31 @@ function Form({
   );
 }
 
+describe("Kompatibilität mit alten Einzelformularen", () => {
+  it("erhält ältere Kulturwahlen und ihre verfügbaren Optionen", () => {
+    const option = angebot("Testeintrag", "nahkampf", null, null).talent;
+    render(
+      <Form
+        formular={{
+          typ: "kultur",
+          option,
+          ausgewaehlt: true,
+          wahlgruppen_id: "wahl",
+          fernkampf_optionen: [
+            { ...option, id: "a", anzeig_name: "A" },
+            { ...option, id: "b", anzeig_name: "B" },
+          ],
+          gewaehlte_fertigkeit: "b",
+        }}
+      />,
+    );
+    const feld = screen.getByRole("combobox");
+    expect(feld).toHaveValue("b");
+    fireEvent.change(feld, { target: { value: "a" } });
+    expect(feld).toHaveValue("a");
+  });
+});
+
 describe("Kampfwertaufteilung", () => {
   it("zeigt gelieferte Stilboni getrennt von Talentwert und Anteilen, ohne Endwerte erneut zu erhöhen", () => {
     const stilangebot = angebot("Waffenlos", "nahkampf", 2, 1);
@@ -422,4 +447,308 @@ it("zeigt eine unpassende gespeicherte Ausprägung zur ausdrücklichen Korrektur
     JSON.parse(screen.getByTestId("draft").textContent!).ersatzverbilligungen[0]
       .sonderfertigkeitsvariante,
   ).toBe("talent-a");
+});
+
+it("überträgt nur geänderte Punkte, Spezialisierungen und entfernte Wahlen", () => {
+  const feld = {
+    regel: "Hinweis",
+    nachteil: true,
+    gp: null,
+    eingabehilfe: "",
+    zauber: [],
+    gewaehlt: null,
+  };
+  const option = (id: string) => angebot(id, "nahkampf", 0, 0).talent;
+  render(
+    <Punkteform
+      formular={{
+        ...punkteformular,
+        merkmalsangebot: {
+          empfohlen: [],
+          ungeeignet: [],
+          sprachbegabung: null,
+          freigaben: [],
+          frei: [
+            {
+              ...feld,
+              option: option("Beispiel"),
+              eingabe: "punkte",
+              gewaehlt: { art: "integer", wert: 2 },
+            },
+            { ...feld, option: option("Kontakte"), eingabe: "spezialisiert" },
+            {
+              ...feld,
+              option: option("Flag"),
+              eingabe: "binaer",
+              gewaehlt: { art: "boolean", wert: true },
+            },
+            {
+              ...feld,
+              option: option("thesisgebunden"),
+              eingabe: "spezialisiert",
+              zauber: [option("Formel A"), option("Formel B")],
+            },
+            {
+              ...feld,
+              option: option("Sinn"),
+              nachteil: false,
+              eingabe: "spezialisiert",
+              spezialisierungen: ["Sicht", "Gehör"],
+            },
+            {
+              ...feld,
+              option: option("meisterhandwerk"),
+              nachteil: false,
+              eingabe: "spezialisiert",
+              talente: [option("Talent A"), option("Talent B")],
+            },
+          ],
+        },
+      }}
+    />,
+  );
+  const daten = () =>
+    JSON.parse(screen.getByTestId("draft").textContent!).freie_merkmale;
+  expect(daten()).toBeUndefined();
+  fireEvent.change(screen.getByLabelText("Punkte für Beispiel"), {
+    target: { value: "3" },
+  });
+  fireEvent.click(screen.getByLabelText("Kontakte"));
+  fireEvent.change(screen.getByLabelText("Angaben für Kontakte"), {
+    target: { value: "9 Edda\n8 Abel" },
+  });
+  fireEvent.click(screen.getByLabelText("Flag"));
+  fireEvent.click(screen.getByLabelText("thesisgebunden"));
+  fireEvent.click(screen.getByLabelText("Formel A"));
+  fireEvent.click(screen.getByLabelText("Formel B"));
+  fireEvent.click(screen.getByLabelText("Sinn"));
+  fireEvent.change(screen.getByLabelText("Auswahl für Sinn"), {
+    target: { value: "Gehör" },
+  });
+  fireEvent.click(screen.getByLabelText("meisterhandwerk"));
+  fireEvent.click(screen.getByLabelText("Talent A"));
+  fireEvent.click(screen.getByLabelText("Talent B"));
+  fireEvent.click(screen.getByLabelText("Talent A"));
+  expect(daten().wahlen).toEqual({
+    Beispiel: { art: "integer", wert: 3 },
+    Kontakte: { art: "spezialisierung", wert: "9 Edda\n8 Abel" },
+    Flag: null,
+    Sinn: { art: "spezialisierung", wert: "Gehör" },
+    meisterhandwerk: { art: "spezialisierung", wert: "Talent B" },
+    thesisgebunden: { art: "spezialisierung", wert: "Formel A\nFormel B" },
+  });
+  fireEvent.change(screen.getByLabelText("Punkte für Beispiel"), {
+    target: { value: "2" },
+  });
+  expect(daten().wahlen.Beispiel).toBeUndefined();
+});
+
+it("bietet Rabatte freiwillig an und lässt einen unwirksamen Kauf abwählen", () => {
+  const option = (id: string) => angebot(id, "nahkampf", 0, 0).talent;
+  render(
+    <Punkteform
+      formular={{
+        ...punkteformular,
+        merkmalsangebot: {
+          empfohlen: [],
+          ungeeignet: [],
+          sprachbegabung: null,
+          freigaben: [],
+          frei: [],
+          merkmalskenntnisse: [
+            { option: option("Kenntnis A"), gp: 3, ap: 150, gewaehlt: null },
+            {
+              option: option("Kenntnis B"),
+              gp: null,
+              ap: null,
+              gewaehlt: "ap",
+            },
+          ],
+        },
+      }}
+    />,
+  );
+  const daten = () =>
+    JSON.parse(screen.getByTestId("draft").textContent!).freie_merkmale;
+  const kauf = screen.getByRole("combobox", { name: "Kenntnis A" });
+  const korrektur = screen.getByRole("combobox", { name: "Kenntnis B" });
+  expect(kauf).toHaveValue("");
+  expect(korrektur).toHaveValue("ap");
+  expect(screen.getByText("Für 3 GP kaufen")).toBeInTheDocument();
+  expect(screen.getByText("Für 150 Start-AP kaufen")).toBeInTheDocument();
+  expect(screen.getByText(/Voraussetzungen fehlen/)).toBeInTheDocument();
+  expect(daten()).toBeUndefined();
+  fireEvent.change(kauf, { target: { value: "gp" } });
+  expect(daten().merkmalskenntnisse).toEqual({ "Kenntnis A": "gp" });
+  fireEvent.change(kauf, { target: { value: "ap" } });
+  fireEvent.change(korrektur, { target: { value: "" } });
+  expect(korrektur).toHaveValue("");
+  expect(daten().merkmalskenntnisse).toEqual({
+    "Kenntnis A": "ap",
+    "Kenntnis B": null,
+  });
+  fireEvent.change(kauf, { target: { value: "" } });
+  expect(daten().merkmalskenntnisse).toEqual({ "Kenntnis B": null });
+});
+
+it("trennt ruhende und gesperrte Käufe und erhält andere Entscheidungen beim Wechsel", () => {
+  const option = (id: string) => angebot(id, "nahkampf", 0, 0).talent;
+  const standard = {
+    gp: 2,
+    ap: 75,
+    gewaehlt: null,
+    lernmonate: null,
+    lernbeleg: null,
+    voraussetzungen_erfuellt: false,
+    sperrgrund: null,
+    hinweis: "Die Kenntnis setzt eine Vorstufe voraus.",
+  };
+  render(
+    <Punkteform
+      formular={{
+        ...punkteformular,
+        merkmalsangebot: {
+          empfohlen: [],
+          ungeeignet: [],
+          sprachbegabung: null,
+          freigaben: [],
+          frei: [],
+          merkmalskenntnisse: [
+            { option: option("Kenntnis"), gp: 1, ap: 50, gewaehlt: "ap" },
+          ],
+          magische_sonderfertigkeiten: [
+            { ...standard, option: option("Ruhend") },
+            {
+              ...standard,
+              option: option("Gesperrt"),
+              lernmonate: 12,
+              sperrgrund: "Die Lernvoraussetzungen fehlen.",
+            },
+            {
+              ...standard,
+              option: option("Alt"),
+              lernmonate: 6,
+              sperrgrund: "Erwerb nicht mehr möglich.",
+              gewaehlt: "gp",
+            },
+            {
+              ...standard,
+              option: option("Studium"),
+              lernmonate: 12,
+              voraussetzungen_erfuellt: true,
+            },
+            {
+              ...standard,
+              option: option("Vermittlung"),
+              lernmonate: 0,
+              voraussetzungen_erfuellt: true,
+            },
+          ],
+        },
+      }}
+    />,
+  );
+  const daten = () =>
+    JSON.parse(screen.getByTestId("draft").textContent!).freie_merkmale;
+  const wahl = (name: string) => screen.getByRole("combobox", { name });
+  const setzen = (feld: HTMLElement, value: string) =>
+    fireEvent.change(feld, { target: { value } });
+  expect(wahl("Gesperrt")).toBeDisabled();
+  expect(
+    screen.getByText("Die Lernvoraussetzungen fehlen."),
+  ).toBeInTheDocument();
+  expect(wahl("Ruhend")).toBeEnabled();
+  expect(
+    screen.getByText(/ruht, bis alle Voraussetzungen/),
+  ).toBeInTheDocument();
+  expect(wahl("Alt")).toBeEnabled();
+  setzen(wahl("Ruhend"), "ap");
+  setzen(wahl("Alt"), "");
+  setzen(wahl("Studium"), "gp");
+  expect(screen.getByText(/Mindestens 12 Monate/)).toBeInTheDocument();
+  const zustimmung = screen.getByLabelText(/Die Spielleitung hat/);
+  expect(zustimmung).not.toBeChecked();
+  setzen(screen.getByLabelText("Lernzeit in Monaten"), "13");
+  setzen(
+    screen.getByLabelText(/Begründung und Nachweis/),
+    "Dokumentiertes Studium",
+  );
+  fireEvent.click(zustimmung);
+  setzen(wahl("Studium"), "ap");
+  setzen(wahl("Kenntnis"), "gp");
+  expect(daten().merkmalskenntnisse).toEqual({
+    Ruhend: "ap",
+    Alt: null,
+    Studium: "ap",
+    Kenntnis: "gp",
+  });
+  expect(daten().lernbelege.Studium).toMatchObject({
+    monate: 13,
+    anerkannt: true,
+    begruendung: "Dokumentiertes Studium",
+    laengere_unterbrechungen: false,
+    reisebeleg: false,
+  });
+  setzen(wahl("Studium"), "");
+  expect(daten().lernbelege).toEqual({});
+  expect(daten().merkmalskenntnisse).toEqual({
+    Ruhend: "ap",
+    Alt: null,
+    Kenntnis: "gp",
+  });
+  setzen(wahl("Vermittlung"), "gp");
+  expect(
+    screen.queryByLabelText("Lernzeit in Monaten"),
+  ).not.toBeInTheDocument();
+  setzen(
+    screen.getByLabelText(/Begründung und Nachweis/),
+    "Vermittlung belegt",
+  );
+  fireEvent.click(screen.getByLabelText(/Die Spielleitung hat/));
+  expect(daten().lernbelege.Vermittlung).toEqual({
+    monate: 0,
+    anerkannt: true,
+    begruendung: "Vermittlung belegt",
+    reisebeleg: false,
+    laengere_unterbrechungen: false,
+  });
+});
+
+it("hält in langen Rabattlisten Preise und Auswahlen unabhängig von den Hinweisen sichtbar", () => {
+  const angebote = Array.from({ length: 16 }, (_, i) => ({
+    option: angebot(`Ausbildung ${i + 1}`, "nahkampf", 0, 0).talent,
+    gp: i + 1,
+    ap: (i + 1) * 50,
+    gewaehlt: null,
+    lernmonate: null,
+    lernbeleg: null,
+    hinweis: `Anforderung ${i + 1}`,
+    sperrgrund: null,
+    voraussetzungen_erfuellt: true,
+  }));
+  render(
+    <Punkteform
+      formular={{
+        ...punkteformular,
+        merkmalsangebot: {
+          empfohlen: [],
+          ungeeignet: [],
+          sprachbegabung: null,
+          freigaben: [],
+          frei: [],
+          magische_sonderfertigkeiten: angebote,
+        },
+      }}
+    />,
+  );
+  const erste = screen.getByRole("combobox", { name: "Ausbildung 1" });
+  const letzte = screen.getByRole("combobox", { name: "Ausbildung 16" });
+  expect(screen.getByText("16 GP oder 800 Start-AP")).toBeVisible();
+  expect(screen.getByText("Anforderung 16")).not.toBeVisible();
+  fireEvent.change(erste, { target: { value: "gp" } });
+  fireEvent.click(screen.getByLabelText("Hinweise zu Ausbildung 16"));
+  expect(screen.getByText("Anforderung 16")).toBeVisible();
+  fireEvent.change(letzte, { target: { value: "ap" } });
+  expect(erste).toHaveValue("gp");
+  expect(letzte).toHaveValue("ap");
 });

@@ -129,6 +129,7 @@ impl Auswertung {
         let Some(definition) = definition(profession) else {
             return;
         };
+        let kleidung = historische_ausbildung::reisekleidung(&self.held, paket);
         for position in &definition.gegenstaende {
             let aktiv = position
                 .voraussetzungen
@@ -142,7 +143,11 @@ impl Auswertung {
                 });
             match aktiv {
                 Ok(true) => {
-                    if let Some(id) = regeldatenreferenz_id(&position.gegenstand) {
+                    let gegenstand = match kleidung {
+                        Some((allgemein, konkret)) if allgemein == &position.gegenstand => konkret,
+                        _ => &position.gegenstand,
+                    };
+                    if let Some(id) = regeldatenreferenz_id(gegenstand) {
                         self.fuege_ausruestung_hinzu(id, paket, false, position.anzahl);
                     }
                 }

@@ -1,0 +1,48 @@
+{
+  "schema_version": 45,
+  "katalogart": "merkmal",
+  "eintrag": {
+    "id": "neutrales-merkmal",
+    "anzeig_name": "Neutrales Merkmal",
+    "art": "nachteil",
+    "auspraegung": "binaer",
+    "auswahlstatus": "standard",
+    "gp_berechnung": {
+      "typ": "ganzzahl",
+      "wert": 1
+    },
+    "marker": {
+      "magisch": false,
+      "magiestatus": [],
+      "schlechte_eigenschaft": false,
+      "gabe": false
+    },
+    "voraussetzungen": [],
+    "unvereinbar_mit": [],
+    "wirkungen": [
+      {
+        "art": "erschaffungsgrenzen",
+        "eigenschaften": ["mu", "ch"],
+        "eigenschaftsmaximum": 13,
+        "talentgruppen": ["natur"],
+        "anzahl_talente": 0,
+        "zuwachs_je_talent": 3
+      }
+    ],
+    "quelle": {
+      "quelle_id": "wdh3",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ]
+    }
+  }
+}

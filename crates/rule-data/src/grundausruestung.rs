@@ -1,7 +1,37 @@
 use super::*;
 
 pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) {
+    for (id, gegenstand) in &paket.kataloge.ausruestung {
+        if let Some(betrag) = gegenstand.paketgeld_silbertaler {
+            if betrag == 0
+                || gegenstand.art != Ausruestungsart::Gegenstand
+                || gegenstand.preis_silbertaler.is_some()
+                || gegenstand.als_besonderer_besitz_zulaessig
+                || paket.manifest.schema_version.wert() < 64
+                || paket
+                    .referenzindex
+                    .ausruestung
+                    .get(id)
+                    .and_then(|i| i.ursprungs_schema_version)
+                    .is_none_or(|v| v.wert() < 64)
+            {
+                validation::problem(probleme,"PAKETGELD_UNGUELTIG",&format!("/kataloge/ausruestung/{}/paketgeld_silbertaler",id.as_str()),&gegenstand.quelle,
+                "Ein fester Geldbetrag gehört zu einem nicht käuflichen Gegenstand der Grundausrüstung ab Schema 64.");
+            }
+        }
+    }
     for ursprung in paketsonderfertigkeitsurspruenge(paket) {
+        if ursprung.art == Katalogart::Professionsvariante
+            && paket.manifest.schema_version.wert() >= 40
+            && ursprung.schema_version.is_some_and(|v| v.wert() >= 40)
+        {
+            let profil = &paket.kataloge.professionsvariante[ursprung.id];
+            if !kontextausruestung_gueltig(paket, profil) {
+                validation::problem(probleme, "KONTEXTAUSRUESTUNG_UNGUELTIG",
+                    &format!("/kataloge/professionsvariante/{}/kontextregeln", ursprung.id.as_str()),
+                    &profil.quelle, "Zusätzliche Ausrüstung benötigt eine eindeutige Gegenstandsreferenz und einen Geschlechtsvergleich im Profil.");
+            }
+        }
         let mut definitionen = ursprung.operationen.iter().filter_map(|operation| {
             if let Paketoperation::Grundausruestung { definition } = operation {
                 Some(definition)
@@ -41,6 +71,68 @@ pub(crate) fn pruefe(paket: &Regelpaket, probleme: &mut Vec<Regeldatenproblem>) 
             );
         }
     }
+}
+
+// Vor Schema 40 wurden Verweise auf Ausrüstung in Operationen nur geprüft.
+fn kontextausruestung_gueltig(paket: &Regelpaket, profil: &Professionseintrag) -> bool {
+    let zuteilung = |op: &Paketoperation| {
+        matches!(
+            op,
+            Paketoperation::ReferenzHinzufuegen {
+                ziel: Sammlungsziel::Ausruestung,
+                ..
+            }
+        )
+    };
+    if profil.operationen.iter().any(zuteilung) {
+        return false;
+    }
+    let mut ids = BTreeSet::new();
+    for r in &profil.kontextregeln {
+        if !r.dann.iter().chain(&r.sonst).any(zuteilung) {
+            continue;
+        }
+        let [Paketoperation::ReferenzHinzufuegen {
+            ziel: Sammlungsziel::Ausruestung,
+            referenz:
+                RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Ausruestung,
+                    id,
+                },
+        }] = r.dann.as_slice()
+        else {
+            return false;
+        };
+        let geschlechtswahl = matches!(
+            &r.wenn,
+            Bedingung::Vergleich {
+                links: Wertausdruck::Geschlecht,
+                operator: Vergleichsoperator::Gleich,
+                rechts: Wertausdruck::Text { wert },
+            } if matches!(wert.as_str(), "maennlich" | "weiblich" | "divers")
+        );
+        let derselbe = |referenz: &RegeldatenKatalogreferenz| matches!(referenz, RegeldatenKatalogreferenz::Aufgeloest { id: ziel, .. } if ziel == id);
+        let bereits_enthalten = profil.ausruestung.iter().any(|a| match a {
+            ReferenzOderWahlgruppe::Referenz { referenz } => derselbe(referenz),
+            ReferenzOderWahlgruppe::Wahl { gruppe } => gruppe.optionen.iter().any(derselbe),
+        });
+        if !geschlechtswahl
+            || !r.sonst.is_empty()
+            || r.status != Katalogauswahlstatus::Standard
+            || !matches!(r.regel, Regelreferenz::Aufgeloest { .. })
+            || bereits_enthalten
+            || !ids.insert(id)
+            || !paket.referenzindex.ausruestung.contains_key(id)
+            || paket
+                .kataloge
+                .ausruestung
+                .get(id)
+                .is_none_or(|e| e.art != Ausruestungsart::Gegenstand)
+        {
+            return false;
+        }
+    }
+    true
 }
 
 fn definition_gueltig(
@@ -168,6 +260,17 @@ pub(crate) fn belegte_wahl_und_wirkungs_ids(
     profession: &Professionseintrag,
     besitz_einbeziehen: bool,
 ) -> BTreeSet<String> {
+    let mut ids = belegte_wahl_ids(profession, besitz_einbeziehen);
+    for operation in &profession.operationen {
+        sammle_wirkungs_ids(operation, &mut ids);
+    }
+    ids
+}
+
+pub(crate) fn belegte_wahl_ids(
+    profession: &Professionseintrag,
+    besitz_einbeziehen: bool,
+) -> BTreeSet<String> {
     let referenzwahl = |eintraege: &[ReferenzOderWahlgruppe], ids: &mut BTreeSet<String>| {
         for eintrag in eintraege {
             if let ReferenzOderWahlgruppe::Wahl { gruppe } = eintrag {
@@ -202,36 +305,37 @@ pub(crate) fn belegte_wahl_und_wirkungs_ids(
         referenzwahl(&ritual.verbilligte_rituale, &mut ids);
         referenzwahl(&ritual.ritualgegenstaende, &mut ids);
     }
-    for operation in &profession.operationen {
-        match operation {
-            Paketoperation::MerkmalVergeben { definition } => {
-                ids.insert(definition.id.as_str().to_owned());
-            }
-            Paketoperation::SprachSchriftwahl { definition } => ids.extend(
-                definition
-                    .fremdsprachen
-                    .iter()
-                    .map(|stufe| stufe.id.as_str().to_owned())
-                    .chain([
-                        definition.mutterschrift.id.as_str().to_owned(),
-                        definition.weitere_schrift.id.as_str().to_owned(),
-                    ]),
-            ),
-            Paketoperation::TalentwahlUmverteilung { definition } => ids.extend(
-                definition
-                    .stufen
-                    .iter()
-                    .map(|stufe| stufe.id.as_str().to_owned())
-                    .chain(definition.talente.iter().map(|talent| {
-                        format!(
-                            "{}-umverteilung-{}",
-                            definition.id.as_str(),
-                            talent.as_str()
-                        )
-                    })),
-            ),
-            _ => {}
-        }
-    }
     ids
+}
+
+pub(crate) fn sammle_wirkungs_ids(operation: &Paketoperation, ids: &mut BTreeSet<String>) {
+    match operation {
+        Paketoperation::MerkmalVergeben { definition } => {
+            ids.insert(definition.id.as_str().to_owned());
+        }
+        Paketoperation::SprachSchriftwahl { definition } => ids.extend(
+            definition
+                .fremdsprachen
+                .iter()
+                .map(|stufe| stufe.id.as_str().to_owned())
+                .chain([
+                    definition.mutterschrift.id.as_str().to_owned(),
+                    definition.weitere_schrift.id.as_str().to_owned(),
+                ]),
+        ),
+        Paketoperation::TalentwahlUmverteilung { definition } => ids.extend(
+            definition
+                .stufen
+                .iter()
+                .map(|stufe| stufe.id.as_str().to_owned())
+                .chain(definition.talente.iter().map(|talent| {
+                    format!(
+                        "{}-umverteilung-{}",
+                        definition.id.as_str(),
+                        talent.as_str()
+                    )
+                })),
+        ),
+        _ => {}
+    }
 }

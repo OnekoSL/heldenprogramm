@@ -40,7 +40,7 @@
     {
       "path": "template.typ",
       "source": "crates/hero-pdf/resources/template.typ",
-      "sha256": "b702cb2b270cb992ac59966a93b7ec88ffc8710484107ac85bb7ede4d4ee6f8a"
+      "sha256": "7585faabb299422ba53c33dcb2807c9c27bee69c8c375606872b020fb3cfd030"
     },
     {
       "path": "glyphs.json",

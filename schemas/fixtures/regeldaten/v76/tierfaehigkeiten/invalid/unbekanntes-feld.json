@@ -1,0 +1,156 @@
+{
+  "schema_version": 8,
+  "katalogart": "tierfaehigkeit",
+  "eintrag": {
+    "id": "neutrale-tierfaehigkeit",
+    "anzeig_name": "Neutrale Tierfähigkeit",
+    "aliasnamen": [],
+    "referenzen": [],
+    "offene_angaben": [],
+    "quelle": {
+      "quelle_id": "neutrale-quelle",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ],
+      "hinweis": null
+    },
+    "errata": [],
+    "art": "angeborenes-merkmal",
+    "zugang": {
+      "tiere": [
+        {
+          "status": "aufgeloest",
+          "katalogart": "tier",
+          "id": "neutrales-tier"
+        }
+      ],
+      "traditionen": [],
+      "voraussetzungen": [],
+      "beschraenkungen": [
+        {
+          "text": "Neutrale Beispielregel, keine Spielregel.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      ]
+    },
+    "voraussetzungen": [],
+    "erwerb": [
+      {
+        "text": "Neutrale Beispielregel, keine Spielregel.",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    ],
+    "wirkung": {
+      "text": "Neutrale Beispielregel, keine Spielregel.",
+      "quelle": {
+        "quelle_id": "neutrale-quelle",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ],
+        "hinweis": null
+      }
+    },
+    "aenderungen": [
+      {
+        "ziel": {
+          "art": "wert",
+          "wert": "loyalitaet",
+          "kontext": "Ausbildungsabschluss"
+        },
+        "operation": "addieren",
+        "wert": {
+          "art": "fest",
+          "wert": 2,
+          "einheit": "punkte",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        },
+        "bezug": "ausbildung",
+        "bereits_enthalten": true,
+        "regel": {
+          "text": "Neutrale Beispielregel, keine Spielregel.",
+          "quelle": {
+            "quelle_id": "neutrale-quelle",
+            "buchseiten": [
+              {
+                "von": 1,
+                "bis": 1
+              }
+            ],
+            "pdf_seiten": [
+              {
+                "von": 2,
+                "bis": 2
+              }
+            ],
+            "hinweis": null
+          }
+        }
+      }
+    ],
+    "varianten": [],
+    "unerlaubt": true
+  }
+}

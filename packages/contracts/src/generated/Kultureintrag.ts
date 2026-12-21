@@ -3,6 +3,7 @@ import type { BedingteRegel } from "./BedingteRegel";
 import type { GpKosten } from "./GpKosten";
 import type { KatalogId } from "./KatalogId";
 import type { Katalogauswahlstatus } from "./Katalogauswahlstatus";
+import type { Kultursprachprofil } from "./Kultursprachprofil";
 import type { Magiepaket } from "./Magiepaket";
 import type { Paketoperation } from "./Paketoperation";
 import type { Professionzugang } from "./Professionzugang";
@@ -14,4 +15,4 @@ import type { Sprachwert } from "./Sprachwert";
 import type { Variantenwahlgruppe } from "./Variantenwahlgruppe";
 import type { WertOderWahlgruppe } from "./WertOderWahlgruppe";
 
-export type Kultureintrag = { auswahlmetadaten?: RkpAuswahlmetadaten | null, id: KatalogId, anzeig_name: string, auswahlstatus: Katalogauswahlstatus, gp_kosten: GpKosten, so_maximum: number | null, modifikationen: Array<Paketoperation>, automatische_merkmale: Array<RegeldatenKatalogreferenz>, empfohlene_merkmale: Array<RegeldatenKatalogreferenz>, ungeeignete_merkmale: Array<RegeldatenKatalogreferenz>, professionzugaenge: Array<Professionzugang>, talentwerte: Array<WertOderWahlgruppe>, sprachwerte: Array<Sprachwert>, sonderfertigkeiten: Array<RegeldatenKatalogreferenz>, verbilligte_sonderfertigkeiten: Array<RegeldatenKatalogreferenz>, magiepaket: Magiepaket | null, ausruestung: Array<ReferenzOderWahlgruppe>, besonderer_besitz: Array<ReferenzOderWahlgruppe>, varianten: Array<KatalogId>, variantenwahlgruppen: Array<Variantenwahlgruppe>, kontextregeln: Array<BedingteRegel>, quelle: Quellenreferenz, };
+export type Kultureintrag = { auswahlmetadaten?: RkpAuswahlmetadaten | null, id: KatalogId, anzeig_name: string, auswahlstatus: Katalogauswahlstatus, gp_kosten: GpKosten, so_maximum: number | null, modifikationen: Array<Paketoperation>, automatische_merkmale: Array<RegeldatenKatalogreferenz>, empfohlene_merkmale: Array<RegeldatenKatalogreferenz>, ungeeignete_merkmale: Array<RegeldatenKatalogreferenz>, professionzugaenge: Array<Professionzugang>, talentwerte: Array<WertOderWahlgruppe>, sprachwerte: Array<Sprachwert>, sprachprofil?: Kultursprachprofil, sonderfertigkeiten: Array<RegeldatenKatalogreferenz>, verbilligte_sonderfertigkeiten: Array<RegeldatenKatalogreferenz>, magiepaket: Magiepaket | null, ausruestung: Array<ReferenzOderWahlgruppe>, besonderer_besitz: Array<ReferenzOderWahlgruppe>, varianten: Array<KatalogId>, variantenwahlgruppen: Array<Variantenwahlgruppe>, kontextregeln: Array<BedingteRegel>, quelle: Quellenreferenz, };

@@ -341,8 +341,7 @@ fn besuche(
                     serde_json::from_value(v.clone()).expect("typisierte Referenz");
                 match &r {
                     RegeldatenKatalogreferenz::Aufgeloest { katalogart, id } => {
-                        if !crate::ritual_validation::referenzziel_vorhanden(*katalogart, id, paket)
-                        {
+                        if !crate::validation::referenzziel_vorhanden(*katalogart, id, paket) {
                             problem(
                                 probleme,
                                 "TIER_REFERENZ_FEHLT",
@@ -364,11 +363,7 @@ fn besuche(
                             || quelle.is_none()
                             || detail.as_ref().is_none_or(|s| s.trim().is_empty())
                             || erwartete_id.as_ref().is_some_and(|id| {
-                                crate::ritual_validation::referenzziel_vorhanden(
-                                    *katalogart,
-                                    id,
-                                    paket,
-                                )
+                                crate::validation::referenzziel_vorhanden(*katalogart, id, paket)
                             })
                         {
                             problem(probleme, "TIER_REFERENZ_UNAUFGELOEST", &pfad, q, "Interne Tierverweise müssen aufgelöst sein; offene Fremdverweise benötigen konkrete ID, Beleg und Begründung.");

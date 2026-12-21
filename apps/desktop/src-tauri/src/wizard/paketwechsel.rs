@@ -124,14 +124,20 @@ fn vorbereiten(
                 None,
             )
         })?;
-    let mut neu = alt.clone();
-    neu.paket = paket;
-    neu.letzte_verwerfungen = abgleich.verworfene_folgeentscheidungen;
-    neu.snapshot = projiziere_wizard(
-        &abgleich.heldenentwurf,
-        &neu.paket,
-        neu.letzte_verwerfungen.clone(),
-    );
+    let neu = Sitzungszustand {
+        revision: alt.revision,
+        paketverzeichnis: alt.paketverzeichnis.clone(),
+        snapshot: projiziere_wizard(
+            &abgleich.heldenentwurf,
+            &paket,
+            abgleich.verworfene_folgeentscheidungen,
+        ),
+        paket,
+        bindung: None,
+        ungespeichert: true,
+        aus_sicherung: false,
+        migrationen: Vec::new(),
+    };
     let vorschau = RegelpaketwechselDto {
         basisrevision: revision.to_owned(),
         ziel: ziel.clone(),
@@ -232,11 +238,13 @@ pub fn vorschau_regelpaketwechsel(
 
 #[tauri::command]
 pub fn uebernehme_regelpaketwechsel(
+    app: tauri::AppHandle,
     sitzung: tauri::State<'_, WizardSitzung>,
     ziel: RegelpaketoptionDto,
     basisrevision: String,
     neuer_pfad: String,
 ) -> HeldendateiaktionDto {
+    crate::mcp::trenne_mcp(&app);
     uebernehmen(&sitzung, &ziel, &basisrevision, Path::new(&neuer_pfad))
 }
 
@@ -406,7 +414,7 @@ mod tests {
             revision
         );
         assert!(matches!(
-            sitzung.oeffnen(altpfad),
+            sitzung.oeffnen(&Default::default(), altpfad, Dateiquelle::Hauptdatei),
             HeldendateiaktionDto::Bereit { .. }
         ));
         assert_eq!(

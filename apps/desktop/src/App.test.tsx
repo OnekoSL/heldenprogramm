@@ -85,26 +85,100 @@ const QUELLE = {
   hinweis: null,
 };
 
+function paketformular(
+  bereich: WizardPaketformularDto["bereich"],
+): WizardPaketformularDto {
+  const name =
+    bereich === "profession"
+      ? "Prüfberuf"
+      : bereich === "rasse"
+        ? "Prüfrasse"
+        : "Prüfkultur";
+  return {
+    kataloghinweis: null,
+    bereich,
+    varianten: [],
+    gebundene_varianten: [],
+    wahlgruppen: [],
+    wuerfe: [],
+    voraussetzungen: [],
+    wirkungen: [],
+    gp_kosten: null,
+    freigaben: [],
+    optionen: [
+      {
+        schluessel: {
+          katalogart: bereich,
+          id: name.toLowerCase().replace("ü", "ue"),
+        },
+        anzeig_name: name,
+        kategorie: "Referenz",
+        suchbegriffe: [],
+        basis_id: null,
+        kosten_gp: 0,
+        status: "passend",
+        gruende: [],
+        quelle: QUELLE,
+      },
+    ],
+    aktuelle_auswahl: {
+      bereich,
+      eintrag: null,
+      varianten: [],
+      paketwahlen: [],
+      wuerfe: {},
+      freigaben: [],
+    },
+  };
+}
+
+function altbestand(name = "Alt"): HldAltbestand {
+  return {
+    id: "hld-neutral",
+    herkunft: {
+      archivdateiname: "neutral.hld",
+      archiv_pruefsumme: "0".repeat(64),
+      eintragsname: "held.xml",
+      eintrag_pruefsumme: "1".repeat(64),
+      xml_version: "5.5.3",
+      legacy_key: "neutral",
+      regelsysteme: ["DSA 4.1"],
+    },
+    xml_baum: {
+      id: "xml-root",
+      inhalt: {
+        art: "element",
+        name: { lokal: "held", namensraum: null },
+        attribute: [{ name: { lokal: "Name", namensraum: null }, wert: name }],
+        kinder: [],
+      },
+    },
+    bereiche: [
+      { id: "stammdaten", titel: "Stammdaten", knoten_ids: ["xml-root"] },
+    ],
+    importbericht: [],
+  };
+}
+
+const sicherungsangebot = {
+  status: "wiederherstellung-verfuegbar",
+  fehler: {
+    code: "datei-ungueltig",
+    meldung: "Die Hauptdatei ist beschädigt.",
+    pfaddetail: null,
+  },
+  sicherungsname: "Alrik.held.json.bak",
+};
+
 function formular(schritt: Erstellungsschritt): WizardFormularDto {
   const option = { id: "referenz", anzeig_name: "Referenz", quelle: QUELLE };
   switch (schritt) {
     case "konzept":
       return { typ: "konzept", rolle: "", notizen: null, geschlecht: null };
     case "rasse":
-      return { typ: "rasse", option, ausgewaehlt: false, wuerfe: [] };
     case "kultur":
-      return {
-        typ: "kultur",
-        option,
-        ausgewaehlt: false,
-        wahlgruppen_id: "fernkampfwahl",
-        fernkampf_optionen: [
-          { ...option, id: "armbrust", anzeig_name: "Armbrust" },
-        ],
-        gewaehlte_fertigkeit: null,
-      };
     case "profession":
-      return { typ: "profession", option, ausgewaehlt: false };
+      return { typ: "paketauswahl", formular: paketformular(schritt) };
     case "eigenschaften-und-sozialstatus":
       return {
         typ: "eigenschaften-und-sozialstatus",
@@ -248,42 +322,6 @@ function entwurfOhneProfession(): WizardSnapshotDto {
   start.sitzungsrevision = "7";
   start.schritte[0].status = "abgeschlossen";
   start.schritte[3].status = "aktuell";
-  start.schritte[3].formular = {
-    typ: "paketauswahl",
-    formular: {
-      kataloghinweis: null,
-      bereich: "profession",
-      varianten: [],
-      gebundene_varianten: [],
-      wahlgruppen: [],
-      wuerfe: [],
-      voraussetzungen: [],
-      wirkungen: [],
-      gp_kosten: null,
-      freigaben: [],
-      optionen: [
-        {
-          schluessel: { katalogart: "profession", id: "pruefberuf" },
-          anzeig_name: "Prüfberuf",
-          kategorie: "Berufe",
-          suchbegriffe: [],
-          basis_id: null,
-          kosten_gp: 0,
-          status: "passend",
-          gruende: [],
-          quelle: QUELLE,
-        },
-      ],
-      aktuelle_auswahl: {
-        bereich: "profession",
-        eintrag: null,
-        varianten: [],
-        paketwahlen: [],
-        wuerfe: {},
-        freigaben: [],
-      },
-    },
-  };
   return start;
 }
 
@@ -371,6 +409,457 @@ describe("App", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: "Alter würfeln" }));
     expect(screen.getByRole("spinbutton").getAttribute("max")).toBe("3");
+  });
+
+  it.each([false, true])(
+    "zeigt eine enthaltene Spezialisierung mit Preis und umkehrbarer Vorschau (gesteigert %s)",
+    async (gesteigert) => {
+      const start = snapshot();
+      start.sitzungsrevision = "9";
+      const ap = start.schritte[6].formular;
+      if (ap.typ !== "start-ap-fertigkeiten-zauber-und-alter")
+        throw new Error("Altersformular fehlt");
+      const wahl = {
+        talent: "prueftalent",
+        variante: "gebiet",
+        name: "Prüftalent",
+        gebiet: "Prüfgebiet",
+        start: 6,
+        ziel: 7,
+        ap: 11,
+        gesteigert,
+      };
+      ap.spezialisierungen = [wahl];
+      const vorschau = structuredClone(start);
+      const nachher = vorschau.schritte[6].formular;
+      if (nachher.typ !== ap.typ) throw new Error("Altersformular fehlt");
+      nachher.spezialisierungen = [{ ...wahl, gesteigert: !gesteigert }];
+      vorschau.heldenentwurf.ap_konto = {
+        waehrung: "ap",
+        startwert: 100,
+        buchungen: [],
+        saldo: gesteigert ? 100 : 89,
+      };
+      invokeMock.mockImplementation((command: string) => {
+        if (command === "get_app_info")
+          return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+        if (command === "vorschau_wizard")
+          return Promise.resolve({
+            status: "bereit",
+            basisrevision: "9",
+            snapshot: vorschau,
+          });
+        return Promise.resolve(readyResponse(start));
+      });
+      renderApp();
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: /Start-AP, Fertigkeiten, Zauber & Alter/,
+        }),
+      );
+      const feld = await screen.findByRole("checkbox", {
+        name: /Prüftalent von 6 auf 7 steigern \(11 Start-AP\)/,
+      });
+      expect(feld).toHaveProperty("checked", gesteigert);
+      fireEvent.click(feld);
+      expect(
+        await screen.findByText(
+          gesteigert
+            ? /Prüfgebiet ruht bis Talentwert 7/
+            : /Prüfgebiet ist einsetzbar/,
+        ),
+      ).toBeVisible();
+      expect(
+        screen.getByRole("region", {
+          name: "Prüfung der Talentspezialisierung",
+        }),
+      ).toHaveTextContent(gesteigert ? "100" : "89");
+      fireEvent.click(feld);
+      expect(feld).toHaveProperty("checked", gesteigert);
+      fireEvent.click(feld);
+      fireEvent.click(screen.getByRole("button", { name: "Übernehmen" }));
+      await waitFor(() =>
+        expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", {
+          basisrevision: "9",
+          aenderung: {
+            schritt: "spezialisierung-steigern",
+            alterswahl: { art: "frei", alter: 16 },
+            talent: "prueftalent",
+            variante: "gebiet",
+            steigern: !gesteigert,
+          },
+        }),
+      );
+    },
+  );
+
+  it.each([
+    [3, 11],
+    [11, 3],
+  ])(
+    "prüft die Ritualkenntnis von %i auf %i vor der Übernahme",
+    async (wert, ziel) => {
+      const start = snapshot();
+      start.sitzungsrevision = "9";
+      const ap = start.schritte[6].formular;
+      if (ap.typ !== "start-ap-fertigkeiten-zauber-und-alter")
+        throw new Error("Altersformular fehlt");
+      ap.ritualkenntnis = {
+        talent: "ritualprobe",
+        name: "Ritualkunde",
+        start: 3,
+        wert,
+        maximum: 16,
+        ap: wert === 3 ? 0 : 362,
+        sperrgrund: null,
+      };
+      const vorschau = structuredClone(start);
+      const saldo = ziel === 3 ? 500 : 138;
+      vorschau.heldenentwurf.ap_konto = {
+        waehrung: "ap",
+        startwert: 500,
+        buchungen: [],
+        saldo,
+      };
+      invokeMock.mockImplementation((command: string) => {
+        if (command === "get_app_info")
+          return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+        if (command === "vorschau_wizard")
+          return Promise.resolve({
+            status: "bereit",
+            basisrevision: "9",
+            snapshot: vorschau,
+          });
+        return Promise.resolve(readyResponse(start));
+      });
+      renderApp();
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: /Start-AP, Fertigkeiten, Zauber & Alter/,
+        }),
+      );
+      const feld = await screen.findByRole("combobox", { name: "Ritualkunde" });
+      expect(feld).toHaveValue(String(wert));
+      expect(feld.querySelectorAll("option")).toHaveLength(14);
+      fireEvent.change(feld, { target: { value: String(ziel) } });
+      expect(
+        await screen.findByRole("region", {
+          name: "Prüfung der Ritualkenntnis",
+        }),
+      ).toHaveTextContent(String(saldo));
+      fireEvent.click(screen.getByRole("button", { name: "Übernehmen" }));
+      await waitFor(() =>
+        expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", {
+          basisrevision: "9",
+          aenderung: {
+            schritt: "ritualkenntnis-steigern",
+            alterswahl: { art: "frei", alter: 16 },
+            talent: "ritualprobe",
+            erwartet: wert,
+            ziel,
+          },
+        }),
+      );
+    },
+  );
+
+  it("teilt die Talentplätze zwischen beiden Gruppen und zeigt den AP-Saldo vor der Übernahme", async () => {
+    const start = snapshot();
+    start.sitzungsrevision = "9";
+    const ap = start.schritte[6].formular;
+    if (ap.typ !== "start-ap-fertigkeiten-zauber-und-alter")
+      throw new Error("Altersformular fehlt");
+    ap.talentgrenzen = {
+      merkmal: "Stubenhocker",
+      maximum: 5,
+      belegt: 4,
+      grundlagen: [
+        {
+          talent: "wissen",
+          name: "Beispielwissen",
+          start: 0,
+          wert: 0,
+          ziele: [0, 1, 2, 3, 4],
+          ap: 0,
+        },
+      ],
+      talente: [
+        {
+          talent: "tanz",
+          name: "Tanzen",
+          start: 1,
+          wert: 1,
+          ziele: [1, 2, 3],
+          ap: 0,
+        },
+        {
+          talent: "rauf",
+          name: "Raufen",
+          start: 3,
+          wert: 3,
+          ziele: [3, 4, 5],
+          ap: 0,
+        },
+      ],
+    };
+    const saldo = 482;
+    const vorschau = structuredClone(start);
+    vorschau.heldenentwurf.ap_konto = {
+      waehrung: "ap",
+      startwert: 500,
+      buchungen: [],
+      saldo,
+    };
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "vorschau_wizard")
+        return Promise.resolve({
+          status: "bereit",
+          basisrevision: "9",
+          snapshot: vorschau,
+        });
+      return Promise.resolve(readyResponse(start));
+    });
+    renderApp();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Start-AP, Fertigkeiten, Zauber & Alter/,
+      }),
+    );
+    const feld = await screen.findByRole("combobox", {
+      name: "TaW für Tanzen",
+    });
+    const raufen = screen.getByRole("combobox", { name: "TaW für Raufen" });
+    expect(feld.querySelectorAll("option")).toHaveLength(3);
+    fireEvent.change(feld, { target: { value: "3" } });
+    expect(raufen).toBeDisabled();
+    const grundlage = screen.getByRole("combobox", {
+      name: "TaW für Beispielwissen",
+    });
+    expect(grundlage).toBeEnabled();
+    fireEvent.change(grundlage, { target: { value: "4" } });
+    expect(screen.getByText(/5 von 5 Talenten/)).toBeInTheDocument();
+    fireEvent.change(grundlage, { target: { value: "0" } });
+    fireEvent.change(feld, { target: { value: "1" } });
+    expect(raufen).toBeEnabled();
+    fireEvent.change(raufen, { target: { value: "4" } });
+    expect(
+      await screen.findByRole("region", {
+        name: "Prüfung der Talentwerte",
+      }),
+    ).toHaveTextContent(String(saldo));
+    fireEvent.click(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", {
+        basisrevision: "9",
+        aenderung: {
+          schritt: "talentwerte-steigern",
+          alterswahl: { art: "frei", alter: 16 },
+          ziele: { rauf: { erwartet: 3, ziel: 4 } },
+        },
+      }),
+    );
+  });
+
+  it("steigert Lehrzauber ab Aktivierung oder Paketwert und behält die Ausgangswerte bis zur Übernahme", async () => {
+    const start = snapshot();
+    start.sitzungsrevision = "11";
+    const f = paketformular("profession");
+    f.historische_ausbildung = {
+      profil: "schule",
+      zeit: null,
+      lehrzauber: [],
+      regel: {
+        ab_bf: 200,
+        schliessung_bf: 200,
+        ereignis: "Umsturz",
+        hinweis: "Lehrplan",
+        uebliche_kulturen: [],
+        lehrangebot: null,
+      },
+      lehrsteigerungen: [
+        {
+          zauber: "probe",
+          name: "Zusatzformel",
+          repraesentation: "Fremde",
+          eigene_repraesentation: false,
+          start: 0,
+          wert: 2,
+          maximum: 12,
+          aktivierung_ap: 4,
+          steigerung_ap: 10,
+          spalte: "d",
+          selbststudium: true,
+          hauszauber: false,
+          sperrgrund: null,
+        },
+        {
+          zauber: "haus",
+          name: "Hausformel",
+          repraesentation: "Eigene",
+          eigene_repraesentation: true,
+          start: 6,
+          wert: 6,
+          maximum: 14,
+          aktivierung_ap: 0,
+          steigerung_ap: 0,
+          spalte: "c",
+          selbststudium: true,
+          hauszauber: true,
+          sperrgrund: null,
+        },
+        {
+          zauber: "alt",
+          name: "Altformel",
+          repraesentation: "Eigene",
+          eigene_repraesentation: true,
+          start: 0,
+          wert: 1,
+          maximum: 12,
+          aktivierung_ap: 3,
+          steigerung_ap: 2,
+          spalte: "c",
+          selbststudium: false,
+          hauszauber: false,
+          sperrgrund: "Fremde Steigerung",
+        },
+      ],
+    };
+    start.schritte[3].formular = { typ: "paketauswahl", formular: f };
+    const vorschau = structuredClone(start);
+    const beruf = vorschau.schritte[3].formular;
+    if (beruf.typ !== "paketauswahl") throw new Error("Profession fehlt");
+    const neu = beruf.formular.historische_ausbildung!.lehrsteigerungen![0];
+    neu.wert = 0;
+    neu.steigerung_ap = 0;
+    vorschau.heldenentwurf.ap_konto = {
+      waehrung: "ap",
+      startwert: 100,
+      buchungen: [],
+      saldo: 91,
+    };
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "vorschau_wizard")
+        return Promise.resolve({
+          status: "bereit",
+          basisrevision: "11",
+          snapshot: vorschau,
+        });
+      return Promise.resolve(readyResponse(start));
+    });
+    renderApp();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Start-AP, Fertigkeiten, Zauber & Alter/,
+      }),
+    );
+    const zusatz = await screen.findByRole("combobox", {
+      name: "ZfW für Zusatzformel",
+    });
+    expect(
+      screen.getByText(/Fremde · Fremdrepräsentation.*Höchstens ZfW 12/),
+    ).toBeVisible();
+    expect(zusatz).toHaveValue("2");
+    expect(
+      screen.getByText(/Aktivierung 4 AP · Steigerung 10 AP/),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("combobox", { name: "ZfW für Altformel" }),
+    ).toBeDisabled();
+    fireEvent.change(zusatz, { target: { value: "0" } });
+    expect(
+      await screen.findByRole("region", { name: "Prüfung der Lehrzauber" }),
+    ).toHaveTextContent("91");
+    const haus = screen.getByRole("combobox", { name: "ZfW für Hausformel" });
+    expect(haus.querySelector('option[value="5"]')).toBeNull();
+    expect(haus.querySelector('option[value="15"]')).toBeNull();
+    fireEvent.change(haus, { target: { value: "7" } });
+    fireEvent.click(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", {
+        basisrevision: "11",
+        aenderung: {
+          schritt: "lehrzauber-steigern",
+          alterswahl: { art: "frei", alter: 16 },
+          ziele: {
+            probe: { erwartet: 2, ziel: 0 },
+            haus: { erwartet: 6, ziel: 7 },
+          },
+        },
+      }),
+    );
+  });
+
+  it("erhält bei der Steigerung von Tiergestalten den Ausgangswert über mehrere Vorschauen", async () => {
+    const start = snapshot();
+    start.sitzungsrevision = "7";
+    const ap = start.schritte[6].formular;
+    if (ap.typ !== "start-ap-fertigkeiten-zauber-und-alter")
+      throw new Error("Altersformular fehlt");
+    ap.tiergestalten = ["Eule", "Luchs", "Otter"].map((tierart, i) => ({
+      zauber: `form-${i}`,
+      tierart,
+      start: [6, 3, 2][i],
+      wert: [6, 3, 2][i],
+      maximum: 10,
+      ap: 0,
+      sperrgrund: i === 2 ? "Fremde Steigerung" : null,
+    }));
+    const vorschau = structuredClone(start);
+    const nachher = vorschau.schritte[6].formular;
+    if (nachher.typ !== "start-ap-fertigkeiten-zauber-und-alter")
+      throw new Error("Altersformular fehlt");
+    nachher.tiergestalten![1].wert = 5;
+    nachher.tiergestalten![1].ap = 13;
+    vorschau.heldenentwurf.ap_konto = {
+      waehrung: "ap",
+      startwert: 100,
+      buchungen: [],
+      saldo: 87,
+    };
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "vorschau_wizard")
+        return Promise.resolve({
+          status: "bereit",
+          basisrevision: "7",
+          snapshot: vorschau,
+        });
+      return Promise.resolve(readyResponse(start));
+    });
+    renderApp();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Start-AP, Fertigkeiten, Zauber & Alter/,
+      }),
+    );
+    const luchs = await screen.findByRole("combobox", {
+      name: "ZfW für Luchs",
+    });
+    expect(luchs).toHaveValue("3");
+    expect(
+      screen.getByRole("combobox", { name: "ZfW für Otter" }),
+    ).toBeDisabled();
+    expect(luchs.querySelector('option[value="11"]')).toBeNull();
+    fireEvent.change(luchs, { target: { value: "5" } });
+    expect(await screen.findByText("13 AP")).toBeVisible();
+    expect(screen.getByText("87", { selector: "strong" })).toBeVisible();
+    fireEvent.change(luchs, { target: { value: "6" } });
+    fireEvent.click(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", {
+        basisrevision: "7",
+        aenderung: {
+          schritt: "tiergestalten-steigern",
+          alterswahl: { art: "frei", alter: 16 },
+          ziele: { "form-1": { tierart: "Luchs", erwartet: 3, ziel: 6 } },
+        },
+      }),
+    );
   });
 
   const sendeMcpStand = async (stand: WizardSnapshotDto) => {
@@ -566,43 +1055,247 @@ describe("App", () => {
     ).toBeVisible();
   });
 
+  it.each([
+    ["regelkonform", "abgeschlossen", true],
+    ["freigegeben", "abgeschlossen", true],
+    ["pruefbar", "blockiert", false],
+    ["entwurf", "offen", false],
+  ] as const)(
+    "beachtet bei %s den Abschlussstatus aus Rust",
+    async (status, schrittstatus, erlaubt) => {
+      const stand = snapshot();
+      stand.heldenentwurf.status = status;
+      stand.schritte[11].status = schrittstatus;
+      configureReady(stand);
+      saveMock.mockResolvedValue(null);
+      renderApp();
+      fireEvent.click(
+        await screen.findByRole("button", { name: /12Abschluss/ }),
+      );
+      const speichern = await screen.findByRole("button", {
+        name: "Held speichern",
+      });
+      fireEvent.click(speichern);
+      if (erlaubt) {
+        expect(speichern).toBeEnabled();
+        expect(saveMock).toHaveBeenCalledOnce();
+      } else {
+        expect(speichern).toBeDisabled();
+        expect(saveMock).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  it("führt den Profiltreffer über die Basis zur historischen Ausbildung und speichert beide Jahre", async () => {
+    const start = entwurfOhneProfession();
+    const f = paketformular("profession");
+    const basis = f.optionen[0].schluessel;
+    const schule = { katalogart: "professionsvariante" as const, id: "schule" };
+    const zweig = { katalogart: "professionsvariante" as const, id: "zweig" };
+    const treffer = {
+      ...f.optionen[0],
+      schluessel: zweig,
+      anzeig_name: "Prüfberuf → Schule → Nordzweig",
+      status: "offen" as const,
+      gruende: ["Zeitpunkt offen"],
+      profilpfad: [basis, schule, zweig],
+    };
+    f.profilsuche = [
+      treffer,
+      {
+        ...treffer,
+        schluessel: { ...zweig, id: "sued" },
+        anzeig_name: "Prüfberuf → Schule → Südzweig",
+        status: "gesperrt",
+        gruende: ["Kultur nicht zugelassen"],
+      },
+    ];
+    start.schritte[3].formular = { typ: "paketauswahl", formular: f };
+    const vorschau = structuredClone(start);
+    vorschau.pruefergebnisse.push({
+      schritt: "start-ap-fertigkeiten-zauber-und-alter",
+      ergebnis: {
+        ...snapshot().pruefergebnisse[0].ergebnis,
+        pfad: "/zauber",
+        code: "ZAUBER_AKTIVIERUNGSLIMIT",
+        meldung: "Das Aktivierungslimit ist überschritten.",
+      },
+    });
+    const gewaehlt = {
+      ...f.aktuelle_auswahl,
+      eintrag: basis,
+      varianten: [schule, zweig],
+    };
+    vorschau.schritte[3].formular = {
+      typ: "paketauswahl",
+      formular: {
+        ...f,
+        aktuelle_auswahl: gewaehlt,
+        varianten: [{ ...treffer, anzeig_name: "Nordzweig" }],
+        historische_ausbildung: {
+          profil: zweig.id,
+          zeit: null,
+          lehrzauber: [
+            {
+              id: "testzauber",
+              anzeig_name: "Prüfformel",
+              ap: 5,
+              repraesentation: "Schulform",
+              spalte: "a-plus",
+              freigabe: false,
+            },
+            {
+              id: "rar",
+              anzeig_name: "Seltene Formel",
+              ap: 10,
+              repraesentation: "Schulform",
+              spalte: "c",
+              freigabe: true,
+            },
+          ],
+          regel: {
+            ab_bf: 900,
+            schliessung_bf: 1000,
+            ereignis: "Ende der Schule am 17. Tsa 1000 BF",
+            hinweis: "Die Pflichten der Absolventen bleiben bestehen.",
+            uebliche_kulturen: [],
+            lehrangebot: {
+              repraesentation: {
+                status: "aufgeloest",
+                katalogart: "repraesentation",
+                id: "test",
+              },
+              ab_verbreitung: 5,
+              ausgeschlossen: [],
+              gilde_ab_bf: 998,
+              gildenzauber: [
+                {
+                  status: "aufgeloest",
+                  katalogart: "zauber",
+                  id: "testzauber",
+                },
+              ],
+              hinweis: "Seltene Formeln verlangen einen Nachweis.",
+            },
+          },
+        },
+      },
+    };
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_app_info")
+        return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
+      if (command === "vorschau_wizard")
+        return Promise.resolve({
+          status: "bereit",
+          basisrevision: "7",
+          snapshot: vorschau,
+        });
+      return Promise.resolve(readyResponse(start));
+    });
+    renderApp();
+    const suche = await screen.findByRole("searchbox");
+    expect(
+      screen.queryByRole("button", { name: /Nordzweig/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(suche, { target: { value: "Schule" } });
+    expect(
+      screen.getByRole("button", { name: /Südzweig.*Kultur nicht zugelassen/ }),
+    ).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Nordzweig.*Zeitpunkt offen/ }),
+    );
+    const abschluss = await screen.findByRole("spinbutton", {
+      name: "Ausbildungsabschluss (BF)",
+    });
+    expect(
+      screen.getByText("Ende der Schule am 17. Tsa 1000 BF"),
+    ).toBeVisible();
+    expect(screen.getByText(/Pflichten der Absolventen/)).toBeVisible();
+    expect(screen.getByText(/Seltene Formeln/)).toBeVisible();
+    expect(screen.getByText(/Gildenabhängige Formeln/)).toHaveTextContent(
+      "998 BF",
+    );
+    expect(abschluss).toHaveValue(null);
+    expect(
+      screen.queryByRole("combobox", { name: /Zeitpunkt des Abschlusses/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(abschluss, { target: { value: "1000" } });
+    const einordnung = screen.getByRole("combobox", {
+      name: /Zeitpunkt des Abschlusses/,
+    });
+    expect(einordnung).toHaveValue("");
+    fireEvent.change(einordnung, { target: { value: "nach" } });
+    expect(einordnung).toHaveValue("nach");
+    fireEvent.change(abschluss, { target: { value: "999" } });
+    expect(
+      screen.queryByRole("combobox", { name: /Zeitpunkt des Abschlusses/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(abschluss, { target: { value: "1000" } });
+    const neu = screen.getByRole("combobox", {
+      name: /Zeitpunkt des Abschlusses/,
+    });
+    expect(neu).toHaveValue("");
+    fireEvent.change(neu, { target: { value: "vor" } });
+    fireEvent.change(
+      screen.getByRole("spinbutton", { name: "Abenteuerbeginn (BF)" }),
+      { target: { value: "1010" } },
+    );
+    const angebot = screen.getByRole("combobox", {
+      name: /Zusatzzauber für Start-AP/,
+    });
+    expect(
+      screen.getByRole("option", {
+        name: /Seltene Formel · 10 AP · Schulform · Spalte C · Freigabe erforderlich/,
+      }),
+    ).toBeInTheDocument();
+    fireEvent.change(angebot, { target: { value: "testzauber" } });
+    expect(
+      screen.queryByRole("option", { name: /Prüfformel/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Prüfformel als Zusatzzauber abwählen",
+      }),
+    );
+    expect(
+      screen.getByRole("option", { name: /Prüfformel · 5 AP/ }),
+    ).toBeInTheDocument();
+    fireEvent.change(angebot, { target: { value: "rar" } });
+    const eingabe = {
+      basisrevision: "7",
+      aenderung: {
+        schritt: "professionszeit",
+        auswahl: expect.objectContaining({
+          eintrag: basis,
+          varianten: [schule, zweig],
+        }),
+        zeit: {
+          profil: "zweig",
+          abschluss_bf: 1000,
+          spielbeginn_bf: 1010,
+          vor_schliessung: true,
+          zusatzzauber: ["rar"],
+        },
+      },
+    };
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("vorschau_wizard", eingabe),
+    );
+    expect(
+      await screen.findByText("Das Aktivierungslimit ist überschritten."),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", eingabe),
+    );
+  });
+
   it("erhält Würfelfelder und zeigt nur Ergebnisse der aktuellen Paketvorschau", async () => {
     const start = snapshot();
     start.sitzungsrevision = "7";
-    const schluessel = { katalogart: "rasse" as const, id: "pruefrasse" };
-    const f: WizardPaketformularDto = {
-      kataloghinweis: null,
-      bereich: "rasse",
-      varianten: [],
-      gebundene_varianten: [],
-      wahlgruppen: [],
-      wuerfe: [],
-      voraussetzungen: [],
-      wirkungen: [],
-      gp_kosten: 0,
-      freigaben: [],
-      optionen: [
-        {
-          schluessel,
-          anzeig_name: "Prüfrasse",
-          kategorie: "Rassen",
-          suchbegriffe: [],
-          basis_id: null,
-          kosten_gp: 0,
-          status: "passend",
-          gruende: [],
-          quelle: QUELLE,
-        },
-      ],
-      aktuelle_auswahl: {
-        bereich: "rasse",
-        eintrag: null,
-        varianten: [],
-        paketwahlen: [],
-        wuerfe: {},
-        freigaben: [],
-      },
-    };
+
+    const f = paketformular("rasse");
+    const schluessel = f.optionen[0].schluessel;
     start.schritte[1].formular = { typ: "paketauswahl", formular: f };
     const vorschau = structuredClone(start);
     vorschau.schritte[1].formular = {
@@ -949,6 +1642,70 @@ describe("App", () => {
     },
   );
 
+  it("fragt auch mit passender Vorschau vor Verlusten und übernimmt nur die geprüfte Revision", async () => {
+    const start = entwurfOhneProfession();
+    const vorschau = structuredClone(start);
+    vorschau.verworfene_folgeentscheidungen = [
+      {
+        schritt: "profession",
+        art: "paketwahl",
+        grund: "ursprung-entfallen",
+        urspruenglicher_pfad: "/auswahlen/paketwahlen/0",
+        anzeig_name: "Wahl",
+        regel_id: "gen-schritt-04-profession",
+        quelle: QUELLE,
+        meldung: "Die bisherige Wahl entfällt.",
+      },
+    ];
+    invokeMock.mockImplementation(async (command: string) => {
+      if (command === "vorschau_wizard")
+        return { status: "bereit", basisrevision: "7", snapshot: vorschau };
+      if (command === "aktualisiere_wizard")
+        return { status: "fehler", fehler: { meldung: "Veraltete Revision." } };
+      return readyResponse(start);
+    });
+    messageMock
+      .mockResolvedValueOnce("Abbrechen")
+      .mockResolvedValueOnce("Änderung übernehmen");
+    renderApp();
+    fireEvent.click(await screen.findByRole("radio", { name: /Prüfberuf/ }));
+    await screen.findByText("Die bisherige Wahl entfällt.");
+    const uebernehmen = screen.getByRole("button", { name: "Übernehmen" });
+    fireEvent.click(uebernehmen);
+    await waitFor(() => expect(uebernehmen).toBeEnabled());
+    expect(messageMock).toHaveBeenCalledWith(
+      "Die bisherige Wahl entfällt.",
+      expect.anything(),
+    );
+    expect(invokeMock.mock.calls.map(([name]) => name)).not.toContain(
+      "aktualisiere_wizard",
+    );
+    fireEvent.click(uebernehmen);
+    expect(await screen.findByText("Veraltete Revision.")).toBeVisible();
+    expect(
+      invokeMock.mock.calls.filter(([name]) => name === "vorschau_wizard"),
+    ).toHaveLength(1);
+    expect(invokeMock).toHaveBeenCalledWith(
+      "aktualisiere_wizard",
+      expect.objectContaining({ basisrevision: "7" }),
+    );
+    expect(screen.getByRole("radio", { name: /Prüfberuf/ })).toBeChecked();
+  });
+
+  it("setzt den Suchbegriff beim Wechsel zwischen RKP-Schritten zurück", async () => {
+    configureReady();
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: /2Rasse/ }));
+    fireEvent.change(await screen.findByRole("searchbox"), {
+      target: { value: "Rasse" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /3Kultur/ }));
+    expect(
+      await screen.findByRole("radio", { name: /Prüfkultur/ }),
+    ).toBeVisible();
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+  });
+
   it("blockiert Speichern weiter bei einer geänderten ungültigen Professionsauswahl", async () => {
     const start = entwurfOhneProfession();
     invokeMock.mockImplementation((command: string) => {
@@ -1009,15 +1766,7 @@ describe("App", () => {
         return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
       }
       if (command === "oeffne_heldendatei") {
-        return Promise.resolve({
-          status: "wiederherstellung-verfuegbar",
-          fehler: {
-            code: "datei-ungueltig",
-            meldung: "Die Hauptdatei ist beschädigt.",
-            pfaddetail: "J:\\Helden\\Alrik.held.json",
-          },
-          sicherungsname: "Alrik.held.json.bak",
-        });
+        return Promise.resolve(sicherungsangebot);
       }
       if (command === "oeffne_heldendatei_sicherung") {
         return Promise.resolve({
@@ -1043,6 +1792,172 @@ describe("App", () => {
     expect(invokeMock).toHaveBeenCalledWith("oeffne_heldendatei_sicherung", {
       ursprungspfad: "J:\\Helden\\Alrik.held.json",
     });
+  });
+
+  it("prüft neue Formulareingaben und ihren Speicherstand erneut vor der Wiederherstellung", async () => {
+    const stand = snapshot();
+    stand.sitzungsrevision = "1";
+    const neu = mitRolle(stand, "2", "Nach der Rückfrage");
+    openMock.mockResolvedValue("C:/Alrik.held.json");
+    invokeMock.mockImplementation(async (command: string) => {
+      if (command === "oeffne_heldendatei") return sicherungsangebot;
+      if (command === "aktualisiere_wizard")
+        return readyResponse(neu, {
+          ...readyResponse().datei,
+          ungespeichert: true,
+        });
+      if (command === "oeffne_heldendatei_sicherung")
+        return {
+          status: "bereit",
+          dokument: {
+            art: "wizard",
+            snapshot: mitRolle(stand, "3", "Gerettet"),
+          },
+          datei: {
+            ...readyResponse().datei,
+            ungespeichert: true,
+            aus_sicherung: true,
+          },
+        };
+      return readyResponse(stand);
+    });
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: "Öffnen" }));
+    const retten = await screen.findByRole("button", {
+      name: "Sicherung öffnen",
+    });
+    const rolle = screen.getByRole("textbox", { name: "Rolle" });
+    fireEvent.change(rolle, { target: { value: "Nach der Rückfrage" } });
+    messageMock.mockResolvedValueOnce("Im Schritt bleiben");
+    fireEvent.click(retten);
+    await waitFor(() => expect(messageMock).toHaveBeenCalledTimes(1));
+    expect(rolle).toHaveValue("Nach der Rückfrage");
+    expect(invokeMock.mock.calls.map(([name]) => name)).not.toContain(
+      "aktualisiere_wizard",
+    );
+    messageMock
+      .mockResolvedValueOnce("Übernehmen")
+      .mockResolvedValueOnce("Abbrechen");
+    fireEvent.click(retten);
+    await waitFor(() => expect(messageMock).toHaveBeenCalledTimes(3));
+    expect(rolle).toHaveValue("Nach der Rückfrage");
+    expect(screen.getByText(/Ungespeichert/)).toBeVisible();
+    messageMock.mockResolvedValueOnce("Speichern");
+    saveMock.mockResolvedValueOnce(null);
+    fireEvent.click(retten);
+    await waitFor(() => expect(saveMock).toHaveBeenCalledOnce());
+    expect(invokeMock.mock.calls.map(([name]) => name)).not.toContain(
+      "oeffne_heldendatei_sicherung",
+    );
+    expect(rolle).toHaveValue("Nach der Rückfrage");
+    messageMock.mockResolvedValueOnce("Verwerfen");
+    fireEvent.click(retten);
+    expect(await screen.findByDisplayValue("Gerettet")).toBeVisible();
+  });
+
+  it("meldet Dateifehler und öffnet eine Sicherung auch ohne Regelpaket", async () => {
+    const datei = readyResponse().datei;
+    openMock.mockResolvedValue("C:/Alrik.held.json");
+    let defekt = true;
+    invokeMock.mockImplementation(async (command: string) => {
+      if (command === "initialisiere_wizard")
+        return { status: "eingeschraenkt", grund: "Fehlendes Paket", datei };
+      if (command === "oeffne_heldendatei")
+        return defekt
+          ? { status: "fehler", fehler: sicherungsangebot.fehler }
+          : sicherungsangebot;
+      if (command === "oeffne_heldendatei_sicherung")
+        return {
+          status: "bereit",
+          dokument: {
+            art: "hld-altbestand",
+            altbestand: altbestand("Gerettet"),
+          },
+          datei: { ...datei, ungespeichert: true, aus_sicherung: true },
+        };
+    });
+    renderApp();
+    const oeffnen = await screen.findByRole("button", {
+      name: "Altbestand öffnen",
+    });
+    fireEvent.click(oeffnen);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Die Hauptdatei ist beschädigt.",
+    );
+    defekt = false;
+    fireEvent.click(oeffnen);
+    fireEvent.click(await screen.findByRole("button", { name: "Abbrechen" }));
+    expect(screen.queryByText("Sicherung verfügbar")).not.toBeInTheDocument();
+    expect(invokeMock.mock.calls.map(([name]) => name)).not.toContain(
+      "oeffne_heldendatei_sicherung",
+    );
+    fireEvent.click(oeffnen);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Sicherung öffnen" }),
+    );
+    expect(await screen.findByDisplayValue("Gerettet")).toBeVisible();
+    expect(screen.getByText(/Ungespeichert/)).toBeVisible();
+    saveMock.mockResolvedValueOnce(null);
+    fireEvent.click(screen.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => expect(saveMock).toHaveBeenCalledOnce());
+  });
+
+  it("wartet beim Retten auf die letzte XML-Änderung und setzt den Editor nach Dokumentwechsel zurück", async () => {
+    const antwort = (name: string, geaendert = false) => ({
+      status: "bereit",
+      dokument: { art: "hld-altbestand", altbestand: altbestand(name) },
+      datei: {
+        ...readyResponse().datei,
+        gebunden: true,
+        ungespeichert: geaendert,
+      },
+    });
+    let beendeAenderung!: (wert: ReturnType<typeof antwort>) => void;
+    openMock
+      .mockResolvedValueOnce("C:/Alt.held.json")
+      .mockResolvedValue("C:/Alrik.held.json");
+    invokeMock.mockImplementation(
+      async (command: string, args?: { pfad: string }) => {
+        if (command === "oeffne_heldendatei")
+          return args?.pfad === "C:/Alt.held.json"
+            ? antwort("Vorher")
+            : sicherungsangebot;
+        if (command === "aktualisiere_hld_altbestand")
+          return new Promise((resolve) => {
+            beendeAenderung = resolve;
+          });
+        if (command === "oeffne_heldendatei_sicherung")
+          return antwort("Gerettet", true);
+        return readyResponse();
+      },
+    );
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: "Öffnen" }));
+    const feld = await screen.findByDisplayValue("Vorher");
+    fireEvent.click(screen.getByRole("button", { name: "Öffnen" }));
+    const retten = await screen.findByRole("button", {
+      name: "Sicherung öffnen",
+    });
+    feld.focus();
+    fireEvent.change(feld, { target: { value: "Nachher" } });
+    messageMock
+      .mockResolvedValueOnce("Abbrechen")
+      .mockResolvedValueOnce("Verwerfen");
+    fireEvent.click(retten);
+    expect(invokeMock).toHaveBeenCalledWith(
+      "aktualisiere_hld_altbestand",
+      expect.anything(),
+    );
+    expect(messageMock).not.toHaveBeenCalled();
+    await act(async () => beendeAenderung(antwort("Nachher", true)));
+    expect(messageMock).toHaveBeenCalledOnce();
+    expect(screen.getByDisplayValue("Nachher")).toBeVisible();
+    expect(invokeMock.mock.calls.map(([name]) => name)).not.toContain(
+      "oeffne_heldendatei_sicherung",
+    );
+    fireEvent.click(retten);
+    expect(await screen.findByDisplayValue("Gerettet")).toBeVisible();
+    expect(screen.queryByDisplayValue("Nachher")).not.toBeInTheDocument();
   });
 
   it("verwirft ungespeicherte Änderungen nur nach ausdrücklicher Wahl", async () => {
@@ -1482,24 +2397,22 @@ describe("App", () => {
     const wizardSnapshot = snapshot();
     wizardSnapshot.schritte[0].status = "abgeschlossen";
     wizardSnapshot.schritte[1].status = "aktuell";
-    wizardSnapshot.schritte[1].formular = {
-      typ: "rasse",
-      option: {
-        id: "mittellaender",
-        anzeig_name: "Mittelländer",
-        quelle: QUELLE,
+
+    const rasse = paketformular("rasse");
+    rasse.aktuelle_auswahl.eintrag = rasse.optionen[0].schluessel;
+    rasse.wuerfe = [
+      {
+        id: "groesse",
+        titel: "Größe",
+        anzahl: 2,
+        seiten: 20,
+        bonus: 0,
+        aktuelle_ergebnisse: [],
       },
-      ausgewaehlt: false,
-      wuerfe: [
-        {
-          id: "groesse",
-          titel: "Größe",
-          anzahl: 2,
-          seiten: 20,
-          bonus: 0,
-          aktuelle_ergebnisse: [],
-        },
-      ],
+    ];
+    wizardSnapshot.schritte[1].formular = {
+      typ: "paketauswahl",
+      formular: rasse,
     };
     vi.stubGlobal("crypto", {
       getRandomValues: vi.fn((werte: Uint32Array) => {
@@ -1578,29 +2491,6 @@ describe("App", () => {
   });
 
   it("importiert im eingeschränkten Modus einen Altbestand ohne Regelpaket", async () => {
-    const altbestand = {
-      id: "hld-neutral",
-      herkunft: {
-        archivdateiname: "neutral.hld",
-        archiv_pruefsumme: "0".repeat(64),
-        eintragsname: "held.xml",
-        eintrag_pruefsumme: "1".repeat(64),
-        xml_version: "5.5.3",
-        legacy_key: "neutral",
-        regelsysteme: ["DSA 4.1"],
-      },
-      xml_baum: {
-        id: "xml-root",
-        inhalt: {
-          art: "element",
-          name: { lokal: "held", namensraum: null },
-          attribute: [],
-          kinder: [],
-        },
-      },
-      bereiche: [{ id: "stammdaten", titel: "Stammdaten", knoten_ids: [] }],
-      importbericht: [],
-    } as HldAltbestand;
     openMock.mockResolvedValue("J:\\Alt\\neutral.hld");
     invokeMock.mockImplementation((command: string) => {
       if (command === "get_app_info")
@@ -1640,7 +2530,7 @@ describe("App", () => {
       if (command === "importiere_hld_eintrag")
         return Promise.resolve({
           status: "bereit",
-          dokument: { art: "hld-altbestand", altbestand },
+          dokument: { art: "hld-altbestand", altbestand: altbestand() },
           datei: {
             dateiname: null,
             gebunden: false,
@@ -1666,6 +2556,19 @@ describe("App", () => {
       await screen.findByRole("heading", { name: "HLD-Altbestand" }),
     ).toBeVisible();
     expect(screen.getByText(/Ungespeichert/)).toBeVisible();
+
+    const herkunft = within(screen.getByLabelText("Herkunft"));
+    for (const wert of [
+      "neutral.hld",
+      "held.xml",
+      "0".repeat(64),
+      "1".repeat(64),
+      "5.5.3",
+      "neutral",
+      "DSA 4.1",
+    ]) {
+      expect(herkunft.getByText(wert)).toBeVisible();
+    }
     expect(invokeMock).toHaveBeenCalledWith(
       "importiere_hld_eintrag",
       expect.objectContaining({ pfad: "J:\\Alt\\neutral.hld" }),

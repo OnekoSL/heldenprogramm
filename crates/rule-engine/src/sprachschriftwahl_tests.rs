@@ -754,3 +754,30 @@ fn regionaler_sprachschriftzusatz_prueft_herkunft_und_maxima() {
         assert!(werte_heldenentwurf_aus(&h, &p).is_err());
     }
 }
+
+#[test]
+fn nur_feste_schriftboni_enden_ab_schema_59_an_der_komplexitaet() {
+    let mut p = testpaket();
+    for (schema, bonus, erwartet) in [
+        (Schemaversion::V58, 21, 21),
+        (Schemaversion::V59, 21, 20),
+        (Schemaversion::V59, 20, 20),
+        (Schemaversion::V59, 11, 11),
+    ] {
+        p.manifest.schema_version = schema;
+        let mut a = Auswertung::neu(held(&p));
+        a.fuege_fertigkeitswert_hinzu(&id("schrift-x"), 2, false, &p);
+        a.talentmodifikatoren.insert(id("schrift-x"), bonus - 2);
+        a.talentmodifikatoren.insert(id("sprache-b"), 21);
+        a.wende_talentmodifikatoren_an(&p);
+        assert_eq!(wert(&a.held, "schrift-x"), erwartet);
+        assert_eq!(wert(&a.held, "sprache-b"), 21);
+        assert_eq!(
+            a.held
+                .pruefergebnisse
+                .iter()
+                .any(|e| e.code.as_str() == "SCHRIFT_PAKETWERT_BEGRENZT"),
+            erwartet < bonus
+        );
+    }
+}

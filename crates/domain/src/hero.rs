@@ -335,7 +335,7 @@ pub struct Sozialstatus {
     pub gp_kosten: i32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
 #[serde(
     tag = "art",
     content = "wert",
@@ -744,9 +744,121 @@ pub struct Entscheidung {
     pub kontext: Option<Entscheidungskontext>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum Besatzungshaltung {
+    Neutral,
+    Abgelehnt,
+    Reichsfeindlich,
+}
+
+#[derive(
+    Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema,
+)]
+#[serde(deny_unknown_fields)]
+pub struct Wandelschulwahl {
+    pub tierarten: [String; 3],
+    pub nachteil: Option<KatalogId>,
+    pub besatzung: Option<Besatzungshaltung>,
+    pub rastullahglaeubig: Option<bool>,
+    pub rur_und_gror_feindlich: Option<bool>,
+    pub unterricht_beim_leiter: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum Schulabschlussweg {
+    PrivateVorbildung,
+    NachFlucht,
+}
+
+#[derive(
+    Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema,
+)]
+#[serde(deny_unknown_fields)]
+pub struct Schmerzschulwahl {
+    pub weg: Option<Schulabschlussweg>,
+    pub kult_aufgeschlossen: Option<bool>,
+    pub skrupellos: Option<bool>,
+    pub gruppe_geeignet: Option<bool>,
+    pub lehrmeister: Option<String>,
+    pub nach_eroeffnung: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Konstruktionsthese {
+    pub zauber: KatalogId,
+    pub name: String,
+    pub verbreitung: u8,
+    pub qualitaet: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Namenswahl {
+    pub grundwissen: BTreeMap<String, u8>,
+    pub integra: Option<String>,
+    pub niedere: BTreeMap<String, u8>,
+    pub gehoernte: BTreeMap<String, u8>,
+    pub thesen: Vec<Konstruktionsthese>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Aufnahmewahl {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub namenswahl: Option<Box<Namenswahl>>,
+    /// Nur für den Abschluss im Austritts- oder Beitrittsjahr.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub ab_stichtag: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub verpflichtung: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub tierart: Option<String>,
+    pub bekenntnis: Option<bool>,
+    pub zusatzbindung: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Ausbildungszeit {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub aufnahme: Option<Aufnahmewahl>,
+    /// Optionale Lernregel für die im Lehrplan belegten Hexalogien.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub hexalogien_anwenden: Option<bool>,
+    /// Abweichende Dauer der Zusatzausbildung. Ohne Wahl gilt der übliche Zuschlag.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub zusaetzliche_lehrjahre: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub schmerzschule: Option<Schmerzschulwahl>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub wandelschule: Option<Box<Wandelschulwahl>>,
+    pub profil: KatalogId,
+    pub abschluss_bf: Option<u16>,
+    pub spielbeginn_bf: Option<u16>,
+    pub vor_schliessung: Option<bool>,
+    /// Im Schulformular bezahlte Aktivierungen, getrennt von den Startwerten.
+    #[serde(default)]
+    pub zusatzzauber: Vec<KatalogId>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 pub struct Heldenentwurf {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub ausbildungszeit: Option<Ausbildungszeit>,
     pub id: HeldenId,
     pub regelversion: Regelversion,
     pub regelprofil: Regelprofil,
@@ -794,6 +906,7 @@ impl Heldenentwurf {
     pub fn neu(regelversion: Regelversion, regelprofil: Regelprofil) -> Self {
         Self {
             id: HeldenId::neu(),
+            ausbildungszeit: None,
             regelversion,
             regelprofil,
             status: Heldenstatus::Entwurf,

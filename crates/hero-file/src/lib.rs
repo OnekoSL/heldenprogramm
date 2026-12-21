@@ -483,6 +483,7 @@ impl From<PunktekontoV1> for Punktekonto {
 impl From<HeldenentwurfV1> for Heldenentwurf {
     fn from(alt: HeldenentwurfV1) -> Self {
         Self {
+            ausbildungszeit: None,
             id: alt.id,
             regelversion: alt.regelversion,
             regelprofil: alt.regelprofil,
@@ -515,6 +516,7 @@ impl From<HeldenentwurfV1> for Heldenentwurf {
 impl From<HeldenentwurfV2> for Heldenentwurf {
     fn from(alt: HeldenentwurfV2) -> Self {
         Self {
+            ausbildungszeit: None,
             id: alt.id,
             regelversion: alt.regelversion,
             regelprofil: alt.regelprofil,

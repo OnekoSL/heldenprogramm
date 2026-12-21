@@ -223,6 +223,36 @@ pub(super) fn wirksame_auswahl(
 }
 
 /// Eine Ersetzung behält die Gruppen-ID und den Ursprung der Grundkultur.
+/// Eine bedingte Kulturwahl mit null Punkten trägt in diesem Zweig
+/// nichts bei. Ältere Quellen behalten ihre bisherige Wahlpflicht.
+pub(super) fn wahl_entfaellt(
+    held: &Heldenentwurf,
+    paket: &Regelpaket,
+    ursprung: &KatalogId,
+    gruppe: &Wahlgruppe,
+) -> bool {
+    if paket.manifest.schema_version.wert() < 39
+        || !matches!(gruppe.wert_je_wahl, Wertausdruck::Wenn { .. })
+        || paket
+            .referenzindex
+            .kultur
+            .get(ursprung)
+            .and_then(|i| i.ursprungs_schema_version)
+            .is_none_or(|v| v.wert() < 39)
+    {
+        return false;
+    }
+    let kontext = Auswertungskontext {
+        held,
+        gewaehlt: wirksame_auswahl(held, paket),
+        magiestatus: magiestatus(paket, held),
+    };
+    matches!(
+        werte_ausdruck_aus(&gruppe.wert_je_wahl, &kontext),
+        Ok(Ausdruckswert::Zahl(0.0))
+    )
+}
+
 /// Mehrere aktive Ersetzungen sind ein Konflikt und vergeben keine Werte.
 pub(super) fn kulturwahlgruppe<'a>(
     held: &Heldenentwurf,

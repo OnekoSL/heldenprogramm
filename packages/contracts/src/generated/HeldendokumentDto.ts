@@ -7,9 +7,10 @@ import type { DrucklueckeDto } from "./DrucklueckeDto";
 import type { DruckoptionenDto } from "./DruckoptionenDto";
 import type { DruckstammdatenDto } from "./DruckstammdatenDto";
 import type { Druckvertragsversion } from "./Druckvertragsversion";
+import type { DruckzauberDto } from "./DruckzauberDto";
 import type { HeldenId } from "./HeldenId";
 import type { Heldenstatus } from "./Heldenstatus";
 import type { Pruefergebnis } from "./Pruefergebnis";
 import type { Regelpaketreferenz } from "./Regelpaketreferenz";
 
-export type HeldendokumentDto = { vertragsversion: Druckvertragsversion, sprache: string, held_id: HeldenId, regelpaket: Regelpaketreferenz, status: Heldenstatus, entwurf: boolean, optionen: DruckoptionenDto, hinweise: Array<Pruefergebnis>, stammdaten: DruckstammdatenDto, talente: Array<DruckfertigkeitDto>, kampf: Array<DruckkampfzeileDto>, besitz: DruckbesitzDto, hintergrund: Array<DruckfeldDto<string>>, luecken: Array<DrucklueckeDto>, schreibbereiche: Array<string>, };
+export type HeldendokumentDto = { vertragsversion: Druckvertragsversion, sprache: string, held_id: HeldenId, regelpaket: Regelpaketreferenz, status: Heldenstatus, entwurf: boolean, optionen: DruckoptionenDto, hinweise: Array<Pruefergebnis>, stammdaten: DruckstammdatenDto, talente: Array<DruckfertigkeitDto>, zauber?: Array<DruckzauberDto>, kampf: Array<DruckkampfzeileDto>, besitz: DruckbesitzDto, hintergrund: Array<DruckfeldDto<string>>, luecken: Array<DrucklueckeDto>, schreibbereiche: Array<string>, };

@@ -1,0 +1,74 @@
+{
+  "schema_version": 8,
+  "katalogart": "tierregel",
+  "eintrag": {
+    "id": "neutrale-tierregel",
+    "anzeig_name": "Neutrale Tierregel",
+    "aliasnamen": [],
+    "referenzen": [],
+    "offene_angaben": [],
+    "quelle": {
+      "quelle_id": "neutrale-quelle",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ],
+      "hinweis": null
+    },
+    "errata": [],
+    "regelstufe": "optional",
+    "regel": {
+      "text": "Neutrale Beispielregel, keine Spielregel.",
+      "quelle": {
+        "quelle_id": "neutrale-quelle",
+        "buchseiten": [
+          {
+            "von": 1,
+            "bis": 1
+          }
+        ],
+        "pdf_seiten": [
+          {
+            "von": 2,
+            "bis": 2
+          }
+        ],
+        "hinweis": null
+      }
+    },
+    "parameter": {
+      "dauer": {
+        "art": "fest",
+        "wert": 1,
+        "einheit": "spielrunden",
+        "quelle": {
+          "quelle_id": "neutrale-quelle",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ],
+          "hinweis": null
+        }
+      }
+    },
+    "kosten": [],
+    "abhaengigkeiten": [],
+    "unerlaubt": true
+  }
+}

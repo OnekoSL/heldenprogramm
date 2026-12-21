@@ -3,6 +3,8 @@ use super::*;
 impl Kontext<'_> {
     pub(super) fn besitz(&self) -> DruckbesitzDto {
         let a = self.nachweis.held.ausruestung.as_ref();
+        let gebunden = self.paket.manifest.schema_version.wert() >= 55
+            && a.is_some_and(|a| a.zusatzbudget_silbertaler > 0);
         let startbudget = vec![
             einheit(
                 self.berechnet(
@@ -16,7 +18,11 @@ impl Kontext<'_> {
             einheit(
                 self.direkt(
                     "startbudget.zusatz",
-                    "Zusätzliches Erstellungsbudget",
+                    if gebunden {
+                        "Nur für Ausrüstung"
+                    } else {
+                        "Zusätzliches Erstellungsbudget"
+                    },
                     a.map(|a| zahl(a.zusatzbudget_silbertaler)),
                     "/ausruestung/zusatzbudget_silbertaler",
                 ),
@@ -25,7 +31,11 @@ impl Kontext<'_> {
             einheit(
                 self.berechnet(
                     "startbudget.rest",
-                    "Rest des Erstellungsbudgets",
+                    if gebunden {
+                        "Verbleibendes Handgeld"
+                    } else {
+                        "Rest des Erstellungsbudgets"
+                    },
                     a.map(|a| a.restgeld_silbertaler),
                     "/ausruestung/restgeld_silbertaler",
                 ),
@@ -45,12 +55,7 @@ impl Kontext<'_> {
                         Some(katalog),
                         &path,
                     ),
-                    anzahl: self.direkt(
-                        "startausruestung.anzahl",
-                        "Anzahl",
-                        (anzahl > 1).then_some(anzahl),
-                        &path,
-                    ),
+                    anzahl: self.direkt("startausruestung.anzahl", "Anzahl", Some(anzahl), &path),
                     gesamtpreis: nicht_anwendbar(
                         "startausruestung.preis",
                         "Einkaufspreis",
@@ -91,6 +96,10 @@ impl Kontext<'_> {
                 }
             })
             .collect();
+        // Eine eindeutige Besitzwahl vergibt genau eine Katalogposition.
+        // Die Stufe des Vorteils ist keine Stückzahl.
+        let einzelwahl =
+            heldenprogramm_rule_engine::gewaehlter_besitzgegenstand(&self.nachweis.held);
         let besonderer_besitz = a
             .into_iter()
             .flat_map(|a| a.besonderer_besitz.iter())
@@ -128,7 +137,19 @@ impl Kontext<'_> {
                 DruckbesitzzeileDto {
                     id: format!("besonderer-besitz:{n}"),
                     name,
-                    anzahl: self.direkt("besonderer-besitz.anzahl", "Anzahl", None, &path),
+                    anzahl: self.direkt(
+                        "besonderer-besitz.anzahl",
+                        "Anzahl",
+                        match p {
+                            BesondererBesitz::Gegenstand { katalog }
+                                if einzelwahl == Some(katalog) =>
+                            {
+                                Some(1)
+                            }
+                            _ => None,
+                        },
+                        &path,
+                    ),
                     gesamtpreis: preis,
                     notiz: None,
                 }

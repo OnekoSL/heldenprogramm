@@ -47,11 +47,16 @@ pub fn projiziere_heldendokument(
         hinweise: h.pruefergebnisse.clone(),
         stammdaten: kontext.stammdaten(optionen),
         talente: kontext.fertigkeiten(),
+        zauber: kontext.zauber(),
         kampf: kontext.kampf(),
         besitz: kontext.besitz(),
         hintergrund: kontext.hintergrund(optionen),
         luecken: luecken(),
-        schreibbereiche: vec!["notizen.text".into(), "talent-ergaenzung.zeile".into()],
+        schreibbereiche: vec![
+            "identitaet.bild".into(),
+            "notizen.text".into(),
+            "talent-ergaenzung.zeile".into(),
+        ],
     })
 }
 
@@ -236,6 +241,173 @@ impl Kontext<'_> {
         }
     }
 
+    fn ausbildungszeit(&self) -> Option<DruckfeldDto<String>> {
+        let held = &self.nachweis.held;
+        let (profil, regel) = historische_ausbildung_im_pfad(held, self.paket)?;
+        if let Some(lehre) = regel
+            .regulaere_lehre
+            .as_ref()
+            .filter(|_| regel.ab_bf.is_none())
+        {
+            let jahr = held
+                .ausbildungszeit
+                .as_ref()
+                .filter(|t| {
+                    t.profil == profil.id
+                        && (lehre.lehrplanerweiterung.is_some()
+                            || lehre.frueherer_unterricht.is_some()
+                            || lehre.gildenwechsel.is_some())
+                })
+                .and_then(|t| t.abschluss_bf);
+            let mut name = jahr.map_or_else(
+                || profil.anzeig_name.clone(),
+                |jahr| format!("{} · Abschluss {jahr} BF", profil.anzeig_name),
+            );
+            if let Some(g) = &lehre.gildenwechsel {
+                let ab = held
+                    .ausbildungszeit
+                    .as_ref()
+                    .filter(|z| z.profil == profil.id)
+                    .and_then(|z| z.aufnahme.as_ref()?.ab_stichtag);
+                if let Some((stand, neu)) = g.stand(jahr, ab) {
+                    name.push_str(&format!(" · {stand}"));
+                    if neu {
+                        name.push_str(&format!(" · {}", g.neues_geloebnis));
+                    }
+                }
+            }
+            return Some(quelle(
+                self.direkt(
+                    "identitaet.ausbildungszeit",
+                    "Ausbildung",
+                    Some(name),
+                    "/auswahlen/professionsvarianten",
+                ),
+                &profil.quelle,
+            ));
+        }
+        if let Some(konzil) = &regel.konzil {
+            let zusatz = held
+                .ausbildungszeit
+                .as_ref()
+                .filter(|z| z.profil == profil.id)
+                .and_then(|z| z.zusaetzliche_lehrjahre);
+            let jahre = zusatz.unwrap_or(konzil.uebliche_jahre);
+            let zweig = held
+                .auswahlen
+                .as_ref()?
+                .professionsvarianten
+                .iter()
+                .filter_map(referenz_id)
+                .filter_map(|id| self.paket.kataloge.professionsvariante.get(id))
+                .find(|p| {
+                    matches!(&p.basisreferenz, Some(RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Professionsvariante, id
+                }) if id == &profil.id)
+                })?;
+            let zeile = format!(
+                "{} · {} · {jahre} zusätzliche Lehrjahre",
+                profil.anzeig_name, zweig.anzeig_name
+            );
+            let pfad = if zusatz.is_some() {
+                "/ausbildungszeit/zusaetzliche_lehrjahre"
+            } else {
+                "/auswahlen/professionsvarianten"
+            };
+            let mut feld = quelle(
+                self.direkt(
+                    "identitaet.ausbildungszeit",
+                    "Ausbildung",
+                    Some(zeile),
+                    pfad,
+                ),
+                &profil.quelle,
+            );
+            if zweig.quelle != profil.quelle {
+                feld = quelle(feld, &zweig.quelle);
+            }
+            return Some(feld);
+        }
+        let zeit = held.ausbildungszeit.as_ref()?;
+        if profil.id != zeit.profil {
+            return None;
+        }
+        let (jahr, spiel) = (zeit.abschluss_bf?, zeit.spielbeginn_bf?);
+        let wahl = regel
+            .schmerzschule
+            .as_ref()
+            .and(zeit.schmerzschule.as_ref());
+        let grenze = match (jahr, zeit.vor_schliessung) {
+            (j, Some(vor))
+                if Some(j) == regel.schliessung_bf && regel.elementarschule.is_some() =>
+            {
+                if vor {
+                    " vor dem Umsturz"
+                } else {
+                    " nach dem Umsturz"
+                }
+            }
+            (j, Some(true)) if Some(j) == regel.schliessung_bf => " vor Schließung",
+            (j, Some(false)) if Some(j) == regel.schliessung_bf => " nach Schließung",
+            (j, _)
+                if Some(j) == regel.ab_bf
+                    && wahl.is_some_and(|w| w.nach_eroeffnung == Some(true)) =>
+            {
+                " nach Eröffnung"
+            }
+            _ => "",
+        };
+        let zweig = regel.gemeinsame_lehre.is_some() || regel.elementarschule.is_some();
+        let schule = match (zweig, &profil.basisreferenz) {
+            (
+                true,
+                Some(RegeldatenKatalogreferenz::Aufgeloest {
+                    katalogart: Katalogart::Professionsvariante,
+                    id,
+                }),
+            ) => self.paket.kataloge.professionsvariante.get(id),
+            _ => None,
+        };
+        let mut zeile = format!("{} · Abschluss {jahr} BF{grenze}", profil.anzeig_name);
+        if let Some(basis) = schule {
+            zeile = format!("{} · {zeile}", basis.anzeig_name);
+        }
+        if let Some(w) = wahl {
+            match w.weg {
+                Some(Schulabschlussweg::PrivateVorbildung) => {
+                    zeile.push_str(" · Private Vorbildung")
+                }
+                Some(Schulabschlussweg::NachFlucht) => {
+                    zeile.push_str(" · Abschluss nach der Flucht");
+                    if let Some(name) = w
+                        .lehrmeister
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|n| !n.is_empty())
+                    {
+                        zeile.push_str(" · Lehrmeister ");
+                        zeile.push_str(name);
+                    }
+                }
+                None => {}
+            }
+        }
+        zeile.push_str(&format!(" · Spielbeginn {spiel} BF"));
+        let mut ausbildung = quelle(
+            self.direkt(
+                "identitaet.ausbildungszeit",
+                "Ausbildung",
+                Some(zeile),
+                "/auswahlen/profession/ausbildungszeit",
+            ),
+            &profil.quelle,
+        );
+        if let Some(basis) = schule.filter(|b| b.quelle != profil.quelle) {
+            ausbildung = quelle(ausbildung, &basis.quelle);
+        }
+        Some(ausbildung)
+    }
+
     fn stammdaten(&self, optionen: &DruckoptionenDto) -> DruckstammdatenDto {
         let h = &self.nachweis.held;
         let bio = h.biografie.as_ref();
@@ -272,6 +444,80 @@ impl Kontext<'_> {
                 "/optionen/ausgabedatum",
             ),
         ];
+        texte.extend(self.ausbildungszeit());
+        if let Some((w, n)) = h.ausbildungszeit.as_ref().and_then(|zeit| {
+            let (profil, regel) = historische_ausbildung_im_pfad(h, self.paket)?;
+            if zeit.profil != profil.id {
+                return None;
+            }
+            Some((
+                zeit.aufnahme.as_ref()?.namenswahl.as_deref()?,
+                regel.regulaere_lehre.as_ref()?.namenslehre.as_ref()?,
+            ))
+        }) {
+            let grund = heldenprogramm_rule_engine::namen_mit_integra(w);
+            let pfad = "/ausbildungszeit/aufnahme/namenswahl";
+            for (art, titel, liste) in [
+                ("grundwissen", "Wahre Namen", &grund),
+                ("niedere", "Besitz · Niedere", &w.niedere),
+                ("gehoernte", "Besitz · Gehörnte", &w.gehoernte),
+            ] {
+                if !liste.is_empty() {
+                    let namen = liste
+                        .iter()
+                        .map(|(name, q)| format!("{name} {q}"))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    texte.push(quelle(
+                        self.direkt(
+                            &format!("namen.{art}"),
+                            titel,
+                            Some(namen),
+                            &format!("{pfad}/{art}"),
+                        ),
+                        &n.quelle,
+                    ));
+                }
+            }
+            for (i, t) in w.thesen.iter().enumerate() {
+                let info = format!(
+                    "{} · {} · V {} · Q {}",
+                    t.name,
+                    self.paket
+                        .referenzindex
+                        .zauber
+                        .get(&t.zauber)
+                        .map_or_else(|| t.zauber.as_str(), |z| z.anzeig_name.as_str()),
+                    t.verbreitung,
+                    t.qualitaet
+                );
+                texte.push(quelle(
+                    self.direkt(
+                        &format!("these.{i}"),
+                        "Konstruktionsthese",
+                        Some(info),
+                        &format!("{pfad}/thesen/{i}"),
+                    ),
+                    &n.thesenquelle,
+                ));
+            }
+        }
+        let rituale = &self.nachweis.ritualangebote;
+        for (art, titel, angebote) in [
+            ("enthalten", "Enthaltenes Ritual", &rituale.enthalten),
+            ("verbilligt", "Verbilligtes Ritual", &rituale.verbilligt),
+        ] {
+            for r in angebote {
+                if let Some(id) = referenz_id(r) {
+                    texte.push(self.katalog(
+                        &format!("ritual.{art}.{}", id.as_str()),
+                        titel,
+                        Some(r),
+                        "/auswahlen/profession/ritualpaket",
+                    ));
+                }
+            }
+        }
         for (id, label) in [("haarfarbe", "Haarfarbe"), ("augenfarbe", "Augenfarbe")] {
             texte.push(
                 self.berechnet(

@@ -11,6 +11,7 @@ pub enum Nachweisstatus {
 #[derive(Debug, Clone)]
 pub struct Ausgabenachweis {
     pub held: Heldenentwurf,
+    pub ritualangebote: Professionsrituale,
     berechnet: std::collections::BTreeSet<&'static str>,
     pakete_bestimmt: bool,
     gp_bestimmt: bool,
@@ -20,7 +21,7 @@ impl Ausgabenachweis {
     pub fn quellen(&self, pfad: &str) -> Vec<Quellenreferenz> {
         let regel = match pfad.trim_start_matches('/').split('/').next().unwrap_or("") {
             "eigenschaften" => EIGENSCHAFTEN_REGEL,
-            "talente" | "weitere_fertigkeiten" => TALENT_REGEL,
+            "talente" | "weitere_fertigkeiten" | "zauber" => TALENT_REGEL,
             "ap_konto" => AP_REGEL,
             "gp_konto" => EIGENSCHAFTEN_REGEL,
             "alter" => ALTER_REGEL,
@@ -62,7 +63,11 @@ impl Ausgabenachweis {
             }
             "kampfwerte" => self.berechnet.contains("abgeleitete_werte"),
             "gp_konto" => self.gp_bestimmt,
-            "eigenschaften" | "talente" | "weitere_fertigkeiten" | "sonderfertigkeiten" => true,
+            "eigenschaften"
+            | "talente"
+            | "weitere_fertigkeiten"
+            | "sonderfertigkeiten"
+            | "zauber" => true,
             "aussehen" => self.held.aussehen.is_some(),
             _ => false,
         };
@@ -81,6 +86,9 @@ impl Ausgabenachweis {
             "/merkmale".into(),
             "/auswahlen".into(),
         ];
+        if bereich == "zauber" {
+            abhaengigkeiten.push("/sonderfertigkeiten".into());
+        }
         if bereich == "kampfwerte" {
             if let Some(talent) = pfad
                 .split('/')
@@ -173,6 +181,7 @@ pub fn werte_heldenentwurf_mit_nachweis_aus(
     auswertung.sortiere_pruefergebnisse();
     Ok(Ausgabenachweis {
         gp_bestimmt: vollstaendige_gp_eingaben(entwurf),
+        ritualangebote: auswertung.ritualangebote(),
         held: auswertung.held,
         berechnet: auswertung.berechnet,
         pakete_bestimmt,

@@ -21,6 +21,8 @@ use crate::{
 type Schemafactory = fn() -> Value;
 type Schemabeschreibung = (&'static str, &'static str, Schemafactory);
 
+const VERSION: u16 = crate::Schemaversion::V78.wert();
+
 const SCHEMAS: [Schemabeschreibung; 21] = [
     ("tiere.schema.json", "tiere", schema_value::<Tierdokument>),
     (
@@ -172,7 +174,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
             .expect("Wurzelschema ist ein Objekt")
             .insert(
                 "$id".to_owned(),
-                Value::String(format!("urn:heldenprogramm:regeldaten:v32:{id}")),
+                Value::String(format!("urn:heldenprogramm:regeldaten:v{VERSION}:{id}")),
             );
         let bytes = serialisiere(&kanonisch(schema))?;
         pruefsummen.insert(datei.to_owned(), format!("{:x}", Sha256::digest(&bytes)));
@@ -180,7 +182,7 @@ pub fn schreibe_schemas(output: &Path) -> Result<(), Schemafehler> {
     }
 
     let manifest = Schemamanifest {
-        schema_version: 32,
+        schema_version: VERSION,
         generator_version: env!("CARGO_PKG_VERSION"),
         dateien: pruefsummen,
     };
@@ -219,13 +221,7 @@ pub fn pruefe_schemas(ziel: &Path) -> Result<(), Schemafehler> {
 }
 
 fn pruefe_ziel(ziel: &Path) -> Result<(), Schemafehler> {
-    let teile = ziel
-        .components()
-        .rev()
-        .take(3)
-        .map(|teil| teil.as_os_str().to_string_lossy().into_owned())
-        .collect::<Vec<_>>();
-    if teile == ["v32", "regeldaten", "schemas"] {
+    if ziel.ends_with(format!("schemas/regeldaten/v{VERSION}")) {
         Ok(())
     } else {
         Err(Schemafehler::UnsicheresZiel(ziel.into()))
@@ -319,13 +315,11 @@ mod tests {
 
     #[test]
     fn historische_schemas_duerfen_nicht_ueberschrieben_werden() {
-        for version in [
-            "v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v22", "v23",
-            "v24", "v25", "v26", "v27", "v28", "v29", "v30", "v31",
-        ] {
-            assert!(pruefe_ziel(Path::new(&format!("schemas/regeldaten/{version}"))).is_err());
+        for version in 1..VERSION {
+            assert!(pruefe_ziel(Path::new(&format!("schemas/regeldaten/v{version}"))).is_err());
         }
-        assert!(pruefe_ziel(Path::new("schemas/regeldaten/v32")).is_ok());
+        assert!(pruefe_ziel(Path::new(&format!("schemas/regeldaten/v{VERSION}"))).is_ok());
+        assert!(pruefe_ziel(Path::new(&format!("fremd/regeldaten/v{VERSION}"))).is_err());
     }
 
     #[test]

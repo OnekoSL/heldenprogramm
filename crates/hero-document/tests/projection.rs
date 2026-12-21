@@ -29,6 +29,543 @@ fn grund<'a>(d: &'a HeldendokumentDto, id: &str) -> &'a DruckwertezeileDto {
     d.stammdaten.ressourcen.iter().find(|r| r.id == id).unwrap()
 }
 
+fn schulprofil() -> (Regelpaket, KatalogId) {
+    let mut p = paket();
+    let profil = KatalogId::neu("neutrale-profession").unwrap();
+    p.manifest.schema_version = Schemaversion::V39;
+    p.manifest.eintragsanzahlen.repraesentation += 1;
+    p.manifest.eintragsanzahlen.zauber += 1;
+    p.referenzindex
+        .profession
+        .get_mut(&profil)
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V39);
+    let merkmal = KatalogId::neu("neutrales-merkmal").unwrap();
+    p.kataloge
+        .rasse
+        .get_mut(&KatalogId::neu("neutrale-rasse").unwrap())
+        .unwrap()
+        .automatische_vorteile
+        .clear();
+    p.kataloge.merkmal.get_mut(&merkmal).unwrap().art = Merkmalsart::Nachteil;
+    let nachteil = RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Merkmal,
+        id: merkmal,
+    };
+    let rep = KatalogId::neu("neutrale-repraesentation").unwrap();
+    let fremd = KatalogId::neu("weitere-repraesentation").unwrap();
+    let mut zweite = p.kataloge.repraesentation[&rep].clone();
+    zweite.id = fremd.clone();
+    p.kataloge.repraesentation.insert(fremd.clone(), zweite);
+    p.referenzindex
+        .repraesentation
+        .insert(fremd.clone(), p.referenzindex.repraesentation[&rep].clone());
+    let zauber = KatalogId::neu("neutraler-zauber").unwrap();
+    let gilde = KatalogId::neu("weiterer-zauber").unwrap();
+    let mut weiterer = p.kataloge.zauber[&zauber].clone();
+    weiterer.id = gilde.clone();
+    p.kataloge.zauber.insert(gilde.clone(), weiterer);
+    p.referenzindex
+        .zauber
+        .insert(gilde.clone(), p.referenzindex.zauber[&zauber].clone());
+    let repraesentation = RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Repraesentation,
+        id: rep,
+    };
+    let schule = p.kataloge.profession.get_mut(&profil).unwrap();
+    schule.magiepaket = Some(ProfessionsMagiepaket {
+        akademielehre: None,
+        repraesentation: Some(repraesentation.clone()),
+        magiestatus: None,
+        asp_modifikation: None,
+        ritualkenntnis: None,
+        merkmale: vec![],
+        hauszauber: vec![],
+        zauber: vec![],
+        fremdzauber: vec![],
+        verbilligte_zauber: vec![],
+        sonderfertigkeiten: vec![],
+    });
+    schule
+        .operationen
+        .push(Paketoperation::ReferenzHinzufuegen {
+            ziel: Sammlungsziel::Nachteile,
+            referenz: nachteil.clone(),
+        });
+    schule.historische_ausbildung = Some(HistorischeAusbildung {
+        regulaere_lehre: None,
+        schulordnung: None,
+        konzil: None,
+        elementarschule: None,
+        gemeinsame_lehre: None,
+        ab_bf: Some(40),
+        schliessung_bf: Some(80),
+        ereignis: "Ende".into(),
+        hinweis: "Beispiel".into(),
+        uebliche_kulturen: vec![RegeldatenKatalogreferenz::Aufgeloest {
+            katalogart: Katalogart::Kultur,
+            id: KatalogId::neu("neutrale-kultur").unwrap(),
+        }],
+        lehrangebot: Some(Lehrangebot {
+            repraesentation,
+            ab_verbreitung: 5,
+            gilde_ab_bf: None,
+            gildenzauber: vec![],
+            ausgeschlossen: vec![],
+            hinweis: "Beispiel".into(),
+        }),
+        wandelschule: None,
+        schmerzschule: Some(Schmerzschule {
+            ordnung: None,
+            gesuchter_nachteil: nachteil,
+            gebiet: "Beispielregion".into(),
+            eroeffnung: "Jahresbeginn".into(),
+            weitere_zauber: vec![RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Zauber,
+                id: zauber,
+            }],
+            kanon: RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Repraesentation,
+                id: fremd,
+            },
+            gildenpflicht: vec![RegeldatenKatalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Zauber,
+                id: gilde,
+            }],
+        }),
+    });
+    (p, profil)
+}
+
+#[test]
+fn schulabschluss_druckt_zeitgrenzen_ausbildungsweg_und_gebietsbezug() {
+    let (mut p, profil) = schulprofil();
+    let mut h = vollstaendiger_held(&p);
+    for (jahr, vorher, grenze, flucht) in [
+        (40, None, " nach Eröffnung", false),
+        (80, Some(true), " vor Schließung", false),
+        (80, Some(false), " nach Schließung", true),
+        (81, None, "", true),
+    ] {
+        let (weg, text) = if flucht {
+            (
+                Schulabschlussweg::NachFlucht,
+                "Abschluss nach der Flucht · Lehrmeister Testperson",
+            )
+        } else {
+            (Schulabschlussweg::PrivateVorbildung, "Private Vorbildung")
+        };
+        h.ausbildungszeit = Some(Ausbildungszeit {
+            hexalogien_anwenden: None,
+            zusaetzliche_lehrjahre: None,
+            profil: profil.clone(),
+            abschluss_bf: Some(jahr),
+            spielbeginn_bf: Some(82),
+            vor_schliessung: vorher,
+            aufnahme: None,
+            zusatzzauber: vec![],
+            wandelschule: None,
+            schmerzschule: Some(Schmerzschulwahl {
+                weg: Some(weg),
+                kult_aufgeschlossen: Some(true),
+                skrupellos: Some(true),
+                gruppe_geeignet: Some(true),
+                lehrmeister: flucht.then(|| "  Testperson ".into()),
+                nach_eroeffnung: (jahr == 40).then_some(true),
+            }),
+        });
+        let s = projiziere(h.clone(), &p).stammdaten;
+        let zeit = s
+            .texte
+            .iter()
+            .find(|f| f.id == "identitaet.ausbildungszeit")
+            .unwrap();
+        assert_eq!(
+            bekannt(&zeit.wert),
+            &format!(
+                "Neutrale Profession · Abschluss {jahr} BF{grenze} · {text} · Spielbeginn 82 BF"
+            )
+        );
+        assert_eq!(s.merkmale.len(), 1);
+        assert_eq!(
+            bekannt(&s.merkmale[0].name.wert),
+            "Neutrales Merkmal (Beispielregion)"
+        );
+    }
+
+    // Nach dem Profilwechsel darf der alte Abschluss nicht mehr erscheinen.
+    p.kataloge
+        .profession
+        .get_mut(&profil)
+        .unwrap()
+        .historische_ausbildung = None;
+    let s = projiziere(h, &p).stammdaten;
+    assert!(s.texte.iter().all(|f| f.id != "identitaet.ausbildungszeit"));
+    assert_eq!(bekannt(&s.merkmale[0].name.wert), "Neutrales Merkmal");
+}
+
+fn zweigprofil() -> (Regelpaket, Heldenentwurf) {
+    let (mut p, beruf) = schulprofil();
+    p.manifest.schema_version = Schemaversion::V40;
+    let basis = KatalogId::neu("neutrale-professionsvariante").unwrap();
+    let id = KatalogId::neu("alter-zweig").unwrap();
+    let akademie = p.kataloge.professionsvariante.get_mut(&basis).unwrap();
+    akademie.voraussetzungen.clear();
+    akademie.auswahlstatus = Katalogauswahlstatus::Standard;
+    akademie.paketrolle = Paketrolle::BasisMitPflichtprofil;
+    akademie.kostenart = Kostenart::Profilabhaengig;
+    akademie.gp_angabe = GpAngabe::Profilabhaengig;
+    akademie.variantenwahlgruppen.push(Variantenwahlgruppe {
+        id: KatalogId::neu("zweig").unwrap(),
+        minimum: 1,
+        maximum: 1,
+        optionen: [id.clone()].into(),
+    });
+    let mut zweig = akademie.clone();
+    zweig.id = id.clone();
+    zweig.anzeig_name = "Alter Zweig".into();
+    zweig.variantenwahlgruppen.clear();
+    zweig.paketrolle = Paketrolle::Pflichtprofil;
+    zweig.kostenart = Kostenart::Gesamt;
+    zweig.gp_angabe = GpAngabe::Fest { wert: 0 };
+    zweig.basisreferenz = Some(RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Professionsvariante,
+        id: basis.clone(),
+    });
+    let grund = p.kataloge.profession.get_mut(&beruf).unwrap();
+    zweig.magiepaket = grund.magiepaket.take();
+    zweig.operationen = std::mem::take(&mut grund.operationen);
+    let mut zeit = grund.historische_ausbildung.take().unwrap();
+    let s = zeit.schmerzschule.take().unwrap();
+    zeit.gemeinsame_lehre = Some(GemeinsameLehre {
+        kreisunterricht: None,
+        verpflichtungen: s.gesuchter_nachteil,
+        gegenueber: "Beispielgilde".into(),
+        weitere_zauber: s.weitere_zauber,
+        spaetere_zauber: s.gildenpflicht,
+    });
+    zweig.historische_ausbildung = Some(zeit);
+    let mut index = p.referenzindex.professionsvariante[&basis].clone();
+    index.anzeig_name = zweig.anzeig_name.clone();
+    index.ursprungs_schema_version = Some(Schemaversion::V40);
+    p.kataloge.professionsvariante.insert(id.clone(), zweig);
+    p.referenzindex
+        .professionsvariante
+        .insert(id.clone(), index);
+    p.manifest.eintragsanzahlen.professionsvariante += 1;
+    let mut h = vollstaendiger_held(&p);
+    h.auswahlen.as_mut().unwrap().professionsvarianten = [basis, id.clone()]
+        .map(|id| {
+            let r = &p.referenzindex.professionsvariante[&id];
+            Katalogreferenz::Aufgeloest {
+                katalogart: Katalogart::Professionsvariante,
+                id,
+                anzeig_name: r.anzeig_name.clone(),
+                katalogversion: r.katalogversion.clone(),
+                quelle: r.quelle.clone(),
+            }
+        })
+        .into();
+    h.ausbildungszeit = Some(Ausbildungszeit {
+        hexalogien_anwenden: None,
+        zusaetzliche_lehrjahre: None,
+        profil: id,
+        abschluss_bf: Some(78),
+        spielbeginn_bf: Some(82),
+        vor_schliessung: None,
+        aufnahme: None,
+        zusatzzauber: vec![],
+        wandelschule: None,
+        schmerzschule: None,
+    });
+    (p, h)
+}
+
+#[test]
+fn gemeinsamer_lehrplan_druckt_akademie_zweig_und_verpflichtungen() {
+    let (p, h) = zweigprofil();
+    let d = projiziere(h, &p).stammdaten;
+    let abschluss = d
+        .texte
+        .iter()
+        .find(|f| f.id == "identitaet.ausbildungszeit")
+        .unwrap();
+    assert_eq!(
+        bekannt(&abschluss.wert),
+        "Neutrale Professionsvariante · Alter Zweig · Abschluss 78 BF · Spielbeginn 82 BF"
+    );
+    assert_eq!(d.merkmale.len(), 1);
+    assert_eq!(
+        bekannt(&d.merkmale[0].name.wert),
+        "Neutrales Merkmal (Beispielgilde)"
+    );
+}
+
+#[test]
+fn fortbestehender_zweig_druckt_den_umsturz_und_genau_einen_selbststudiumshinweis() {
+    let (mut p, mut h) = zweigprofil();
+    p.manifest.schema_version = Schemaversion::V41;
+    let id = &h.ausbildungszeit.as_ref().unwrap().profil;
+    p.referenzindex
+        .professionsvariante
+        .get_mut(id)
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V41);
+    let zweig = p.kataloge.professionsvariante.get_mut(id).unwrap();
+    let regel = zweig.historische_ausbildung.as_mut().unwrap();
+    regel.ab_bf = regel.schliessung_bf;
+    let frueher = regel.gemeinsame_lehre.take().unwrap();
+    let magie = zweig.magiepaket.as_mut().unwrap();
+    magie.magiestatus = Some(Magiestatus::Vollzauberer);
+    magie.hauszauber.push(ReferenzOderWahlgruppe::Referenz {
+        referenz: frueher.weitere_zauber[0].clone(),
+    });
+    for referenz in frueher
+        .weitere_zauber
+        .iter()
+        .chain(&frueher.spaetere_zauber)
+    {
+        magie.zauber.push(WertOderWahlgruppe::Wert {
+            vergabe: Wertvergabe {
+                referenz: referenz.clone(),
+                wert: Wertausdruck::Ganzzahl { wert: 6 },
+            },
+        });
+    }
+    let merkmale = [Zaubermerkmalart::Beschwoerung, Zaubermerkmalart::Daemonisch];
+    p.kataloge
+        .zauber
+        .get_mut(&KatalogId::neu("neutraler-zauber").unwrap())
+        .unwrap()
+        .merkmale = merkmale
+        .map(|merkmal| Zaubermerkmal {
+            merkmal,
+            aspekt: None,
+        })
+        .into();
+    regel.elementarschule = Some(Elementarschule {
+        verpflichtungen: frueher.verpflichtungen,
+        gegenueber: "zuerst Meisterin, danach Schule".into(),
+        weitere_zauber: frueher.weitere_zauber,
+        selbststudium: merkmale.into(),
+    });
+    for (jahr, grenze) in [(80, " nach dem Umsturz"), (81, "")] {
+        let zeit = h.ausbildungszeit.as_mut().unwrap();
+        zeit.abschluss_bf = Some(jahr);
+        zeit.vor_schliessung = (jahr == 80).then_some(false);
+        let d = projiziere(h.clone(), &p);
+        let abschluss = d
+            .stammdaten
+            .texte
+            .iter()
+            .find(|f| f.id == "identitaet.ausbildungszeit")
+            .unwrap();
+        assert_eq!(bekannt(&abschluss.wert), &format!("Neutrale Professionsvariante · Alter Zweig · Abschluss {jahr} BF{grenze} · Spielbeginn 82 BF"));
+        assert_eq!(
+            bekannt(&d.stammdaten.merkmale[0].name.wert),
+            "Neutrales Merkmal (zuerst Meisterin, danach Schule)"
+        );
+        let zauber = d.zauber.unwrap();
+        assert_eq!(zauber.len(), 2);
+        let haus = &zauber[0];
+        assert!(haus.hauszauber);
+        assert_eq!(bekannt(&haus.name.wert), "Neutraler Zauber (Selbststudium)");
+        assert_eq!(*bekannt(&haus.wert.wert), 6);
+        assert_eq!(*bekannt(&haus.spalte.wert), Steigerungsspalte::C);
+        assert_eq!(bekannt(&zauber[1].name.wert), "Neutraler Zauber");
+        assert_eq!(*bekannt(&zauber[1].spalte.wert), Steigerungsspalte::C);
+    }
+}
+
+#[test]
+fn konzil_druckt_zweig_lehrjahre_und_getrennte_lebensbereiche_ohne_abschlussdatum() {
+    let (mut p, mut h) = zweigprofil();
+    p.manifest.schema_version = Schemaversion::V42;
+    let basis = KatalogId::neu("neutrale-professionsvariante").unwrap();
+    let mut zeit = h.ausbildungszeit.take().unwrap();
+    let zweig = p
+        .kataloge
+        .professionsvariante
+        .get_mut(&zeit.profil)
+        .unwrap();
+    let mut regel = zweig.historische_ausbildung.take().unwrap();
+    let daten = regel.gemeinsame_lehre.take().unwrap();
+    let druidisch = RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Repraesentation,
+        id: KatalogId::neu("weitere-repraesentation").unwrap(),
+    };
+    let zauber = p
+        .kataloge
+        .zauber
+        .get_mut(&KatalogId::neu("weiterer-zauber").unwrap())
+        .unwrap();
+    zauber.repraesentationen.push(druidisch.clone());
+    zauber.verbreitung.push(Zauberverbreitung {
+        repraesentation: druidisch.clone(),
+        ..zauber.verbreitung[0].clone()
+    });
+    regel.ab_bf = None;
+    regel.schliessung_bf = None;
+    regel.uebliche_kulturen = vec![RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Kulturvariante,
+        id: p.kataloge.kulturvariante.keys().next().unwrap().clone(),
+    }];
+    regel.konzil = Some(Konzilslehre {
+        ritualunterricht: None,
+        mindestjahre: 3,
+        uebliche_jahre: 5,
+        prinzipientreue: daten.verpflichtungen,
+        prinzipien: "Beispielpflicht".into(),
+        druidisch,
+        hexalogien: vec![],
+        druidische_zauber: daten.spaetere_zauber,
+        weitere_zauber: daten.weitere_zauber,
+        ausgeschlossen: vec![],
+        verbotene_merkmale: vec![],
+        abgeratene_merkmale: vec![],
+    });
+    let magie = zweig.magiepaket.take();
+    let operationen = std::mem::take(&mut zweig.operationen);
+    let schule = p.kataloge.professionsvariante.get_mut(&basis).unwrap();
+    schule.historische_ausbildung = Some(regel);
+    schule.magiepaket = magie;
+    schule.operationen = operationen;
+    p.referenzindex
+        .professionsvariante
+        .get_mut(&basis)
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V42);
+
+    let vorlage = KatalogId::neu("neutrales-merkmal").unwrap();
+    let id = KatalogId::neu("lebensbereich").unwrap();
+    let mut m = p.kataloge.merkmal[&vorlage].clone();
+    m.id = id.clone();
+    m.anzeig_name = "Fremd".into();
+    m.marker.schlechte_eigenschaft = true;
+    m.auspraegung = Merkmalsdefinitionauspraegung::Punkte;
+    m.punktebereich = Some(Punktebereich {
+        minimum: 5,
+        maximum: 12,
+    });
+    let mut index = p.referenzindex.merkmal[&vorlage].clone();
+    index.anzeig_name = m.anzeig_name.clone();
+    index.ursprungs_schema_version = Some(Schemaversion::V42);
+    p.referenzindex.merkmal.insert(id.clone(), index);
+    p.kataloge.merkmal.insert(id.clone(), m);
+    p.manifest.eintragsanzahlen.merkmal += 1;
+    for (stelle, bezug) in [("stadt", "Stadt"), ("land", "Land")] {
+        schule.operationen.push(Paketoperation::MerkmalVergeben {
+            definition: Merkmalsvergabe {
+                id: KatalogId::neu(stelle).unwrap(),
+                beschreibung: format!("Fremd ({bezug})"),
+                auswahl: Merkmalsauswahl::Fest {
+                    merkmal: RegeldatenKatalogreferenz::Aufgeloest {
+                        katalogart: Katalogart::Merkmal,
+                        id: id.clone(),
+                    },
+                },
+                wert: 6,
+                quelle: schule.quelle.clone(),
+            },
+        });
+    }
+    zeit.profil = basis;
+    zeit.abschluss_bf = None;
+    zeit.spielbeginn_bf = None;
+    for zusatz in [None, Some(3), Some(7)] {
+        zeit.zusaetzliche_lehrjahre = zusatz;
+        h.ausbildungszeit = zusatz.map(|_| zeit.clone());
+        let d = projiziere(h.clone(), &p).stammdaten;
+        let zeile = d
+            .texte
+            .iter()
+            .find(|f| f.id == "identitaet.ausbildungszeit")
+            .unwrap();
+        assert_eq!(
+            bekannt(&zeile.wert),
+            &format!(
+                "Neutrale Professionsvariante · Alter Zweig · {} zusätzliche Lehrjahre",
+                zusatz.unwrap_or(5)
+            )
+        );
+        assert_eq!(d.merkmale.len(), 3);
+        for (m, name) in d.merkmale.iter().zip(["Fremd (Land)", "Fremd (Stadt)"]) {
+            assert_eq!(bekannt(&m.name.wert), name);
+            assert_eq!(m.auspraegung, Merkmalsauspraegung::Integer(6));
+        }
+        assert_eq!(
+            bekannt(&d.merkmale[2].name.wert),
+            "Neutrales Merkmal (Beispielpflicht)"
+        );
+    }
+}
+
+#[test]
+fn besonderer_besitz_nennt_die_menge_nur_bei_eindeutiger_wahl() {
+    let p = paket();
+    let mut h = vollstaendiger_held(&p);
+    let katalog = referenz(&p, Katalogart::Ausruestung, "neutrales-werkzeug");
+    h.ausruestung
+        .as_mut()
+        .unwrap()
+        .besonderer_besitz
+        .push(BesondererBesitz::Gegenstand {
+            katalog: katalog.clone(),
+        });
+    let wahl = Paketwahl {
+        ursprung: h.auswahlen.as_ref().unwrap().profession.clone().unwrap(),
+        wahlgruppen_id: KatalogId::neu("neutrale-profession-besonderer-besitz").unwrap(),
+        gewaehlt: vec![katalog],
+        punkteverteilung: None,
+        sonderfertigkeitsvariante: None,
+    };
+    for anzahl in 0..=2 {
+        let d = projiziere(h.clone(), &p);
+        let menge = &d.besitz.besonderer_besitz[0].anzahl.wert;
+        if anzahl == 1 {
+            assert_eq!(*bekannt(menge), 1);
+        } else {
+            assert!(matches!(menge, DruckwertDto::Unbekannt { .. }));
+        }
+        h.auswahlen.as_mut().unwrap().paketwahlen.push(wahl.clone());
+    }
+}
+
+#[test]
+fn grundausruestung_behaelt_einzelstuecke_und_groessere_mengen() {
+    for anzahl in [1, 20] {
+        let mut p = paket();
+        let id = KatalogId::neu("neutrale-profession").unwrap();
+        p.manifest.schema_version = Schemaversion::V18;
+        p.referenzindex
+            .profession
+            .get_mut(&id)
+            .unwrap()
+            .ursprungs_schema_version = Some(Schemaversion::V18);
+        let beruf = p.kataloge.profession.get_mut(&id).unwrap();
+        beruf.operationen.push(Paketoperation::Grundausruestung {
+            definition: Grundausruestung {
+                gegenstaende: vec![Grundausruestungsgegenstand {
+                    gegenstand: RegeldatenKatalogreferenz::Aufgeloest {
+                        katalogart: Katalogart::Ausruestung,
+                        id: KatalogId::neu("neutrales-werkzeug").unwrap(),
+                    },
+                    anzahl,
+                    voraussetzungen: Vec::new(),
+                }],
+                wahlen: Vec::new(),
+                quelle: beruf.quelle.clone(),
+            },
+        });
+        let d = projiziere(vollstaendiger_held(&p), &p);
+        assert_eq!(d.besitz.startausruestung.len(), 1);
+        assert_eq!(
+            *bekannt(&d.besitz.startausruestung[0].anzahl.wert),
+            u32::from(anzahl)
+        );
+    }
+}
+
 #[test]
 fn neutrale_projektion_ist_rein_reproduzierbar_und_rechnet_altwerte_neu() {
     let p = paket();

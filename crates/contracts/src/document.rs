@@ -151,6 +151,18 @@ pub struct DruckfertigkeitDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
+pub struct DruckzauberDto {
+    pub id: String,
+    pub hauszauber: bool,
+    pub name: DruckfeldDto<String>,
+    pub repraesentation: DruckfeldDto<String>,
+    pub probe: DruckfeldDto<String>,
+    pub spalte: DruckfeldDto<Steigerungsspalte>,
+    pub wert: DruckfeldDto<i32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
 pub struct DruckkampfzeileDto {
     pub id: String,
     pub name: DruckfeldDto<String>,
@@ -204,6 +216,9 @@ pub struct HeldendokumentDto {
     pub hinweise: Vec<Pruefergebnis>,
     pub stammdaten: DruckstammdatenDto,
     pub talente: Vec<DruckfertigkeitDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub zauber: Option<Vec<DruckzauberDto>>,
     pub kampf: Vec<DruckkampfzeileDto>,
     pub besitz: DruckbesitzDto,
     pub hintergrund: Vec<DruckfeldDto<String>>,

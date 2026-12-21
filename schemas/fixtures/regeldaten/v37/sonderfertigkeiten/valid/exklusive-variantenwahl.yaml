@@ -1,0 +1,33 @@
+schema_version: 27
+katalogart: sonderfertigkeit
+eintrag:
+  id: neutrale-festlegung
+  anzeig_name: Neutrale Festlegung
+  kategorie: allgemein
+  marker: []
+  voraussetzungen: []
+  verbreitung: { art: fest, wert: 4 }
+  kosten:
+    ap_berechnung: { typ: ganzzahl, wert: 150 }
+    rabattregeln: []
+    gp_bei_generierung: { typ: ganzzahl, wert: 3 }
+  exklusive_variantenwahl: true
+  varianten:
+    - id: parameter-a
+      anzeig_name: Parameter A
+      voraussetzungen: []
+      verbreitung: null
+      kosten: null
+      quelle: &quelle
+        quelle_id: wdh3
+        buchseiten: [{ von: 1, bis: 1 }]
+        pdf_seiten: [{ von: 2, bis: 2 }]
+    - id: parameter-b
+      anzeig_name: Parameter B
+      voraussetzungen: []
+      verbreitung: null
+      kosten: null
+      quelle: *quelle
+  bei_generierung_waehlbar: true
+  ersatzverbilligung_uebertragbar: false
+  quelle: *quelle

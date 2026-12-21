@@ -2,6 +2,22 @@ use std::collections::BTreeSet;
 
 use super::*;
 
+pub(super) fn doppelte_lernkosten(h: &Heldenentwurf, p: &Regelpaket, sf: &KatalogId) -> bool {
+    p.manifest.schema_version.wert() >= 50
+        && h.nachteile
+            .iter()
+            .flatten()
+            .filter(|m| m.voraussetzungen_erfuellt)
+            .filter_map(|m| {
+                p.kataloge
+                    .merkmal
+                    .get(heldenreferenz_id(&m.katalog)?)?
+                    .doppelte_lernkosten()
+            })
+            .flatten()
+            .any(|r| regeldatenreferenz_id(r) == Some(sf))
+}
+
 /// Wirkungen für die Ausgabe und explizite Anwendungsabfragen. Kurzregeln
 /// bleiben beschreibend und werden nicht als ausgeführte Mechanik ausgegeben.
 #[derive(Debug, Clone, PartialEq)]
@@ -279,6 +295,16 @@ pub(super) fn ist_einsetzbar(
     let gueltig = (|| {
         let id = heldenreferenz_id(&sf.katalog)?;
         let definition = paket.kataloge.sonderfertigkeit.get(id)?;
+        if definition.merkmalskenntnis.is_some()
+            && merkmalskenntnisse::hindernis(index, held, paket).is_some()
+        {
+            return Some(false);
+        }
+        if definition.magische_ausbildung.is_some()
+            && magische_ausbildung::hindernis(index, held, paket).is_some()
+        {
+            return Some(false);
+        }
         if !variantenreferenz_genuegt(sf, paket) {
             return Some(false);
         }

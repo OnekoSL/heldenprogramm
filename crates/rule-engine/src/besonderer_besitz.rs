@@ -102,9 +102,7 @@ fn besitzgruppe<'a>(
         };
         let Some(variante) = paket.kataloge.professionsvariante.get(id).filter(|v| {
             besitzwahl_ursprung(paket, Katalogart::Professionsvariante, id)
-                && matches!(&v.basisreferenz, Some(RegeldatenKatalogreferenz::Aufgeloest {
-                    katalogart: Katalogart::Profession, id
-                }) if id == &basis.id)
+                && besitzbasis_id(paket, v) == Some(&basis.id)
         }) else {
             continue;
         };

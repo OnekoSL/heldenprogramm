@@ -119,6 +119,24 @@ fn ziel(operation: &Paketoperation) -> Option<&Paketsonderfertigkeitsziel> {
     }
 }
 
+fn berufsquelle<'a>(
+    paket: &'a Regelpaket,
+    sf: &'a Sonderfertigkeitszustand,
+) -> Option<(Katalogart, &'a Professionseintrag, &'a str)> {
+    let instanz = sf.instanz_id.as_str().strip_prefix("paket-sf:")?;
+    let mut teile = instanz.splitn(3, ':');
+    let (art, katalog) = match teile.next() {
+        Some("profession") => (Katalogart::Profession, &paket.kataloge.profession),
+        Some("professionsvariante") => (
+            Katalogart::Professionsvariante,
+            &paket.kataloge.professionsvariante,
+        ),
+        _ => return None,
+    };
+    let ursprung = KatalogId::neu(teile.next()?).ok()?;
+    Some((art, katalog.get(&ursprung)?, teile.next()?))
+}
+
 /// Eine abgewählte feste Berufsvergabe kann ohne Benutzereingabe entfallen.
 pub(super) fn feste_berufsableitung(paket: &Regelpaket, sf: &Sonderfertigkeitszustand) -> bool {
     if paket.manifest.schema_version.wert() < 10
@@ -130,32 +148,56 @@ pub(super) fn feste_berufsableitung(paket: &Regelpaket, sf: &Sonderfertigkeitszu
     {
         return false;
     }
-    let Some(instanz) = sf.instanz_id.as_str().strip_prefix("paket-sf:") else {
-        return false;
-    };
-    let mut teile = instanz.splitn(3, ':');
-    let (art, katalog) = match teile.next() {
-        Some("profession") => (Katalogart::Profession, &paket.kataloge.profession),
-        Some("professionsvariante") => (
-            Katalogart::Professionsvariante,
-            &paket.kataloge.professionsvariante,
-        ),
-        _ => return false,
-    };
-    let (Some(ursprung), Some(vergabe_id)) = (teile.next(), teile.next()) else {
-        return false;
-    };
-    let Ok(ursprung) = KatalogId::neu(ursprung) else {
-        return false;
-    };
-    katalog.get(&ursprung).is_some_and(|beruf| {
+    berufsquelle(paket, sf).is_some_and(|(art, beruf, vergabe_id)| {
         beruf.operationen.iter().any(|op| {
             matches!(op, Paketoperation::SonderfertigkeitVergeben {
                 id, vergabe: Sonderfertigkeitsvergabeart::Automatisch,
                 variante: Sonderfertigkeitsparameterbindung::Fest { .. }, ..
             } if id.as_str() == vergabe_id)
-                && vergabe(op, art, &ursprung).is_some_and(|v| v.rein_abgeleitet(sf))
+                && vergabe(op, art, &beruf.id).is_some_and(|v| v.rein_abgeleitet(sf))
         })
+    })
+}
+
+/// Eine Rabattalternative ist eine Eingabe. Nur der Änderungsabgleich darf
+/// die Wahl aus einem verlassenen Berufsprofil mit einem Hinweis aufheben.
+pub(super) fn entfallene_rabattalternative(
+    paket: &Regelpaket,
+    auswahl: &Auswahlen,
+    sf: &Sonderfertigkeitszustand,
+) -> bool {
+    if sf.herkunft != Sonderfertigkeitsherkunft::Profession
+        || sf.erworben
+        || sf.lernbeleg.is_some()
+        || sf.freie_auspraegung.is_some()
+        || sf.variante.is_none()
+    {
+        return false;
+    }
+    let Some((art, beruf, slot)) = berufsquelle(paket, sf) else {
+        return false;
+    };
+    if auswahl.profession.iter().chain(&auswahl.professionsvarianten)
+        .chain(auswahl.weitere_professionen.iter().flat_map(|w| std::iter::once(&w.profession).chain(&w.varianten)))
+        .any(|r| matches!(r, Katalogreferenz::Aufgeloest { katalogart, id, .. } if *katalogart == art && *id == beruf.id)) {
+        return false;
+    }
+    beruf.operationen.iter().any(|op| {
+        let Paketoperation::SonderfertigkeitAlternative {
+            id,
+            vergabe: vergabeart @ Sonderfertigkeitsvergabeart::Verbilligt,
+            optionen,
+            quelle,
+            ..
+        } = op
+        else {
+            return false;
+        };
+        id.as_str() == slot
+            && optionen.iter().any(|option| {
+                PaketSfVergabe::aus_option(art, &beruf.id, id, option, *vergabeart, quelle)
+                    .rein_abgeleitet(sf)
+            })
     })
 }
 

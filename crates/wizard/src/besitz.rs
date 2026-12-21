@@ -69,6 +69,7 @@ pub(super) fn setze_vorteil(
 pub(super) fn wahlformular(
     held: &Heldenentwurf,
     paket: &Regelpaket,
+    ergebnisse: &[heldenprogramm_domain::Pruefergebnis],
 ) -> Option<WizardBesitzwahlDto> {
     let stufe = besitzstufe(held)?;
     let angebot = besitzwahl_angebot(held, paket)?;
@@ -89,7 +90,7 @@ pub(super) fn wahlformular(
         .filter(|id| optionen.iter().any(|o| o.id.as_str() == *id))
         .map(katalog_id);
     let freigaben = if stufe > 1 && gewaehlt.is_some() {
-        katalog::freigabeanlaesse_mit_pfad(held, paket, PFAD)
+        katalog::freigaben_aus_ergebnissen(held, ergebnisse, PFAD)
     } else {
         Vec::new()
     };

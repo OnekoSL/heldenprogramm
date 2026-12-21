@@ -26,8 +26,10 @@ echo Das private Regelpaket wurde nicht gefunden:
 echo   %HELDENPROGRAMM_RULEPACK%
 echo.
 echo Das Programm startet im eingeschraenkten Altbestandsmodus.
-echo Fuer die Heldenerstellung fuehre im Regelwerk-Repository diesen Befehl aus:
+echo Der Standardstart erwartet Alpha.4 oder den Pfad aus HELDENPROGRAMM_RULEPACK.
+echo Fuer das aktuelle Regelpaket im Regelwerk-Repository ausfuehren:
 echo   pnpm rules:package:build
+echo Danach RKP-Alpha60 starten.bat verwenden.
 echo.
 start "" "%APP_EXE%"
 exit /b 0

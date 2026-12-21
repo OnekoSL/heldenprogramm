@@ -12,6 +12,165 @@ const WAHL: &str = "paket-sf:kultur:neutrale-kultur:wahl";
 const OHNE_BELEG: &str = "paket-sf:kultur:neutrale-kultur:ohne-beleg";
 const FREMDE_PROFESSION: &str = "paket-sf:profession:neutrale-profession:fest";
 
+fn spezialisierung(stufen: i32) -> (Regelpaket, Heldenentwurf) {
+    let (mut p, mut h) = testfall();
+    h.sonderfertigkeiten.clear();
+    p.kataloge
+        .rasse
+        .values_mut()
+        .next()
+        .unwrap()
+        .altersgrundgruppe = Some(RegeldatenKatalogreferenz::Aufgeloest {
+        katalogart: Katalogart::Altersgrundgruppe,
+        id: katalog_id("neutrale-altersgrundgruppe"),
+    });
+    if let heldenprogramm_rule_data::Fertigkeitseintrag::Talent {
+        spezialisierung, ..
+    } = p
+        .kataloge
+        .fertigkeit
+        .get_mut(&katalog_id("neutrales-talent"))
+        .unwrap()
+    {
+        *spezialisierung = heldenprogramm_rule_data::Spezialisierungsregel::Frei {
+            vorschlaege: BTreeSet::new(),
+        };
+    }
+    let id = katalog_id("talentspezialisierung-neutrales-talent");
+    let original = katalog_id("neutrale-ohne-beleg");
+    let mut sf = p.kataloge.sonderfertigkeit[&original].clone();
+    sf.id = id.clone();
+    let talent = json!({"status":"aufgeloest","katalogart":"fertigkeit","id":"neutrales-talent"});
+    sf.voraussetzungen = serde_json::from_value(json!([{
+        "typ":"vergleich","operator":"mindestens",
+        "links":{"typ":"fertigkeitswert","fertigkeit":talent},
+        "rechts":{"typ":"ganzzahl","wert":7}
+    }]))
+    .unwrap();
+    let kultur = p.kataloge.kultur.values_mut().next().unwrap();
+    kultur.modifikationen.clear();
+    kultur.talentwerte = serde_json::from_value(json!([{"typ":"wert","vergabe":{"referenz":talent,"wert":{"typ":"ganzzahl","wert":stufen}}}])).unwrap();
+    p.kataloge
+        .profession
+        .values_mut()
+        .next()
+        .unwrap()
+        .operationen = serde_json::from_value(json!([{
+        "operation": "sonderfertigkeit-vergeben", "id": "fest",
+        "sonderfertigkeit": { "status": "aufgeloest", "katalogart": "sonderfertigkeit", "id": id },
+        "vergabe": "automatisch", "variante": {"art":"fest","id":"ort-a"}, "quelle": sf.quelle,
+    }]))
+    .unwrap();
+    p.referenzindex.sonderfertigkeit.insert(
+        id.clone(),
+        p.referenzindex.sonderfertigkeit[&original].clone(),
+    );
+    p.kataloge.sonderfertigkeit.insert(id, sf);
+    p.manifest.eintragsanzahlen.sonderfertigkeit += 1;
+    let h = wende_wizardaenderung_an(
+        &h,
+        &p,
+        WizardAenderungDto::EigenschaftenUndSozialstatus {
+            basiswerte: alle_eigenschaften().map(|e| (e, 12)).into(),
+            sozialstatus: 6,
+        },
+    )
+    .unwrap()
+    .heldenentwurf;
+    (p, h)
+}
+
+fn steigerung(steigern: bool) -> WizardAenderungDto {
+    WizardAenderungDto::SpezialisierungSteigern {
+        alterswahl: Alterswahl::Frei {
+            alter: Fachzahl::neu(20.0).unwrap(),
+        },
+        talent: katalog_id("neutrales-talent"),
+        variante: katalog_id("ort-a"),
+        steigern,
+    }
+}
+
+#[test]
+fn spezialisierung_bucht_nur_die_fehlende_stufe_und_ist_umkehrbar() {
+    let (mut p, h) = spezialisierung(6);
+    assert!(!sf(&h, FREMDE_PROFESSION).einsetzbar);
+    let id = katalog_id("neutrales-talent");
+    let form = crate::spezialisierung::formular(&h, &p);
+    let [wahl] = form.as_slice() else {
+        panic!("Angebot fehlt")
+    };
+    assert_eq!((wahl.start, wahl.ziel, wahl.gesteigert), (6, 7, false));
+    assert!(wahl.ap > 0);
+    let mit = wende_wizardaenderung_an(&h, &p, steigerung(true))
+        .unwrap()
+        .heldenentwurf;
+    let konto = mit.ap_konto.as_ref().unwrap();
+    assert_eq!(konto.startwert - konto.saldo, wahl.ap);
+    assert_eq!(mit.talente.as_ref().unwrap()[&id].endwert, 7);
+    assert!(sf(&mit, FREMDE_PROFESSION).einsetzbar);
+    assert!(wende_wizardaenderung_an(&mit, &p, steigerung(true)).is_err());
+    let nachher = werte_heldenentwurf_aus(&mit, &p).unwrap();
+    assert_eq!(nachher.ap_konto, mit.ap_konto);
+    let ohne = wende_wizardaenderung_an(&nachher, &p, steigerung(false))
+        .unwrap()
+        .heldenentwurf;
+    assert!(!sf(&ohne, FREMDE_PROFESSION).einsetzbar);
+    assert_eq!(ohne.talente.as_ref().unwrap()[&id].endwert, 6);
+    assert_eq!(ohne.ap_konto.unwrap().saldo, konto.startwert);
+    let mut wechsel = aktueller_entwurf(&mit, &p, WizardPaketbereich::Profession);
+    let original = katalog_id("neutrale-profession");
+    let mut neu = p.kataloge.profession[&original].clone();
+    neu.id = katalog_id("anderer-beruf");
+    neu.operationen.clear();
+    wechsel.eintrag = Some(schluessel(Katalogart::Profession, &neu.id));
+    p.referenzindex.profession.insert(
+        neu.id.clone(),
+        p.referenzindex.profession[&original].clone(),
+    );
+    p.kataloge.profession.insert(neu.id.clone(), neu);
+    p.manifest.eintragsanzahlen.profession += 1;
+    let weg = wende_wizardaenderung_an(
+        &mit,
+        &p,
+        WizardAenderungDto::Paketauswahl { auswahl: wechsel },
+    )
+    .unwrap();
+    assert_eq!(weg.heldenentwurf.talente.as_ref().unwrap()[&id].endwert, 6);
+    assert!(weg
+        .verworfene_folgeentscheidungen
+        .iter()
+        .any(|e| e.urspruenglicher_pfad.as_str().starts_with("/talente/")));
+}
+
+#[test]
+fn spezialisierung_schuetzt_fremde_stufen_und_unpassende_varianten() {
+    for wert in [5, 7] {
+        let (p, h) = spezialisierung(wert);
+        assert!(crate::spezialisierung::formular(&h, &p).is_empty());
+        assert!(wende_wizardaenderung_an(&h, &p, steigerung(true)).is_err());
+    }
+    let (p, h) = spezialisierung(6);
+    let mut falsch = steigerung(true);
+    if let WizardAenderungDto::SpezialisierungSteigern { variante, .. } = &mut falsch {
+        *variante = katalog_id("ort-b");
+    }
+    assert!(wende_wizardaenderung_an(&h, &p, falsch).is_err());
+    assert!(wende_wizardaenderung_an(&h, &p, steigerung(false)).is_err());
+    let mut mit = wende_wizardaenderung_an(&h, &p, steigerung(true))
+        .unwrap()
+        .heldenentwurf;
+    mit.talente
+        .as_mut()
+        .unwrap()
+        .get_mut(&katalog_id("neutrales-talent"))
+        .unwrap()
+        .steigerungen[0]
+        .quelle
+        .hinweis = None;
+    assert!(wende_wizardaenderung_an(&mit, &p, steigerung(false)).is_err());
+}
+
 #[test]
 fn ersatzverbilligung_hat_einen_eigenen_aenderungspfad() {
     use heldenprogramm_rule_data::{Paketoperation, Sammlungsziel, Schemaversion};
@@ -86,6 +245,7 @@ fn ersatzverbilligung_hat_einen_eigenen_aenderungspfad() {
         gebildet: None,
         punkte_nachteile: BTreeMap::new(),
         besonderer_besitz_stufe: None,
+        freie_merkmale: None,
         sprachbegabung: None,
         ersatzverbilligungen,
     };
@@ -576,6 +736,17 @@ fn kontextprofilwechsel_akzeptiert_formular_altwerte_als_unwirksamen_konflikt() 
     );
     assert_eq!(sf(&neu, WAHL).lernbeleg, Some(beleg(18)));
     assert!(!sf(&neu, WAHL).einsetzbar);
+}
+
+#[test]
+fn feste_professionsvariante_erscheint_mit_bezeichnung_in_den_wirkungen() {
+    let (paket, held) = testfall();
+    let form = formular(&held, &paket, WizardPaketbereich::Profession);
+    assert!(form
+        .wirkungen
+        .iter()
+        .any(|text| text.contains("Neutrale Sonderfertigkeit (ort-a)")));
+    assert!(!form.wirkungen.iter().any(|text| text.contains("(ort-d)")));
 }
 
 #[test]

@@ -1,0 +1,23 @@
+schema_version: 20
+katalogart: merkmal
+eintrag:
+  id: begabung-sprachen-und-schriften
+  anzeig_name: Sprach- und Schriftbegabung
+  art: vorteil
+  auspraegung: binaer
+  auswahlstatus: standard
+  gp_berechnung: { typ: ganzzahl, wert: 10 }
+  marker:
+    {
+      magisch: false,
+      magiestatus: [],
+      schlechte_eigenschaft: false,
+      gabe: false,
+    }
+  voraussetzungen: []
+  unvereinbar_mit: []
+  wirkungen: [{ art: sprachschriftbegabung }]
+  quelle:
+    quelle_id: testquelle
+    buchseiten: []
+    pdf_seiten: []

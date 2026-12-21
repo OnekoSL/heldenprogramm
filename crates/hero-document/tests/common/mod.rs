@@ -22,6 +22,7 @@ pub fn referenz(p: &Regelpaket, art: Katalogart, id: &str) -> Katalogreferenz {
         Katalogart::Profession => &p.referenzindex.profession,
         Katalogart::Altersgrundgruppe => &p.referenzindex.altersgrundgruppe,
         Katalogart::Fertigkeit => &p.referenzindex.fertigkeit,
+        Katalogart::Ausruestung => &p.referenzindex.ausruestung,
         _ => panic!("Testkatalog"),
     };
     let i = &map[&id];

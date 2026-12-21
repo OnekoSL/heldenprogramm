@@ -215,6 +215,8 @@ Gesamtchecks, 172 Fachfälle und sieben Windows-Szenarien bestehen.
 DOC-003 ergänzt den offline arbeitenden PDF-Dienst mit Layoutversion 1,
 generierten Optionen und Fehlern sowie gepinnten Rendererressourcen.
 149 Felder und 112 Musterseiten sind fachlich beziehungsweise visuell geprüft.
+Die Stammdaten enthalten eine Zeichenfläche für Bild oder Wappen. Der
+Besitzbogen unterscheidet bekannte Einzelmengen von fehlenden Mengenangaben.
 Installer und portable Ausgabe erzeugen mit ihren Ressourcen bytegleiche PDFs.
 DOC-004 ist implementiert; die native Druckdialogabnahme bleibt offen. DATA-006
 ist mit 413 Katalogeinträgen, 45 Varianten, Quellenprüfung und neun erfolgreichen
@@ -255,10 +257,166 @@ je eigenständig wählbarem Eintrag einen geprüften Pfad; Suchlisten allein rei
 nicht aus. Freie Zusatzkäufe, AP-Steigerungen und weitere Professionen bleiben
 spätere Arbeitspakete. Der operative Status steht unter `CORE-005` in der TODO.
 
-Der aktuelle Arbeitsstand ist Schema 32 / alpha.60. Die historische Abnahme vom
+Der aktuelle RKP-Prüfstand ist Schema 78 / alpha.112. Alpha.61 enthält den
+Quellenabgleich der 725 Profile und zwölf zusätzliche Varianten. Alpha.62 ergänzt
+die gemeinsame Magierausbildung samt 62 Varianten und übernimmt die modellierten
+Startzauber in den Heldenentwurf. Alpha.63 ergänzt die Berechnung und
+Eingabe der bislang offenen Merkmale dieses Grundprofils. Freigabepflichtige
+Angaben sind an die konkrete Auswahl gebunden. Alpha.64 berechnet 50
+Lehrsprachen in 48 Profilen und ergänzt 16 Sprachprofile für Kulturen und
+Varianten. Alpha.65 schließt 88 offene Einträge zu Merkmalskenntnissen.
+Die Wahlen und vergünstigten Käufe beeinflussen die Lernkosten der Zauber.
+Alpha.66 schließt 19 weitere Angaben im Magierzweig. Der Assistent
+unterscheidet ein Rabattangebot, einen ruhenden Erwerb und eine wirksame
+Sonderfertigkeit. Für einzelne Ausbildungen ist ein Lernbeleg erforderlich.
+Alpha.67 ergänzt 22 Vergaben in 13 Ausbildungen und berücksichtigt die
+Repräsentation des einzelnen Spruchs bei Wahl, Steigerung und Kosten.
+Alpha.68 ergänzt die [ehemaligen Magierschulen](docs/plans/historische-magierschulen.md)
+in CORE-005. Drei Wege durch Ysilia sind bis zur Wiederöffnung geprüft.
+Alpha.69 ergänzt Tuzak mit zwei üblichen Kulturen, persönlichem Zugang,
+Schulnachteil, drei Tiergestalten und besonderem Lehrangebot.
+Alpha.70 ergänzt Elburum mit zwei Abschlusswegen, persönlichen Bedingungen,
+Geltungsbereich für Gesucht II und gildenlosem Unterricht.
+Alpha.71 ergänzt den historischen dämonischen Zweig in Rashdul. Damit
+sind alle vier ehemaligen Ausbildungswege mit Beispielen belegt.
+Alpha.72 ergänzt den elementaren Zweig nach dem Umsturz 1021 BF,
+die getrennte Wahl von Element, Wand und Aura-Rabatt sowie Selbststudium
+und Steigerungen mit Start-AP. Der ältere Lehrplan ist unbelegt.
+Alpha.73 ergänzt [alle sechs Zweige von Drakonia](docs/plans/drakonia.md).
+Mit Alpha.74 sind die freiwilligen Merkmale der Schule, die Steigerung
+der Ritualkenntnis, der Ritualkauf im Feuerzweig und Sumpfstrudel verfügbar.
+Alpha.75 schließt den Einzelbeleg für die [gemeinsame Basis der
+Standardmagier](docs/plans/standardmagier.md) ab. Die Prüfung umfasst
+alle 55 Ausbildungswege. Alpha.76 ergänzt [Stubenhocker](docs/plans/stubenhocker.md)
+mit Eigenschaftsgrenzen und einer gemeinsamen Talentwahl für beide
+Gruppen. Alpha.77 ergänzt die [Einzelfreigabe für Ysilia](docs/plans/historische-magierschulen.md)
+mit vier vollständigen Beispielen und dem Kauf des verbilligten Rituals.
+Alpha.78 ergänzt die [Einzelfreigabe für Tuzak](docs/plans/historische-magierschulen.md#tuzak-im-assistenten)
+mit drei vollständigen Figuren, den Grenzen der Tierwahl und dem
+persönlichen Unterricht. Alpha.79 ergänzt die [Einzelfreigabe für Elburum](docs/plans/historische-magierschulen.md#elburum-im-assistenten).
+Fünf vollständige Figuren decken beide Abschlusswege, beide Wahlzauber
+und die Grenzjahre der Schule ab. Alpha.80 gibt die gemeinsame Akademiebasis
+von [Rashdul und ihren historischen dämonischen Zweig](docs/plans/historische-magierschulen.md#rashdul-im-assistenten)
+frei. Vier Figuren belegen den Abschluss vor dem Umsturz und den
+optionalen Kauf des höheren Kreises. Alpha.81 ergänzt die Einzelfreigabe
+für den [elementaren Zweig nach dem Umsturz](docs/plans/historische-magierschulen.md#elementarer-zweig-nach-dem-umsturz).
+Die 108 Kombinationen von Element, Wand und Aura-Rabatt sowie acht
+vollständige Figuren belegen die Erstellung mit und ohne Astralen Block.
+Alpha.82 ergänzt die Einzelfreigabe für [Drakonia](docs/plans/drakonia.md)
+mit der gemeinsamen Ausbildung und den sechs Zweigen. Die beiden
+Talentwahlen im Erzzweig sind mit vollständigen Figuren belegt.
+Alpha.83 ergänzt die gemeinsame Ausbildung in [Punin](docs/plans/punin.md)
+und beide Pflichtzweige. Acht vollständige Figuren belegen die vier üblichen
+Kulturen für jeden Zweig. Alpha.84 ergänzt die [Schule der Austreibung zu
+Perricum](docs/plans/perricum.md) mit beiden Zauberwahlen und dem Zugang aus
+Mittelländischen Städten. Alpha.85 ergänzt [Khunchom](docs/plans/khunchom.md)
+mit sechs Abschlüssen und 168 Kombinationen in den drei üblichen Kulturen.
+Alpha.86 ergänzt die [Sulman Al-Nassori](docs/plans/sulman.md) mit dem
+ersten Abschluss 1029 BF, drei Kulturzugängen und eigenen Wahlmöglichkeiten.
+Alpha.87 ergänzt die [Halle der Antimagie zu Kuslik](docs/plans/kuslik-antimagie.md)
+mit sechs Abschlüssen und einem zweckgebundenen Ausrüstungsbudget.
+Alpha.88 ergänzt die [Halle der Metamorphosen zu Kuslik](docs/plans/kuslik-metamorphosen.md)
+mit sechs Abschlüssen, Tierart, Kodex und der verbindlichen Lehrliste.
+Alpha.89 ergänzt die [Halle der Macht zu Lowangen](docs/plans/lowangen-macht.md)
+mit neun Abschlüssen aus drei Kulturen und drei Sprachschwerpunkten.
+Alpha.90 ergänzt die [Akademie der Verformungen zu Lowangen](docs/plans/lowangen-verformungen.md)
+mit sechs Abschlüssen, Tierwahl und Unterricht in fremder Repräsentation.
+Alpha.91 ergänzt die [Akademie des Magischen Wissens zu Methumis](docs/plans/methumis.md)
+mit vier regulären Abschlüssen und zwei durch die Spielleitung bestätigten Ausnahmen.
+Alpha.92 ergänzt die [Zauberschule des Kalifen zu Mherwed](docs/plans/mherwed.md).
+Die Abnahme umfasst alle 36 Kombinationen aus Herkunft, Element und Zauberwahl.
+Alpha.93 ergänzt die [Schule der variablen Form zu Mirham](docs/plans/mirham.md).
+Der Assistent trennt die Ortsboni von der Ausbildung und berücksichtigt
+die vier erschwerten Zaubermerkmale auch beim schelmischen Unterricht.
+Alpha.94 ergänzt die [Schule der Beherrschung zu Neersand](docs/plans/neersand.md).
+Das Abschlussjahr bestimmt das elfische Lehrangebot. Der Assistent
+berechnet bei den beiden Schadenszaubern die Kosten für das Buchstudium.
+Alpha.95 ergänzt die [Halle des Lebens zu Norburg](docs/plans/norburg.md).
+Beide Kulturen, die Fremdsprache und der hexische Unterricht sind geprüft.
+Alpha.96 ergänzt die [Akademie von Licht und Dunkelheit zu Nostria](docs/plans/nostria.md).
+Der Assistent prüft die Verpflichtung, die beiden Berufe und die
+Talente für Meisterhandwerk. Die Zauberwahl bestimmt das weitere Angebot.
+Alpha.97 ergänzt die [Halle des Windes zu Olport](docs/plans/olport.md).
+Der Assistent prüft die Aufnahme, trennt Gastunterricht und reguläre
+Lehre und erlaubt die nötigen Steigerungen für Runenkunde.
+Alpha.98 ergänzt das [Stoerrebrandt-Kolleg zu Riva](docs/plans/riva.md).
+Beide Abschlüsse sind in allen drei üblichen Kulturen geprüft. Bei der
+Sprachwahl bietet der Assistent die passenden Schriften an.
+Alpha.99 ergänzt das [Informations-Institut zu Rommilys](docs/plans/rommilys.md).
+Die Aufnahme verlangt zwei Angaben. Verbindliche Ausschlüsse bleiben
+auch bei einem Schulwechsel wirksam. Alle vier Zauberkombinationen
+sind in beiden üblichen Kulturen geprüft.
+
+Alpha.100 ergänzt die [Schule der Vierfachen Verwandlung zu Sinoda](docs/plans/sinoda.md).
+Der Assistent erkennt die Exilvarianten in drei Gastkulturen und trennt
+Sinodas Lehrplan von der früheren Ausbildung in Tuzak.
+
+Alpha.101 ergänzt die [Schule der Hellsicht zu Thorwal](docs/plans/thorwal.md).
+Der Assistent prüft beide Fremdsprachen gegen die Kultur und unterscheidet
+den regulären Unterricht von einzeln zu bestätigenden Lehrangeboten.
+
+Alpha.102 ergänzt die [Anatomische Akademie zu Vinsalt](docs/plans/vinsalt.md).
+Die Schule prüft die Aufnahme unabhängig von der weißen Reisekleidung.
+Der Assistent bietet den für beide Adelsvarianten erforderlichen
+Vorteil auch ohne Empfehlung der Schule an.
+
+Alpha.103 ergänzt die [Schule des Seienden Scheins zu Zorgan](docs/plans/zorgan.md).
+Der Assistent zeigt Singen +2 und Musizieren +3 als Alternativen.
+Die Ausbildung umfasst Unterricht in elfischer und schelmischer
+Repräsentation mit einer Einzelentscheidung für die Schelmenmaske.
+
+Alpha.104 ergänzt den [Kreis der Einfühlung](docs/plans/einfuehlung.md).
+Bei Adlerschwinge wählt die Spielerin eine Tierart. Für druidische
+und hexische Zusatzformeln gilt eine gemeinsame Obergrenze. Der
+Assistent berücksichtigt den Nachlass für Halbelfen in menschlicher
+Kultur und bietet den fehlenden Sprachpunkt für Kulturkunde an.
+
+Alpha.105 ergänzt die [Schülerin der Magistra Kiranya von Kutaki](docs/plans/kiranya.md).
+Die persönliche Ausbildung erlaubt den verbilligten Erwerb der
+Kugelbindung. Die Spielerin entscheidet selbst, ob sich die Schülerin
+ihrer Lehrmeisterin verpflichtet.
+
+Alpha.106 ergänzt den [Schüler der Sevastana Gevendar](docs/plans/sevastana.md).
+Der Assistent prüft die Stabbindung und die Eigenschaftsgrenzen für
+Apport. Glück und Glück im Spiel lassen sich einzeln wählen.
+
+Alpha.107 ergänzt den [Schüler des Rafim Bey](docs/plans/rafim.md).
+Die Aufnahmefrage gilt für beide Kulturen. Die Hauszauberwahl lässt
+die borbaradianische Repräsentation von Hartes Schmelze unverändert.
+
+Alpha.108 gibt die gemeinsame Ausbildung und beide Zweige der
+[Universität von Al’Anfa](docs/plans/alanfa.md) frei. Die 16 Figuren
+decken alle Startzauberwahlen, die drei Verpflichtungen, die Lernkosten
+für Mirham und beide Varianten des Besonderen Besitzes ab.
+
+Alpha.109 gibt das [Kampfseminar Andergast](docs/plans/andergast.md)
+frei. Die sechs Beispiele zeigen alle üblichen Kulturen und die
+Entscheidung über die Ersatzverbilligung bei Waldkundig. Kauf und
+Einsatz der Meisterparade sowie der Zugang zum Ecliptifactus sind geprüft.
+
+Alpha.110 gibt [Belhanka](docs/plans/belhanka.md) frei. Der reguläre
+Abschluss mit Telekinese und die Alternative mit Eigenschaften sind
+für Horasreich und Zyklopeninseln belegt. Die Schule verbindet die
+zusätzliche Sprache mit der Schrift und bietet das Stabritual Apport
+verbilligt an.
+
+Alpha.111 gibt [Bethana](docs/plans/bethana.md) frei. Der Assistent
+prüft den Zwölfgötterglauben und ordnet den Abschluss in die
+Gildengeschichte ein. Die Ausbildung bietet einen Rabatt auf
+Mercenario oder Unauer Schule. Neu berechnet werden auch die Folgen
+von Glasknochen, Kurzatmig und Lahm.
+
+Alpha.112 gibt [Brabak](docs/plans/brabak.md) frei. Der Assistent
+trennt die Wahren Namen aus den Zaubern, dem Ritual und dem Besonderen
+Besitz. Der Preis des weiterführenden Bannkreises hängt vom gewählten
+ersten Kreis ab. Bei Stein wandle lassen sich Konstruktionsthesen erfassen.
+
+55 von 725 Bestandsprofilen sind freigegeben, darunter 50 von 63 Magierprofilen.
+Als Nächstes folgen die beiden Ausbildungszweige in Donnerbach.
+Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
-sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha60 starten.bat`
-öffnet diesen Stand ausdrücklich; der normale Starter bleibt bei alpha.4.
+sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha112 starten.bat`
+öffnet den neuen Prüfstand. Der normale Starter bleibt bei alpha.4.
 Gladiatorenstil ergänzt jetzt die Ersatzverbilligung um eine ausdrückliche
 Wahl zwischen Raufen und Ringen für eine einzelne Stilkenntnis. Alpha.50 berechnet
 deren AT-/PA-Stilbonus bei erworbener, einsetzbarer Kenntnis. Alpha.51 ergänzt

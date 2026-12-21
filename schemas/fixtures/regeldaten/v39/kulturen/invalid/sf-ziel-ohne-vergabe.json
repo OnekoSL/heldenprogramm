@@ -1,0 +1,86 @@
+{
+  "schema_version": 12,
+  "katalogart": "kulturvariante",
+  "eintrag": {
+    "id": "neutrale-kulturvariante",
+    "anzeig_name": "Neutrale Kulturvariante",
+    "basis_id": "neutrale-kultur",
+    "gp_aufschlag": 0,
+    "voraussetzungen": [],
+    "konflikte": [],
+    "kombinationsstatus": "erlaubt",
+    "operationen": [
+      {
+        "operation": "sonderfertigkeit-ersetzen",
+        "ziel": {
+          "katalogart": "kultur",
+          "ursprung_id": "neutrale-kultur"
+        },
+        "id": "neues-gelaende",
+        "sonderfertigkeit": {
+          "status": "aufgeloest",
+          "katalogart": "sonderfertigkeit",
+          "id": "neutrale-sf"
+        },
+        "vergabe": "automatisch",
+        "variante": {
+          "art": "auswahl",
+          "optionen": ["alter-typ", "neuer-typ"]
+        },
+        "quelle": {
+          "quelle_id": "neutral",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ]
+        }
+      },
+      {
+        "operation": "sonderfertigkeit-entfernen",
+        "ziel": {
+          "katalogart": "kultur",
+          "ursprung_id": "neutrale-kultur",
+          "vergabe_id": "zweiter-slot"
+        },
+        "quelle": {
+          "quelle_id": "neutral",
+          "buchseiten": [
+            {
+              "von": 1,
+              "bis": 1
+            }
+          ],
+          "pdf_seiten": [
+            {
+              "von": 2,
+              "bis": 2
+            }
+          ]
+        }
+      }
+    ],
+    "quelle": {
+      "quelle_id": "neutral",
+      "buchseiten": [
+        {
+          "von": 1,
+          "bis": 1
+        }
+      ],
+      "pdf_seiten": [
+        {
+          "von": 2,
+          "bis": 2
+        }
+      ]
+    }
+  }
+}

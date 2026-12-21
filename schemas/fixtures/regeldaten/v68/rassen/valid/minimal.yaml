@@ -1,0 +1,35 @@
+schema_version: 8
+katalogart: rasse
+eintrag:
+  id: neutrale-rasse
+  anzeig_name: Neutrale Rasse
+  auswahlstatus: standard
+  kosten: { kostenart: gesamt, gp_angabe: 0, effektive_gp: 0 }
+  aussehen:
+    wuerfeltabellen: []
+    groesse:
+      konstante_cm: 160
+      wurf: { anzahl: 1, seiten: 6, bonus: 0 }
+      zusaetzliche_wuerfe: []
+      minimum_cm: 161
+      maximum_cm: 166
+    gewicht: { bezug: groesse-cm, offset_stein: -100, einheit: stein }
+  eigenschaftsmodifikatoren: {}
+  grundwertmodifikatoren: {}
+  automatische_vorteile: []
+  automatische_nachteile: []
+  empfohlene_vorteile: []
+  empfohlene_nachteile: []
+  ungeeignete_vorteile: []
+  ungeeignete_nachteile: []
+  uebliche_kulturen: []
+  moegliche_kulturen: []
+  talentmodifikatoren: {}
+  sonderfertigkeiten: []
+  verbilligte_sonderfertigkeiten: []
+  variantenwahlgruppen: []
+  besonderheiten: []
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

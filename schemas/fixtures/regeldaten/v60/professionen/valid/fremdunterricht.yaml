@@ -1,0 +1,69 @@
+schema_version: 58
+katalogart: profession
+eintrag:
+  id: neutrale-profession
+  anzeig_name: Neutrale Profession
+  auswahlstatus: standard
+  gp_angabe: { art: fest, wert: 0 }
+  paketrolle: eigenstaendig
+  kostenart: gesamt
+  voraussetzungen: []
+  zeitaufwendig: false
+  zeitaufwandsgrund: []
+  operationen: []
+  wahlgruppen: []
+  variantenwahlgruppen: []
+  kontextregeln: []
+  ausruestung: []
+  besonderer_besitz: []
+  magiepaket:
+    magiestatus: vollzauberer
+    asp_modifikation: null
+    repraesentation:
+      { status: aufgeloest, katalogart: repraesentation, id: gildenmagisch }
+    ritualkenntnis: null
+    merkmale: []
+    hauszauber: []
+    zauber:
+      - typ: wert
+        vergabe:
+          referenz:
+            { status: aufgeloest, katalogart: zauber, id: neutraler-zauber }
+          wert: { typ: ganzzahl, wert: 2 }
+    verbilligte_zauber: []
+    sonderfertigkeiten: []
+  historische_ausbildung:
+    regulaere_lehre:
+      tiergestalt:
+        zauber: { status: aufgeloest, katalogart: zauber, id: neutraler-zauber }
+        tierarten: [Fuchs, Rabe]
+      fremdunterricht:
+        - repraesentation:
+            { status: aufgeloest, katalogart: repraesentation, id: gast }
+          zauber: [{ status: aufgeloest, katalogart: zauber, id: gastformel }]
+          bedingung: Unterricht bestätigen
+      selbststudium:
+        [{ status: aufgeloest, katalogart: zauber, id: schriftformel }]
+      verpflichtungen: { status: aufgeloest, katalogart: merkmal, id: pflicht }
+      gegenueber: Schule
+      weitere_zauber: []
+      ausgeschlossen: []
+      bester_ruf: []
+    ab_bf: null
+    schliessung_bf: null
+    ereignis: Reguläre Lehre
+    hinweis: Neutrale Schule
+    uebliche_kulturen:
+      - { status: aufgeloest, katalogart: kulturvariante, id: neutrale-kultur }
+    lehrangebot:
+      repraesentation:
+        { status: aufgeloest, katalogart: repraesentation, id: gildenmagisch }
+      ab_verbreitung: 5
+      ausgeschlossen: []
+      gilde_ab_bf: null
+      gildenzauber: []
+      hinweis: Neutrales Angebot
+  quelle: &quelle
+    quelle_id: wdh3
+    buchseiten: [{ von: 1, bis: 1 }]
+    pdf_seiten: [{ von: 2, bis: 2 }]

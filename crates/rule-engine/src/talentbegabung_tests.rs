@@ -236,3 +236,153 @@ fn talentbegabung_verlangt_neuen_ursprung_und_passendes_talent() {
         );
     }
 }
+
+fn unfaehigkeit() -> (Regelpaket, Heldenentwurf) {
+    let (mut p, mut h) = vorbereitet();
+    p.manifest.schema_version = Schemaversion::V42;
+    let key = id("neutrales-merkmal");
+    p.referenzindex
+        .merkmal
+        .get_mut(&key)
+        .unwrap()
+        .ursprungs_schema_version = Some(Schemaversion::V42);
+    let Fertigkeitseintrag::Talent { gruppe, .. } = &p.kataloge.fertigkeit[&id("neutrales-talent")]
+    else {
+        panic!()
+    };
+    let m = p.kataloge.merkmal.get_mut(&key).unwrap();
+    m.art = Merkmalsart::Nachteil;
+    m.wirkungen = vec![Merkmalswirkung::Talentgruppenunfaehigkeit { gruppe: *gruppe }];
+    h.nachteile = Some(vec![h.vorteile.as_mut().unwrap().pop().unwrap()]);
+    (p, h)
+}
+
+#[test]
+fn gruppenunfaehigkeit_erhaelt_startwerte_und_sperrt_steigerungen() {
+    let (p, h) = unfaehigkeit();
+    let mut ohne = h.clone();
+    ohne.nachteile = Some(vec![]);
+    let normal = aus(&ohne, &p);
+    let mut mit = aus(&h, &p);
+    let hat =
+        |h: &Heldenentwurf, code: &str| h.pruefergebnisse.iter().any(|e| e.code.as_str() == code);
+    assert!(
+        hat(&mit, "UNFAEHIGKEIT_FREIGABE"),
+        "{:?}",
+        mit.pruefergebnisse
+    );
+    let anlass = mit
+        .pruefergebnisse
+        .iter()
+        .find(|e| e.code.as_str() == "UNFAEHIGKEIT_FREIGABE")
+        .unwrap();
+    let kontext =
+        freigabekontext(&mit, anlass).expect("Zustimmung zur freiwilligen Gruppenunfähigkeit");
+    assert!(kontext
+        .auswahl
+        .contains(&mit.nachteile.as_ref().unwrap()[0].katalog));
+    let mut automatisch = mit.clone();
+    automatisch.nachteile.as_mut().unwrap()[0].automatisch = true;
+    assert!(freigabekontext(&automatisch, anlass).is_none());
+    assert_eq!(talent(&normal).endwert, talent(&mit).endwert);
+    assert_eq!(talent(&mit).steigerungsspalte, Steigerungsspalte::C);
+    assert_eq!(talent(&mit), talent(&aus(&mit, &p)));
+    assert!(!hat(&mit, "UNFAEHIGKEIT_TALENTGRUPPE"));
+    let t = mit
+        .talente
+        .as_mut()
+        .unwrap()
+        .get_mut(&id("neutrales-talent"))
+        .unwrap();
+    t.steigerungen.push(Steigerung {
+        von: Some(t.endwert),
+        auf: t.endwert + 1,
+        ap_kosten: 0,
+        grund: Steigerungsgrund::Wertsteigerung,
+        quelle: quelle_fuer(TALENT_REGEL),
+    });
+    let neu = aus(&mit, &p);
+    assert!(hat(&neu, "UNFAEHIGKEIT_TALENTGRUPPE"));
+    mit.nachteile = Some(vec![]);
+    let weg = aus(&mit, &p);
+    assert_eq!(talent(&weg).steigerungsspalte, Steigerungsspalte::B);
+    assert!(!hat(&weg, "UNFAEHIGKEIT_TALENTGRUPPE"));
+}
+
+#[test]
+fn gruppenunfaehigkeit_erfordert_neuen_ursprung_und_eindeutige_gruppe() {
+    let (p, _) = unfaehigkeit();
+    let fehler = |p: &Regelpaket| {
+        pruefe_regeldaten(p)
+            .iter()
+            .any(|e| e.code.as_str() == "TALENTGRUPPENUNFAEHIGKEIT_UNGUELTIG")
+    };
+    assert!(!fehler(&p));
+    for n in 0..4 {
+        let mut p = p.clone();
+        let k = id("neutrales-merkmal");
+        let m = p.kataloge.merkmal.get_mut(&k).unwrap();
+        match n {
+            0 => p.manifest.schema_version = Schemaversion::V41,
+            1 => {
+                p.referenzindex
+                    .merkmal
+                    .get_mut(&k)
+                    .unwrap()
+                    .ursprungs_schema_version = Some(Schemaversion::V41)
+            }
+            2 => m.art = Merkmalsart::Vorteil,
+            _ => m.wirkungen.push(m.wirkungen[0].clone()),
+        }
+        assert!(fehler(&p));
+    }
+}
+
+#[test]
+fn paketwechsel_erhaelt_gekaufte_aktivierungen_und_meldet_verwaiste_steigerungen() {
+    let (mut p, mut h) = unfaehigkeit();
+    h.nachteile = Some(vec![]);
+    let key = id("neutrales-talent");
+    let Fertigkeitseintrag::Talent { aktivierung, .. } =
+        p.kataloge.fertigkeit.get_mut(&key).unwrap()
+    else {
+        panic!()
+    };
+    *aktivierung = Talentaktivierung::Spezial;
+    let start = aus(&h, &p);
+    assert!(talent(&start).aktiviert);
+    p.kataloge
+        .kultur
+        .get_mut(&id("neutrale-kultur"))
+        .unwrap()
+        .modifikationen
+        .pop();
+    let mut neu = Auswertung::neu(start.clone());
+    neu.bereinige_pakettalente(&p);
+    assert!(!neu.held.talente.unwrap().contains_key(&key));
+    for gekauft in [true, false] {
+        let mut h = start.clone();
+        let t = h.talente.as_mut().unwrap().get_mut(&key).unwrap();
+        t.steigerungen.push(Steigerung {
+            von: if gekauft { None } else { Some(t.endwert) },
+            auf: if gekauft { 0 } else { t.endwert + 1 },
+            ap_kosten: 0,
+            grund: if gekauft {
+                Steigerungsgrund::Aktivierung
+            } else {
+                Steigerungsgrund::Wertsteigerung
+            },
+            quelle: quelle_fuer(TALENT_REGEL),
+        });
+        let h = aus(&h, &p);
+        assert_eq!(talent(&h).aktiviert, gekauft);
+        assert_eq!(talent(&h).steigerungen.len(), 1);
+        assert_eq!(talent(&h).steigerungen[0].ap_kosten > 0, gekauft);
+        assert_eq!(
+            h.pruefergebnisse
+                .iter()
+                .any(|e| e.code.as_str() == "TALENT_AKTIVIERUNG_FEHLT"),
+            !gekauft
+        );
+    }
+}
