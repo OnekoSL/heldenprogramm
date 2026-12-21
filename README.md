@@ -30,6 +30,11 @@ dokumentiert; Quellen und interne Arbeitsdaten bleiben privat.
 
 ## Projektstatus
 
+Die nächste Testausgabe `v0.2.0-beta.1` ist in Vorbereitung. Für den
+Windows-Build ist `0.2.0-alpha.112` mit Schema 78 vorgesehen. Die
+[Release-Hinweise](docs/release-0.2.0-beta.1.md) beschreiben den Testumfang
+und den Umgang mit vorhandenen Helden.
+
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
 Regeldaten-Pipeline**, **M2 – Domänenkern**, **M3 – Heldenerstellung** und
 **M4 – Lokale Daten und Altimport** sowie **M5 – Private v0.1** sind
@@ -157,7 +162,7 @@ Der historische CORE-005-Referenzprüfstand verwendet den ausdrücklich gewählt
 Schreiner/Tischler und das separate Arbeitsregelpaket `0.2.0-alpha.9`.
 `Handwerker-Referenz starten.bat` startet diesen Prüfstand; der normale
 Entwicklungsstart und historische Paketbindungen bleiben davon getrennt.
-Die Testausgabe `0.1.1` bündelt den aktuellen Quellenstand `0.2.0-alpha.34`.
+Die Testausgabe `0.1.1` bündelt das damalige Regelpaket `0.2.0-alpha.34`.
 Haupt-/Hilfstalente, Waffenwahl, Ortskenntnis und Aufenthaltsbelege sind
 explizite Eingaben. Die noch offene allgemeine RKP-Abnahme wird dadurch
 nicht ersetzt. Einzelheiten stehen in [ADR 0033](docs/adr/0033-handwerker-referenzpfad-und-schema-v11.md).
@@ -223,7 +228,7 @@ Anwendung; [ADR 0036](docs/adr/0036-lokale-mcp-steuerung.md) beschreibt die Gren
 - Microsoft C++ Build Tools mit „Desktopentwicklung mit C++“
 - Node.js 24.22 LTS (siehe `.node-version`)
 - pnpm 11.19
-- Rust 1.93.1 für `x86_64-pc-windows-msvc`
+- Rust 1.94.1 für `x86_64-pc-windows-msvc`
 
 Node-, pnpm- und Rust-Versionen sind im Repository festgeschrieben. Eine
 Node-Version außerhalb von 24.22.x wird wegen `engine-strict` abgelehnt.
@@ -320,7 +325,7 @@ Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 | `pnpm rust:clippy`            | Clippy für alle Targets und Features      |
 | `pnpm test:rust`              | Rust-Unit-Tests                           |
 | `pnpm e2e:boundary:check`     | Ausschluss der E2E-Instrumentierung       |
-| `pnpm release:versions:check` | Einheitliche App-Version `0.1.1`          |
+| `pnpm release:versions:check` | Einheitliche App-Version `0.2.0-beta.1`   |
 | `pnpm release:boundary:check` | Datenfreier normaler Produktionsbuild     |
 
 ## Private Windows-Auslieferung

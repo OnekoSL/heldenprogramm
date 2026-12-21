@@ -35,12 +35,12 @@ Die vollständigen Builds, Fachprüfungen und Windows-Funktionen werden gegen
 denselben festgeschriebenen Code-Stand abgenommen. Entscheidungen und Grenzen
 stehen in [ADR 0048](docs/adr/0048-sichere-abhaengigkeiten.md).
 
-Für den autorisierten neuen Testerdownload wird App-Version `0.1.1` vorbereitet.
-Die Release-Konfiguration folgt dem unveränderten Regelquellenstand
-`0.2.0-alpha.34` / Schema 23. Versions-, Paket- und Ressourcenprüfungen müssen
-vor dem neuen Build bestehen; die Veröffentlichung folgt erst nach Gesamtcheck,
-privater Abnahme und Artefaktprüfung. `v0.1.0` bleibt unverändert. Umfang und
-Veröffentlichungsgrenzen stehen in [ADR 0049](docs/adr/0049-testversion-0-1-1.md).
+Die Testausgabe `v0.1.1` mit Alpha.34 ist in [ADR 0049](docs/adr/0049-testversion-0-1-1.md)
+dokumentiert. Die nächste [Windows-Beta](docs/release-0.2.0-beta.1.md)
+verwendet Alpha.112 mit Schema 78. Vor der Veröffentlichung sind der gemeinsame
+Windows-Check, die private Abnahme und der Vergleich von Installer, ZIP,
+Herkunftsmanifest und Prüfsummen erforderlich. Die Node-Typen bleiben passend
+zur Laufzeit auf 24.x. Eine Umstellung auf Node 26 ist separat zu prüfen.
 
 CI-Betrieb ab 2026-11-15: Die Windows-Jobs verwenden getrennte lokale Runner
 und persistente Build-Caches; die Linux-Jobs bleiben bei GitHub.

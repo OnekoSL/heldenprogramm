@@ -123,7 +123,11 @@ pub fn seitenbild(bytes: &[u8], nummer: u32, breite: u32) -> Result<Vec<u8>, Feh
     }
     let reader =
         DataReader::CreateDataReader(&s.GetInputStreamAt(0).map_err(error)?).map_err(error)?;
-    reader.LoadAsync(len).map_err(error)?.join().map_err(error)?;
+    reader
+        .LoadAsync(len)
+        .map_err(error)?
+        .join()
+        .map_err(error)?;
     let mut data = vec![0; len as usize];
     reader.ReadBytes(&mut data).map_err(error)?;
     Ok(data)
