@@ -1,7 +1,54 @@
 import type {
   WizardAenderungDto,
   WizardFormularDto,
+  WizardPaketentscheidungDto,
+  WizardPaketformularDto,
+  WizardPaketwahlgruppeDto,
 } from "@heldenprogramm/contracts";
+
+export function festePunkteJeOption(gruppe: WizardPaketwahlgruppeDto) {
+  const { punktebudget, maximum, maximum_pro_option } = gruppe;
+  if (punktebudget === null) return null;
+  if (maximum === 1 && (maximum_pro_option ?? punktebudget) >= punktebudget)
+    return punktebudget;
+  // Nur bei vollständig ausgeschöpften Obergrenzen ist auch eine
+  // Mehrfachwahl eindeutig.
+  return maximum_pro_option !== null &&
+    maximum * maximum_pro_option === punktebudget
+    ? maximum_pro_option
+    : null;
+}
+
+export function mitFestenPunkten(
+  wahl: WizardPaketentscheidungDto,
+  punkte: number | null,
+): WizardPaketentscheidungDto {
+  if (punkte === null) return wahl;
+  return {
+    ...wahl,
+    punkteverteilung: Object.fromEntries(
+      wahl.gewaehlt.map(({ id }) => [id, punkte]),
+    ),
+  };
+}
+
+function paketentwurf(formular: WizardPaketformularDto) {
+  const auswahl = formular.aktuelle_auswahl;
+  return {
+    ...auswahl,
+    paketwahlen: auswahl.paketwahlen.map((wahl) => {
+      const gruppe = formular.wahlgruppen.find(
+        (g) =>
+          g.id === wahl.wahlgruppen_id &&
+          g.ursprung.id === wahl.ursprung.id &&
+          g.ursprung.katalogart === wahl.ursprung.katalogart,
+      );
+      return gruppe
+        ? mitFestenPunkten(wahl, festePunkteJeOption(gruppe))
+        : wahl;
+    }),
+  };
+}
 
 export function istPaketauswahl(
   entwurf: WizardAenderungDto | null,
@@ -25,13 +72,13 @@ export function erstelleFormularentwurf(
       if (formular.formular.historische_ausbildung?.zeit) {
         return {
           schritt: "professionszeit",
-          auswahl: formular.formular.aktuelle_auswahl,
+          auswahl: paketentwurf(formular.formular),
           zeit: formular.formular.historische_ausbildung.zeit,
         };
       }
       return {
         schritt: "paketauswahl",
-        auswahl: formular.formular.aktuelle_auswahl,
+        auswahl: paketentwurf(formular.formular),
       };
     case "konzept":
       return {

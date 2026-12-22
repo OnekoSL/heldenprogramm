@@ -7,7 +7,7 @@ import {
 import { callDesktop } from "./connection.mjs";
 
 const server = new Server(
-  { name: "heldenprogramm", version: "0.2.0-beta.1" },
+  { name: "heldenprogramm", version: "0.2.0-beta.2" },
   {
     capabilities: { tools: {} },
     instructions:

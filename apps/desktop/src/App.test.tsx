@@ -1303,9 +1303,13 @@ describe("App", () => {
       formular: {
         ...f,
         aktuelle_auswahl: { ...f.aktuelle_auswahl, eintrag: schluessel },
-        wuerfe: ["augenfarbe", "haarfarbe", "groesse"].map((id) => ({
+        wuerfe: Object.entries({
+          augenfarbe: "Augenfarbe",
+          haarfarbe: "Haarfarbe",
+          groesse: "Größe",
+        }).map(([id, titel]) => ({
           id,
-          titel: id,
+          titel,
           anzahl: id === "groesse" ? 2 : 1,
           seiten: 20,
           bonus: 0,
@@ -1384,12 +1388,12 @@ describe("App", () => {
       });
     });
     expect(
-      screen.getByRole("status", { name: "Ergebnis augenfarbe" }),
+      screen.getByRole("status", { name: "Ergebnis Augenfarbe" }),
     ).toHaveTextContent("Ergebnis: Prüfgrün");
     const haarfarbe = screen.getByRole("status", {
-      name: "Ergebnis haarfarbe",
+      name: "Ergebnis Haarfarbe",
     });
-    const groesse = screen.getByRole("status", { name: "Ergebnis groesse" });
+    const groesse = screen.getByRole("status", { name: "Ergebnis Größe" });
     expect(haarfarbe).toHaveTextContent("Ergebnis: Prüfrot");
     expect(groesse).toHaveTextContent("Ergebnis: 179 cm");
 
@@ -1416,7 +1420,7 @@ describe("App", () => {
       });
     try {
       fireEvent.click(
-        within(screen.getByRole("group", { name: "haarfarbe" })).getByRole(
+        within(screen.getByRole("group", { name: "Haarfarbe" })).getByRole(
           "button",
           { name: "Würfeln" },
         ),
@@ -1458,6 +1462,8 @@ describe("App", () => {
     expect(
       screen.getAllByText("Eine Kultur muss gewählt werden."),
     ).not.toHaveLength(0);
+    expect(screen.getAllByText("Auswahl offen")).toHaveLength(2);
+    expect(screen.queryByText("Fehler")).not.toBeInTheDocument();
   });
 
   it("zeigt Einrichtungsfehler und versucht die Initialisierung erneut", async () => {
@@ -2390,6 +2396,108 @@ describe("App", () => {
         "aktualisiere_wizard",
         "erstelle_neuen_heldenentwurf",
       ]),
+    );
+  });
+
+  it("setzt erst den gewählten Namen ein und übergibt die vollständige bearbeitete Biografie", async () => {
+    const stand = snapshot();
+    const biografie = {
+      name: "Mein bisheriger Name",
+      aussehen: "Sommersprossen",
+      hintergrund: "Vom Hafen",
+      motivation: "Eine eigene Werft",
+    };
+    stand.schritte[10].status = "abgeschlossen";
+    stand.schritte[10].formular = { typ: "persoenlichkeit", ...biografie };
+    stand.heldenentwurf.geschlecht = "weiblich";
+    stand.heldenentwurf.auswahlen = {
+      kultur: {
+        status: "aufgeloest",
+        katalogart: "kultur",
+        id: "thorwal",
+        anzeig_name: "Thorwal",
+        katalogversion: "1",
+        quelle: QUELLE,
+      },
+      rasse: {
+        status: "aufgeloest",
+        katalogart: "rasse",
+        id: "mittellaender",
+        anzeig_name: "Mittelländer",
+        katalogversion: "1",
+        quelle: QUELLE,
+      },
+      rassenvarianten: [],
+      kulturvarianten: [],
+      profession: null,
+      professionsvarianten: [],
+      weitere_professionen: [],
+      paketwahlen: [],
+    };
+    configureReady(stand);
+    renderApp();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Persönlichkeit/ }),
+    );
+    const name = await screen.findByRole("textbox", { name: "Name" });
+    const oeffnen = screen.getByRole("button", { name: "Namensgenerator" });
+    const anwenden = screen.getByRole("button", { name: "Übernehmen" });
+    fireEvent.click(oeffnen);
+    const gruppe = screen.getByRole("group", { name: "Namen einsetzen" });
+    const vorschlaege = () => within(gruppe).getAllByRole("button");
+    const erste = vorschlaege().map((button) => button.textContent!);
+    expect(erste).toHaveLength(4);
+    expect(erste.every((text) => text.endsWith("dottir"))).toBe(true);
+    expect(screen.getByLabelText("Namensstil")).toHaveValue("Thorwal");
+    expect(screen.getByLabelText("Vornamen")).toHaveValue("weiblich");
+    fireEvent.click(screen.getByLabelText("Nur Vorname"));
+    expect(vorschlaege().map((b) => b.textContent)).toEqual(
+      erste.map((text) => text.split(" ")[0]),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Neu würfeln" }));
+    for (const button of vorschlaege()) {
+      expect(
+        erste.some((text) => text.startsWith(button.textContent! + " ")),
+      ).toBe(false);
+    }
+    fireEvent.keyDown(gruppe, { key: "Escape" });
+    expect(oeffnen).toHaveAttribute("aria-expanded", "false");
+    expect(name).toHaveValue(biografie.name);
+    expect(anwenden).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Hintergrund"), {
+      target: { value: "Auf See" },
+    });
+    fireEvent.click(oeffnen);
+    fireEvent.click(screen.getByLabelText("Nur Vorname"));
+    fireEvent.change(screen.getByLabelText("Namensstil"), {
+      target: { value: "Zwerge" },
+    });
+    fireEvent.change(screen.getByLabelText("Vornamen"), {
+      target: { value: "maennlich" },
+    });
+    const vorschlag = vorschlaege()[0].textContent!;
+    expect(vorschlag).toContain(" Sohn des ");
+    expect(name).toHaveValue(biografie.name);
+    fireEvent.click(vorschlaege()[0]);
+    expect(name).toHaveFocus();
+    expect(name).toHaveValue(vorschlag);
+    expect(invokeMock).not.toHaveBeenCalledWith(
+      "aktualisiere_wizard",
+      expect.anything(),
+    );
+    const angepasst = vorschlag + " aus dem Norden";
+    fireEvent.change(name, { target: { value: angepasst } });
+    fireEvent.click(anwenden);
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("aktualisiere_wizard", {
+        basisrevision: null,
+        aenderung: {
+          schritt: "persoenlichkeit",
+          ...biografie,
+          name: angepasst,
+          hintergrund: "Auf See",
+        },
+      }),
     );
   });
 

@@ -442,7 +442,7 @@ pub fn erstelle_neuen_heldenentwurf(
     antwort
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn oeffne_heldendatei(
     app: tauri::AppHandle,
     sitzung: tauri::State<'_, WizardSitzung>,
@@ -453,7 +453,7 @@ pub fn oeffne_heldendatei(
     sitzung.oeffnen(&legacy, PathBuf::from(pfad), Dateiquelle::Hauptdatei)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn oeffne_heldendatei_sicherung(
     app: tauri::AppHandle,
     sitzung: tauri::State<'_, WizardSitzung>,
@@ -653,6 +653,11 @@ fn zustand_aus_gebundener_datei(
                 .collect::<Vec<_>>();
             kandidaten.sort();
             for kandidat in kandidaten {
+                if paketwechsel::lese_manifest(&kandidat)
+                    .is_none_or(|m| gelesen.geladen.dokument.pruefe_regelpaket(&m).is_err())
+                {
+                    continue;
+                }
                 if let Ok(paket) = lade_paket(Some(&kandidat)) {
                     if gelesen
                         .geladen

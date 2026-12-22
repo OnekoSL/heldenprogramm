@@ -6,11 +6,11 @@ plattformunabhängig.
 
 ## Öffentliche Test-Beta für Windows x64
 
-**[Heldenprogramm v0.2.0-beta.1 auf GitHub](https://github.com/OnekoSL/heldenprogramm/releases/tag/v0.2.0-beta.1)**
+**[Heldenprogramm v0.2.0-beta.2 auf GitHub](https://github.com/OnekoSL/heldenprogramm/releases/tag/v0.2.0-beta.2)**
 
-- [Windows-Installer](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.1/Heldenprogramm_0.2.0-beta.1_x64-setup.exe) für die Offline-Installation ohne Administratorrechte
-- [Portables ZIP](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.1/Heldenprogramm-v0.2.0-beta.1-windows-x64-portable.zip) vollständig entpacken und `Heldenprogramm starten.bat` öffnen
-- [SHA-256-Prüfsummen](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.1/SHA256SUMS.txt) vor dem Start vergleichen. Beide Ausgaben sind unsigniert.
+- [Windows-Installer](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.2/Heldenprogramm_0.2.0-beta.2_x64-setup.exe) für die Offline-Installation ohne Administratorrechte
+- [Portables ZIP](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.2/Heldenprogramm-v0.2.0-beta.2-windows-x64-portable.zip) vollständig entpacken und `Heldenprogramm starten.bat` öffnen
+- [SHA-256-Prüfsummen](https://github.com/OnekoSL/heldenprogramm/releases/download/v0.2.0-beta.2/SHA256SUMS.txt) vor dem Start vergleichen. Beide Ausgaben sind unsigniert.
 
 Beide Ausgaben enthalten das Regelpaket `0.2.0-alpha.112` mit Schema 78.
 Ein Zugriff auf das private Regelwerk-Repository ist nicht erforderlich.
@@ -30,10 +30,10 @@ von v0.1.1. Regelquellen und interne Arbeitsdaten bleiben privat.
 
 ## Projektstatus
 
-In der öffentlichen Test-Beta `v0.2.0-beta.1` sind 55 von 725 Bestandsprofilen
+In der öffentlichen Test-Beta `v0.2.0-beta.2` sind 55 von 725 Bestandsprofilen
 fachlich freigegeben, darunter 50 von 63 Magierprofilen. Weitere Profile sind
 auswählbar und können Lücken enthalten. Die
-[Release-Hinweise](docs/release-0.2.0-beta.1.md) beschreiben die Neuerungen
+[Release-Hinweise](docs/release-0.2.0-beta.2.md) beschreiben die Neuerungen
 und enthalten konkrete Testvorschläge.
 
 Die Meilensteine **M0 – Projektfundament**, **M1 – Verträge und
@@ -56,7 +56,7 @@ Der aktuelle Prüfstand steht in [TODO.md](TODO.md).
 und privatem Regelpaketbau. Dazu im Verzeichnis `regelwerk` den Befehl
 `node scripts/build-rkp-abgleich.mjs` ausführen. Die früheren Stände bleiben
 über die Schalter `--alpha61` bis `--alpha111` verfügbar. Der normale
-Starter bleibt bei Alpha.4.
+Starter wählt die höchste lokal verfügbare Paketversion, sofern kein Paketpfad vorgegeben ist.
 Alpha.49 ergänzt **Gladiatorenstil mit ausdrücklicher Wahl zwischen Raufen
 und Ringen** als weitere passende Ersatzverbilligung. Die Talentfestlegung
 gehört zu einer einzelnen Stilkenntnis; Auswahl und Erwerb bleiben getrennt.
@@ -284,15 +284,18 @@ Die datenfreie Release-EXE entsteht unter `target/release/heldenprogramm.exe`.
 Sie enthält kein privates Regelpaket und startet ohne konfigurierte
 Umgebungsvariable im eingeschränkten Altbestandsmodus.
 
-Unter Windows übernimmt `Heldenprogramm starten.bat` die Konfiguration. Eine
-bereits gesetzte Variable bleibt erhalten; andernfalls verwendet die BAT das
-bisherige Standardpaket `0.2.0-alpha.4` im benachbarten Regelwerk-Repository.
+Unter Windows verwendet `Heldenprogramm starten.bat` vorrangig den Pfad aus
+`HELDENPROGRAMM_RULEPACK`. Ohne Vorgabe wählt der Starter bei jedem Start aus
+`../regelwerk/generated` das Paket `dsa-4.1-wdh3-<Version>.rulepack.json` mit der
+höchsten Versionsnummer. Bei gleicher Haupt-, Neben- und Patchversion gilt
+Alpha vor Beta vor RC vor der finalen Version, jeweils numerisch aufsteigend.
+Das Änderungsdatum spielt keine Rolle.
 `RKP-Alpha112 starten.bat` wählt ausdrücklich `0.2.0-alpha.112`.
 `RKP-Alpha48 starten.bat` bleibt für den historischen Konsolidierungsstand erhalten.
 Fehlt die EXE, nennt der normale Starter den Buildbefehl und beendet sich;
 fehlt sein Regelpaket, startet er den eingeschränkten Altbestandsmodus.
-Der reguläre private Paketbau erzeugt weiterhin alpha.60. Ein vorhandenes alpha.4-Paket
-bleibt für den normalen Starter erhalten. Die Anwendung selbst lehnt relative
+Das Standardpaket entsteht im Regelwerk-Repository mit
+`node scripts/build-rkp-abgleich.mjs`. Die Anwendung selbst lehnt relative
 Pfade, Dateien über 64 MiB, ungültiges JSON, abweichende Prüfsummen und
 inkonsistente Regeldaten mit einer deutschen Einrichtungsmeldung ab.
 
@@ -324,7 +327,7 @@ Desktop-Build. Für eine gezielte Fehlersuche stehen die Einzelgates bereit:
 | `pnpm rust:clippy`            | Clippy für alle Targets und Features      |
 | `pnpm test:rust`              | Rust-Unit-Tests                           |
 | `pnpm e2e:boundary:check`     | Ausschluss der E2E-Instrumentierung       |
-| `pnpm release:versions:check` | Einheitliche App-Version `0.2.0-beta.1`   |
+| `pnpm release:versions:check` | Einheitliche App-Version `0.2.0-beta.2`   |
 | `pnpm release:boundary:check` | Datenfreier normaler Produktionsbuild     |
 
 ## Private Windows-Auslieferung
@@ -553,6 +556,14 @@ Transaktion aus und navigiert danach. Beim Verlassen offener Eingaben kann der
 Entwurf übernommen, verworfen oder weiter bearbeitet werden. Aussehens- und
 Alterswürfe lassen sich einzeln eingeben oder lokal mit WebCrypto erzeugen; die
 Regel-Engine selbst bleibt zufallsfrei.
+
+Im Schritt „Persönlichkeit“ bietet der **Namensgenerator** vier frei erfundene
+Vorschläge zur Auswahl. Der Generator wählt den Stil zuerst nach der Kultur,
+dann nach der Herkunft. Ohne Zuordnung startet er mit dem Mittelreich.
+Namensstil und Vornamen lassen sich unabhängig vom Helden ändern. „Nur Vorname“
+kürzt die aktuellen Vorschläge, „Neu würfeln“ erzeugt vier weitere. Erst ein
+Klick auf einen Namen setzt ihn in den bearbeitbaren Entwurf ein. Der Generator
+arbeitet offline und gibt keine verbindlichen Namensregeln vor.
 
 UI-002 begrenzt die Auswahl bewusst auf den Referenzpfad Mittelländer,
 Mittelländische Städte und Handwerker/Handwerkerin. Weitere Erstellungswege,

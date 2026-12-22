@@ -36,8 +36,9 @@ denselben festgeschriebenen Code-Stand abgenommen. Entscheidungen und Grenzen
 stehen in [ADR 0048](docs/adr/0048-sichere-abhaengigkeiten.md).
 
 Die Testausgabe `v0.1.1` mit Alpha.34 ist in [ADR 0049](docs/adr/0049-testversion-0-1-1.md)
-dokumentiert. Die nächste [Windows-Beta](docs/release-0.2.0-beta.1.md)
-verwendet Alpha.112 mit Schema 78. Vor der Veröffentlichung sind der gemeinsame
+dokumentiert. [Beta 2](docs/release-0.2.0-beta.2.md) bündelt UI-007 bis UI-010
+und verwendet wie [Beta 1](docs/release-0.2.0-beta.1.md) Alpha.112 mit Schema 78.
+Vor der Veröffentlichung sind der gemeinsame
 Windows-Check, die private Abnahme und der Vergleich von Installer, ZIP,
 Herkunftsmanifest und Prüfsummen erforderlich. Die Node-Typen bleiben passend
 zur Laufzeit auf 24.x. Eine Umstellung auf Node 26 ist separat zu prüfen.
@@ -145,6 +146,30 @@ Am 2026-11-06 umgesetzt und geprüft.
   erhaltenen Fokus. Alle 43 Oberflächentests sowie der vollständige `pnpm check`
   einschließlich Windows-Build bestehen. Die aktuelle EXE liegt unter
   `target/release/heldenprogramm.exe`.
+
+## Lesbarkeit und feste Punkte (`UI-007`)
+
+| ID       | Status | Prio | Meilenstein      | Repository | Abhängigkeiten | Aufgabe und Akzeptanzkriterium                                                                                                                                                                                                             |
+| -------- | ------ | ---: | ---------------- | ---------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `UI-007` | `done` |   P1 | M3-Nachbesserung | Code       | `UI-002`       | Hauptaktion in beiden Farbschemata lesbar machen, Überschriften korrigieren und offene Pflichtwahlen verständlich kennzeichnen. Feste Punkte bei Auswahl, Wechsel und Abwahl automatisch zuordnen. Freie Verteilungen bleiben bearbeitbar. |
+
+## Enthaltene Ortskenntnis (`UI-008`)
+
+| ID       | Status | Prio | Meilenstein      | Repository | Abhängigkeiten | Aufgabe und Akzeptanzkriterium                                                                                                                                                |
+| -------- | ------ | ---: | ---------------- | ---------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UI-008` | `done` |   P1 | M3-Nachbesserung | Code       | `UI-002`       | Automatisch enthaltene Ortskenntnis nach Benennung oder Wahl des Orts ohne Aufenthalts- oder Reisebeleg nutzbar machen. Beim eigenen Erwerb bleibt der Nachweis erforderlich. |
+
+## Paketwechsel und Standardstart (`UI-009`)
+
+| ID       | Status | Prio | Meilenstein      | Repository | Abhängigkeiten | Aufgabe und Akzeptanzkriterium                                                                                                                                                                                                                                      |
+| -------- | ------ | ---: | ---------------- | ---------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UI-009` | `done` |   P1 | M3-Nachbesserung | Code       | `UI-002`       | Paketversionen im Hintergrund aus Manifesten auflisten und große Listen durchsuchbar machen. Vorschau, Übernahme und Dateiöffnung prüfen das gewählte Paket vollständig. Der Standardstarter lädt die höchste lokale Paketversion, sofern kein Pfad vorgegeben ist. |
+
+## Namensvorschläge für die Biografie (`UI-010`)
+
+| ID       | Status | Prio | Meilenstein      | Repository | Abhängigkeiten | Aufgabe und Akzeptanzkriterium                                                                                                                                                           |
+| -------- | ------ | ---: | ---------------- | ---------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UI-010` | `done` |   P2 | M3-Nachbesserung | Code       | `UI-002`       | Im Schritt Persönlichkeit vier Namen offline vorschlagen. Stil und Vornamen passend zum Entwurf vorbelegen und frei ändern lassen. Erst die Wahl eines Vorschlags ändert das Namensfeld. |
 
 ## Fehlerkorrektur: Programm schließen (`UI-005`)
 
@@ -269,7 +294,7 @@ Der [RKP-Plan](docs/plans/freie-rkp-auswahl.md) führt seit dem 20. Dezember
 2026 Alpha.112 als Prüfstand. `RKP-Alpha112 starten.bat` öffnet ihn nach dem
 Programmbau und `node scripts/build-rkp-abgleich.mjs` im privaten Regelwerk.
 Die bisherigen Starter für Alpha.60 bis Alpha.111 bleiben verfügbar. Der
-normale Start verwendet weiterhin alpha.4, sofern kein anderes Paket über
+normale Start verwendet die höchste lokale Paketversion, sofern kein anderes Paket über
 `HELDENPROGRAMM_RULEPACK` festgelegt ist.
 
 Für den Standardmagier, 44 direkte Ausbildungen und 18 weitere Zweige werden

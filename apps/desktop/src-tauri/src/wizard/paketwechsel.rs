@@ -3,7 +3,9 @@ use heldenprogramm_contracts::{
     RegelpaketdifferenzDto, RegelpaketoptionDto, Regelpaketreferenz, RegelpaketwechselDto,
 };
 use heldenprogramm_hero_storage::speichere_neue_heldendatei_atomar;
+use heldenprogramm_rule_data::Regelpaketmanifest;
 use heldenprogramm_rule_engine::berechne_regelpaketwechsel;
+use std::io::{Read, Seek, SeekFrom};
 
 fn sitzungsfehler() -> HeldendateiaktionsfehlerDto {
     dateiaktionsfehler(
@@ -47,48 +49,98 @@ fn paketpfad(alt: &Sitzungszustand, name: &str) -> Result<PathBuf, Heldendateiak
         })
 }
 
-#[tauri::command]
+// Nur zur Vorauswahl. Vor Vorschau, Übernahme und Öffnen prüft lade_paket
+// weiterhin die vollständige Datei einschließlich der Prüfsumme.
+pub(super) fn lese_manifest(pfad: &Path) -> Option<Regelpaketmanifest> {
+    #[derive(serde::Deserialize)]
+    struct Paketkopf {
+        manifest: Regelpaketmanifest,
+    }
+
+    let mut datei = fs::File::open(pfad).ok()?;
+    let meta = datei.metadata().ok()?;
+    if !meta.is_file() || meta.len() > MAX_RULEPACK_BYTES {
+        return None;
+    }
+    // Beim lokalen Paketbau steht das Manifest zwischen den großen Katalogen
+    // und dem Referenzindex. Das Dateiende reicht im Normalfall aus.
+    const ENDE: u64 = 2 * 1024 * 1024;
+    if meta.len() > ENDE {
+        datei.seek(SeekFrom::Start(meta.len() - ENDE)).ok()?;
+        let mut ende = vec![0; ENDE as usize];
+        datei.read_exact(&mut ende).ok()?;
+        if let Some((_, rest)) = String::from_utf8_lossy(&ende).split_once("\n  \"manifest\": ") {
+            if let Some(Ok(manifest)) = serde_json::Deserializer::from_str(rest)
+                .into_iter::<Regelpaketmanifest>()
+                .next()
+            {
+                return Some(manifest);
+            }
+        }
+        datei.rewind().ok()?;
+    }
+    // Andere Reihenfolgen, kompakte Dateien und größere Referenzindizes.
+    let mut bytes = Vec::with_capacity(meta.len() as usize);
+    datei
+        .take(MAX_RULEPACK_BYTES)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    serde_json::from_slice::<Paketkopf>(&bytes)
+        .ok()
+        .map(|kopf| kopf.manifest)
+}
+
+#[tauri::command(async)]
 pub fn regelpaketoptionen(
     sitzung: tauri::State<'_, WizardSitzung>,
+    fortschritt: tauri::ipc::Channel<(usize, usize)>,
 ) -> Result<Vec<RegelpaketoptionDto>, HeldendateiaktionsfehlerDto> {
-    let guard = sitzung.zustand.lock().expect("Wizard-Sitzung vergiftet");
-    optionen(guard.as_ref().ok_or_else(sitzungsfehler)?)
+    optionen(&sitzung, |stand| {
+        let _ = fortschritt.send(stand);
+    })
 }
 
 fn optionen(
-    alt: &Sitzungszustand,
+    sitzung: &WizardSitzung,
+    mut fortschritt: impl FnMut((usize, usize)),
 ) -> Result<Vec<RegelpaketoptionDto>, HeldendateiaktionsfehlerDto> {
-    let dir = alt.paketverzeichnis.as_ref().ok_or_else(sitzungsfehler)?;
-    let mut ergebnis = Vec::new();
-    for eintrag in fs::read_dir(dir).map_err(|e| {
+    let (dir, aktiv) = {
+        let guard = sitzung.zustand.lock().expect("Wizard-Sitzung vergiftet");
+        let alt = guard.as_ref().ok_or_else(sitzungsfehler)?;
+        (
+            alt.paketverzeichnis.clone().ok_or_else(sitzungsfehler)?,
+            alt.paket.manifest.clone(),
+        )
+    };
+    let lesefehler = |e: std::io::Error| {
         dateiaktionsfehler(
             Heldendateiaktionsfehlercode::DateiNichtLesbar,
             e.to_string(),
-            Some(dir),
+            Some(&dir),
         )
-    })? {
-        let eintrag = eintrag.map_err(|e| {
-            dateiaktionsfehler(
-                Heldendateiaktionsfehlercode::DateiNichtLesbar,
-                e.to_string(),
-                Some(dir),
-            )
-        })?;
-        let dateiname = eintrag.file_name().to_string_lossy().into_owned();
-        if !dateiname.ends_with(".rulepack.json") {
-            continue;
+    };
+    let mut dateien = Vec::new();
+    for eintrag in fs::read_dir(&dir).map_err(lesefehler)? {
+        let eintrag = eintrag.map_err(lesefehler)?;
+        if eintrag
+            .file_name()
+            .to_string_lossy()
+            .ends_with(".rulepack.json")
+        {
+            dateien.push(eintrag);
         }
-        // Defekte Dateien sind keine wählbaren Pakete. Beim Übernehmen werden
-        // Datei und Fingerabdruck erneut geprüft.
-        let Ok(paket) = lade_paket(Some(&eintrag.path())) else {
+    }
+    let anzahl = dateien.len();
+    let mut ergebnis = Vec::new();
+    for (index, eintrag) in dateien.into_iter().enumerate() {
+        fortschritt((index + 1, anzahl));
+        let Some(manifest) = lese_manifest(&eintrag.path()) else {
             continue;
         };
-        if paket.manifest.regelversion == alt.paket.manifest.regelversion
-            && paket.manifest.pruefsumme != alt.paket.manifest.pruefsumme
-        {
+        if manifest.regelversion == aktiv.regelversion && manifest.pruefsumme != aktiv.pruefsumme {
             ergebnis.push(RegelpaketoptionDto {
-                dateiname,
-                referenz: Regelpaketreferenz::aus_manifest(&paket.manifest),
+                dateiname: eintrag.file_name().to_string_lossy().into_owned(),
+                referenz: Regelpaketreferenz::aus_manifest(&manifest),
             });
         }
     }
@@ -111,6 +163,7 @@ fn vorbereiten(
         )
     })?;
     if ziel.referenz != Regelpaketreferenz::aus_manifest(&paket.manifest)
+        || paket.manifest.regelversion != alt.paket.manifest.regelversion
         || paket.manifest.pruefsumme == alt.paket.manifest.pruefsumme
     {
         return Err(dateiaktionsfehler(Heldendateiaktionsfehlercode::RegelpaketAbweichend,
@@ -221,7 +274,7 @@ fn lesbarer_wert(wert: &serde_json::Value, tiefe: usize) -> String {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn vorschau_regelpaketwechsel(
     sitzung: tauri::State<'_, WizardSitzung>,
     ziel: RegelpaketoptionDto,
@@ -236,7 +289,7 @@ pub fn vorschau_regelpaketwechsel(
     .map(|(_, v)| v)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn uebernehme_regelpaketwechsel(
     app: tauri::AppHandle,
     sitzung: tauri::State<'_, WizardSitzung>,
@@ -356,10 +409,48 @@ mod tests {
             matches!(antwort, WizardAenderungsantwortDto::Bereit { .. }),
             "{antwort:?}"
         );
-        let ziel = optionen(sitzung.zustand.lock().unwrap().as_ref().unwrap())
-            .unwrap()
-            .remove(0);
+        let ziel = optionen(&sitzung, |_| {}).unwrap().remove(0);
         (temp, sitzung, ziel)
+    }
+
+    #[test]
+    fn paketliste_liest_manifest_ohne_kataloge_zu_laden_und_prueft_die_auswahl() {
+        let (temp, sitzung, ziel) = vorbereitet();
+        let pfad = temp.path().join(&ziel.dateiname);
+        let mut paket: serde_json::Value =
+            serde_json::from_slice(&fs::read(&pfad).unwrap()).unwrap();
+        // Geänderter Inhalt mit unverändertem Manifest darf nie übernommen werden.
+        paket["kataloge"]["rasse"]["mittellaender"]["anzeig_name"] =
+            serde_json::json!("X".repeat(2 * 1024 * 1024));
+        fs::write(&pfad, serde_json::to_vec_pretty(&paket).unwrap()).unwrap();
+        fs::write(temp.path().join("defekt.rulepack.json"), b"kein JSON").unwrap();
+        fs::write(
+            temp.path().join("falsch.json"),
+            serde_json::to_vec(&paket).unwrap(),
+        )
+        .unwrap();
+        let mut stand = Vec::new();
+        let liste = optionen(&sitzung, |s| {
+            assert!(sitzung.zustand.try_lock().is_ok());
+            stand.push(s);
+        })
+        .unwrap();
+        assert_eq!(stand, [(1, 3), (2, 3), (3, 3)]);
+        assert_eq!(liste.as_slice(), std::slice::from_ref(&ziel));
+        let alt = sitzung.zustand.lock().unwrap().as_ref().unwrap().clone();
+        assert!(vorbereiten(&alt, &ziel, &alt.revision.to_string()).is_err());
+        assert_eq!(
+            sitzung.zustand.lock().unwrap().as_ref().unwrap().snapshot,
+            alt.snapshot
+        );
+
+        fs::write(&pfad, serde_json::to_vec(&paket).unwrap()).unwrap();
+        assert_eq!(optionen(&sitzung, |_| {}).unwrap(), [ziel]);
+        fs::File::create(&pfad)
+            .unwrap()
+            .set_len(MAX_RULEPACK_BYTES + 1)
+            .unwrap();
+        assert!(optionen(&sitzung, |_| {}).unwrap().is_empty());
     }
 
     #[test]

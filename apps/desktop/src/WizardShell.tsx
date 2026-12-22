@@ -637,7 +637,7 @@ export function WizardShell({
               {wizardFehler}
             </p>
           )}
-          {stepResults.length > 0 && (
+          {!passendeVorschau && stepResults.length > 0 && (
             <section
               className="step-messages"
               aria-labelledby="step-messages-title"
@@ -784,13 +784,16 @@ function ResultCard({
   result: Pruefergebnis;
   compact?: boolean;
 }) {
+  const auswahlOffen = result.code === "AUSWAHL_FEHLT";
   return (
     <article
-      className={`result-card severity-${result.schweregrad}`}
+      className={`result-card severity-${auswahlOffen ? "offen" : result.schweregrad}`}
       data-compact={compact}
     >
       <div className="result-heading">
-        <span>{severityLabel(result.schweregrad)}</span>
+        <span>
+          {auswahlOffen ? "Auswahl offen" : severityLabel(result.schweregrad)}
+        </span>
         <code>{result.code}</code>
       </div>
       <p>{result.meldung}</p>
@@ -802,7 +805,7 @@ function ResultCard({
 function severityLabel(severity: string): string {
   return (
     {
-      fehler: "Fehler",
+      fehler: "Bitte prüfen",
       "freigabe-erforderlich": "Freigabe nötig",
       warnung: "Warnung",
       hinweis: "Hinweis",

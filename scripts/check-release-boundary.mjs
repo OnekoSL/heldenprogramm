@@ -7,7 +7,7 @@ import { checkResources } from "./pdf-resources.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mode = process.argv[2];
-const expectedVersion = "0.2.0-beta.1";
+const expectedVersion = "0.2.0-beta.2";
 const privateResource =
   "apps/desktop/src-tauri/private-resources/dsa-4.1-wdh3-0.2.0-alpha.112.rulepack.json";
 const errors = [];
