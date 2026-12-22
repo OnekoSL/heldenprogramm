@@ -60,4 +60,7 @@ jobs:
           pnpm docs:pdf:prepare
 
       - name: Qualitätsgates ausführen
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
         run: pnpm check
