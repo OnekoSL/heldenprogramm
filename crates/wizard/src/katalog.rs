@@ -206,6 +206,8 @@ fn sf_wahlformular(
         .filter_map(|w| {
             let parent = referenz_id(&w.zustand.katalog)?;
             let definition = paket.kataloge.sonderfertigkeit.get(&katalog_id(parent))?;
+            let ort_enthalten =
+                heldenprogramm_rule_engine::enthaltene_ortskenntnis(&w.zustand, definition);
             Some(WizardSonderfertigkeitswahlDto {
                 freie_auspraegung: w
                     .benannt
@@ -221,7 +223,7 @@ fn sf_wahlformular(
                     })
                     .flatten(),
                 aktuelle_benennung: w.zustand.freie_auspraegung.clone(),
-                reisebeleg_erlaubt: definition.reisebeleg_erlaubt,
+                reisebeleg_erlaubt: !ort_enthalten && definition.reisebeleg_erlaubt,
                 instanz_id: w.zustand.instanz_id,
                 titel: definition.anzeig_name.clone(),
                 bindung_fest: w.bindung_fest,
@@ -240,7 +242,7 @@ fn sf_wahlformular(
                 }),
                 vergabe: w.vergabe,
                 erworben: w.zustand.erworben,
-                aufenthalt_minimum_monate: definition.aufenthalt_monate,
+                aufenthalt_minimum_monate: definition.aufenthalt_monate.filter(|_| !ort_enthalten),
                 aktueller_lernbeleg: w.zustand.lernbeleg,
                 aktuelle_variante: w
                     .zustand
@@ -425,6 +427,17 @@ fn formular(
     bereich: WizardPaketbereich,
 ) -> WizardPaketformularDto {
     paketformular(held, paket, bereich, &erstellungsvorgaben(held, paket))
+}
+
+fn titel_aus_id(id: &KatalogId) -> String {
+    if id.as_str() == "groesse" {
+        return "Größe".into();
+    }
+    let mut titel = id.as_str().replace('-', " ");
+    if let Some(anfang) = titel.get_mut(..1) {
+        anfang.make_ascii_uppercase();
+    }
+    titel
 }
 
 fn titel_fuer_talentwahl(
@@ -886,7 +899,7 @@ pub(super) fn paketformular(
                         return format!("Handwerk ({wert:+})");
                     }
                 }
-                gruppe.id.as_str().replace('-', " ")
+                titel_aus_id(&gruppe.id)
             });
             Some(WizardPaketwahlgruppeDto {
                 titel,
@@ -944,7 +957,7 @@ pub(super) fn paketformular(
             .into_iter()
             .map(|w| WizardWurfanforderungDto {
                 id: w.id.clone(),
-                titel: w.id.as_str().replace('-', " "),
+                titel: titel_aus_id(&w.id),
                 anzahl: u8::try_from(w.seiten.len()).unwrap_or(u8::MAX),
                 seiten: w.seiten.first().copied().unwrap_or(6),
                 bonus: w.bonus,
@@ -1405,6 +1418,14 @@ pub(super) fn anwenden(
         }
     }
     let angebote = sf_wahlformular(held, paket, a.bereich);
+    // Beim Ortswechsel sendet die Oberfläche auch für belegfreie Plätze
+    // ein leeres Feld. Die Änderung der Ausprägung entfernt den alten Beleg.
+    a.sonderfertigkeitsbelege.retain(|instanz, beleg| {
+        beleg.is_some()
+            || !angebote
+                .iter()
+                .any(|w| w.instanz_id == *instanz && w.aufenthalt_minimum_monate.is_none())
+    });
     let mut ausgewertet =
         heldenprogramm_rule_engine::werte_heldenentwurf_aus(held, paket).map_err(enginefehler)?;
     for (instanz, variante) in a.sonderfertigkeitswahlen {
@@ -1759,6 +1780,19 @@ mod zugang_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lesbare_ueberschriften_fuer_aussehen_und_wahlgruppen() {
+        for (id, titel) in [
+            ("augenfarbe", "Augenfarbe"),
+            ("haarfarbe", "Haarfarbe"),
+            ("groesse", "Größe"),
+            ("fernkampfwahl", "Fernkampfwahl"),
+            ("talentwahl-2", "Talentwahl 2"),
+        ] {
+            assert_eq!(titel_aus_id(&katalog_id(id)), titel);
+        }
+    }
 
     #[test]
     fn gemischte_talentwahl_einer_variante_zeigt_den_festen_bonus() {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import type {
   HeldendateiaktionDto,
   HeldendateisitzungDto,
@@ -27,6 +27,8 @@ export function Regelpaketwechsel({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const [optionen, setOptionen] = useState<RegelpaketoptionDto[] | null>(null);
+  const [suche, setSuche] = useState("");
+  const [stand, setStand] = useState<[number, number] | null>(null);
   const [vorschau, setVorschau] = useState<RegelpaketwechselDto | null>(null);
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -36,9 +38,21 @@ export function Regelpaketwechsel({
   }, [busy, onBusyChange]);
   useEffect(() => {
     let aktiv = true;
-    void invoke<RegelpaketoptionDto[]>("regelpaketoptionen")
+    const fortschritt = new Channel<[number, number]>((wert) => {
+      if (aktiv) setStand(wert);
+    });
+    void invoke<RegelpaketoptionDto[]>("regelpaketoptionen", { fortschritt })
       .then((liste) => {
-        if (aktiv) setOptionen(liste);
+        const sortierung = new Intl.Collator("de", { numeric: true });
+        if (aktiv)
+          setOptionen(
+            [...liste].sort((a, b) =>
+              sortierung.compare(
+                b.referenz.paket_version,
+                a.referenz.paket_version,
+              ),
+            ),
+          );
       })
       .catch((error: unknown) => {
         if (aktiv) setFehler(meldung(error));
@@ -100,6 +114,12 @@ export function Regelpaketwechsel({
     }
   }
 
+  const suchtext = suche.trim().toLowerCase();
+  const treffer = optionen?.filter(
+    (option) =>
+      option.referenz.paket_version.toLowerCase().includes(suchtext) ||
+      option.dateiname.toLowerCase().includes(suchtext),
+  );
   return (
     <main className="regelpaketwechsel">
       <header>
@@ -115,7 +135,11 @@ export function Regelpaketwechsel({
       </p>
       {fehler && <p role="alert">{fehler}</p>}
       {optionen === null && !fehler && (
-        <p role="status">Regelpakete werden geladen …</p>
+        <p role="status">
+          {stand
+            ? `Lese Paket ${stand[0]} von ${stand[1]} …`
+            : "Verfügbare Paketversionen werden gesucht …"}
+        </p>
       )}
       {optionen?.length === 0 && (
         <p>
@@ -123,18 +147,36 @@ export function Regelpaketwechsel({
           Paket.
         </p>
       )}
-      <fieldset disabled={busy}>
-        <legend>Verfügbares Regelpaket wählen</legend>
-        {optionen?.map((option) => (
-          <button
-            key={option.dateiname}
-            type="button"
-            onClick={() => void vergleichen(option)}
-          >
-            {option.referenz.paket_version} · {option.dateiname}
-          </button>
-        ))}
-      </fieldset>
+      {optionen && optionen.length > 0 && (
+        <fieldset disabled={busy}>
+          <legend>Verfügbares Regelpaket wählen</legend>
+          {optionen.length > 10 && (
+            <label>
+              Version oder Dateiname
+              <input
+                type="search"
+                value={suche}
+                onChange={(e) => setSuche(e.target.value)}
+              />
+            </label>
+          )}
+          {treffer?.length === 0 && (
+            <p role="status">Keine passende Version gefunden.</p>
+          )}
+          <div className="regelpaket-liste">
+            {treffer?.map((option) => (
+              <button
+                key={option.dateiname}
+                type="button"
+                aria-pressed={option.dateiname === vorschau?.ziel.dateiname}
+                onClick={() => void vergleichen(option)}
+              >
+                {option.referenz.paket_version} · {option.dateiname}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {busy && <p role="status">Regelpaketwechsel wird geprüft …</p>}
       {vorschau && (
         <section aria-label="Vergleichsvorschau">

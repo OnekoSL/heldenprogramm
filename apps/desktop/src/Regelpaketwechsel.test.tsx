@@ -10,7 +10,12 @@ const { invokeMock, saveMock } = vi.hoisted(() => ({
   invokeMock: vi.fn(),
   saveMock: vi.fn(),
 }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: invokeMock }));
+vi.mock("@tauri-apps/api/core", () => ({
+  invoke: invokeMock,
+  Channel: class {
+    constructor(public onmessage: (stand: [number, number]) => void) {}
+  },
+}));
 vi.mock("./nativeDialogs", () => ({ save: saveMock }));
 
 const snapshot = {
@@ -55,6 +60,53 @@ beforeEach(() => {
       return Promise.resolve(vorschau);
     throw new Error(command);
   });
+});
+
+it("lässt die Suche nach Paketen jederzeit abbrechen", async () => {
+  invokeMock.mockImplementationOnce((_, { fortschritt }) => {
+    fortschritt.onmessage([8, 114]);
+    return new Promise(() => undefined);
+  });
+  const onBack = vi.fn();
+  render(
+    <Regelpaketwechsel
+      snapshot={snapshot}
+      onBack={onBack}
+      onUpdate={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("Lese Paket 8 von 114");
+  expect(screen.queryByRole("group")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+  expect(onBack).toHaveBeenCalledOnce();
+});
+
+it("zeigt höhere Versionsnummern zuerst und filtert große Paketlisten", async () => {
+  const liste = [4, 9, 10, 112, 111, 21, 33, 99, 100, 89, 15].map((n) => ({
+    dateiname: `paket-${n}.rulepack.json`,
+    referenz: { ...ziel.referenz, paket_version: `0.2.0-alpha.${n}` },
+  }));
+  invokeMock.mockResolvedValueOnce(liste);
+  render(
+    <Regelpaketwechsel
+      snapshot={snapshot}
+      onBack={vi.fn()}
+      onUpdate={vi.fn()}
+    />,
+  );
+  const suche = await screen.findByRole("searchbox");
+  expect(screen.getAllByRole("button", { name: /alpha/ })[0]).toHaveTextContent(
+    "alpha.112",
+  );
+  fireEvent.change(suche, { target: { value: "ALPHA.99" } });
+  expect(screen.getAllByRole("button", { name: /alpha/ })).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: /alpha.99/ }));
+  await waitFor(() =>
+    expect(invokeMock).toHaveBeenCalledWith("vorschau_regelpaketwechsel", {
+      ziel: liste[7],
+      basisrevision: "31",
+    }),
+  );
 });
 
 it("zeigt den Vergleich und verwirft ihn beim Abbrechen ohne Übernahme", async () => {

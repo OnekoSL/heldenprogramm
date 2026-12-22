@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Startzauber, Zauberdetails } from "./Startzauber";
+import { festePunkteJeOption, mitFestenPunkten } from "./wizardDraft";
 import type {
   Heldenentwurf,
   Quellenreferenz,
@@ -10,7 +11,25 @@ import type {
   WizardPaketentscheidungDto,
   WizardPaketformularDto,
   WizardPaketoptionDto,
+  WizardPaketwahlgruppeDto,
 } from "@heldenprogramm/contracts";
+
+function wahlhinweis(gruppe: WizardPaketwahlgruppeDto, fest: number | null) {
+  const { minimum, maximum, punktebudget } = gruppe;
+  const anzahl =
+    maximum === 1
+      ? minimum === 0
+        ? "Höchstens eine Option"
+        : "Eine Option"
+      : minimum === maximum
+        ? `${minimum} Optionen`
+        : `${minimum} bis ${maximum} Optionen`;
+  if (punktebudget === null) return `${anzahl} wählen`;
+  const punkte = fest ?? punktebudget;
+  const wert = `${punkte} ${punkte === 1 ? "Punkt" : "Punkte"}`;
+  if (fest === null) return `${anzahl} wählen und ${wert} verteilen`;
+  return `${anzahl} wählen · ${maximum > 1 ? "je " : ""}${wert} automatisch`;
+}
 
 const key = (s: WizardKatalogschluesselDto) => `${s.katalogart}:${s.id}`;
 const normalisiere = (s: string) =>
@@ -163,6 +182,7 @@ export function PaketwahlForm({
       key(o.schluessel) === aktuell ||
       ((alle || o.status !== "gesperrt") && gefunden(o)),
   );
+  const anzahlTreffer = treffer.length + profile.length;
   // Eingaben eines verlassenen Profils entfallen. Bereits gespeicherte
   // Entscheidungen erhält Rust unverändert zum Abgleich und zur Bestätigung.
   const hatProfilwahlen =
@@ -234,7 +254,7 @@ export function PaketwahlForm({
           />
           Alle anzeigen
         </label>
-        <p>{treffer.length + profile.length} Einträge</p>
+        <p>{anzahlTreffer === 1 ? "1 Eintrag" : `${anzahlTreffer} Einträge`}</p>
         <div className="paket-optionen">
           {profile.length > 0 && (
             <fieldset>
@@ -525,10 +545,11 @@ export function PaketwahlForm({
                     </p>
                   )}
                   {wahl.freie_auspraegung ? (
-                    <label>
+                    <label className="paket-benennung">
                       Benannte Ausprägung
                       <input
                         type="text"
+                        aria-describedby={`benennung-${wahl.instanz_id}`}
                         maxLength={200}
                         disabled={
                           wahl.erworben && wahl.vergabe !== "automatisch"
@@ -556,7 +577,9 @@ export function PaketwahlForm({
                           })
                         }
                       />
-                      <span>{wahl.freie_auspraegung}</span>
+                      <span id={`benennung-${wahl.instanz_id}`}>
+                        {wahl.freie_auspraegung}
+                      </span>
                     </label>
                   ) : wahl.bindung_fest ? (
                     <div>
@@ -764,6 +787,7 @@ export function PaketwahlForm({
                     w.wahlgruppen_id === id,
                 );
               const aktuell = wahlZu(gruppe.id) ?? gruppe.aktuelle_wahl;
+              const festePunkte = festePunkteJeOption(gruppe);
               const andereGruppe =
                 sprachwahl?.gruppe === gruppe.id
                   ? sprachwahl.zweite_fremdsprache
@@ -803,12 +827,7 @@ export function PaketwahlForm({
                   data-wahlgruppe={gruppe.id}
                 >
                   <legend>{gruppe.titel}</legend>
-                  <p>
-                    {gruppe.minimum} bis {gruppe.maximum} Optionen
-                    {gruppe.punktebudget !== null
-                      ? ` · ${gruppe.punktebudget} Punkte zu verteilen`
-                      : ""}
-                  </p>
+                  <p>{wahlhinweis(gruppe, festePunkte)}</p>
                   {passende?.length === 0 && (
                     <p>Wähle zuerst die Fremdsprache.</p>
                   )}
@@ -844,6 +863,15 @@ export function PaketwahlForm({
                                 : aktuell.gewaehlt.filter(
                                     (g) => key(g) !== key(o.schluessel),
                                   );
+                              if (festePunkte !== null) {
+                                aktualisieren(
+                                  mitFestenPunkten(
+                                    { ...aktuell, gewaehlt },
+                                    festePunkte,
+                                  ),
+                                );
+                                return;
+                              }
                               const punkteverteilung =
                                 aktuell.punkteverteilung === null
                                   ? null
@@ -874,6 +902,7 @@ export function PaketwahlForm({
                           </div>
                         )}
                         {gruppe.punktebudget !== null &&
+                          festePunkte === null &&
                           aktuell.gewaehlt.some(
                             (g) => key(g) === key(o.schluessel),
                           ) && (

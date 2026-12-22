@@ -412,7 +412,26 @@ impl Auswertung {
                 || !sonderfertigkeiten::variantenreferenz_genuegt(sf, paket)
             {
                 self.ungueltige_paket_sf.insert(instanz.to_owned());
-                self.fehler(SF_REGEL, "SF_VERGABEBINDUNG_UNGUELTIG", &format!("/sonderfertigkeiten/{ordinal}/variante"), "Die Variante oder Zahlungsweise erfüllt die Paketvergabe nicht; Auswahl und Lernbeleg bleiben zur Korrektur erhalten.");
+                let meldung = if definition
+                    .is_some_and(|d| sonderfertigkeiten::enthaltene_ortskenntnis(sf, d))
+                {
+                    if matches!(
+                        bindung.parameter,
+                        Sonderfertigkeitsparameterbindung::Benannt
+                    ) {
+                        "Bitte benenne die Örtlichkeit oder Strecke für die Ortskenntnis."
+                    } else {
+                        "Bitte wähle eine passende Örtlichkeit für die Ortskenntnis."
+                    }
+                } else {
+                    "Die Variante oder Zahlungsweise erfüllt die Paketvergabe nicht; Auswahl und Lernbeleg bleiben zur Korrektur erhalten."
+                };
+                self.fehler(
+                    SF_REGEL,
+                    "SF_VERGABEBINDUNG_UNGUELTIG",
+                    &format!("/sonderfertigkeiten/{ordinal}/variante"),
+                    meldung,
+                );
             }
         }
 

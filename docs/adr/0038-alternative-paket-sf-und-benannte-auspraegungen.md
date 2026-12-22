@@ -40,6 +40,16 @@ Belege aus unveränderten Formularfeldern. Bereits bezahlte Zweige und Ausprägu
 sind nicht umdeutbar. Profilwechsel erhalten unpassende Eingaben zur Klärung;
 unbeteiligte Paketplätze und eigene Käufe bleiben erhalten.
 
+## Ergänzung zur Heldenerstellung (UI-008)
+
+Bei einer automatisch in Rasse, Kultur oder Profession enthaltenen
+Ortskenntnis genügt die Benennung oder Auswahl der Örtlichkeit. Die
+Paketvergabe begründet die Kenntnis. Der Assistent erfragt dafür weder
+Aufenthaltsmonate noch einen Reisebeleg und erzeugt keinen Ersatzbeleg.
+Ein vorhandener Beleg bleibt beim gleichen Ort erhalten und entfällt bei
+einem Ortswechsel. Ein eigener Erwerb, auch mit Verbilligung, erfordert
+weiterhin den Nachweis.
+
 ## Kompatibilität und Prüfung
 
 Neue Regeldaten benötigen Schema 14 in Paket und Quelldokument; Snapshots 7–13

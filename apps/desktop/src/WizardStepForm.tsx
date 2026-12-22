@@ -6,6 +6,8 @@ import { AusbildungszeitFelder } from "./AusbildungszeitFelder";
 import { TiergestaltenSteigerung } from "./TiergestaltenSteigerung";
 import { Talentsteigerung } from "./Talentsteigerung";
 import { LehrzauberSteigerung } from "./LehrzauberSteigerung";
+import { Heldenname } from "./Heldenname";
+import { sichereZufallszahl } from "./zufall";
 import { istPaketauswahl } from "./wizardDraft";
 import type {
   Aussehenszustand,
@@ -287,15 +289,6 @@ function Ersatzverbilligungswahl({
       )}
     </fieldset>
   );
-}
-
-function sichereZufallszahl(maximum: number): number {
-  const bereich = 0x1_0000_0000;
-  const grenze = bereich - (bereich % maximum);
-  const wert = new Uint32Array(1);
-  do crypto.getRandomValues(wert);
-  while (wert[0] >= grenze);
-  return (wert[0] % maximum) + 1;
 }
 
 function aussehensErgebnis(
@@ -1128,14 +1121,11 @@ export function WizardStepForm({
   if (formular.typ === "persoenlichkeit" && draft.schritt === "persoenlichkeit")
     return (
       <div className="wizard-form">
-        <label>
-          Name
-          <input
-            required
-            value={draft.name}
-            onChange={(e) => onChange({ ...draft, name: e.target.value })}
-          />
-        </label>
+        <Heldenname
+          name={draft.name}
+          entwurf={entwurf}
+          onChange={(name) => onChange({ ...draft, name })}
+        />
         {(["aussehen", "hintergrund", "motivation"] as const).map((feld) => (
           <label className="wide-field" key={feld}>
             {feld[0].toUpperCase() + feld.slice(1)}

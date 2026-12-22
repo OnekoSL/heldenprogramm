@@ -208,6 +208,100 @@ select:focus-visible {
   width: auto;
 }
 
+.namenszeile,
+.namensoptionen,
+.namensaktionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.namenszeile label,
+.namensoptionen label:first-child {
+  flex: 2 1 14rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.namenszeile input,
+.namensoptionen select,
+.namensoptionen .check-field {
+  min-height: 2.45rem;
+}
+
+.namenszeile .namensschalter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.namenszeile .namensschalter:is(:hover, [aria-expanded="true"]) {
+  background: var(--accent-strong);
+  color: var(--accent-ink);
+}
+
+.namensgenerator {
+  margin-top: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.55rem;
+  background: var(--surface);
+}
+
+.namensoptionen label:nth-child(2) {
+  flex: 1 1 8rem;
+}
+
+.namensoptionen select {
+  background: var(--surface-raised);
+}
+
+.namensoptionen input {
+  accent-color: var(--accent-strong);
+}
+
+.namensvorschlaege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0;
+}
+
+.namensvorschlaege button {
+  flex: 1 1 max(12rem, calc(50% - 0.25rem));
+  color: var(--text);
+  background: var(--surface-raised);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.namensgenerator button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  background: var(--surface-soft);
+}
+
+.namensaktionen {
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.namensaktionen span {
+  color: var(--muted);
+}
+
+.namensaktionen button {
+  color: var(--accent-strong);
+  font-weight: 650;
+}
+
 .property-grid {
   grid-template-columns: repeat(4, minmax(5rem, 1fr));
 }
@@ -703,7 +797,7 @@ button:disabled {
   padding-top: 2rem;
 }
 
-.step-actions button,
+:where(.step-actions) button,
 .primary-button {
   min-width: 7rem;
   padding: 0.62rem 1rem;
@@ -717,6 +811,13 @@ button:disabled {
   color: var(--accent-ink);
   font-weight: 700;
   background: var(--accent-strong);
+}
+
+.primary-button:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  background: var(--surface-soft);
+  opacity: 1;
 }
 
 .status-sidebar {
@@ -798,8 +899,17 @@ button:disabled {
   border-left-color: var(--warning);
 }
 
+.severity-offen {
+  border-left-color: var(--accent);
+}
+
+.severity-offen .result-heading span {
+  color: var(--accent-strong);
+}
+
 .result-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -814,6 +924,7 @@ button:disabled {
 }
 
 .result-heading code {
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 0.58rem;
 }
@@ -1147,6 +1258,38 @@ button:disabled {
 .paket-wahloption {
   padding-block: 0.25rem;
 }
+.paket-details legend {
+  font-weight: 700;
+}
+.paket-details .paket-benennung {
+  display: grid;
+  gap: 0.4rem;
+}
+.paket-benennung span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.paket-benennung input {
+  width: 100%;
+  min-width: 0;
+}
+.dice-inputs input,
+.paket-benennung input,
+.paketauswahl input[type="search"],
+.paketauswahl input[type="number"] {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  padding: 0.35rem;
+}
+.paketauswahl input::placeholder {
+  color: var(--muted);
+}
+.paket-wahloption input[type="number"] {
+  margin-inline-start: 0.5rem;
+}
 .zauberdetails,
 .startzauber strong {
   display: block;
@@ -1192,8 +1335,38 @@ button:disabled {
 .regelpaketwechsel details {
   margin-block: 1rem;
 }
-.regelpaketwechsel fieldset button {
-  margin: 0.5rem;
+.regelpaketwechsel fieldset {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.regelpaketwechsel legend {
+  font-weight: 700;
+}
+.regelpaketwechsel input[type="search"] {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+}
+.regelpaket-liste {
+  display: grid;
+  max-height: 32vh;
+  overflow: auto;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  padding: 0.25rem;
+}
+.regelpaket-liste button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.regelpaket-liste button:is(:hover, [aria-pressed="true"]) {
+  background: var(--surface-soft);
+  border-color: var(--accent);
 }
 .regelpaket-vergleich > section {
   flex: 1;

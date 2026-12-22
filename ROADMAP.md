@@ -108,6 +108,17 @@ jeweiligen Würfelfeldern. Die Ergebnisanzeige verwendet die aktuelle
 Rust-Vorschau und blendet überholte Ergebnisse bei Änderungen aus. Prüfstand:
 [TODO.md](TODO.md#ergebnisanzeige-bei-aussehenswürfen-ui-006).
 
+Mit `UI-007` zeigt der Wizard offene Pflichtwahlen als „Auswahl offen“ an.
+Eindeutig vorgegebene Punkte übernimmt er direkt bei der Wahl. Frei
+verteilbare Punkte lassen sich weiterhin einzeln eingeben.
+
+Mit `UI-008` genügt bei bereits enthaltener Ortskenntnis die Wahl oder
+Benennung des Orts. Bei einem eigenen Erwerb bleibt der Lernbeleg erforderlich.
+
+Mit `UI-010` bietet der Schritt „Persönlichkeit“ einen lokalen Namensgenerator.
+Die Kultur liefert die erste Stilauswahl. Alle Vorschläge sind optional und
+lassen sich nach der Auswahl im Namensfeld ändern.
+
 ## M4 – Lokale Daten und Altimport
 
 **Status:** abgeschlossen.
@@ -416,7 +427,9 @@ Als Nächstes folgen die beiden Ausbildungszweige in Donnerbach.
 Die historische Abnahme vom
 2026-11-24 bestätigt regelkonformen Abschluss und Dateirundlauf für alle
 sechs geprüften Wüstenkrieger-/Achmad’Sunni-Pfade. `RKP-Alpha112 starten.bat`
-öffnet den neuen Prüfstand. Der normale Starter bleibt bei alpha.4.
+öffnet den neuen Prüfstand. Ohne vorgegebenen Regelpaketpfad wählt der normale
+Starter bei jedem Start die höchste lokal verfügbare Paketversion. Die Paketliste wird im Hintergrund
+ermittelt. Die vollständige Prüfung erfolgt bei Vorschau und Übernahme.
 Gladiatorenstil ergänzt jetzt die Ersatzverbilligung um eine ausdrückliche
 Wahl zwischen Raufen und Ringen für eine einzelne Stilkenntnis. Alpha.50 berechnet
 deren AT-/PA-Stilbonus bei erworbener, einsetzbarer Kenntnis. Alpha.51 ergänzt

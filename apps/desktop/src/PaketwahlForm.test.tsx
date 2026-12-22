@@ -1236,6 +1236,107 @@ it("behandelt Eröffnung und Schließung getrennt und entfernt Lehrmeister und S
 });
 
 describe("freie Paketauswahl", () => {
+  function punktewahl(maximum: number, budget: number, grenze: number) {
+    const f = formular();
+    const ursprung = f.optionen[0].schluessel;
+    f.aktuelle_auswahl.eintrag = ursprung;
+    f.wahlgruppen = [
+      {
+        ursprung,
+        id: "fernkampfwahl",
+        titel: "Fernkampfwahl",
+        minimum: 1,
+        maximum,
+        verschieden: true,
+        punktebudget: budget,
+        maximum_pro_option: grenze,
+        optionen: ["Armbrust", "Bogen"].map((name) => ({
+          ...option(name),
+          schluessel: { katalogart: "fertigkeit", id: name.toLowerCase() },
+        })),
+        aktuelle_wahl: {
+          ursprung,
+          wahlgruppen_id: "fernkampfwahl",
+          gewaehlt: [],
+          punkteverteilung: {},
+        },
+      },
+    ];
+    return f;
+  }
+
+  function zeigePunktewahl(f: WizardPaketformularDto) {
+    let neu = f.aktuelle_auswahl;
+    function onChange(auswahl: WizardPaketaenderungDto) {
+      neu = auswahl;
+      rerender(feld(auswahl));
+    }
+    const feld = (auswahl: WizardPaketaenderungDto) => (
+      <PaketwahlForm
+        formular={f}
+        auswahl={auswahl}
+        onChange={onChange}
+        renderSource={() => null}
+      />
+    );
+    const { rerender } = render(feld(f.aktuelle_auswahl));
+    return (name: string) => {
+      fireEvent.click(screen.getByRole("checkbox", { name }));
+      return neu.paketwahlen[0].punkteverteilung;
+    };
+  }
+
+  it("überträgt das feste Budget beim Wechsel und entfernt es bei Abwahl", () => {
+    const waehle = zeigePunktewahl(punktewahl(1, 1, 1));
+    expect(
+      screen.getByText("Eine Option wählen · 1 Punkt automatisch"),
+    ).toBeVisible();
+    expect(waehle("Armbrust")).toEqual({ armbrust: 1 });
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+    expect(waehle("Bogen")).toEqual({ bogen: 1 });
+    expect(waehle("Bogen")).toEqual({});
+  });
+
+  it("ergänzt feste Punkte in einem geöffneten Entwurf ohne die Vorlage zu ändern", () => {
+    const f = punktewahl(1, 5, 5);
+    const g = f.wahlgruppen[0];
+    f.aktuelle_auswahl.paketwahlen = [
+      {
+        ...g.aktuelle_wahl,
+        gewaehlt: [g.optionen[0].schluessel],
+        punkteverteilung: { armbrust: 0 },
+      },
+    ];
+    const entwurf = erstelleFormularentwurf({
+      typ: "paketauswahl",
+      formular: f,
+    });
+    expect(entwurf).toMatchObject({
+      auswahl: { paketwahlen: [{ punkteverteilung: { armbrust: 5 } }] },
+    });
+    expect(f.aktuelle_auswahl.paketwahlen[0].punkteverteilung).toEqual({
+      armbrust: 0,
+    });
+  });
+
+  it("setzt bei eindeutig vorgegebenen Höchstwerten beide Beträge", () => {
+    const waehle = zeigePunktewahl(punktewahl(2, 6, 3));
+    waehle("Bogen");
+    expect(waehle("Armbrust")).toEqual({ bogen: 3, armbrust: 3 });
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+  });
+
+  it("behält die freie Verteilung und die bereits eingegebenen Punkte bei", () => {
+    const waehle = zeigePunktewahl(punktewahl(2, 6, 5));
+    waehle("Armbrust");
+    waehle("Bogen");
+    fireEvent.change(screen.getByLabelText("Punkte für Armbrust"), {
+      target: { value: "4" },
+    });
+    expect(waehle("Bogen")).toEqual({ armbrust: 4 });
+    expect(screen.getByLabelText("Punkte für Armbrust")).toHaveValue(4);
+  });
+
   it("zeigt den Profilpreis vor der GP-Buchung und unterscheidet den noch offenen Preis der Schule", () => {
     const f = formular();
     const basis = f.optionen[0];
@@ -2480,7 +2581,7 @@ describe("Sonderfertigkeitsalternative und benannte Ausprägung", () => {
     ).toBeDisabled();
   });
 
-  it("lässt die Benennung einer enthaltenen Paketvergabe zu", () => {
+  it("verlangt für enthaltene Ortskenntnis nur die Benennung", () => {
     const f = fall();
     f.sonderfertigkeitsalternativen = [];
     f.sonderfertigkeitswahlen = [
@@ -2493,7 +2594,8 @@ describe("Sonderfertigkeitsalternative und benannte Ausprägung", () => {
         optionen: [],
         aktuelle_variante: null,
         aktueller_lernbeleg: beleg,
-        aufenthalt_minimum_monate: 6,
+        aufenthalt_minimum_monate: null,
+        reisebeleg_erlaubt: false,
         freie_auspraegung: "Benenne ein passendes Revier.",
         aktuelle_benennung: "Nordbezirk",
       },
@@ -2510,6 +2612,10 @@ describe("Sonderfertigkeitsalternative und benannte Ausprägung", () => {
 
     const name = screen.getByRole("textbox", { name: /Benannte Ausprägung/ });
     expect(name).toBeEnabled();
+    expect(name).toHaveAccessibleDescription("Benenne ein passendes Revier.");
+    expect(screen.queryByText(/häufigere Reisen/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Aufenthaltsmonate/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Unterbrechungen/)).not.toBeInTheDocument();
     expect(name).toHaveValue("Nordbezirk");
     fireEvent.change(name, { target: { value: "Südbezirk" } });
     expect(onChange.mock.lastCall?.[0].sonderfertigkeitsbenennungen[slot]).toBe(

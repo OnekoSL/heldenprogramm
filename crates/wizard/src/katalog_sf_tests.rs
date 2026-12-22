@@ -1048,6 +1048,72 @@ fn alternativwahl(h: &Heldenentwurf, p: &Regelpaket, zweig: &str) -> Heldenentwu
     uebernehmen(h, p, a).unwrap()
 }
 #[test]
+fn enthaltene_ortskenntnis_braucht_nur_den_ort_und_keinen_lernbeleg() {
+    use heldenprogramm_rule_data::{Paketoperation, Sonderfertigkeitsparameterbindung};
+    let (mut p, h) = alternativfall();
+    let key = InstanzId::neu(OHNE_BELEG).unwrap();
+    let bereich = WizardPaketbereich::Kultur;
+    for benannt in [false, true] {
+        if benannt {
+            let Paketoperation::SonderfertigkeitVergeben { variante, .. } = &mut p
+                .kataloge
+                .kultur
+                .get_mut(&katalog_id("neutrale-kultur"))
+                .unwrap()
+                .modifikationen[3]
+            else {
+                panic!()
+            };
+            *variante = Sonderfertigkeitsparameterbindung::Benannt;
+        }
+        let form = formular(&h, &p, bereich);
+        let feld = form
+            .sonderfertigkeitswahlen
+            .iter()
+            .find(|w| w.instanz_id == key)
+            .unwrap();
+        assert_eq!(feld.freie_auspraegung.is_some(), benannt);
+        assert_eq!(feld.aufenthalt_minimum_monate, None);
+        assert!(!feld.reisebeleg_erlaubt);
+        let mut a = form.aktuelle_auswahl;
+        assert!(!a.sonderfertigkeitsbelege.contains_key(&key));
+        assert!(!sf(&h, OHNE_BELEG).einsetzbar);
+        if benannt {
+            a.sonderfertigkeitsbenennungen
+                .insert(key.clone(), Some("Fischgrund".into()));
+        } else {
+            a.sonderfertigkeitswahlen
+                .insert(key.clone(), Some(katalog_id("ort-a")));
+        }
+        a.sonderfertigkeitsbelege.insert(key.clone(), None);
+        let mut neu = uebernehmen(&h, &p, a).unwrap();
+        assert!(sf(&neu, OHNE_BELEG).einsetzbar);
+        assert!(sf(&neu, OHNE_BELEG).lernbeleg.is_none());
+        assert!(!neu
+            .pruefergebnisse
+            .iter()
+            .any(|e| e.code.as_str() == "SF_AUFENTHALT_NICHT_BELEGT"));
+        sf_mut(&mut neu, OHNE_BELEG).lernbeleg = Some(beleg(6));
+        let wieder = uebernehmen(&neu, &p, aktueller_entwurf(&neu, &p, bereich)).unwrap();
+        assert_eq!(sf(&wieder, OHNE_BELEG).lernbeleg, Some(beleg(6)));
+        let mut wechsel = aktueller_entwurf(&wieder, &p, bereich);
+        if benannt {
+            wechsel
+                .sonderfertigkeitsbenennungen
+                .insert(key.clone(), Some("Hafen".into()));
+        } else {
+            wechsel
+                .sonderfertigkeitswahlen
+                .insert(key.clone(), Some(katalog_id("ort-b")));
+        }
+        wechsel.sonderfertigkeitsbelege.insert(key.clone(), None);
+        let neu = uebernehmen(&wieder, &p, wechsel).unwrap();
+        assert!(sf(&neu, OHNE_BELEG).einsetzbar);
+        assert!(sf(&neu, OHNE_BELEG).lernbeleg.is_none());
+    }
+}
+
+#[test]
 fn alternative_projiziert_keine_stille_auswahl_und_keinen_erwerb() {
     let (p, h) = alternativfall();
     let f = sf_alternativenformular(&h, &p, WizardPaketbereich::Kultur);

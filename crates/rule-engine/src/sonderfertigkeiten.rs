@@ -196,10 +196,30 @@ pub(super) fn einsetzbare_auswahl(held: &Heldenentwurf) -> BTreeSet<(Katalogart,
     ids
 }
 
+/// Bei einer enthaltenen Ortskenntnis begründet das Paket die Kenntnis.
+/// Die konkrete Örtlichkeit bleibt als Auswahl oder Benennung erforderlich.
+pub fn enthaltene_ortskenntnis(
+    sf: &Sonderfertigkeitszustand,
+    definition: &Sonderfertigkeitseintrag,
+) -> bool {
+    definition.freie_auspraegung.is_some()
+        && sf.erworben
+        && sf.zahlungswaehrung == Zahlungswaehrung::Enthalten
+        && matches!(
+            sf.herkunft,
+            Sonderfertigkeitsherkunft::Rasse
+                | Sonderfertigkeitsherkunft::Kultur
+                | Sonderfertigkeitsherkunft::Profession
+        )
+}
+
 pub(super) fn lernbeleg_genuegt(
     sf: &Sonderfertigkeitszustand,
     definition: &Sonderfertigkeitseintrag,
 ) -> bool {
+    if enthaltene_ortskenntnis(sf, definition) {
+        return true;
+    }
     if sf.lernbeleg.as_ref().is_some_and(|b| b.reisebeleg) {
         return definition.reisebeleg_erlaubt
             && sf
