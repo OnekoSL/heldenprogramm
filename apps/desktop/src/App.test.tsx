@@ -952,12 +952,17 @@ describe("App", () => {
     const konfiguration = JSON.stringify({
       mcpServers: { heldenprogramm: { command: "node" } },
     });
+    let statusAufloesen: ((status: unknown) => void) | undefined;
     invokeMock.mockImplementation((command: string) => {
       if (command === "get_app_info")
         return Promise.resolve({ name: "Heldenprogramm", version: "0.1.0" });
       if (command === "mcp_starten")
         return Promise.resolve({ aktiv: true, konfiguration });
-      if (command === "mcp_status" || command === "mcp_trennen")
+      if (command === "mcp_status")
+        return new Promise((resolve) => {
+          statusAufloesen = resolve;
+        });
+      if (command === "mcp_trennen")
         return Promise.resolve({ aktiv: false, konfiguration: null });
       return Promise.resolve(readyResponse(stand));
     });
@@ -967,6 +972,10 @@ describe("App", () => {
       screen.getByRole("button", { name: "KI-Steuerung aktivieren" }),
     );
     expect(await screen.findByDisplayValue(konfiguration)).toBeVisible();
+    await act(async () => {
+      statusAufloesen?.({ aktiv: false, konfiguration: null });
+    });
+    expect(screen.getByDisplayValue(konfiguration)).toBeVisible();
     fireEvent.click(
       screen.getByRole("button", { name: "KI-Verbindung trennen" }),
     );

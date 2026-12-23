@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { McpStatusDto } from "@heldenprogramm/contracts";
@@ -8,11 +8,13 @@ export function KiSteuerung() {
     aktiv: false,
     konfiguration: null,
   });
+  const statusAenderungsfolge = useRef(0);
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   useEffect(() => {
     let aktiv = true;
     let unlisten: (() => void) | undefined;
+    const statusAenderungsfolgeBeimAbruf = statusAenderungsfolge.current;
     void listen<McpStatusDto>("mcp-status-geaendert", ({ payload }) => {
       if (aktiv) setStatus(payload);
     })
@@ -24,7 +26,12 @@ export function KiSteuerung() {
     void Promise.resolve()
       .then(() => invoke<McpStatusDto>("mcp_status"))
       .then((antwort) => {
-        if (aktiv && antwort) setStatus(antwort);
+        if (
+          aktiv &&
+          antwort &&
+          statusAenderungsfolgeBeimAbruf === statusAenderungsfolge.current
+        )
+          setStatus(antwort);
       })
       .catch(() => undefined);
     return () => {
@@ -36,6 +43,7 @@ export function KiSteuerung() {
   const umschalten = async () => {
     setBusy(true);
     setFehler(null);
+    statusAenderungsfolge.current += 1;
     try {
       setStatus(
         await invoke<McpStatusDto>(
