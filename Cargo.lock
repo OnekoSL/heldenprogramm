@@ -905,7 +905,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -4120,9 +4120,9 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-wdio"
-version = "2.0.0-next.1"
+version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86b0c181c43c53c3b5b761c40121a26687fece36c4870c8f4d0dac9076fbb742"
+checksum = "0948d515d6de9f6573dd4029bd44f4671f2f6df16e4b3ab32464785737b5305d"
 dependencies = [
  "log",
  "serde",
